@@ -104,7 +104,7 @@
                                     <i class="fa-solid fa-user-secret"></i> Guest User
                                 </a>
                             @elseif (Route::has('register'))
-                                <a class="btn btn-sm bg-header-color text-white" href="/get-started">Sign Up Free</a>
+                                <a class="btn btn-sm bg-header-color text-white" href="/get-started">Sign Up</a>
                             @endif
                             
                         @else

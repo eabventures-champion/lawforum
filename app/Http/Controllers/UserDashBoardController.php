@@ -32,13 +32,25 @@ class UserDashBoardController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'verified'])->except([
+        $this->middleware('auth')->except([
             'save_note',
             'get_document_notes',
             'toggle_bookmark',
             'check_bookmarks',
             'get_bookmark_content',
-            'get_note_content'
+            'get_note_content',
+        ]);
+
+        $this->middleware('verified')->except([
+            'save_note',
+            'get_document_notes',
+            'toggle_bookmark',
+            'check_bookmarks',
+            'get_bookmark_content',
+            'get_note_content',
+            'subscription_index',
+            'process',
+            'show_user_subscriptions',
         ]);
     }
     //----------------------------------------------------------Dashboard-------------------------------------------------------------
@@ -435,10 +447,14 @@ class UserDashBoardController extends Controller
 
             if (!$membership || !$membership->can_manage_billing) {
                 $ownerName = $owner ? trim($owner->name . ' ' . $owner->lname) : 'the primary Account Holder';
-                return response()->json([
-                    'status' => 'permission_denied',
-                    'message' => "You are collaborating under {$ownerName}'s team workspace. Permission from the Account Holder is required to modify or purchase subscriptions."
-                ], 403);
+                $deniedMsg = "You are collaborating under {$ownerName}'s team workspace. Permission from the Account Holder is required to modify or purchase subscriptions.";
+                if (request()->wantsJson() || request()->ajax()) {
+                    return response()->json([
+                        'status' => 'permission_denied',
+                        'message' => $deniedMsg
+                    ], 403);
+                }
+                return redirect('/subscription')->with('error', $deniedMsg);
             }
 
             // If collaborator has permission, update the primary account holder's subscription!
@@ -449,10 +465,13 @@ class UserDashBoardController extends Controller
 
         // Guard: Prevent re-processing if user is already actively subscribed to this exact plan
         if ($targetUser->check_subscription && (int)$targetUser->subscription_id === (int)$subscription->id && $targetUser->subscription_expiry && Carbon::parse($targetUser->subscription_expiry)->isFuture()) {
-            return response()->json([
-                'status' => 'already_active',
-                'message' => 'The workspace already has an active subscription for this plan.'
-            ], 400);
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json([
+                    'status' => 'already_active',
+                    'message' => 'The workspace already has an active subscription for this plan.'
+                ], 400);
+            }
+            return redirect('/home')->with('info', 'The workspace already has an active subscription for this plan.');
         }
 
         $targetUser->check_subscription = 1;
@@ -489,10 +508,24 @@ class UserDashBoardController extends Controller
             ]);
         }
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Subscription activated successfully.'
-        ]);
+        session()->flash('subscription_activated', true);
+        session()->flash('payment_success', true);
+
+        $redirectUrl = $targetUser->hasVerifiedEmail() ? '/home' : '/email/verify';
+
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Subscription activated successfully.',
+                'redirect_url' => $redirectUrl,
+            ]);
+        }
+
+        if ($targetUser->hasVerifiedEmail()) {
+            return redirect('/home')->with('success', 'Congratulations! Your ' . $subscription->type . ' plan has been activated successfully.');
+        }
+
+        return redirect('/email/verify')->with('success', 'Payment successful! Your ' . $subscription->type . ' plan has been activated. Please confirm your email address below to activate your dashboard.');
     }
 
     //----------------------------------------------------------Notes-------------------------------------------------------------

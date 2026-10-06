@@ -1064,7 +1064,7 @@
             </div>
             <div>
                 <div class="trust-title">Secure Checkout</div>
-                <div class="trust-sub">256-bit encrypted Flutterwave gateway</div>
+                <div class="trust-sub">256-bit encrypted {{ \App\PaymentSetting::getActiveGateway() === 'alexpay' ? 'Alexpay' : 'Flutterwave' }} gateway</div>
             </div>
         </div>
         <div class="trust-item">
@@ -1166,6 +1166,31 @@
     <script>
         function makePayment(subscriptionId, amount, planTitle, currency) {
             currency = currency || "GHS";
+            var activeGateway = "{{ \App\PaymentSetting::getActiveGateway() }}";
+
+            // If Alexpay is the active payment gateway, submit to Alexpay initiation route
+            if (activeGateway === 'alexpay') {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/alexpay/pay/' + subscriptionId;
+
+                var csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_token';
+                csrfInput.value = '{{ csrf_token() }}';
+                form.appendChild(csrfInput);
+
+                var curInput = document.createElement('input');
+                curInput.type = 'hidden';
+                curInput.name = 'currency';
+                curInput.value = currency;
+                form.appendChild(curInput);
+
+                document.body.appendChild(form);
+                form.submit();
+                return;
+            }
+
             var name = '{{ addslashes(Auth::user()->name . " " . Auth::user()->lname) }}';
             var email = '{{ Auth::user()->email }}';
             var phone = '{{ Auth::user()->phone ?? "" }}';
@@ -1200,8 +1225,11 @@
                         url: "/process/" + subscriptionId,
                         type: 'GET',
                         success: function(response){
-                            alert('Congratulations! Your ' + planTitle + ' plan has been activated successfully.');
-                            window.location.href = "/home";
+                            if (response && response.redirect_url) {
+                                window.location.href = response.redirect_url;
+                            } else {
+                                window.location.href = "/email/verify";
+                            }
                         },
                         error: function(xhr){
                             var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Payment succeeded but we encountered an issue activating your plan. Please reach out to support.';

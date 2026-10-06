@@ -1796,9 +1796,9 @@
                             <span>Guest User</span>
                         </button>
                     @else
-                        <a href="/get-started" class="btn-guest-user" title="Sign Up Free">
+                        <a href="/get-started" class="btn-guest-user" title="Sign Up">
                             <i class="fa-solid fa-user-plus"></i>
-                            <span>Sign Up Free</span>
+                            <span>Sign Up</span>
                         </a>
                     @endif
                 @endguest
@@ -1826,7 +1826,7 @@
             @if(request()->cookie('guest_access'))
                 <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="color: var(--text-secondary); cursor: pointer;"><i class="fa-solid fa-user-secret"></i> Guest User</a>
             @else
-                <a href="/get-started" style="color: var(--accent-light);">Sign Up Free</a>
+                <a href="/get-started" style="color: var(--accent-light);">Sign Up</a>
             @endif
         @else
             <a href="/home">Dashboard</a>

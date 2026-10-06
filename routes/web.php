@@ -12,8 +12,15 @@ if (env('APP_ENV') === 'production') {
 //WELCOME PAGE
 Route::get('/','WelcomePageController@index');
 
+// Alexpay Webhook (server-to-server, no auth required)
+Route::post('/alexpay/webhook', 'AlexpayPaymentController@handleWebhook')->name('alexpay.webhook');
+
 // GATEWAY PAGE (Get Started / Role Selection)
 Route::get('/get-started', function (\Illuminate\Http\Request $request) {
+    if (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) {
+        return redirect()->route('register', ['role' => 'researcher']);
+    }
+
     $redirectTo = $request->query('redirect_to')
         ?: $request->query('redirect')
         ?: session('url.intended');
@@ -103,10 +110,14 @@ Route::get('/notes/{id}/download/pdf','UserDashBoardController@download_note_pdf
 Route::get('/notes/{id}/download/word','UserDashBoardController@download_note_word')->name('notes.download.word');
 
 //-------------------------------------------------------SUBSCRIPTION-------------------------------------
-Route::get('/subscription','UserDashBoardController@subscription_index');
+Route::get('/subscription','UserDashBoardController@subscription_index')->name('subscription.index');
 // Route::get('/process/subscription/{subscription}/check/{user_id}', 'UserDashBoardController@process')->name('process');
 Route::get('/process/{subscription}', 'UserDashBoardController@process')->name('process');
 Route::get('/accounts/subscription/{subscription}','UserDashBoardController@show_user_subscriptions');
+
+// Alexpay Payment Routes
+Route::post('/alexpay/pay/{subscription}', 'AlexpayPaymentController@initiatePayment')->name('alexpay.pay');
+Route::get('/alexpay/callback/{subscription}', 'AlexpayPaymentController@handleCallback')->name('alexpay.callback');
 
 //-------------------------------------------------------TEAM COLLABORATION & SHARED WORKSPACE------------
 Route::get('/team', 'TeamController@index')->name('team.index');
@@ -682,6 +693,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('additional-menus/chatroom/{id}/lock', 'Admin\AdditionalMenuController@toggleRoomLock')->name('admin.additional-menus.chatroom.lock');
     Route::delete('additional-menus/chatroom/{id}', 'Admin\AdditionalMenuController@deleteRoom')->name('admin.additional-menus.chatroom.destroy');
 
+    // Job Category Cards Management (Jobs Board)
+    Route::resource('job-category-cards', 'Admin\JobCategoryCardController', ['as' => 'admin']);
+    Route::post('job-category-cards/{id}/toggle-status', 'Admin\JobCategoryCardController@toggleStatus')->name('admin.job-category-cards.toggle');
+
     // Sidebar Ads Management
     Route::resource('sidebar-ads', 'Admin\SidebarAdController', ['as' => 'admin'])->only(['index', 'edit', 'update']);
 
@@ -696,6 +711,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('registration-settings', 'Admin\RegistrationSettingController@index')->name('admin.registration-settings.index');
     Route::post('registration-settings/update', 'Admin\RegistrationSettingController@update')->name('admin.registration-settings.update');
 
+    // System Operating Mode (Standard Mode vs Researcher Event Mode)
+    Route::post('system-mode/update', 'Admin\DashboardController@updateSystemMode')->name('admin.system-mode.update');
+
     // Guest Reading Limits & Scroll Gate Management
     Route::get('reading-limits', 'Admin\ReadingLimitSettingController@index')->name('admin.reading-limits.index');
     Route::post('reading-limits/update', 'Admin\ReadingLimitSettingController@update')->name('admin.reading-limits.update');
@@ -706,10 +724,16 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('subscriptions/{subscription}/toggle-button', 'Admin\SubscriptionController@toggleButton')->name('admin.subscriptions.toggle-button');
     Route::post('subscriptions/toggle-all-buttons', 'Admin\SubscriptionController@toggleAllButtons')->name('admin.subscriptions.toggle-all-buttons');
 
-    // Payment Gateway (Flutterwave) Settings Management
+    // Payment Gateway Settings Management
     Route::get('payment-settings', 'Admin\PaymentSettingController@index')->name('admin.payment-settings.index');
     Route::post('payment-settings/update', 'Admin\PaymentSettingController@update')->name('admin.payment-settings.update');
     Route::match(['get', 'post'], 'payment-settings/toggle-mode', 'Admin\PaymentSettingController@toggleMode')->name('admin.payment-settings.toggle-mode');
+    Route::post('payment-settings/switch-gateway', 'Admin\PaymentSettingController@switchGateway')->name('admin.payment-settings.switch-gateway');
+
+    // Payment Gateway (Alexpay) Settings Management
+    Route::get('payment-settings/alexpay', 'Admin\PaymentSettingController@alexpayIndex')->name('admin.payment-settings.alexpay');
+    Route::post('payment-settings/alexpay/update', 'Admin\PaymentSettingController@alexpayUpdate')->name('admin.payment-settings.alexpay.update');
+    Route::match(['get', 'post'], 'payment-settings/alexpay/toggle-mode', 'Admin\PaymentSettingController@alexpayToggleMode')->name('admin.payment-settings.alexpay.toggle-mode');
 
     // Platform Feature Updates & Tours Management
     Route::resource('platform-updates', 'Admin\PlatformUpdateController', ['as' => 'admin']);

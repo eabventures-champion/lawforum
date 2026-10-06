@@ -3,6 +3,52 @@
 @section('title', 'Payment Gateway (Flutterwave) Settings')
 
 @section('content')
+{{-- ACTIVE GATEWAY SELECTOR --}}
+<div class="card-table" style="padding: 20px 24px; margin-bottom: 24px; border-radius: 16px; background: linear-gradient(135deg, rgba(13, 20, 38, 0.7), rgba(8, 12, 28, 0.85)); border: 1px solid rgba(139, 92, 246, 0.3);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #a78bfa; flex-shrink: 0;">
+                <i class="fa-solid fa-shuffle"></i>
+            </div>
+            <div>
+                <div style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px;">Active Payment Gateway</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary);">
+                    Currently processing payments via:
+                    <strong style="color: {{ $activeGateway === 'flutterwave' ? '#60a5fa' : '#a78bfa' }};">
+                        {{ $activeGateway === 'flutterwave' ? 'Flutterwave' : 'Alexpay' }}
+                    </strong>
+                </div>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            @if($activeGateway === 'flutterwave')
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 700; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35);">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 10px #3b82f6;"></span>
+                    Flutterwave Active
+                </span>
+                <form action="{{ route('admin.payment-settings.switch-gateway') }}" method="POST" style="margin: 0;" id="switchToAlexpayForm">
+                    @csrf
+                    <input type="hidden" name="gateway" value="alexpay">
+                    <button type="button" onclick="confirmSwitchGateway('Alexpay', 'switchToAlexpayForm')" class="btn" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: #a78bfa; transition: all 0.2s ease;">
+                        <i class="fa-solid fa-repeat"></i> Switch to Alexpay
+                    </button>
+                </form>
+            @else
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 700; background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.35);">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #8b5cf6; box-shadow: 0 0 10px #8b5cf6;"></span>
+                    Alexpay Active
+                </span>
+                <form action="{{ route('admin.payment-settings.switch-gateway') }}" method="POST" style="margin: 0;" id="switchToFlutterwaveForm">
+                    @csrf
+                    <input type="hidden" name="gateway" value="flutterwave">
+                    <button type="button" onclick="confirmSwitchGateway('Flutterwave', 'switchToFlutterwaveForm')" class="btn" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #60a5fa; transition: all 0.2s ease;">
+                        <i class="fa-solid fa-repeat"></i> Switch to Flutterwave
+                    </button>
+                </form>
+            @endif
+        </div>
+    </div>
+</div>
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
     <div>
         <h1 class="page-title" style="display: flex; align-items: center; gap: 10px;">
@@ -357,6 +403,12 @@
                 window.location.href = '{{ route("admin.payment-settings.index") }}';
             }, 800);
         });
+    }
+    function confirmSwitchGateway(gatewayName, formId) {
+        if (!confirm('Are you sure you want to switch the active payment gateway to ' + gatewayName + '? All new subscription payments will be processed through ' + gatewayName + '.')) {
+            return;
+        }
+        document.getElementById(formId).submit();
     }
 </script>
 @endsection

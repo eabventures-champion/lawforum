@@ -639,7 +639,7 @@
                         <div class="role-subtitle">Academic research, course readings & case studies</div>
                     </div>
                     <div class="role-btn-text">
-                        <span>Sign Up Free</span>
+                        <span>Sign Up</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </a>

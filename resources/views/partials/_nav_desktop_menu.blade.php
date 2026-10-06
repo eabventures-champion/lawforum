@@ -26,6 +26,15 @@
     } elseif (strpos($currentPath, 'jobs') === 0) {
         $activeSection = 'jobs';
     }
+
+    $isAdmin = auth()->check() && (
+        (method_exists(auth()->user(), 'isAdmin') && auth()->user()->isAdmin())
+        || (auth()->user()->role_id == 1)
+        || (strtolower(auth()->user()->user_type ?? '') === 'admin')
+    );
+    $isResearcher = auth()->check() && !$isAdmin && (strtolower(auth()->user()->user_type ?? '') === 'researcher');
+    $navbarResearcherAllowed = \App\AdditionalMenuSetting::isEnabled('navbar_researcher_enabled', true);
+    $canShowAdditionalMenus = !$isAdmin && (!$isResearcher || $navbarResearcherAllowed);
 @endphp
 
 @foreach($headerMenus as $menu)
@@ -33,8 +42,9 @@
         $titleLower = strtolower(trim($menu->title));
         $isConstitution = ($titleLower === 'constitution' || $menu->slug === 'constitution' || strpos($titleLower, 'constitution') !== false);
 
-        // For guest users, by default only Constitution is active to show in the nav; all others are hidden
-        if ($isGuest && !$isConstitution) {
+        // For guest users, or researchers on non-dashboard pages (e.g. homepage http://localhost:8000/),
+        // don't show the menus from Existing Laws to News & Articles; they are replaced with Chatroom, Marketplace & Jobs
+        if (($isGuest || ($isResearcher && !$isDashboard)) && !$isConstitution) {
             continue;
         }
 
@@ -142,17 +152,6 @@
             @endif
         </a>
     @endif
-
-    @php
-        $isAdmin = auth()->check() && (
-            (method_exists(auth()->user(), 'isAdmin') && auth()->user()->isAdmin())
-            || (auth()->user()->role_id == 1)
-            || (strtolower(auth()->user()->user_type ?? '') === 'admin')
-        );
-        $isResearcher = auth()->check() && !$isAdmin && (strtolower(auth()->user()->user_type ?? '') === 'researcher');
-        $navbarResearcherAllowed = \App\AdditionalMenuSetting::isEnabled('navbar_researcher_enabled', false);
-        $canShowAdditionalMenus = !$isAdmin && (!$isResearcher || $navbarResearcherAllowed);
-    @endphp
 
     @if($isConstitution && !$isDashboard && $canShowAdditionalMenus)
         {{-- Additional Menus Managed at Admin (Chatroom, Marketplace, Jobs) --}}

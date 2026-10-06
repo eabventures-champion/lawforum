@@ -2534,7 +2534,7 @@
                             <i class="fa-solid fa-user-secret" style="margin-right: 4px;"></i> Guest User
                         </a>
                     @else
-                        <a href="/get-started" class="btn-signup">Sign Up Free</a>
+                        <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-signup">Sign Up</a>
                     @endif
                 @else
                     <div class="nav-user-dropdown" id="userDropdown">
@@ -2589,7 +2589,7 @@
             @if(request()->cookie('guest_access'))
                 <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="color: var(--text-secondary); cursor: pointer;"><i class="fa-solid fa-user-secret"></i> Guest User</a>
             @else
-                <a href="/get-started" style="color: var(--accent-light);">Sign Up Free</a>
+                <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" style="color: var(--accent-light);">Sign Up</a>
             @endif
         @else
             <a href="/home">Dashboard</a>
@@ -3922,5 +3922,6 @@
     <!--End of Tawk.to Script-->
 
 @include('partials._premium_guest_gate')
+@include('partials._researcher_event_modal')
 </body>
 </html>

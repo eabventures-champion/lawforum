@@ -50,6 +50,11 @@ class RegisterController extends Controller
     {
         $role = $request->query('role', '');
 
+        // In Researcher Event Mode, lock registration exclusively to researcher
+        if (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) {
+            $role = 'researcher';
+        }
+
         // Block registration if the role is disabled via admin settings
         $roleSettingMap = [
             'student' => 'student_registration_enabled',
@@ -91,8 +96,15 @@ class RegisterController extends Controller
             $rules['phone'] = ['required', 'numeric', 'digits_between:10,14', 'unique:users'];
         }
 
-        // Validate researcher type when registering as researcher
-        if (isset($data['user_type']) && $data['user_type'] === 'researcher') {
+        $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+
+        if ($isResearcherEvent) {
+            $rules['user_type'] = ['required', 'in:researcher'];
+            $rules['researcher_type'] = ['required', 'string', 'max:255'];
+            if (isset($data['researcher_type']) && $data['researcher_type'] === 'Other') {
+                $rules['researcher_type_other'] = ['required', 'string', 'max:255'];
+            }
+        } elseif (isset($data['user_type']) && $data['user_type'] === 'researcher') {
             $rules['researcher_type'] = ['required', 'string', 'max:255'];
             if (isset($data['researcher_type']) && $data['researcher_type'] === 'Other') {
                 $rules['researcher_type_other'] = ['required', 'string', 'max:255'];
@@ -110,6 +122,9 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
+        $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+        $userType = $isResearcherEvent ? 'researcher' : ($data['user_type'] ?? null);
+
         $user = User::create([
             'name' => $data['name'],
             'lname' => $data['lname'],
@@ -117,7 +132,7 @@ class RegisterController extends Controller
             'email' => $data['email'],
             'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
-            'user_type' => $data['user_type'] ?? null,
+            'user_type' => $userType,
             'researcher_type' => $data['researcher_type'] ?? null,
             'researcher_type_other' => $data['researcher_type_other'] ?? null,
         ]);

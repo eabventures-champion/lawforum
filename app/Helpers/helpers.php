@@ -84,3 +84,25 @@ if (!function_exists('registration_setting')) {
         return $default;
     }
 }
+
+if (!function_exists('system_mode')) {
+    /**
+     * Get system operating mode ('standard' or 'researcher_event').
+     *
+     * @return string
+     */
+    function system_mode() {
+        return registration_setting('system_mode', 'standard') ?: 'standard';
+    }
+}
+
+if (!function_exists('is_researcher_event_mode')) {
+    /**
+     * Check if Researcher Event Mode is active.
+     *
+     * @return bool
+     */
+    function is_researcher_event_mode() {
+        return system_mode() === 'researcher_event';
+    }
+}

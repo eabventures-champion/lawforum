@@ -26,4 +26,14 @@ class RegistrationSetting extends Model
             ['value' => $value]
         );
     }
+
+    public static function getSystemMode()
+    {
+        return self::get('system_mode', 'standard');
+    }
+
+    public static function isResearcherEventMode()
+    {
+        return self::getSystemMode() === 'researcher_event';
+    }
 }

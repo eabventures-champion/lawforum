@@ -50,4 +50,11 @@ return [
         'encryption_key' => env('FLUTTERWAVE_ENCRYPTION_KEY', ''),
     ],
 
+    'alexpay' => [
+        'mode' => env('ALEXPAY_MODE', 'test'),
+        'public_key' => env('ALEXPAY_PUBLIC_KEY', ''),
+        'secret_key' => env('ALEXPAY_SECRET_KEY', ''),
+        'api_base_url' => env('ALEXPAY_API_BASE_URL', 'https://api.alexpay.com/'),
+    ],
+
 ];

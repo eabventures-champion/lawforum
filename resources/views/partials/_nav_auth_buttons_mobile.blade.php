@@ -4,7 +4,7 @@
     @if(request()->cookie('guest_access'))
         <a href="javascript:void(0)" onclick="openLoginModal(); if(document.getElementById('mobileNav')) document.getElementById('mobileNav').classList.remove('open');" style="color: #10b981; cursor: pointer;"><i class="fa-solid fa-user-secret" style="margin-right: 6px;"></i> Guest User</a>
     @else
-        <a href="/get-started" style="color: var(--accent-light);">Sign Up Free</a>
+        <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" style="color: var(--accent-light);">Sign Up</a>
     @endif
 @else
     @php

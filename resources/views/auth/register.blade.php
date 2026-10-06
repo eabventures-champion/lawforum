@@ -367,8 +367,20 @@
                     <i class="fa fa-balance-scale"></i>
                 </div>
             </a>
-            <h1 class="brand-name">Create an Account</h1>
-            <p class="brand-tagline">Join Legals Forum to download legal books & search case laws</p>
+            <h1 class="brand-name">
+                @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                    Researcher Registration
+                @else
+                    Create an Account
+                @endif
+            </h1>
+            <p class="brand-tagline">
+                @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                    Join Legals Forum as a researcher & get 1 month for free
+                @else
+                    Join Legals Forum to download legal books & search case laws
+                @endif
+            </p>
         </div>
 
         <!-- Status Alerts -->
@@ -394,7 +406,7 @@
         <!-- Registration Form -->
         <form method="POST" action="{{ route('register') }}">
             @csrf
-            <input type="hidden" name="user_type" value="{{ request('role', '') }}">
+            <input type="hidden" name="user_type" value="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? 'researcher' : request('role', ($role ?? '')) }}">
 
             <div class="form-grid">
                 <!-- First Name -->
@@ -415,7 +427,7 @@
                     </div>
                 </div>
 
-                @if(request('role') === 'researcher')
+                @if((function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher'))
                 <!-- I am a... Field -->
                 <div class="form-group full-width">
                     <label for="researcher_type" class="form-label">I am a...</label>

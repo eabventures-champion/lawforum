@@ -14,6 +14,74 @@
     </a>
 </div>
 
+<!-- Platform Operating Mode Switcher -->
+<div class="mode-control-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.7) 100%); border: 1px solid {{ ($systemMode ?? 'standard') === 'researcher_event' ? 'rgba(139, 92, 246, 0.35)' : 'rgba(255, 255, 255, 0.08)' }}; border-radius: 16px; padding: 22px 24px; margin-bottom: 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); backdrop-filter: blur(12px); position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -50px; right: -50px; width: 160px; height: 160px; background: {{ ($systemMode ?? 'standard') === 'researcher_event' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)' }}; border-radius: 50%; filter: blur(50px); pointer-events: none;"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 18px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-sliders" style="color: {{ ($systemMode ?? 'standard') === 'researcher_event' ? '#a78bfa' : '#60a5fa' }};"></i>
+                    Platform Operating Mode
+                </h3>
+                <span id="mode-active-badge" class="badge" style="font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; {{ ($systemMode ?? 'standard') === 'researcher_event' ? 'background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.4);' : 'background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3);' }}">
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: {{ ($systemMode ?? 'standard') === 'researcher_event' ? '#a78bfa' : '#3b82f6' }}; box-shadow: 0 0 8px {{ ($systemMode ?? 'standard') === 'researcher_event' ? '#a78bfa' : '#3b82f6' }};"></span>
+                    <span id="mode-active-text">{{ ($systemMode ?? 'standard') === 'researcher_event' ? 'Researcher Event Mode Active' : 'Standard Mode Active (Default)' }}</span>
+                </span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 12.5px; margin: 4px 0 0 0;">
+                Switch between normal everyday operations and the dedicated Researcher Event configuration.
+            </p>
+        </div>
+
+        <!-- Mode Toggle Segmented Control -->
+        <div style="display: inline-flex; align-items: center; background: rgba(15, 23, 42, 0.9); padding: 5px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); gap: 6px;">
+            <button type="button" onclick="switchSystemMode('standard')" id="btn-mode-standard" class="btn-mode-toggle" style="padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; {{ ($systemMode ?? 'standard') === 'standard' ? 'background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);' : 'background: transparent; color: var(--text-secondary);' }}">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Standard Mode</span>
+            </button>
+            <button type="button" onclick="switchSystemMode('researcher_event')" id="btn-mode-researcher" class="btn-mode-toggle" style="padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; {{ ($systemMode ?? 'standard') === 'researcher_event' ? 'background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);' : 'background: transparent; color: var(--text-secondary);' }}">
+                <i class="fa-solid fa-microscope"></i>
+                <span>Researcher Event Mode</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mode Details Grid (Explaining both modes clearly) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+        <!-- Standard Mode Card -->
+        <div onclick="switchSystemMode('standard')" style="cursor: pointer; padding: 14px 16px; border-radius: 12px; border: 1px solid {{ ($systemMode ?? 'standard') === 'standard' ? 'rgba(59, 130, 246, 0.4)' : 'rgba(255, 255, 255, 0.05)' }}; background: {{ ($systemMode ?? 'standard') === 'standard' ? 'rgba(59, 130, 246, 0.08)' : 'rgba(255, 255, 255, 0.02)' }}; transition: all 0.2s ease;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <div style="font-weight: 700; font-size: 13.5px; color: {{ ($systemMode ?? 'standard') === 'standard' ? '#60a5fa' : '#cbd5e1' }}; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-layer-group"></i> Standard Mode (Default)
+                </div>
+                @if(($systemMode ?? 'standard') === 'standard')
+                    <span style="font-size: 10.5px; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); padding: 2px 7px; border-radius: 6px;"><i class="fa-solid fa-check"></i> ACTIVE</span>
+                @endif
+            </div>
+            <p style="color: var(--text-secondary); font-size: 12px; margin: 0; line-height: 1.5;">
+                Default platform behavior. Standard registration gate options, regular homepage experience without event popups, and both Free Demo + Subscription cards shown.
+            </p>
+        </div>
+
+        <!-- Researcher Event Mode Card -->
+        <div onclick="switchSystemMode('researcher_event')" style="cursor: pointer; padding: 14px 16px; border-radius: 12px; border: 1px solid {{ ($systemMode ?? 'standard') === 'researcher_event' ? 'rgba(139, 92, 246, 0.5)' : 'rgba(255, 255, 255, 0.05)' }}; background: {{ ($systemMode ?? 'standard') === 'researcher_event' ? 'rgba(139, 92, 246, 0.12)' : 'rgba(255, 255, 255, 0.02)' }}; transition: all 0.2s ease;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <div style="font-weight: 700; font-size: 13.5px; color: {{ ($systemMode ?? 'standard') === 'researcher_event' ? '#c4b5fd' : '#cbd5e1' }}; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-microscope"></i> Researcher Event Mode
+                </div>
+                @if(($systemMode ?? 'standard') === 'researcher_event')
+                    <span style="font-size: 10.5px; font-weight: 700; color: #a78bfa; background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.4); padding: 2px 7px; border-radius: 6px;"><i class="fa-solid fa-bolt"></i> ACTIVE</span>
+                @endif
+            </div>
+            <p style="color: var(--text-secondary); font-size: 12px; margin: 0; line-height: 1.5;">
+                Event-optimized mode. Auto popup on homepage offering 1 month free, signups restricted exclusively to Researchers, and demo card hidden on plan selection for direct payment.
+            </p>
+        </div>
+    </div>
+</div>
+
 <!-- Stats Grid -->
 <div class="grid-stats">
     <div class="stat-card">
@@ -450,6 +518,35 @@
 
     function closeSubscriptionsModal() {
         document.getElementById('subscriptions-modal').style.display = 'none';
+    }
+
+    function switchSystemMode(mode) {
+        const formData = new FormData();
+        formData.append('_token', '{{ csrf_token() }}');
+        formData.append('mode', mode);
+
+        const btnStd = document.getElementById('btn-mode-standard');
+        const btnRes = document.getElementById('btn-mode-researcher');
+        if (btnStd) btnStd.style.opacity = '0.5';
+        if (btnRes) btnRes.style.opacity = '0.5';
+
+        fetch('{{ route("admin.system-mode.update") }}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            window.location.reload();
+        });
     }
 </script>
 @endsection

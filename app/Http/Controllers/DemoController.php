@@ -15,9 +15,9 @@ class DemoController extends Controller
     {
         $user = auth()->user();
         
-        // If user already has an active subscription, redirect to dashboard
+        // If user already has an active subscription, redirect to dashboard if verified, else email verify
         if ($user->hasActiveSubscription()) {
-            return redirect('/home');
+            return redirect($user->hasVerifiedEmail() ? '/home' : '/email/verify');
         }
 
         // If user already has an active demo running, redirect to home if verified, else email verify
@@ -101,6 +101,11 @@ class DemoController extends Controller
     public function activateDemo(Request $request)
     {
         $user = auth()->user();
+
+        // In Researcher Event Mode, demo activation is not permitted
+        if (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) {
+            return redirect('/subscription')->with('info', 'Free demo is not available during the Researcher Event. Please proceed to select a subscription plan.');
+        }
         
         // Check if user has already used demo
         if ($user->demo_used) {

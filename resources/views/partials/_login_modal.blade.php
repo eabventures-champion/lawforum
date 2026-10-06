@@ -423,7 +423,7 @@
 
         <div class="login-modal-footer">
             <span>Don't have an account?</span>
-            <a href="javascript:void(0)" onclick="openSignUpOptionsModal()" class="login-signup-link" style="cursor: pointer;">Sign Up Free</a>
+            <a href="javascript:void(0)" onclick="openSignUpOptionsModal()" class="login-signup-link" style="cursor: pointer;">Sign Up</a>
         </div>
     </div>
 </div>

@@ -67,7 +67,12 @@
                         <span class="switch-label" style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff;">
                             <i class="fa-solid fa-briefcase" style="color: #f59e0b;"></i> Jobs Menu
                         </span>
-                        <small class="switch-desc" style="color: var(--text-secondary); font-size: 12px;">Shows the Legal Jobs Board link on the navbar.</small>
+                        <small class="switch-desc" style="color: var(--text-secondary); font-size: 12px; display: block;">Shows the Legal Jobs Board link on the navbar.</small>
+                        <div style="margin-top: 6px;">
+                            <a href="{{ route('admin.job-category-cards.index') }}" style="color: #f59e0b; font-size: 11.5px; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fa-solid fa-gear"></i> Manage Job Category Cards ({{ \App\JobCategoryCard::count() }})
+                            </a>
+                        </div>
                     </div>
                     <label class="switch">
                         <input type="checkbox" name="jobs_enabled" value="1" {{ $settings['jobs_enabled'] ? 'checked' : '' }}>

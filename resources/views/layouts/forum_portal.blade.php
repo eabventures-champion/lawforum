@@ -442,7 +442,7 @@
                             <i class="fa-solid fa-user-secret" style="margin-right: 6px;"></i> Guest User
                         </a>
                     @else
-                        <a href="/get-started" class="btn-signup">Sign Up Free</a>
+                        <a href="/get-started" class="btn-signup">Sign Up</a>
                     @endif
                 @else
                     @if(auth()->user()->isAdmin())
@@ -477,7 +477,7 @@
             @if(request()->cookie('guest_access'))
                 <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="color: var(--text-secondary); cursor: pointer;"><i class="fa-solid fa-user-secret"></i> Guest User</a>
             @else
-                <a href="/get-started" style="color: var(--accent-light);">Sign Up Free</a>
+                <a href="/get-started" style="color: var(--accent-light);">Sign Up</a>
             @endif
         @else
             <a href="/home">Dashboard</a>

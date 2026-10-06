@@ -6,7 +6,7 @@
             <i class="fa-solid fa-user-secret" style="margin-right: 4px;"></i> Guest User
         </a>
     @else
-        <a href="/get-started" class="btn-signup">Sign Up Free</a>
+        <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-signup">Sign Up</a>
     @endif
 @else
     <div class="nav-user-dropdown" id="userDropdown">

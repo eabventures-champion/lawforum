@@ -64,6 +64,19 @@
             </button>
         </div>
 
+        @php
+            $isEventModeActive = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+        @endphp
+        <div style="margin: 4px 16px 12px 16px;">
+            <a href="{{ route('admin.dashboard') }}" title="Click to change operating mode in Dashboard" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; {{ $isEventModeActive ? 'background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); color: #c4b5fd;' : 'background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); color: #93c5fd;' }}">
+                <span style="display: flex; align-items: center; gap: 6px;">
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: {{ $isEventModeActive ? '#a78bfa' : '#3b82f6' }}; box-shadow: 0 0 8px {{ $isEventModeActive ? '#a78bfa' : '#3b82f6' }};"></span>
+                    <span>{{ $isEventModeActive ? 'Researcher Event Mode' : 'Standard Mode' }}</span>
+                </span>
+                <i class="fa-solid fa-sliders" style="font-size: 10px; opacity: 0.7;"></i>
+            </a>
+        </div>
+
         <ul class="sidebar-menu">
             <li class="menu-item {{ Request::is('admin') ? 'active' : '' }}">
                 <a href="{{ route('admin.dashboard') }}">
@@ -145,6 +158,12 @@
                     <span>Additional Menus</span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/job-category-cards*') ? 'active' : '' }}">
+                <a href="{{ route('admin.job-category-cards.index') }}">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Job Category Cards</span>
+                </a>
+            </li>
             <li class="menu-item">
                 <a href="{{ route('chatroom.index') }}" target="_blank">
                     <i class="fa-solid fa-comments"></i>
@@ -202,7 +221,19 @@
             <li class="menu-item {{ Request::is('admin/payment-settings*') ? 'active' : '' }}">
                 <a href="{{ route('admin.payment-settings.index') }}">
                     <i class="fa-solid fa-credit-card"></i>
-                    <span>Payment Gateway (Flutterwave)</span>
+                    <span>Flutterwave Gateway</span>
+                    @if(\App\PaymentSetting::getActiveGateway() === 'flutterwave')
+                        <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block; margin-left: 6px; box-shadow: 0 0 8px #10b981;"></span>
+                    @endif
+                </a>
+            </li>
+            <li class="menu-item {{ Request::is('admin/payment-settings/alexpay*') ? 'active' : '' }}">
+                <a href="{{ route('admin.payment-settings.alexpay') }}">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Alexpay Gateway</span>
+                    @if(\App\PaymentSetting::getActiveGateway() === 'alexpay')
+                        <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block; margin-left: 6px; box-shadow: 0 0 8px #10b981;"></span>
+                    @endif
                 </a>
             </li>
             <li class="menu-item {{ Request::is('admin/maintenance-settings*') ? 'active' : '' }}">

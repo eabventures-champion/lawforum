@@ -485,7 +485,7 @@
                 @guest
                     <a href="/" class="btn-login">Why Choose Us</a>
                     @if (Route::has('register'))
-                        @if(request()->cookie('guest_access'))<a href="/get-started" class="btn-signup" style="background: rgba(255,255,255,0.08); box-shadow: none;"><i class="fa-solid fa-user-secret" style="margin-right: 4px;"></i> Guest User</a>@else<a href="/get-started" class="btn-signup">Sign Up Free</a>@endif
+                        @if(request()->cookie('guest_access'))<a href="/get-started" class="btn-signup" style="background: rgba(255,255,255,0.08); box-shadow: none;"><i class="fa-solid fa-user-secret" style="margin-right: 4px;"></i> Guest User</a>@else<a href="/get-started" class="btn-signup">Sign Up</a>@endif
                     @endif
                 @else
                     <div class="nav-user-dropdown" id="userDropdown">

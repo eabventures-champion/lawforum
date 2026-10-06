@@ -340,6 +340,16 @@
             @endif
         </div>
 
+        <!-- Success Notification Banner -->
+        @if (session('success'))
+            <div class="success-alert" style="margin-bottom: 20px;">
+                <i class="fa-solid fa-circle-check success-icon"></i>
+                <div class="success-message">
+                    {{ session('success') }}
+                </div>
+            </div>
+        @endif
+
         <!-- Verification Link Sent Banner -->
         @if (session('resent'))
             <div class="success-alert">
@@ -373,7 +383,34 @@
         </div>
     </div>
 
-    @if (session('demo_activated'))
+    @if (session('subscription_activated') || session('payment_success'))
+        <div class="modal-overlay active" id="welcomeModal">
+            <div class="modal-card">
+                <div class="modal-badge" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25);">
+                    <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
+                </div>
+                <h2 class="modal-title">Payment Successful!</h2>
+                <p class="modal-message">
+                    {{ session('success') ?? 'Your subscription package has been activated successfully! Please confirm your email address below to activate your dashboard.' }}
+                </p>
+                <button type="button" class="btn-modal-close" onclick="closeWelcomeModal()">
+                    <span>Got It, Verify Email</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        <script>
+            function closeWelcomeModal() {
+                const modal = document.getElementById('welcomeModal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    setTimeout(() => {
+                        modal.remove();
+                    }, 400);
+                }
+            }
+        </script>
+    @elseif (session('demo_activated'))
         <div class="modal-overlay active" id="welcomeModal">
             <div class="modal-card">
                 <div class="modal-badge" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.25);">

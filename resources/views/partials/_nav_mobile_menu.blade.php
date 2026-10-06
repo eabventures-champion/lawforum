@@ -25,6 +25,15 @@
     } elseif (strpos($currentPath, 'jobs') === 0) {
         $activeSection = 'jobs';
     }
+
+    $isAdminMob = auth()->check() && (
+        (method_exists(auth()->user(), 'isAdmin') && auth()->user()->isAdmin())
+        || (auth()->user()->role_id == 1)
+        || (strtolower(auth()->user()->user_type ?? '') === 'admin')
+    );
+    $isResearcherMob = auth()->check() && !$isAdminMob && (strtolower(auth()->user()->user_type ?? '') === 'researcher');
+    $navbarResearcherAllowedMob = \App\AdditionalMenuSetting::isEnabled('navbar_researcher_enabled', true);
+    $canShowAdditionalMenusMob = !$isAdminMob && (!$isResearcherMob || $navbarResearcherAllowedMob);
 @endphp
 
 @foreach($headerMenus as $menu)
@@ -32,8 +41,9 @@
         $titleLower = strtolower(trim($menu->title));
         $isConstitution = ($titleLower === 'constitution' || $menu->slug === 'constitution' || strpos($titleLower, 'constitution') !== false);
 
-        // For guest users, by default only Constitution is active to show in the nav; all others are hidden
-        if ($isGuest && !$isConstitution) {
+        // For guest users, or researchers on non-dashboard pages (e.g. homepage http://localhost:8000/),
+        // don't show the menus from Existing Laws to News & Articles; they are replaced with Chatroom, Marketplace & Jobs
+        if (($isGuest || ($isResearcherMob && !$isDashboard)) && !$isConstitution) {
             continue;
         }
 
@@ -173,17 +183,6 @@
             </a>
         </div>
     @endif
-
-    @php
-        $isAdminMob = auth()->check() && (
-            (method_exists(auth()->user(), 'isAdmin') && auth()->user()->isAdmin())
-            || (auth()->user()->role_id == 1)
-            || (strtolower(auth()->user()->user_type ?? '') === 'admin')
-        );
-        $isResearcherMob = auth()->check() && !$isAdminMob && (strtolower(auth()->user()->user_type ?? '') === 'researcher');
-        $navbarResearcherAllowedMob = \App\AdditionalMenuSetting::isEnabled('navbar_researcher_enabled', false);
-        $canShowAdditionalMenusMob = !$isAdminMob && (!$isResearcherMob || $navbarResearcherAllowedMob);
-    @endphp
 
     @if($isConstitution && !$isDashboard && $canShowAdditionalMenusMob)
         {{-- Additional Menus in Mobile Drawer (Chatroom, Marketplace, Jobs) --}}
