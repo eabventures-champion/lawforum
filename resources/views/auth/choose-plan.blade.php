@@ -29,15 +29,19 @@
             --glow-indigo: rgba(99, 102, 241, 0.35);
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
-        html, body {
+        html {
             min-height: 100vh;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
         }
 
         body {
@@ -50,49 +54,64 @@
                 linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
             color: var(--text-body);
+            min-height: 100vh;
+            width: 100%;
+            max-width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 50px 20px;
+            padding: 40px 18px;
             position: relative;
             overflow-x: hidden;
         }
 
-        /* Ambient glowing orbs */
+        /* Ambient glowing orbs clipped inside fixed container */
+        .ambient-glow-wrapper {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            width: 100%;
+            max-width: 100vw;
+        }
+
         .ambient-glow-1 {
             position: absolute;
             top: -120px;
             left: 50%;
             transform: translateX(-50%);
-            width: 600px;
+            width: 500px;
+            max-width: 90vw;
             height: 350px;
             background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, transparent 70%);
             filter: blur(80px);
             pointer-events: none;
-            z-index: 0;
         }
 
         .ambient-glow-2 {
             position: absolute;
             bottom: -80px;
-            right: 10%;
-            width: 450px;
+            right: 0;
+            width: 400px;
+            max-width: 80vw;
             height: 300px;
             background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
             filter: blur(70px);
             pointer-events: none;
-            z-index: 0;
         }
 
         /* Main Container */
         .page-wrapper {
             width: 100%;
+            max-width: 100%;
             position: relative;
             z-index: 10;
             display: flex;
             flex-direction: column;
             align-items: center;
             animation: fadeInPage 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
         }
 
         @keyframes fadeInPage {
@@ -103,8 +122,11 @@
         /* Brand & Header Section */
         .brand-section {
             text-align: center;
-            margin-bottom: 36px;
+            margin-bottom: 32px;
             max-width: 650px;
+            width: 100%;
+            padding: 0 4px;
+            box-sizing: border-box;
         }
 
         .brand-crest {
@@ -148,6 +170,8 @@
             text-transform: uppercase;
             margin-bottom: 12px;
             box-shadow: 0 4px 16px rgba(139, 92, 246, 0.15);
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .prestige-dot {
@@ -157,6 +181,7 @@
             background: #a78bfa;
             box-shadow: 0 0 10px #a78bfa;
             animation: pulseDot 2s infinite ease-in-out;
+            flex-shrink: 0;
         }
 
         @keyframes pulseDot {
@@ -171,6 +196,7 @@
             color: #ffffff;
             margin-bottom: 8px;
             line-height: 1.25;
+            word-break: break-word;
         }
 
         .header-subtitle {
@@ -178,19 +204,23 @@
             color: var(--text-muted);
             line-height: 1.55;
             margin: 0 auto;
+            word-break: break-word;
         }
 
         /* Layout Grid */
         .cards-container {
             width: 100%;
+            max-width: 100%;
             display: flex;
             justify-content: center;
+            box-sizing: border-box;
         }
 
         /* Single Card (Event Mode Layout) */
         .event-card-layout {
             max-width: 540px;
             width: 100%;
+            box-sizing: border-box;
         }
 
         /* Dual Card (Standard Mode Layout) */
@@ -201,6 +231,7 @@
             grid-template-columns: 1fr 1fr;
             gap: 28px;
             align-items: stretch;
+            box-sizing: border-box;
         }
 
         @media (max-width: 820px) {
@@ -215,13 +246,16 @@
             background: linear-gradient(160deg, #0e172e 0%, #080d1c 100%);
             border: 1px solid rgba(139, 92, 246, 0.35);
             border-radius: 28px;
-            padding: 38px 34px 32px 34px;
+            padding: 38px 32px 32px 32px;
             box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 45px rgba(139, 92, 246, 0.16);
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .premium-card:hover {
@@ -245,7 +279,7 @@
             background: linear-gradient(90deg, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%);
             border: 1px solid rgba(139, 92, 246, 0.35);
             border-radius: 12px;
-            padding: 9px 16px;
+            padding: 9px 14px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -256,6 +290,8 @@
             font-weight: 700;
             letter-spacing: 0.3px;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .event-ribbon span.ribbon-badge {
@@ -267,6 +303,7 @@
             border-radius: 6px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            flex-shrink: 0;
         }
 
         /* Card Header Area */
@@ -274,6 +311,7 @@
             text-align: center;
             margin-bottom: 24px;
             position: relative;
+            width: 100%;
         }
 
         .vip-icon-emblem {
@@ -302,12 +340,14 @@
             color: #ffffff;
             letter-spacing: -0.4px;
             margin-bottom: 6px;
+            word-break: break-word;
         }
 
         .plan-heading-subtitle {
             font-size: 14px;
             color: var(--text-muted);
             line-height: 1.5;
+            word-break: break-word;
         }
 
         /* Event Perk Callout Box */
@@ -320,6 +360,8 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            box-sizing: border-box;
+            max-width: 100%;
         }
 
         .event-perk-icon-wrap {
@@ -335,11 +377,17 @@
             flex-shrink: 0;
         }
 
+        .event-perk-text {
+            flex: 1;
+            min-width: 0;
+        }
+
         .event-perk-text h4 {
             font-size: 14px;
             font-weight: 700;
             color: #f1f5f9;
             margin-bottom: 2px;
+            word-break: break-word;
         }
 
         .event-perk-text p {
@@ -347,12 +395,15 @@
             color: #94a3b8;
             line-height: 1.45;
             margin: 0;
+            word-break: break-word;
         }
 
         /* Luxury Feature List */
         .features-wrapper {
             margin-bottom: 30px;
             flex-grow: 1;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .features-title-label {
@@ -379,6 +430,7 @@
             display: flex;
             flex-direction: column;
             gap: 13px;
+            width: 100%;
         }
 
         .feature-item-row {
@@ -388,6 +440,7 @@
             font-size: 14px;
             color: #e2e8f0;
             line-height: 1.5;
+            word-break: break-word;
         }
 
         .check-badge {
@@ -427,6 +480,7 @@
             position: relative;
             overflow: hidden;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
         }
 
         .btn-luxury-action:hover {
@@ -456,13 +510,16 @@
             background: linear-gradient(160deg, #0b1329 0%, #070d1a 100%);
             border: 1px solid rgba(59, 130, 246, 0.25);
             border-radius: 28px;
-            padding: 38px 34px 32px 34px;
+            padding: 38px 32px 32px 32px;
             box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             transition: all 0.3s ease;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .demo-card:hover {
@@ -501,6 +558,7 @@
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
+            box-sizing: border-box;
         }
 
         .btn-demo-action:hover {
@@ -516,13 +574,15 @@
             padding-top: 20px;
             border-top: 1px solid rgba(255, 255, 255, 0.07);
             text-align: center;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .trust-badges {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
             font-size: 12px;
             color: var(--text-muted);
@@ -533,6 +593,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            white-space: nowrap;
         }
 
         .trust-item i {
@@ -556,6 +617,7 @@
             font-size: 11px;
             font-weight: 600;
             color: #94a3b8;
+            white-space: nowrap;
         }
 
         /* Return Link */
@@ -586,13 +648,149 @@
             cursor: not-allowed;
             position: relative;
         }
+
+        /* Responsive Mobile Specifics (Eliminates Drift & Horizontal Scroll) */
+        @media (max-width: 640px) {
+            body {
+                padding: 28px 14px;
+            }
+
+            .brand-section {
+                margin-bottom: 22px;
+                padding: 0 4px;
+            }
+
+            .brand-crest {
+                width: 56px;
+                height: 56px;
+                border-radius: 16px;
+                margin-bottom: 14px;
+            }
+
+            .brand-crest i {
+                font-size: 24px;
+            }
+
+            .header-title {
+                font-size: 23px;
+                line-height: 1.3;
+            }
+
+            .header-subtitle {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .prestige-pill {
+                font-size: 10px;
+                padding: 4px 10px;
+                letter-spacing: 0.5px;
+            }
+
+            .premium-card,
+            .demo-card {
+                padding: 26px 18px 22px 18px;
+                border-radius: 20px;
+            }
+
+            .event-ribbon {
+                font-size: 11.5px;
+                padding: 8px 10px;
+                flex-direction: column;
+                gap: 6px;
+                text-align: center;
+            }
+
+            .vip-icon-emblem,
+            .demo-icon-emblem {
+                width: 60px;
+                height: 60px;
+                border-radius: 18px;
+                font-size: 26px;
+                margin-bottom: 12px;
+            }
+
+            .plan-heading-title {
+                font-size: 21px;
+            }
+
+            .plan-heading-subtitle {
+                font-size: 13px;
+            }
+
+            .event-perk-callout {
+                padding: 12px 14px;
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+
+            .event-perk-icon-wrap {
+                margin: 0 auto;
+                width: 38px;
+                height: 38px;
+                font-size: 18px;
+            }
+
+            .event-perk-text h4 {
+                font-size: 13px;
+            }
+
+            .event-perk-text p {
+                font-size: 11.5px;
+            }
+
+            .features-title-label {
+                font-size: 11px;
+                margin-bottom: 12px;
+            }
+
+            .feature-item-list {
+                gap: 11px;
+            }
+
+            .feature-item-row {
+                font-size: 13px;
+            }
+
+            .btn-luxury-action,
+            .btn-demo-action {
+                padding: 14px 20px;
+                font-size: 14.5px;
+            }
+
+            .trust-strip {
+                margin-top: 20px;
+                padding-top: 16px;
+            }
+
+            .trust-badges {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .trust-badges span:not(.trust-item) {
+                display: none;
+            }
+
+            .payment-pill-row {
+                gap: 6px;
+            }
+
+            .payment-pill {
+                font-size: 10px;
+                padding: 2px 7px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Ambient glowing backgrounds -->
-    <div class="ambient-glow-1"></div>
-    <div class="ambient-glow-2"></div>
+    <!-- Ambient glowing backgrounds strictly contained inside viewport bounds -->
+    <div class="ambient-glow-wrapper">
+        <div class="ambient-glow-1"></div>
+        <div class="ambient-glow-2"></div>
+    </div>
 
     <div class="page-wrapper">
         

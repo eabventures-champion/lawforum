@@ -783,7 +783,8 @@
     <!-- Hero Header -->
     @php
         $subUser = auth()->user();
-        $subCanSwitchToDemo = $subUser && !$subUser->hasActiveSubscription() && !$subUser->demo_used && !$subUser->is_demo_mode;
+        $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+        $subCanSwitchToDemo = !$isResearcherEvent && $subUser && !$subUser->hasActiveSubscription() && !$subUser->demo_used && !$subUser->is_demo_mode;
         $subDemoDays = (int) \App\DemoSetting::get('demo_duration_days', 60);
     @endphp
 

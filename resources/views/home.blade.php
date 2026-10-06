@@ -2379,8 +2379,8 @@
         $remaining = $user->demoRemainingDays();
         $demoActive = $hasSubscription ? false : $user->isDemoActive();
         $extensionActive = $hasSubscription ? false : $user->isDemoExtensionActive();
-        $demoExpired = $hasSubscription ? false : ($demoUsed && !$isDemo && !$demoActive);
-        $canSwitchToDemo = !$hasSubscription && !$user->demo_used && !$user->is_demo_mode;
+        $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+        $canSwitchToDemo = !$isResearcherEvent && !$hasSubscription && !$user->demo_used && !$user->is_demo_mode;
         $researcherTypeLabel = $user->researcher_type === 'Other' ? $user->researcher_type_other : $user->researcher_type;
 
         if ($isDemo && $demoStarted) {
