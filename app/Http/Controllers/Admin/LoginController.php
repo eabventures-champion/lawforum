@@ -120,8 +120,16 @@ class LoginController extends Controller
         // Calculate remaining seconds
         $activeCode = AdminTwoFactorCode::where('user_id', $user->id)
             ->where('used', false)
-            ->latest()
+            ->latest('id')
             ->first();
+
+        $devOtpCode = app()->environment('local')
+            ? ($activeCode ? $activeCode->code : session('admin_2fa_dev_code'))
+            : null;
+
+        if ($devOtpCode) {
+            session(['admin_2fa_dev_code' => $devOtpCode]);
+        }
 
         $remainingExpirySeconds = $activeCode ? max(0, now()->diffInSeconds($activeCode->expires_at, false)) : 600;
         $sentAt = $pending['sent_at'] ?? now()->timestamp;
@@ -131,7 +139,8 @@ class LoginController extends Controller
             'user',
             'maskedEmail',
             'remainingExpirySeconds',
-            'resendCooldownRemaining'
+            'resendCooldownRemaining',
+            'devOtpCode'
         ));
     }
 
@@ -159,7 +168,7 @@ class LoginController extends Controller
 
         $twoFactor = AdminTwoFactorCode::where('user_id', $userId)
             ->where('used', false)
-            ->latest()
+            ->latest('id')
             ->first();
 
         // Check if code exists and is usable
@@ -263,8 +272,9 @@ class LoginController extends Controller
         ]);
 
         return response()->json([
-            'success' => true,
-            'message' => 'A new 6-digit security code has been sent to ' . $user->email,
+            'success'  => true,
+            'message'  => 'A new 6-digit security code has been sent to ' . $user->email,
+            'dev_code' => app()->environment('local') ? $twoFactor->code : null,
         ]);
     }
 

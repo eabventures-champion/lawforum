@@ -428,9 +428,9 @@
                 </button>
             </form>
 
-            @if(app()->environment('local') && session('admin_2fa_dev_code'))
-                <div style="margin-top: 20px; padding: 8px 12px; background: rgba(59, 130, 246, 0.08); border: 1px dashed rgba(59, 130, 246, 0.25); border-radius: 8px; font-size: 11px; color: #93c5fd; text-align: center;">
-                    <i class="fa-solid fa-code"></i> Dev Mode OTP: <strong style="color: #60a5fa; letter-spacing: 2px;">{{ session('admin_2fa_dev_code') }}</strong>
+            @if(app()->environment('local') && ($devOtpCode ?? session('admin_2fa_dev_code')))
+                <div id="dev-mode-otp-banner" style="margin-top: 20px; padding: 8px 12px; background: rgba(59, 130, 246, 0.08); border: 1px dashed rgba(59, 130, 246, 0.25); border-radius: 8px; font-size: 11px; color: #93c5fd; text-align: center;">
+                    <i class="fa-solid fa-code"></i> Dev Mode OTP: <strong id="dev-mode-otp-code" style="color: #60a5fa; letter-spacing: 2px;">{{ $devOtpCode ?? session('admin_2fa_dev_code') }}</strong>
                 </div>
             @endif
 
@@ -607,29 +607,40 @@
 
         // Live 10-minute expiry countdown timer
         let expirySeconds = {{ $remainingExpirySeconds ?? 600 }};
+        let countdownTimeoutId = null;
         const countdownTimerEl = document.getElementById('countdown-timer');
 
         function updateCountdown() {
+            if (countdownTimeoutId) {
+                clearTimeout(countdownTimeoutId);
+                countdownTimeoutId = null;
+            }
             if (expirySeconds <= 0) {
                 countdownTimerEl.textContent = 'Expired';
                 countdownTimerEl.style.color = '#ef4444';
                 showErrorAlert('Your security code has expired. Please request a new code.');
                 return;
             }
+            countdownTimerEl.style.color = '';
             const mins = Math.floor(expirySeconds / 60);
             const secs = expirySeconds % 60;
             countdownTimerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
             expirySeconds--;
-            setTimeout(updateCountdown, 1000);
+            countdownTimeoutId = setTimeout(updateCountdown, 1000);
         }
         updateCountdown();
 
         // 60-second Resend cooldown
         let resendCooldown = {{ $resendCooldownRemaining ?? 60 }};
+        let resendTimeoutId = null;
         const resendBtn = document.getElementById('resend-btn');
         const resendLabel = document.getElementById('resend-label');
 
         function updateResendCooldown() {
+            if (resendTimeoutId) {
+                clearTimeout(resendTimeoutId);
+                resendTimeoutId = null;
+            }
             if (resendCooldown <= 0) {
                 resendBtn.disabled = false;
                 resendLabel.textContent = 'Resend Code';
@@ -638,7 +649,7 @@
             resendBtn.disabled = true;
             resendLabel.textContent = `Resend in ${resendCooldown}s`;
             resendCooldown--;
-            setTimeout(updateResendCooldown, 1000);
+            resendTimeoutId = setTimeout(updateResendCooldown, 1000);
         }
         updateResendCooldown();
 
@@ -660,8 +671,14 @@
             .then(data => {
                 if (data.success) {
                     showSuccessAlert(data.message || 'A new security code has been sent to your email.');
+                    // Update Dev Mode OTP badge if present
+                    const devOtpEl = document.getElementById('dev-mode-otp-code');
+                    if (devOtpEl && data.dev_code) {
+                        devOtpEl.textContent = data.dev_code;
+                    }
                     // Reset expiry and resend timers
                     expirySeconds = 600;
+                    updateCountdown();
                     resendCooldown = 60;
                     updateResendCooldown();
                     // Clear inputs
