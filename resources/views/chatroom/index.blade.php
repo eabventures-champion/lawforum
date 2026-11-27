@@ -17,47 +17,873 @@
     $allTabUrl = $isHub ? route('chatroom.index', ['tab' => 'all']) : route('chatroom.category', [$category, 'tab' => 'all']);
     $premiumTabUrl = $isHub ? route('chatroom.index', ['tab' => 'premium']) : route('chatroom.category', [$category, 'tab' => 'premium']);
     $trendingTabUrl = $isHub ? route('chatroom.index', ['tab' => 'trending']) : route('chatroom.category', [$category, 'tab' => 'trending']);
+
+    $heroSlides = \App\Http\Controllers\Admin\HomepageSettingController::getHeroSlides();
+    $chatBannerImg = !empty($heroSlides[0]['image']) ? asset($heroSlides[0]['image']) : asset('images/hero/hero-library.jpg');
 @endphp
 
 @section('title', $currentCategoryLabel . ' - Legals Forum Community')
 
+@push('styles')
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+    /* ============================================
+       NEW SOLID-COLOR LEGALS FORUM UI (CHATROOM)
+       ============================================ */
+    body:not(.is-embedded) {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+
+    body:not(.is-embedded) .content-body {
+        margin-top: 65px !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Solid White Top Navbar (matches homepage) */
+    body:not(.is-embedded) .nav-wrap {
+        background: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    body:not(.is-embedded) .nav-inner {
+        max-width: 1200px !important;
+        padding: 13px 28px !important;
+    }
+
+    body:not(.is-embedded) .nav-logo {
+        gap: 11px !important;
+    }
+
+    body:not(.is-embedded) .nav-logo i {
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 9px !important;
+        background: #0f766e !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 16px !important;
+    }
+
+    body:not(.is-embedded) .nav-logo-text {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        background: none !important;
+        -webkit-background-clip: initial !important;
+        -webkit-text-fill-color: #0f172a !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    body:not(.is-embedded) .nav-menu-links-premium a,
+    body:not(.is-embedded) .nav-menu-links-premium .nav-link-btn {
+        color: #0f172a !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        box-shadow: none !important;
+        padding: 8px 13px !important;
+    }
+
+    body:not(.is-embedded) .nav-menu-links-premium a:hover,
+    body:not(.is-embedded) .nav-menu-links-premium .nav-link-btn:hover {
+        color: #0f766e !important;
+        background: #f1f5f9 !important;
+    }
+
+    body:not(.is-embedded) .nav-link-btn.active,
+    body:not(.is-embedded) .nav-link-dropdown.active > .nav-link-btn {
+        color: #0f766e !important;
+        background: #e6f4f1 !important;
+        border: 1px solid #cceae4 !important;
+        box-shadow: none !important;
+    }
+
+    body:not(.is-embedded) .nav-wrap .nav-dropdown-menu,
+    body:not(.is-embedded) .nav-wrap .nav-sub-dropdown-menu {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+        backdrop-filter: none !important;
+    }
+
+    body:not(.is-embedded) .nav-wrap .nav-dropdown-menu a,
+    body:not(.is-embedded) .nav-wrap .nav-sub-dropdown-trigger,
+    body:not(.is-embedded) .nav-wrap .nav-sub-dropdown-menu a {
+        color: #334155 !important;
+    }
+
+    body:not(.is-embedded) .nav-wrap .nav-dropdown-menu a:hover,
+    body:not(.is-embedded) .nav-wrap .nav-sub-dropdown-menu a:hover {
+        color: #0f172a !important;
+        background: #f1f5f9 !important;
+    }
+
+    body:not(.is-embedded) .nav-auth .btn-login {
+        color: #0f172a !important;
+        background: transparent !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 8px !important;
+        padding: 8px 15px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    body:not(.is-embedded) .nav-auth .btn-login:hover {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        transform: none !important;
+    }
+
+    body:not(.is-embedded) .nav-auth .btn-signup {
+        background: #161925 !important;
+        color: #ffffff !important;
+        border: 1px solid #161925 !important;
+        border-radius: 8px !important;
+        padding: 8px 16px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    body:not(.is-embedded) .nav-auth .btn-signup:hover {
+        background: #0f766e !important;
+        border-color: #0f766e !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    body:not(.is-embedded) .nav-mobile-toggle {
+        background: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    body:not(.is-embedded) #mobileNav.mobile-nav-panel {
+        background: #ffffff !important;
+        border-left: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
+    }
+    body:not(.is-embedded) #mobileNav .mobile-nav-close {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 8px !important;
+    }
+    body:not(.is-embedded) #mobileNav a {
+        color: #0f172a !important;
+    }
+
+    /* ====== EXECUTIVE DARK-INK HERO BANNER ====== */
+    .chatroom-hero-banner {
+        position: relative;
+        background-color: #161925;
+        background-size: cover;
+        background-position: center;
+        color: #ffffff;
+        padding: 46px 24px 50px;
+        border-bottom: 1px solid #2a3044;
+    }
+
+    .chatroom-hero-banner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(22, 25, 37, 0.80);
+        pointer-events: none;
+    }
+
+    .chatroom-hero-inner {
+        position: relative;
+        z-index: 2;
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        flex-wrap: wrap;
+    }
+
+    .chatroom-hero-text {
+        flex: 1;
+        min-width: 280px;
+    }
+
+    .chatroom-hero-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .chatroom-hero-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: clamp(28px, 3.6vw, 40px);
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.025em;
+        line-height: 1.18;
+        margin-bottom: 10px;
+    }
+
+    .chatroom-hero-desc {
+        color: #b4bcd0;
+        font-size: 15px;
+        max-width: 650px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Live Online Presence Card (Solid Elevated Ink) */
+    .chatroom-desktop-presence-card {
+        background: #1c2030;
+        border: 1px solid #2d3348;
+        border-radius: 14px;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-shrink: 0;
+    }
+
+    .live-pulse-dot {
+        position: relative;
+        display: inline-flex;
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+    }
+
+    .live-pulse-dot .dot-base {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #10b981;
+    }
+
+    .live-pulse-dot .dot-ping {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: #10b981;
+        opacity: 0.6;
+        animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .desktop-presence-num {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: #34d399;
+        line-height: 1;
+        margin-bottom: 4px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .desktop-presence-label {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .chatroom-mobile-live-pill {
+        display: none;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: #142c2a;
+        border: 1px solid #1d4542;
+        color: #34d399;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* ====== MAIN CONTENT CONTAINER ====== */
+    .chatroom-body-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px 72px;
+    }
+
+    /* Flash Banners */
+    .chatroom-flash-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        padding: 14px 18px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .chatroom-flash-success {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        padding: 14px 18px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Category Selector Navigation */
+    .chatroom-category-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .chatroom-cat-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none !important;
+        background: #ffffff;
+        color: #334155 !important;
+        border: 1px solid #e2e8f0;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        white-space: nowrap;
+    }
+
+    .chatroom-cat-tab:hover {
+        border-color: #0f766e;
+        color: #0f766e !important;
+        background: #f0fdfa;
+    }
+
+    .chatroom-cat-tab.active {
+        background: #161925;
+        color: #ffffff !important;
+        border-color: #161925;
+    }
+
+    .chatroom-cat-tab.active .cat-tab-icon {
+        color: #34d399 !important;
+    }
+
+    /* Actions & Filter Bar */
+    .chatroom-action-bar {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .chatroom-topic-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .chatroom-filter-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569 !important;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-decoration: none !important;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chatroom-filter-tab:hover {
+        background: #f1f5f9;
+        color: #0f172a !important;
+    }
+
+    .chatroom-filter-tab.active {
+        background: #0f766e;
+        border-color: #0f766e;
+        color: #ffffff !important;
+    }
+
+    .chatroom-action-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 260px;
+    }
+
+    .chatroom-search-form {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex: 1;
+        max-width: 300px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        padding: 0 12px;
+        height: 40px;
+    }
+
+    .chatroom-search-form:focus-within {
+        border-color: #0f766e;
+        background: #ffffff;
+    }
+
+    .chatroom-search-form .search-icon {
+        color: #64748b;
+        font-size: 13px;
+        margin-right: 8px;
+    }
+
+    .chatroom-search-input {
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #0f172a;
+        font-size: 13.5px;
+        width: 100%;
+    }
+
+    .chatroom-search-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .search-clear-btn {
+        color: #64748b;
+        font-size: 13px;
+        padding: 2px 4px;
+    }
+
+    .chatroom-new-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 9px;
+        border: none;
+        background: #10b981;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+    }
+
+    .chatroom-new-btn:hover {
+        background: #059669;
+    }
+
+    /* Discussions List */
+    .chatroom-discussions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .chatroom-thread-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chatroom-thread-card:hover {
+        border-color: #0f766e;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .chatroom-thread-card.is-premium {
+        border-left: 4px solid #d97706;
+    }
+
+    .thread-main-col {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .thread-badges-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .thread-badges-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .thread-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none !important;
+    }
+
+    .chip-pinned {
+        background: #e6f4f1;
+        color: #0f766e;
+        border: 1px solid #cceae4;
+    }
+
+    .chip-cat-solid {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+
+    .chip-premium {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+
+    .chip-ended {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    .chip-days {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+
+    .thread-time-badge {
+        font-size: 12px;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .thread-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.35;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.015em;
+    }
+
+    .thread-title-link {
+        color: #0f172a !important;
+        text-decoration: none !important;
+    }
+
+    .thread-title-link:hover {
+        color: #0f766e !important;
+    }
+
+    .thread-desc {
+        font-size: 13.5px;
+        color: #475569;
+        line-height: 1.55;
+        margin: 0 0 14px 0;
+    }
+
+    .thread-author-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+    }
+
+    .thread-author-avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: #0f766e;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .author-label {
+        color: #64748b;
+    }
+
+    .author-name {
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .author-role-badge {
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .thread-side-col {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-shrink: 0;
+    }
+
+    .thread-stats-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .thread-stat-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 12px;
+        min-width: 66px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .thread-stat-box .stat-icon {
+        display: none;
+    }
+
+    .thread-stat-box .stat-value {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.1;
+    }
+
+    .thread-stat-box .stat-unit {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .thread-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none !important;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .thread-action-btn.btn-join {
+        background: #161925;
+        color: #ffffff !important;
+        border: 1px solid #161925;
+    }
+
+    .thread-action-btn.btn-join:hover {
+        background: #0f766e;
+        border-color: #0f766e;
+    }
+
+    .thread-action-btn.btn-locked {
+        background: #fffbeb;
+        color: #b45309 !important;
+        border: 1px solid #fde68a;
+    }
+
+    .thread-action-btn.btn-locked:hover {
+        background: #fef3c7;
+    }
+
+    /* Empty State */
+    .chatroom-empty-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 52px 24px;
+        text-align: center;
+    }
+
+    /* Premium Room Lock Modal (Solid White Card) */
+    .premium-lock-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        z-index: 250000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px;
+    }
+
+    .premium-lock-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 450px;
+        padding: 34px 30px 28px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        text-align: center;
+        position: relative;
+        color: #0f172a;
+    }
+
+    @keyframes ping {
+        75%, 100% {
+            transform: scale(2);
+            opacity: 0;
+        }
+    }
+
+    @media (max-width: 820px) {
+        .chatroom-hero-banner {
+            padding: 34px 16px 38px;
+        }
+        .chatroom-desktop-presence-card {
+            display: none;
+        }
+        .chatroom-mobile-live-pill {
+            display: inline-flex;
+        }
+        .chatroom-body-container {
+            padding: 22px 16px 56px;
+        }
+        .chatroom-category-nav {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .hub-subtext {
+            display: none;
+        }
+        .chatroom-action-bar {
+            padding: 12px;
+        }
+        .chatroom-action-controls {
+            width: 100%;
+            min-width: 0;
+        }
+        .chatroom-search-form {
+            max-width: none;
+        }
+        .chatroom-thread-card {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 18px 16px;
+            gap: 14px;
+        }
+        .thread-side-col {
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .thread-stat-box {
+            flex-direction: row;
+            gap: 5px;
+            padding: 5px 10px;
+            min-width: 0;
+        }
+        .thread-stat-box .stat-icon {
+            display: inline-block;
+            font-size: 12px;
+            color: #0f766e;
+        }
+        .thread-stat-box .stat-value {
+            font-size: 13px;
+        }
+        .thread-stat-box .stat-unit {
+            margin: 0;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
-<div id="chatroomMainWrapper" data-current-category="{{ $category }}" style="max-width: 1200px; margin: 0 auto; transition: opacity 0.15s ease;">
+<div id="chatroomMainWrapper" data-current-category="{{ $category }}" style="transition: opacity 0.15s ease;">
 
-    <!-- Top Banner / Hero -->
-    <div class="chatroom-hero-banner">
-        <div class="chatroom-hero-glow"></div>
-
+    <!-- Executive Hero Banner -->
+    <section class="chatroom-hero-banner" style="background-image: url('{{ $chatBannerImg }}');">
         <div class="chatroom-hero-inner">
             <div class="chatroom-hero-text">
                 <div class="chatroom-hero-top-row">
-                    <div class="chatroom-hero-badge">
+                    <h1 class="chatroom-hero-title">
                         @if($isHub)
-                            <i class="fa-solid fa-layer-group"></i>
-                            <span>Chatroom Hub</span>
+                            Legal Community <span style="color: #34d399;">Chatrooms</span>
                         @else
-                            <i class="fa-solid {{ $categoryIcons[$category] ?? 'fa-comments' }}"></i>
-                            <span>{{ $currentCategoryLabel }}</span>
+                            {{ $currentCategoryLabel }}
                         @endif
-                    </div>
+                    </h1>
 
-                    <!-- Compact live online pill for mobile header row -->
                     <div class="chatroom-mobile-live-pill">
-                        <span class="live-pulse-dot">
+                        <span class="live-pulse-dot" style="width: 8px; height: 8px;">
                             <span class="dot-base"></span>
                             <span class="dot-ping"></span>
                         </span>
-                        <span class="live-pill-count"><span id="liveOnlineCountMobile">{{ $onlineCount }}</span> Online</span>
+                        <span><span id="liveOnlineCountMobile">{{ $onlineCount }}</span> Online</span>
                     </div>
                 </div>
-
-                <h1 class="chatroom-hero-title">
-                    @if($isHub)
-                        Legal Community Forum & Chatrooms
-                    @else
-                        {{ $currentCategoryLabel }}
-                    @endif
-                </h1>
 
                 <p class="chatroom-hero-desc">
                     @if($isHub)
@@ -76,336 +902,295 @@
 
             <!-- Live Online Users Presence Card (Desktop) -->
             <div class="chatroom-desktop-presence-card">
-                <div class="live-pulse-dot" style="width: 14px; height: 14px;">
+                <div class="live-pulse-dot">
                     <span class="dot-base"></span>
                     <span class="dot-ping"></span>
                 </div>
                 <div>
-                    <div class="desktop-presence-num" id="liveOnlineCount">
-                        {{ $onlineCount }}
-                    </div>
+                    <div class="desktop-presence-num" id="liveOnlineCount">{{ $onlineCount }}</div>
                     <small class="desktop-presence-label">
                         {{ $isHub ? 'Online across all rooms' : 'Online in this room' }}
                     </small>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Flash Notifications -->
-    @if(session('error'))
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; padding: 14px 20px; border-radius: 14px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(239, 68, 68, 0.2); color: #f87171; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
-                    <i class="fa-solid fa-lock"></i>
+    <div class="chatroom-body-container">
+        <!-- Flash Notifications -->
+        @if(session('error'))
+            <div class="chatroom-flash-error">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-lock" style="color: #dc2626;"></i>
+                    <span style="font-size: 13.5px; font-weight: 600;">{{ session('error') }}</span>
                 </div>
-                <span style="font-size: 14px; font-weight: 500;">{{ session('error') }}</span>
+                @guest
+                    <button onclick="openPremiumLockModal('Premium Access Required', '{{ addslashes(session('error')) }}')"
+                            style="background: #dc2626; color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                        Sign In / Register
+                    </button>
+                @endguest
             </div>
-            @guest
-                <button onclick="openPremiumLockModal('Premium Access Required', '{{ addslashes(session('error')) }}')" 
-                        style="background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s;">
-                    Sign In / Register
-                </button>
-            @endguest
-        </div>
-    @endif
+        @endif
 
-    @if(session('success'))
-        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; padding: 14px 20px; border-radius: 14px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
-            <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
-                <i class="fa-solid fa-circle-check"></i>
+        @if(session('success'))
+            <div class="chatroom-flash-success">
+                <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
+                <span style="font-size: 13.5px; font-weight: 600;">{{ session('success') }}</span>
             </div>
-            <span style="font-size: 14px; font-weight: 500;">{{ session('success') }}</span>
-        </div>
-    @endif
+        @endif
 
-    <!-- Category Selector Navigation -->
-    <div class="chatroom-category-nav">
-        <a href="{{ route('chatroom.index') }}" 
-           class="chatroom-cat-tab {{ $isHub ? 'active' : '' }}">
-            <i class="fa-solid fa-layer-group cat-tab-icon" style="{{ $isHub ? '' : 'color: #60a5fa;' }}"></i>
-            <span>Chatroom Hub<span class="hub-subtext"> (All Rooms)</span></span>
-        </a>
-        @foreach($categoryLabels as $catKey => $catLabel)
-            @php
-                $isActiveCat = (!$isHub && $category === $catKey);
-                $catColorInfo = $categoryColors[$catKey] ?? ['color' => '#60a5fa'];
-            @endphp
-            <a href="{{ route('chatroom.category', $catKey) }}" 
-               class="chatroom-cat-tab {{ $isActiveCat ? 'active' : '' }}">
-                <i class="fa-solid {{ $categoryIcons[$catKey] ?? 'fa-comments' }} cat-tab-icon" 
-                   style="{{ $isActiveCat ? '' : 'color: ' . $catColorInfo['color'] . ';' }}"></i>
-                <span>{{ $catLabel }}</span>
+        <!-- Category Selector Navigation -->
+        <div class="chatroom-category-nav">
+            <a href="{{ route('chatroom.index') }}" class="chatroom-cat-tab {{ $isHub ? 'active' : '' }}">
+                <i class="fa-solid fa-layer-group cat-tab-icon" style="{{ $isHub ? '' : 'color: #0f766e;' }}"></i>
+                <span>Chatroom Hub<span class="hub-subtext"> (All Rooms)</span></span>
             </a>
-        @endforeach
-    </div>
-
-    <!-- Actions & Filter Bar -->
-    <div class="chatroom-action-bar">
-        <!-- Topic Filter Tabs -->
-        <div class="chatroom-topic-tabs">
-            <a href="{{ $allTabUrl }}" 
-               class="chatroom-filter-tab {{ $tab === 'all' ? 'active' : '' }}">
-                <span>All Topics</span>
-            </a>
-            @guest
-                <a href="javascript:void(0)" onclick="openPremiumLockModal('Premium Rooms Restricted', 'Guest users cannot access premium rooms. Please sign in or register to explore premium discussions.')" 
-                   class="chatroom-filter-tab"
-                   title="Sign in required for premium rooms">
-                    <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
-                    <span>Premium</span>
-                    <i class="fa-solid fa-lock" style="font-size: 10px; opacity: 0.7; color: #f59e0b;"></i>
+            @foreach($categoryLabels as $catKey => $catLabel)
+                @php
+                    $isActiveCat = (!$isHub && $category === $catKey);
+                    $catColorInfo = $categoryColors[$catKey] ?? ['color' => '#0f766e'];
+                @endphp
+                <a href="{{ route('chatroom.category', $catKey) }}" class="chatroom-cat-tab {{ $isActiveCat ? 'active' : '' }}">
+                    <i class="fa-solid {{ $categoryIcons[$catKey] ?? 'fa-comments' }} cat-tab-icon"
+                       style="{{ $isActiveCat ? '' : 'color: ' . $catColorInfo['color'] . ';' }}"></i>
+                    <span>{{ $catLabel }}</span>
                 </a>
-            @else
-                <a href="{{ $premiumTabUrl }}" 
-                   class="chatroom-filter-tab {{ $tab === 'premium' ? 'active' : '' }}">
-                    <i class="fa-solid fa-crown mr-1"></i>
-                    <span>Premium</span>
+            @endforeach
+        </div>
+
+        <!-- Actions & Filter Bar -->
+        <div class="chatroom-action-bar">
+            <div class="chatroom-topic-tabs">
+                <a href="{{ $allTabUrl }}" class="chatroom-filter-tab {{ $tab === 'all' ? 'active' : '' }}">
+                    <span>All Topics</span>
                 </a>
-            @endguest
-            <a href="{{ $trendingTabUrl }}" 
-               class="chatroom-filter-tab {{ $tab === 'trending' ? 'active' : '' }}">
-                <i class="fa-solid fa-fire mr-1"></i>
-                <span>Trending</span>
-            </a>
-        </div>
-
-        <!-- Search Bar & Start Discussion Button -->
-        <div class="chatroom-action-controls">
-            <form action="{{ $currentRoute }}" method="GET" class="chatroom-search-form">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Search discussions..." class="chatroom-search-input">
-                @if(request('q'))
-                    <a href="{{ $currentRoute }}" class="search-clear-btn" title="Clear search"><i class="fa-solid fa-xmark"></i></a>
-                @endif
-            </form>
-
-            @if($canStartDiscussion)
-                <button onclick="document.getElementById('createChatroomModal').style.display='flex'" class="chatroom-new-btn">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Start Discussion</span>
-                </button>
-            @endif
-        </div>
-    </div>
-
-    <!-- Discussions List -->
-    <div class="chatroom-discussions-list">
-        @forelse($chatrooms as $room)
-            @php
-                $catColor = $categoryColors[$room->category] ?? ['color' => '#60a5fa', 'bg' => 'rgba(59, 130, 246, 0.12)', 'border' => 'rgba(59, 130, 246, 0.3)'];
-                $threadUrl = route('chatroom.show', [$room->category, $room->slug]);
-                $authorInitial = strtoupper(mb_substr($room->author_name ?? 'U', 0, 1));
-            @endphp
-            <div class="chatroom-thread-card {{ $room->is_premium ? 'is-premium' : '' }}">
-                <div class="thread-main-col">
-                    <!-- Top Badges & Time Row -->
-                    <div class="thread-badges-row">
-                        <div class="thread-badges-left">
-                            @if($room->is_pinned)
-                                <span class="thread-chip chip-pinned">
-                                    <i class="fa-solid fa-thumbtack"></i> Pinned
-                                </span>
-                            @endif
-
-                            {{-- Room Category Badge --}}
-                            <a href="{{ route('chatroom.category', $room->category) }}" 
-                               class="thread-chip chip-cat"
-                               title="View discussions in {{ $categoryLabels[$room->category] ?? ucfirst($room->category) }}"
-                               style="background: {{ $catColor['bg'] }}; color: {{ $catColor['color'] }}; border: 1px solid {{ $catColor['border'] }};">
-                                <i class="fa-solid {{ $categoryIcons[$room->category] ?? 'fa-comments' }}"></i>
-                                <span>{{ $categoryLabels[$room->category] ?? ucfirst($room->category) }}</span>
-                            </a>
-
-                            @if($room->is_premium)
-                                <span class="thread-chip chip-premium">
-                                    <i class="fa-solid fa-crown"></i> Premium
-                                </span>
-
-                                @if($room->security_code)
-                                    <span class="thread-chip" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-size: 11px;">
-                                        <i class="fa-solid fa-key"></i> Security Pass
-                                    </span>
-                                @endif
-
-                                @if($room->isExpired())
-                                    <span class="thread-chip" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; font-size: 11px;">
-                                        <i class="fa-solid fa-lock"></i> 1-Month Ended
-                                    </span>
-                                @elseif($room->expires_at)
-                                    <span class="thread-chip" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); color: #93c5fd; font-size: 11px;">
-                                        <i class="fa-regular fa-clock"></i> {{ $room->daysRemaining() }}d left
-                                    </span>
-                                @endif
-                            @endif
-                        </div>
-
-                        <span class="thread-time-badge" title="{{ $room->created_at->format('M d, Y H:i') }}">
-                            <i class="fa-regular fa-clock"></i> {{ $room->created_at->diffForHumans() }}
-                        </span>
-                    </div>
-
-                    <!-- Title -->
-                    <h3 class="thread-title">
-                        <a href="{{ $threadUrl }}" class="thread-title-link">
-                            <span>{{ $room->title }}</span>
-                            @if($room->is_premium && !$room->isUnlockedBy(auth()->user(), session()->getId()))
-                                <i class="fa-solid fa-lock lock-icon" style="color: #f59e0b; margin-left: 6px; font-size: 12px;" title="Security Pass Required"></i>
-                            @endif
-                        </a>
-                    </h3>
-
-                    <!-- Excerpt Description -->
-                    @if($room->description)
-                        <p class="thread-desc">
-                            {{ Str::limit($room->description, 135) }}
-                        </p>
-                    @endif
-
-                    <!-- Author Meta Row -->
-                    <div class="thread-author-row">
-                        <div class="thread-author-avatar">
-                            {{ $authorInitial }}
-                        </div>
-                        <span class="author-label">Started by</span>
-                        <strong class="author-name">{{ $room->author_name }}</strong>
-                        @if($room->author_role)
-                            <span class="author-role-badge">{{ $room->author_role }}</span>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- Right / Footer Stats & Join Button -->
-                <div class="thread-side-col">
-                    <div class="thread-stats-group">
-                        <div class="thread-stat-box" title="{{ $room->replies_count }} {{ Str::plural('reply', $room->replies_count) }}">
-                            <i class="fa-regular fa-comment-dots stat-icon"></i>
-                            <span class="stat-value">{{ $room->replies_count }}</span>
-                            <span class="stat-unit">{{ Str::plural('reply', $room->replies_count) }}</span>
-                        </div>
-                        <div class="thread-stat-box" title="{{ $room->views_count }} {{ Str::plural('view', $room->views_count) }}">
-                            <i class="fa-regular fa-eye stat-icon"></i>
-                            <span class="stat-value">{{ $room->views_count }}</span>
-                            <span class="stat-unit">{{ Str::plural('view', $room->views_count) }}</span>
-                        </div>
-                    </div>
-
-                    <div class="thread-action-wrap">
-                        @if($room->is_premium && !$room->isUnlockedBy(auth()->user(), session()->getId()))
-                            <a href="{{ $threadUrl }}" class="thread-action-btn btn-locked" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;" title="Enter Security Pass to Join">
-                                <i class="fa-solid fa-key"></i>
-                                <span>Security Pass</span>
-                            </a>
-                        @else
-                            <a href="{{ $threadUrl }}" class="thread-action-btn btn-join">
-                                <span>Join Thread</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        @endif
-                    </div>
-                </div>
+                @guest
+                    <a href="javascript:void(0)"
+                       onclick="openPremiumLockModal('Premium Rooms Restricted', 'Guest users cannot access premium rooms. Please sign in or register to explore premium discussions.')"
+                       class="chatroom-filter-tab"
+                       title="Sign in required for premium rooms">
+                        <i class="fa-solid fa-crown" style="color: #d97706;"></i>
+                        <span>Premium</span>
+                        <i class="fa-solid fa-lock" style="font-size: 10px; color: #d97706;"></i>
+                    </a>
+                @else
+                    <a href="{{ $premiumTabUrl }}" class="chatroom-filter-tab {{ $tab === 'premium' ? 'active' : '' }}">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>Premium</span>
+                    </a>
+                @endguest
+                <a href="{{ $trendingTabUrl }}" class="chatroom-filter-tab {{ $tab === 'trending' ? 'active' : '' }}">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>Trending</span>
+                </a>
             </div>
-        @empty
-            <div style="background: var(--card-bg); border: 1px dashed var(--border-color); border-radius: 16px; padding: 48px 24px; text-align: center;">
-                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); color: #3b82f6; font-size: 22px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
-                    <i class="fa-solid fa-comments"></i>
-                </div>
-                <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px;">No discussions yet in {{ $isHub ? 'the Chatroom Hub' : ($categoryLabels[$category] ?? 'this room') }}</h3>
-                <p style="color: var(--text-secondary); font-size: 14px; max-width: 450px; margin: 0 auto 20px auto;">
-                    @if($canStartDiscussion)
-                        Be the first to start a legal discussion thread in {{ $isHub ? 'the community forum' : ($categoryLabels[$category] ?? 'this room') }}!
-                    @else
-                        Discussions in this room are reserved for verified {{ $categoryLabels[$category] ?? 'Room' }} members.
+
+            <div class="chatroom-action-controls">
+                <form action="{{ $currentRoute }}" method="GET" class="chatroom-search-form">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search discussions..." class="chatroom-search-input">
+                    @if(request('q'))
+                        <a href="{{ $currentRoute }}" class="search-clear-btn" title="Clear search"><i class="fa-solid fa-xmark"></i></a>
                     @endif
-                </p>
+                </form>
+
                 @if($canStartDiscussion)
-                    <button onclick="document.getElementById('createChatroomModal').style.display='flex'" 
-                            style="background: var(--accent-gradient); border: none; color: #fff; padding: 10px 22px; border-radius: 100px; font-size: 13px; font-weight: 700; cursor: pointer;">
-                        <i class="fa-solid fa-plus mr-1"></i> Start First Discussion
+                    <button type="button" onclick="document.getElementById('createChatroomModal').style.display='flex'" class="chatroom-new-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Start Discussion</span>
                     </button>
                 @endif
             </div>
-        @endforelse
-    </div>
-
-    <!-- Pagination -->
-    @if($chatrooms->hasPages())
-        <div style="margin-top: 32px; display: flex; justify-content: center;">
-            {{ $chatrooms->links() }}
         </div>
-    @endif
 
-    <!-- Create Discussion Modal (Rendered when user has permission) -->
-    <div id="chatroomModalWrapper">
-        @if($canStartDiscussion)
-            @include('chatroom.create_modal')
+        <!-- Discussions List -->
+        <div class="chatroom-discussions-list">
+            @forelse($chatrooms as $room)
+                @php
+                    $threadUrl = route('chatroom.show', [$room->category, $room->slug]);
+                    $authorInitial = strtoupper(mb_substr($room->author_name ?? 'U', 0, 1));
+                @endphp
+                <div class="chatroom-thread-card {{ $room->is_premium ? 'is-premium' : '' }}">
+                    <div class="thread-main-col">
+                        <div class="thread-badges-row">
+                            <div class="thread-badges-left">
+                                @if($room->is_pinned)
+                                    <span class="thread-chip chip-pinned">
+                                        <i class="fa-solid fa-thumbtack"></i> Pinned
+                                    </span>
+                                @endif
+
+                                <a href="{{ route('chatroom.category', $room->category) }}"
+                                   class="thread-chip chip-cat-solid"
+                                   title="View discussions in {{ $categoryLabels[$room->category] ?? ucfirst($room->category) }}">
+                                    <i class="fa-solid {{ $categoryIcons[$room->category] ?? 'fa-comments' }}" style="color: #0f766e;"></i>
+                                    <span>{{ $categoryLabels[$room->category] ?? ucfirst($room->category) }}</span>
+                                </a>
+
+                                @if($room->is_premium)
+                                    <span class="thread-chip chip-premium">
+                                        <i class="fa-solid fa-crown"></i> Premium
+                                    </span>
+
+                                    @if($room->security_code)
+                                        <span class="thread-chip chip-premium">
+                                            <i class="fa-solid fa-key"></i> Security Pass
+                                        </span>
+                                    @endif
+
+                                    @if($room->isExpired())
+                                        <span class="thread-chip chip-ended">
+                                            <i class="fa-solid fa-lock"></i> 1-Month Ended
+                                        </span>
+                                    @elseif($room->expires_at)
+                                        <span class="thread-chip chip-days">
+                                            <i class="fa-regular fa-clock"></i> {{ $room->daysRemaining() }}d left
+                                        </span>
+                                    @endif
+                                @endif
+                            </div>
+
+                            <span class="thread-time-badge" title="{{ $room->created_at->format('M d, Y H:i') }}">
+                                <i class="fa-regular fa-clock"></i> {{ $room->created_at->diffForHumans() }}
+                            </span>
+                        </div>
+
+                        <h3 class="thread-title">
+                            <a href="{{ $threadUrl }}" class="thread-title-link">
+                                <span>{{ $room->title }}</span>
+                                @if($room->is_premium && !$room->isUnlockedBy(auth()->user(), session()->getId()))
+                                    <i class="fa-solid fa-lock" style="color: #d97706; margin-left: 6px; font-size: 13px;" title="Security Pass Required"></i>
+                                @endif
+                            </a>
+                        </h3>
+
+                        @if($room->description)
+                            <p class="thread-desc">{{ Str::limit($room->description, 140) }}</p>
+                        @endif
+
+                        <div class="thread-author-row">
+                            <div class="thread-author-avatar">{{ $authorInitial }}</div>
+                            <span class="author-label">Started by</span>
+                            <strong class="author-name">{{ $room->author_name }}</strong>
+                            @if($room->author_role)
+                                <span class="author-role-badge">{{ $room->author_role }}</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="thread-side-col">
+                        <div class="thread-stats-group">
+                            <div class="thread-stat-box" title="{{ $room->replies_count }} {{ Str::plural('reply', $room->replies_count) }}">
+                                <i class="fa-regular fa-comment-dots stat-icon"></i>
+                                <span class="stat-value">{{ $room->replies_count }}</span>
+                                <span class="stat-unit">{{ Str::plural('reply', $room->replies_count) }}</span>
+                            </div>
+                            <div class="thread-stat-box" title="{{ $room->views_count }} {{ Str::plural('view', $room->views_count) }}">
+                                <i class="fa-regular fa-eye stat-icon"></i>
+                                <span class="stat-value">{{ $room->views_count }}</span>
+                                <span class="stat-unit">{{ Str::plural('view', $room->views_count) }}</span>
+                            </div>
+                        </div>
+
+                        <div class="thread-action-wrap">
+                            @if($room->is_premium && !$room->isUnlockedBy(auth()->user(), session()->getId()))
+                                <a href="{{ $threadUrl }}" class="thread-action-btn btn-locked" title="Enter Security Pass to Join">
+                                    <i class="fa-solid fa-key"></i>
+                                    <span>Security Pass</span>
+                                </a>
+                            @else
+                                <a href="{{ $threadUrl }}" class="thread-action-btn btn-join">
+                                    <span>Join Thread</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="chatroom-empty-card">
+                    <div style="width: 56px; height: 56px; border-radius: 14px; background: #e6f4f1; color: #0f766e; font-size: 22px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">No discussions yet in {{ $isHub ? 'the Chatroom Hub' : ($categoryLabels[$category] ?? 'this room') }}</h3>
+                    <p style="color: #64748b; font-size: 14px; max-width: 450px; margin: 0 auto 20px;">
+                        @if($canStartDiscussion)
+                            Be the first to start a legal discussion thread in {{ $isHub ? 'the community forum' : ($categoryLabels[$category] ?? 'this room') }}!
+                        @else
+                            Discussions in this room are reserved for verified {{ $categoryLabels[$category] ?? 'Room' }} members.
+                        @endif
+                    </p>
+                    @if($canStartDiscussion)
+                        <button type="button" onclick="document.getElementById('createChatroomModal').style.display='flex'" class="chatroom-new-btn" style="display: inline-flex;">
+                            <i class="fa-solid fa-plus"></i> Start First Discussion
+                        </button>
+                    @endif
+                </div>
+            @endforelse
+        </div>
+
+        @if($chatrooms->hasPages())
+            <div style="margin-top: 28px; display: flex; justify-content: center;">
+                {{ $chatrooms->links() }}
+            </div>
         @endif
-    </div>
 
+        <div id="chatroomModalWrapper">
+            @if($canStartDiscussion)
+                @include('chatroom.create_modal')
+            @endif
+        </div>
+    </div>
 </div>
 
-<!-- Premium Room Guest Lock Modal -->
-<div id="premiumLockModal" 
-     onclick="if(event.target === this) closePremiumLockModal()"
-     style="display: none; position: fixed; inset: 0; background: rgba(4, 8, 20, 0.88); z-index: 250000; align-items: center; justify-content: center; padding: 20px 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
-    
-    <div style="background: #0c1322; background: linear-gradient(180deg, #0f182c 0%, #090e1a 100%); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 24px; width: 100%; max-width: 480px; padding: 36px 32px; box-shadow: 0 25px 60px -12px rgba(0,0,0,0.9), 0 0 50px rgba(245, 158, 11, 0.15); text-align: center; position: relative; animation: modalSlideUp 0.3s ease;">
-        
-        <button type="button" onclick="closePremiumLockModal()" 
-                style="position: absolute; top: 18px; right: 18px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.05); color: #94a3b8; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-size: 15px;"
-                onmouseover="this.style.background='rgba(239, 68, 68, 0.2)'; this.style.color='#f87171'"
-                onmouseout="this.style.background='rgba(255, 255, 255, 0.08)'; this.style.color='#94a3b8'">
+<!-- Premium Room Guest Lock Modal (Solid White UI) -->
+<div id="premiumLockModal" class="premium-lock-overlay" onclick="if(event.target === this) closePremiumLockModal()">
+    <div class="premium-lock-card">
+        <button type="button" onclick="closePremiumLockModal()"
+                style="position: absolute; top: 16px; right: 16px; background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <div style="width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.2) 100%); border: 1px solid rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 28px; color: #f59e0b; margin: 0 auto 20px auto; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.25);">
+        <div style="width: 48px; height: 48px; border-radius: 12px; background: #fef3c7; color: #b45309; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px;">
             <i class="fa-solid fa-crown"></i>
         </div>
 
-        <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #f59e0b; padding: 4px 12px; border-radius: 100px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
-            <i class="fa-solid fa-lock"></i> Premium Room Locked
-        </div>
-
-        <h3 id="premiumLockModalTitle" style="font-size: 21px; font-weight: 700; color: #fff; margin-bottom: 10px; font-family: var(--font-heading); line-height: 1.3;">
+        <h3 id="premiumLockModalTitle" style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
             Premium Discussion Room
         </h3>
 
-        <p id="premiumLockModalDesc" style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 26px;">
+        <p id="premiumLockModalDesc" style="font-size: 13.5px; color: #64748b; line-height: 1.6; margin-bottom: 24px;">
             Guest users cannot access premium rooms. Sign in to your account or register to unlock access to exclusive legal discussions, case studies, and practitioner rooms.
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
-            <button type="button" onclick="closePremiumLockModal(); openLoginModal();" 
-                    style="width: 100%; background: var(--accent-gradient); border: none; color: #fff; padding: 13px 20px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 16px var(--accent-glow);">
+            <button type="button" onclick="closePremiumLockModal(); openLoginModal();"
+                    style="width: 100%; background: #161925; border: 1px solid #161925; color: #ffffff; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
                 <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Access
             </button>
 
-            <a href="/get-started" 
-               style="width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;"
-               onmouseover="this.style.background='rgba(255, 255, 255, 0.12)'"
-               onmouseout="this.style.background='rgba(255, 255, 255, 0.05)'">
+            <a href="/get-started"
+               style="width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
                 <i class="fa-solid fa-user-plus"></i> Create Free Account
             </a>
         </div>
 
-        <div style="margin-top: 18px;">
-            <button type="button" onclick="closePremiumLockModal()" 
-                    style="background: none; border: none; color: var(--text-muted); font-size: 12.5px; cursor: pointer; text-decoration: underline;">
+        <div style="margin-top: 16px;">
+            <button type="button" onclick="closePremiumLockModal()"
+                    style="background: none; border: none; color: #64748b; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline;">
                 Continue browsing general topics
             </button>
         </div>
     </div>
 </div>
+@endsection
 
 @push('scripts')
 <script>
     function openPremiumLockModal(title, desc) {
-        if (title) {
-            $('#premiumLockModalTitle').text(title);
-        }
-        if (desc) {
-            $('#premiumLockModalDesc').text(desc);
-        }
+        if (title) $('#premiumLockModalTitle').text(title);
+        if (desc) $('#premiumLockModalDesc').text(desc);
         $('#premiumLockModal').css('display', 'flex');
     }
 
@@ -429,10 +1214,9 @@
         });
     }, 25000);
 
-    // Auto-scroll active category tab into view on mobile
     function scrollActiveCategoryTabIntoView() {
         var activeTab = document.querySelector('.chatroom-cat-tab.active');
-        if (activeTab && window.innerWidth <= 768) {
+        if (activeTab && window.innerWidth <= 820) {
             activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
     }
@@ -441,7 +1225,6 @@
         scrollActiveCategoryTabIntoView();
     });
 
-    // SPA-style smooth navigation for chatrooms without page reload
     var isChatroomLoading = false;
 
     function loadChatroomUrl(url, pushHistory) {
@@ -455,27 +1238,19 @@
 
         fetch(url)
             .then(function(response) {
-                if (!response.ok) {
-                    throw new Error('HTTP ' + response.status);
-                }
+                if (!response.ok) throw new Error('HTTP ' + response.status);
                 return response.text();
             })
             .then(function(htmlText) {
                 var parser = new DOMParser();
                 var doc = parser.parseFromString(htmlText, 'text/html');
-
                 var newWrapper = doc.getElementById('chatroomMainWrapper');
                 if (newWrapper) {
                     wrapper.innerHTML = newWrapper.innerHTML;
                     var newCat = newWrapper.getAttribute('data-current-category') || 'all';
                     wrapper.setAttribute('data-current-category', newCat);
                     document.title = doc.title;
-
-                    if (pushHistory) {
-                        window.history.pushState({ chatroomUrl: url }, '', url);
-                    }
-
-                    // Auto-scroll active category tab into view on mobile
+                    if (pushHistory) window.history.pushState({ chatroomUrl: url }, '', url);
                     scrollActiveCategoryTabIntoView();
                 } else {
                     window.location.href = url;
@@ -494,9 +1269,7 @@
             });
     }
 
-    // Intercept clicks on category tabs, filter tabs, and pagination links
     document.addEventListener('click', function(e) {
-        // 1. Category tabs (Chatroom Hub, General Room, Student Room, Lawyer Room, Researcher Room)
         var catTab = e.target.closest('.chatroom-cat-tab');
         if (catTab) {
             var href = catTab.getAttribute('href');
@@ -507,7 +1280,6 @@
             }
         }
 
-        // 2. Filter tabs (All Topics, Trending, Premium Rooms)
         var filterTab = e.target.closest('.chatroom-filter-tab');
         if (filterTab) {
             var href = filterTab.getAttribute('href');
@@ -518,7 +1290,6 @@
             }
         }
 
-        // 3. Pagination links inside chatroom
         var pageLink = e.target.closest('#chatroomMainWrapper .pagination a');
         if (pageLink) {
             var href = pageLink.getAttribute('href');
@@ -530,997 +1301,20 @@
         }
     });
 
-    // Intercept search form submission
     document.addEventListener('submit', function(e) {
         var searchForm = e.target.closest('.chatroom-search-form');
         if (searchForm) {
             e.preventDefault();
             var action = searchForm.getAttribute('action') || window.location.pathname;
             var params = new URLSearchParams(new FormData(searchForm)).toString();
-            var fullUrl = action + (params ? '?' + params : '');
-            loadChatroomUrl(fullUrl, true);
+            loadChatroomUrl(action + (params ? '?' + params : ''), true);
         }
     });
 
-    // Handle browser back/forward buttons
-    window.addEventListener('popstate', function(e) {
+    window.addEventListener('popstate', function() {
         if (location.pathname.indexOf('/chatroom') !== -1) {
             loadChatroomUrl(location.href, false);
         }
     });
 </script>
 @endpush
-
-@push('styles')
-<style>
-    /* Category Selector Navigation Tabs */
-    .chatroom-category-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 24px;
-    }
-
-    .chatroom-cat-tab {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 20px;
-        border-radius: 100px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text-secondary, #94a3b8);
-        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
-    }
-
-    .chatroom-cat-tab:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.18);
-        transform: translateY(-1px);
-    }
-
-    .chatroom-cat-tab.active {
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-        color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
-    }
-
-    .cat-tab-icon {
-        font-size: 13px;
-        transition: transform 0.2s ease;
-    }
-
-    .chatroom-cat-tab:hover .cat-tab-icon {
-        transform: scale(1.1);
-    }
-
-    .chatroom-hero-banner {
-        background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.95) 100%);
-        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
-        border-radius: 24px;
-        padding: 32px 36px;
-        margin-bottom: 28px;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .chatroom-hero-glow {
-        position: absolute;
-        right: -20px;
-        top: -20px;
-        width: 220px;
-        height: 220px;
-        background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    .chatroom-hero-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        position: relative;
-        z-index: 2;
-    }
-
-    .chatroom-hero-text {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .chatroom-hero-top-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 12px;
-    }
-
-    .chatroom-hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(59, 130, 246, 0.12);
-        border: 1px solid rgba(59, 130, 246, 0.28);
-        color: #60a5fa;
-        padding: 6px 14px;
-        border-radius: 100px;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .chatroom-mobile-live-pill {
-        display: none;
-        align-items: center;
-        gap: 6px;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        color: #34d399;
-        padding: 5px 11px;
-        border-radius: 100px;
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: 0.3px;
-    }
-
-    .live-pulse-dot {
-        position: relative;
-        width: 9px;
-        height: 9px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .dot-base {
-        display: block;
-        width: 100%;
-        height: 100%;
-        background: #10b981;
-        border-radius: 50%;
-    }
-
-    .dot-ping {
-        position: absolute;
-        inset: -3px;
-        border: 2px solid #10b981;
-        border-radius: 50%;
-        opacity: 0.75;
-        animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
-
-    .chatroom-hero-title {
-        font-size: 2.1rem;
-        font-weight: 800;
-        font-family: var(--font-heading);
-        color: #fff;
-        margin: 0 0 10px 0;
-        letter-spacing: -0.5px;
-        line-height: 1.25;
-    }
-
-    .chatroom-hero-desc {
-        color: var(--text-secondary, #94a3b8);
-        font-size: 15px;
-        max-width: 650px;
-        line-height: 1.6;
-        margin: 0;
-    }
-
-    .chatroom-desktop-presence-card {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        border-radius: 16px;
-        padding: 18px 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-        flex-shrink: 0;
-    }
-
-    .desktop-presence-num {
-        font-size: 20px;
-        font-weight: 800;
-        color: #fff;
-        line-height: 1;
-    }
-
-    .desktop-presence-label {
-        color: #10b981;
-        font-weight: 600;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        display: block;
-        margin-top: 4px;
-    }
-
-    /* =========================================================
-       Actions & Filter Bar (Desktop Base)
-       ========================================================= */
-    .chatroom-action-bar {
-        background: var(--card-bg, #0b1329);
-        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
-        border-radius: 16px;
-        padding: 14px 18px;
-        margin-bottom: 22px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    }
-
-    .chatroom-topic-tabs {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .chatroom-filter-tab {
-        padding: 7px 14px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        color: var(--text-secondary, #94a3b8);
-        background: transparent;
-        border: 1px solid transparent;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        transition: all 0.2s ease;
-    }
-
-    .chatroom-filter-tab:hover {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.06);
-    }
-
-    .chatroom-filter-tab.active {
-        background: rgba(255, 255, 255, 0.12) !important;
-        color: #fff !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    }
-
-    .chatroom-action-controls {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex: 1;
-        max-width: 520px;
-        justify-content: flex-end;
-    }
-
-    .chatroom-search-form {
-        position: relative;
-        width: 100%;
-        max-width: 290px;
-    }
-
-    .chatroom-search-form .search-icon {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted, #64748b);
-        font-size: 13px;
-        pointer-events: none;
-    }
-
-    .chatroom-search-input {
-        width: 100%;
-        background: #070d19;
-        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
-        border-radius: 100px;
-        padding: 9px 34px 9px 38px;
-        color: #fff;
-        font-size: 13px;
-        outline: none;
-        transition: all 0.2s ease;
-        box-sizing: border-box;
-    }
-
-    .chatroom-search-input:focus {
-        border-color: #3b82f6;
-        background: #091122;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    }
-
-    .search-clear-btn {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #94a3b8;
-        font-size: 12px;
-        text-decoration: none;
-        padding: 2px 4px;
-    }
-
-    .search-clear-btn:hover {
-        color: #fff;
-    }
-
-    .chatroom-new-btn {
-        background: var(--accent-gradient, linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%));
-        border: none;
-        color: #fff;
-        padding: 9px 18px;
-        border-radius: 100px;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        white-space: nowrap;
-        box-shadow: 0 4px 12px var(--accent-glow, rgba(59, 130, 246, 0.35));
-        transition: all 0.2s ease;
-    }
-
-    .chatroom-new-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px var(--accent-glow, rgba(59, 130, 246, 0.5));
-    }
-
-    /* =========================================================
-       Discussions List & Thread Card (Desktop Base)
-       ========================================================= */
-    .chatroom-discussions-list {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    .chatroom-thread-card {
-        background: var(--card-bg, #0b1329);
-        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
-        border-radius: 16px;
-        padding: 20px 24px;
-        transition: all 0.2s ease;
-        position: relative;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    }
-
-    .chatroom-thread-card.is-premium {
-        border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .chatroom-thread-card:hover {
-        border-color: rgba(59, 130, 246, 0.5);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
-    }
-
-    .chatroom-thread-card.is-premium:hover {
-        border-color: rgba(245, 158, 11, 0.7);
-    }
-
-    .thread-main-col {
-        flex: 1;
-        min-width: 280px;
-    }
-
-    .thread-badges-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 8px;
-    }
-
-    .thread-badges-left {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .thread-chip {
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        line-height: 1.2;
-    }
-
-    .chip-pinned {
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-
-    .chip-cat {
-        text-decoration: none;
-        transition: opacity 0.2s;
-    }
-
-    .chip-cat:hover {
-        opacity: 0.85;
-    }
-
-    .chip-premium {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.2) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        color: #f59e0b;
-    }
-
-    .thread-time-badge {
-        color: var(--text-muted, #64748b);
-        font-size: 11.5px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        white-space: nowrap;
-    }
-
-    .thread-author-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 10px;
-        font-size: 12px;
-        color: var(--text-secondary, #94a3b8);
-    }
-
-    .thread-author-avatar {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
-        color: #ffffff;
-        font-size: 10.5px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
-    }
-
-    .author-label {
-        color: var(--text-muted, #64748b);
-        font-size: 11.5px;
-    }
-
-    .thread-author-row .author-name {
-        color: #f1f5f9;
-        font-weight: 600;
-    }
-
-    .author-role-badge {
-        font-size: 10.5px;
-        padding: 1px 7px;
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.06);
-        color: #94a3b8;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        font-weight: 500;
-        display: inline-block;
-    }
-
-    .thread-title {
-        font-size: 17.5px;
-        font-weight: 700;
-        margin: 0 0 6px 0;
-        line-height: 1.35;
-    }
-
-    .thread-title-link {
-        color: #fff;
-        text-decoration: none;
-        transition: color 0.2s ease;
-    }
-
-    .thread-title-link:hover {
-        color: #60a5fa;
-    }
-
-    .thread-title-link .lock-icon {
-        color: #f59e0b;
-        font-size: 12px;
-        margin-left: 6px;
-    }
-
-    .thread-desc {
-        color: var(--text-secondary, #94a3b8);
-        font-size: 13.5px;
-        line-height: 1.55;
-        margin: 0;
-    }
-
-    .thread-side-col {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-shrink: 0;
-    }
-
-    .thread-stats-group {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .thread-stat-box {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 6px 10px;
-        border-radius: 8px;
-        text-align: center;
-        min-width: 48px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .thread-stat-box .stat-icon {
-        display: none;
-    }
-
-    .thread-stat-box .stat-value {
-        font-size: 15px;
-        font-weight: 700;
-        color: #fff;
-        line-height: 1.1;
-    }
-
-    .thread-stat-box .stat-unit {
-        font-size: 10px;
-        color: var(--text-muted, #64748b);
-        text-transform: uppercase;
-        margin-top: 2px;
-    }
-
-    .thread-action-wrap {
-        display: flex;
-        align-items: center;
-    }
-
-    .thread-action-btn {
-        padding: 9px 18px;
-        border-radius: 10px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: all 0.2s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-    }
-
-    .thread-action-btn.btn-join {
-        background: rgba(59, 130, 246, 0.1);
-        color: #60a5fa;
-        border: 1px solid rgba(59, 130, 246, 0.25);
-    }
-
-    .thread-action-btn.btn-join:hover {
-        background: #3b82f6;
-        color: #fff;
-        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
-    }
-
-    .thread-action-btn.btn-locked {
-        background: rgba(245, 158, 11, 0.12);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .thread-action-btn.btn-locked:hover {
-        background: rgba(245, 158, 11, 0.22);
-        border-color: rgba(245, 158, 11, 0.6);
-    }
-
-    /* =========================================================
-       Mobile Overrides (max-width: 768px)
-       Placed at the very bottom so mobile styles properly take effect
-       ========================================================= */
-    @media (max-width: 768px) {
-        /* Mobile Category Tabs */
-        .chatroom-category-nav {
-            display: flex;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            gap: 8px;
-            margin-bottom: 16px;
-            padding: 2px 2px 8px 2px;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .chatroom-category-nav::-webkit-scrollbar {
-            display: none;
-        }
-
-        .chatroom-cat-tab {
-            padding: 7px 13px;
-            font-size: 12px;
-            gap: 6px;
-            white-space: nowrap;
-            flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 100px;
-        }
-
-        .chatroom-cat-tab.active {
-            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
-        }
-
-        .hub-subtext {
-            display: none;
-        }
-
-        .cat-tab-icon {
-            font-size: 11.5px;
-        }
-
-        /* Mobile Hero Banner */
-        .chatroom-hero-banner {
-            padding: 18px 16px;
-            border-radius: 16px;
-            margin-bottom: 18px;
-            background: linear-gradient(135deg, rgba(23, 33, 54, 0.95) 0%, rgba(13, 20, 36, 0.98) 100%);
-            border: 1px solid rgba(59, 130, 246, 0.22);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-        }
-
-        .chatroom-hero-inner {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 8px;
-        }
-
-        .chatroom-hero-top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 8px;
-            flex-wrap: nowrap;
-        }
-
-        .chatroom-hero-badge {
-            font-size: 11px;
-            padding: 4px 10px;
-            gap: 6px;
-            letter-spacing: 0.3px;
-        }
-
-        .chatroom-mobile-live-pill {
-            display: inline-flex;
-            margin-left: auto;
-            font-size: 11px;
-            padding: 4px 9px;
-            white-space: nowrap;
-        }
-
-        .chatroom-desktop-presence-card {
-            display: none !important;
-        }
-
-        .chatroom-hero-title {
-            font-size: 1.35rem;
-            margin-bottom: 6px;
-            letter-spacing: -0.3px;
-            color: #ffffff;
-        }
-
-        .chatroom-hero-desc {
-            font-size: 13px;
-            line-height: 1.5;
-            color: rgba(203, 213, 225, 0.88);
-        }
-
-        /* Actions & Filter Card Mobile Redesign */
-        .chatroom-action-bar {
-            flex-direction: column !important;
-            align-items: stretch !important;
-            padding: 14px 12px !important;
-            gap: 12px !important;
-            border-radius: 14px !important;
-            margin-bottom: 16px !important;
-            box-sizing: border-box !important;
-            width: 100% !important;
-        }
-
-        .chatroom-topic-tabs {
-            display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            gap: 6px !important;
-            width: 100% !important;
-            box-sizing: border-box !important;
-        }
-
-        .chatroom-filter-tab {
-            justify-content: center !important;
-            text-align: center !important;
-            gap: 4px !important;
-            padding: 8px 4px !important;
-            font-size: 11.5px !important;
-            border-radius: 8px !important;
-            background: rgba(255, 255, 255, 0.04) !important;
-            border: 1px solid rgba(255, 255, 255, 0.06) !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            box-sizing: border-box !important;
-        }
-
-        .chatroom-filter-tab span {
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            white-space: nowrap !important;
-        }
-
-        .chatroom-action-controls {
-            flex-direction: column !important;
-            align-items: stretch !important;
-            gap: 10px !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            box-sizing: border-box !important;
-        }
-
-        .chatroom-search-form {
-            width: 100% !important;
-            max-width: 100% !important;
-            box-sizing: border-box !important;
-        }
-
-        .chatroom-search-input {
-            width: 100% !important;
-            height: 42px !important;
-            padding: 0 34px 0 38px !important;
-            font-size: 13.5px !important;
-            border-radius: 12px !important;
-            background: #080f1d !important;
-            border: 1px solid rgba(255, 255, 255, 0.14) !important;
-            box-sizing: border-box !important;
-        }
-
-        .chatroom-search-input:focus {
-            background: #0c162a !important;
-            border-color: #3b82f6 !important;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
-        }
-
-        .chatroom-new-btn {
-            width: 100% !important;
-            height: 40px !important;
-            justify-content: center !important;
-            border-radius: 12px !important;
-            font-size: 13.5px !important;
-            box-sizing: border-box !important;
-        }
-
-        /* Discussion Thread Card Mobile Redesign */
-        .chatroom-thread-card {
-            flex-direction: column !important;
-            align-items: stretch !important;
-            padding: 15px 14px !important;
-            gap: 10px !important;
-            border-radius: 16px !important;
-            box-sizing: border-box !important;
-            width: 100% !important;
-            background: linear-gradient(145deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 32, 0.95) 100%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
-        }
-
-        .chatroom-thread-card.is-premium {
-            border-color: rgba(245, 158, 11, 0.38) !important;
-            box-shadow: 0 4px 18px rgba(245, 158, 11, 0.08) !important;
-        }
-
-        .thread-main-col {
-            min-width: 0 !important;
-            width: 100% !important;
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 6px !important;
-        }
-
-        .thread-badges-row {
-            display: flex !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            gap: 8px !important;
-            margin-bottom: 2px !important;
-            width: 100% !important;
-        }
-
-        .thread-badges-left {
-            display: flex !important;
-            align-items: center !important;
-            gap: 6px !important;
-            flex-wrap: wrap !important;
-        }
-
-        .thread-chip {
-            font-size: 10.5px !important;
-            padding: 3px 8px !important;
-            border-radius: 6px !important;
-            font-weight: 600 !important;
-        }
-
-        .thread-time-badge {
-            font-size: 11px !important;
-            color: #64748b !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 4px !important;
-            white-space: nowrap !important;
-            flex-shrink: 0 !important;
-        }
-
-        .thread-title {
-            font-size: 15px !important;
-            font-weight: 700 !important;
-            margin: 2px 0 0 0 !important;
-            line-height: 1.35 !important;
-            letter-spacing: -0.2px !important;
-        }
-
-        .thread-title-link {
-            color: #f8fafc !important;
-        }
-
-        .thread-title-link .lock-icon {
-            font-size: 11px !important;
-            margin-left: 4px !important;
-            color: #f59e0b !important;
-        }
-
-        .thread-desc {
-            font-size: 12.5px !important;
-            line-height: 1.45 !important;
-            color: #94a3b8 !important;
-            margin: 0 !important;
-            display: -webkit-box !important;
-            -webkit-line-clamp: 2 !important;
-            -webkit-box-orient: vertical !important;
-            overflow: hidden !important;
-        }
-
-        .thread-author-row {
-            display: flex !important;
-            align-items: center !important;
-            gap: 6px !important;
-            margin-top: 4px !important;
-            padding-top: 4px !important;
-            flex-wrap: wrap !important;
-        }
-
-        .thread-author-avatar {
-            width: 20px !important;
-            height: 20px !important;
-            font-size: 10px !important;
-            border-radius: 50% !important;
-            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%) !important;
-            color: #fff !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            font-weight: 700 !important;
-            flex-shrink: 0 !important;
-        }
-
-        .author-label {
-            font-size: 11px !important;
-            color: #64748b !important;
-        }
-
-        .thread-author-row .author-name {
-            font-size: 12px !important;
-            color: #e2e8f0 !important;
-            font-weight: 600 !important;
-        }
-
-        .author-role-badge {
-            font-size: 10px !important;
-            padding: 1px 6px !important;
-            border-radius: 4px !important;
-            background: rgba(255, 255, 255, 0.05) !important;
-            color: #94a3b8 !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        }
-
-        /* Footer: Stats & Button on single clean line */
-        .thread-side-col {
-            display: flex !important;
-            flex-direction: row !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            width: 100% !important;
-            border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
-            padding-top: 10px !important;
-            margin-top: 4px !important;
-            box-sizing: border-box !important;
-        }
-
-        .thread-stats-group {
-            display: flex !important;
-            align-items: center !important;
-            gap: 12px !important;
-        }
-
-        .thread-stat-box {
-            display: inline-flex !important;
-            flex-direction: row !important;
-            align-items: center !important;
-            gap: 4px !important;
-            padding: 0 !important;
-            background: transparent !important;
-            border: none !important;
-            min-width: auto !important;
-        }
-
-        .thread-stat-box .stat-icon {
-            display: inline-block !important;
-            font-size: 12px !important;
-            color: #60a5fa !important;
-        }
-
-        .thread-stat-box .stat-value {
-            font-size: 12px !important;
-            font-weight: 700 !important;
-            color: #e2e8f0 !important;
-            line-height: 1 !important;
-        }
-
-        .thread-stat-box .stat-unit {
-            font-size: 11px !important;
-            color: #64748b !important;
-            text-transform: lowercase !important;
-            margin: 0 !important;
-        }
-
-        .thread-action-wrap {
-            margin: 0 !important;
-        }
-
-        .thread-action-btn {
-            padding: 6px 13px !important;
-            font-size: 11.5px !important;
-            font-weight: 600 !important;
-            border-radius: 8px !important;
-            height: auto !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 5px !important;
-        }
-    }
-
-    @keyframes ping {
-        75%, 100% {
-            transform: scale(2);
-            opacity: 0;
-        }
-    }
-</style>
-@endpush
-@endsection

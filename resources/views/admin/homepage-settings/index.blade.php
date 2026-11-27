@@ -18,7 +18,7 @@
 @endif
 
 <div class="card-table" style="max-width: 1000px; padding: 32px; border-radius: 20px;">
-    <form action="{{ route('admin.homepage-settings.update') }}" method="POST">
+    <form action="{{ route('admin.homepage-settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <!-- Tabs Navigation -->
@@ -39,6 +39,55 @@
             <h3 style="color: #fff; margin-bottom: 24px; font-size: 18px; display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-house" style="color: #3b82f6;"></i> Home / Hero Slide Settings
             </h3>
+
+            <!-- Hero Background Slider Images Manager -->
+            <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 24px; margin-bottom: 28px;">
+                <input type="hidden" name="hero_slides_submitted" value="1">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(16, 185, 129, 0.15); padding-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                            <i class="fa-solid fa-images"></i>
+                        </div>
+                        <div>
+                            <h4 style="color: #fff; margin: 0; font-size: 16px; font-weight: 700;">Hero Background Slide Images</h4>
+                            <p style="color: var(--text-secondary); margin: 2px 0 0; font-size: 12.5px;">Replace, label, remove, or add widescreen images for the homepage hero background slider (JPG, PNG, WebP, max 5MB).</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="addNewHeroSlideRow()" style="background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-plus"></i> Add Slide Image
+                    </button>
+                </div>
+
+                <div id="hero-slides-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;">
+                    @foreach($heroSlides as $sIdx => $slideItem)
+                        <div class="hero-slide-admin-card" style="background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
+                            <div style="position: relative; height: 135px; background: #0f172a;">
+                                <img id="hero-slide-preview-{{ $sIdx }}" src="{{ asset($slideItem['image']) }}" alt="{{ $slideItem['label'] ?? 'Hero Slide' }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                <span style="position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                                    Slide {{ $sIdx + 1 }}
+                                </span>
+                                <label style="position: absolute; top: 8px; right: 8px; background: rgba(239, 68, 68, 0.9); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin: 0;">
+                                    <input type="checkbox" name="hero_slide_remove[{{ $sIdx }}]" value="1" onchange="this.closest('.hero-slide-admin-card').style.opacity = this.checked ? '0.45' : '1'"> Remove
+                                </label>
+                            </div>
+                            <div style="padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+                                <input type="hidden" name="hero_slide_existing[{{ $sIdx }}]" value="{{ $slideItem['image'] }}">
+                                <div>
+                                    <label style="display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;">Slide Label</label>
+                                    <input type="text" name="hero_slide_labels[{{ $sIdx }}]" class="form-control" value="{{ $slideItem['label'] ?? '' }}" placeholder="e.g. Law Library" style="padding: 7px 10px; font-size: 13px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;">Replace Image</label>
+                                    <input type="file" name="hero_slide_files[{{ $sIdx }}]" accept="image/jpeg,image/png,image/webp" class="form-control" style="padding: 6px 8px; font-size: 12px;" onchange="previewHeroSlideFile(this, 'hero-slide-preview-{{ $sIdx }}')">
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Container for Newly Added Slides -->
+                <div id="new-hero-slides-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px;"></div>
+            </div>
             
             @if(isset($settings['slide_0']))
                 @foreach($settings['slide_0'] as $setting)
@@ -293,6 +342,46 @@
 </style>
 
 <script>
+    function previewHeroSlideFile(input, imgId) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(imgId);
+                if (img) img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    let newHeroSlideCounter = 0;
+    function addNewHeroSlideRow() {
+        const container = document.getElementById('new-hero-slides-container');
+        if (!container) return;
+        const idx = newHeroSlideCounter++;
+        const previewId = 'new-hero-slide-preview-' + idx;
+
+        const card = document.createElement('div');
+        card.style.cssText = 'background: rgba(15, 23, 42, 0.65); border: 1px dashed rgba(16, 185, 129, 0.45); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;';
+        card.innerHTML = `
+            <div style="position: relative; height: 135px; background: #0f172a; display: flex; align-items: center; justify-content: center;">
+                <img id="${previewId}" src="" alt="New Slide Preview" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                <span id="${previewId}-placeholder" style="color: #64748b; font-size: 12px;"><i class="fa-regular fa-image"></i> Select an image below</span>
+                <button type="button" onclick="this.closest('div').parentElement.remove()" style="position: absolute; top: 8px; right: 8px; background: rgba(239, 68, 68, 0.9); color: #fff; border: none; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; cursor: pointer;">Cancel</button>
+            </div>
+            <div style="padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+                <div>
+                    <label style="display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;">Slide Label</label>
+                    <input type="text" name="new_hero_slide_labels[]" class="form-control" placeholder="e.g. Supreme Court" style="padding: 7px 10px; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;">Upload Image</label>
+                    <input type="file" name="new_hero_slide_images[]" accept="image/jpeg,image/png,image/webp" required class="form-control" style="padding: 6px 8px; font-size: 12px;" onchange="const img=document.getElementById('${previewId}'); const ph=document.getElementById('${previewId}-placeholder'); if(this.files&&this.files[0]){const r=new FileReader(); r.onload=e=>{img.src=e.target.result; img.style.display='block'; if(ph)ph.style.display='none';}; r.readAsDataURL(this.files[0]);}">
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    }
+
     function switchTab(slideId) {
         // Hide all panels
         document.querySelectorAll('.tab-panel').forEach(panel => {

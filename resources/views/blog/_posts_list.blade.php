@@ -2,13 +2,14 @@
     <div class="blog-loading-spinner">
         <i class="fa-solid fa-circle-notch fa-spin"></i> Loading articles...
     </div>
+
     @if(request('tag'))
-        <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
-            <span style="color: var(--text-secondary); font-size: 14px;">Filtering by tag:</span>
-            <span style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 700;">
+        <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="color: #475569; font-size: 13.5px; font-weight: 600;">Filtering by tag:</span>
+            <span style="background: #e6f4f1; color: #0f766e; border: 1px solid #cceae4; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;">
                 #{{ request('tag') }}
             </span>
-            <a href="{{ route('blog.index', array_filter(['category' => request('category'), 'q' => request('q'), 'sort' => request('sort')])) }}" class="blog-ajax-link" style="color: var(--text-secondary); font-size: 13px; text-decoration: underline;">
+            <a href="{{ route('blog.index', array_filter(['category' => request('category'), 'q' => request('q'), 'sort' => request('sort')])) }}" class="blog-ajax-link" style="color: #0f766e; font-size: 13px; font-weight: 600; text-decoration: underline;">
                 Clear tag
             </a>
         </div>
@@ -30,7 +31,7 @@
                     <div class="blog-card-body">
                         <div class="blog-meta-top">
                             @if($post->category)
-                                <span class="blog-category-tag" style="background: {{ $post->category->color ? $post->category->color . '22' : 'rgba(59,130,246,0.15)' }}; color: {{ $post->category->color ?: '#60a5fa' }};">
+                                <span class="blog-category-tag">
                                     {{ $post->category->name }}
                                 </span>
                             @else
@@ -52,10 +53,8 @@
                                     {{ strtoupper(substr($post->author_name, 0, 1)) }}
                                 </div>
                                 <div>
-                                    <div style="font-weight: 600; color: #fff;">{{ $post->author_name }}</div>
-                                    <span class="author-role-badge" style="background: rgba(255,255,255,0.06); color: {{ \App\BlogPost::roleColorFor($post->author_role) }};">
-                                        {{ $post->author_role }}
-                                    </span>
+                                    <div class="blog-author-name">{{ $post->author_name }}</div>
+                                    <span class="author-role-badge">{{ $post->author_role }}</span>
                                 </div>
                             </div>
 
@@ -67,14 +66,16 @@
                 </a>
             </article>
         @empty
-            <div style="grid-column: 1 / -1; padding: 60px 20px; text-align: center; background: var(--card-bg, rgba(17, 24, 39, 0.7)); border-radius: 18px; border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));">
-                <i class="fa-solid fa-feather-pointed" style="font-size: 42px; color: #3b82f6; margin-bottom: 16px; opacity: 0.8;"></i>
-                <h3 style="color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 8px;">No Blog Articles Found</h3>
-                <p style="color: var(--text-secondary); font-size: 14px; max-width: 480px; margin: 0 auto 20px;">
+            <div class="blog-empty-card">
+                <div class="blog-empty-icon">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <h3 style="color: #0f172a; font-size: 20px; font-weight: 800; margin-bottom: 8px;">No Blog Articles Found</h3>
+                <p style="color: #64748b; font-size: 14px; max-width: 460px; margin: 0 auto 20px; line-height: 1.6;">
                     We couldn't find any published articles matching your criteria. Try adjusting your search keywords or topic category.
                 </p>
                 @if(request()->hasAny(['q', 'category', 'tag']))
-                    <a href="{{ route('blog.index') }}" class="btn btn-secondary blog-ajax-link" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 8px; text-decoration: none;">
+                    <a href="{{ route('blog.index') }}" class="blog-ajax-link" style="display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 9px; background: #161925; color: #ffffff; font-size: 13.5px; font-weight: 700; text-decoration: none;">
                         <i class="fa-solid fa-rotate-left"></i> View All Articles
                     </a>
                 @endif

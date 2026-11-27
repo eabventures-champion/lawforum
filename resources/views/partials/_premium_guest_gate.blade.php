@@ -20,9 +20,7 @@
         width: 100vw;
         height: 100vh;
         z-index: 2147483647 !important;
-        background: rgba(6, 10, 19, 0.88);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        background: rgba(15, 23, 42, 0.72);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -30,7 +28,7 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+        transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
     }
 
     .premium-gate-modal-backdrop.active {
@@ -40,19 +38,21 @@
     }
 
     .premium-gate-modal {
-        background: #0c1220;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 24px;
-        max-width: 500px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        max-width: 460px;
         width: 100%;
-        padding: 36px 32px;
-        box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.9), 0 0 50px rgba(59, 130, 246, 0.15);
+        padding: 34px 30px 28px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
         text-align: center;
         position: relative;
-        transform: translateY(24px) scale(0.96);
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        color: #f1f5f9;
+        transform: translateY(16px) scale(0.97);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        color: #0f172a;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         filter: none !important;
+        box-sizing: border-box;
     }
 
     .premium-gate-modal-backdrop.active .premium-gate-modal {
@@ -61,138 +61,134 @@
 
     .premium-gate-close {
         position: absolute;
-        top: 18px;
-        right: 18px;
-        background: rgba(255, 255, 255, 0.08);
-        border: none;
-        color: #94a3b8;
+        top: 16px;
+        right: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
         width: 34px;
         height: 34px;
-        border-radius: 50%;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         font-size: 14px;
     }
 
     .premium-gate-close:hover {
-        background: rgba(255, 255, 255, 0.2);
-        color: #fff;
+        background: #fee2e2;
+        color: #e11d48;
+        border-color: #fecdd3;
     }
 
     .premium-gate-icon {
-        width: 64px;
-        height: 64px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
-        border: 1px solid rgba(59, 130, 246, 0.3);
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #0f766e;
+        border: none;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 20px;
-        font-size: 28px;
-        color: #60a5fa;
-        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.25);
+        margin: 0 auto 16px;
+        font-size: 20px;
+        color: #ffffff;
     }
 
     .premium-gate-title {
-        font-size: 22px;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 10px;
-        letter-spacing: -0.3px;
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 21px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 8px;
+        letter-spacing: -0.025em;
     }
 
     .premium-gate-desc {
-        font-size: 14px;
-        color: #94a3b8;
-        line-height: 1.6;
-        margin-bottom: 24px;
+        font-size: 13.5px;
+        color: #64748b;
+        line-height: 1.55;
+        margin-bottom: 22px;
     }
 
     .premium-gate-roles {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 16px;
     }
 
     .premium-role-btn {
         display: flex;
         align-items: center;
-        padding: 14px 18px;
-        border-radius: 14px;
+        padding: 12px 14px;
+        border-radius: 11px;
         text-decoration: none !important;
         font-size: 14px;
-        font-weight: 600;
-        transition: all 0.25s ease;
-        border: 1px solid transparent;
+        font-weight: 700;
+        color: #0f172a;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+        text-align: left;
     }
 
-    .premium-role-btn.student {
-        background: rgba(59, 130, 246, 0.12);
-        color: #60a5fa;
-        border-color: rgba(59, 130, 246, 0.3);
-    }
-    .premium-role-btn.student:hover {
-        background: rgba(59, 130, 246, 0.25);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+    .premium-role-btn:hover {
+        background: #f8fafc;
+        border-color: #0f766e;
+        color: #0f172a;
+        transform: translateY(-1px);
     }
 
-    .premium-role-btn.lawyer {
-        background: rgba(245, 158, 11, 0.12);
-        color: #f59e0b;
-        border-color: rgba(245, 158, 11, 0.3);
-    }
-    .premium-role-btn.lawyer:hover {
-        background: rgba(245, 158, 11, 0.25);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
-    }
-
+    .premium-role-btn.student,
+    .premium-role-btn.lawyer,
     .premium-role-btn.researcher {
-        background: rgba(139, 92, 246, 0.12);
-        color: #a78bfa;
-        border-color: rgba(139, 92, 246, 0.3);
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #e2e8f0;
     }
-    .premium-role-btn.researcher:hover {
-        background: rgba(139, 92, 246, 0.25);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.25);
-    }
+
+    .premium-role-btn.student:hover    { border-color: #2563eb; background: #f8fafc; }
+    .premium-role-btn.lawyer:hover     { border-color: #d97706; background: #f8fafc; }
+    .premium-role-btn.researcher:hover { border-color: #0f766e; background: #f8fafc; }
 
     .premium-role-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
         display: flex;
         align-items: center;
         justify-content: center;
         margin-right: 12px;
-        font-size: 16px;
+        font-size: 15px;
+        flex-shrink: 0;
     }
-    .student .premium-role-icon { background: rgba(59, 130, 246, 0.25); }
-    .lawyer .premium-role-icon { background: rgba(245, 158, 11, 0.25); }
-    .researcher .premium-role-icon { background: rgba(139, 92, 246, 0.25); }
+    .student .premium-role-icon    { background: #dbeafe; color: #1d4ed8; }
+    .lawyer .premium-role-icon     { background: #fef3c7; color: #b45309; }
+    .researcher .premium-role-icon { background: #f3e8ff; color: #7e22ce; }
 
     .premium-role-arrow {
         margin-left: auto;
         font-size: 12px;
-        opacity: 0.7;
+        color: #94a3b8;
+    }
+
+    .premium-role-btn:hover .premium-role-arrow {
+        color: #0f766e;
     }
 
     .premium-role-btn.disabled {
-        opacity: 0.5;
+        opacity: 0.65;
+        background: #f8fafc;
+        color: #64748b;
         cursor: not-allowed !important;
         pointer-events: none !important;
-        filter: grayscale(0.25);
     }
     .premium-role-btn.disabled:hover {
         transform: none !important;
-        box-shadow: none !important;
+        border-color: #e2e8f0 !important;
     }
 
     .premium-role-badge-soon {
@@ -200,14 +196,14 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
         font-size: 10.5px;
         font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 20px;
-        letter-spacing: 0.4px;
+        padding: 4px 9px;
+        border-radius: 6px;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         line-height: 1;
     }
@@ -215,14 +211,8 @@
     .premium-role-badge-soon .pulse-dot {
         width: 6px;
         height: 6px;
-        background: #f59e0b;
+        background: #d97706;
         border-radius: 50%;
-        animation: pulse-coming-soon 2s infinite;
-    }
-
-    @keyframes pulse-coming-soon {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.4; transform: scale(0.8); }
     }
 
     .premium-escape-btn {
@@ -231,21 +221,21 @@
         justify-content: center;
         gap: 8px;
         width: 100%;
-        padding: 12px 18px;
-        margin-top: 8px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 14px;
-        color: #94a3b8;
-        font-size: 13px;
+        padding: 12px 16px;
+        margin-top: 4px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        color: #0f172a;
+        font-size: 13.5px;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.25s ease;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .premium-escape-btn:hover {
-        background: rgba(255, 255, 255, 0.12);
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.25);
+        background: #161925;
+        color: #ffffff;
+        border-color: #161925;
     }
 
     .content-blurred-by-gate {
@@ -360,10 +350,10 @@
         <div class="premium-gate-roles">
             @auth
                 @if(!auth()->user()->hasFullAccess())
-                <a href="/subscription" class="premium-role-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border-color: #60a5fa; color: #fff; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);">
-                    <span class="premium-role-icon" style="background: rgba(255, 255, 255, 0.2); color: #fff;"><i class="fa-solid fa-credit-card"></i></span>
+                <a href="/subscription" class="premium-role-btn" style="background: #0f766e; border-color: #0f766e; color: #ffffff; margin-bottom: 10px;">
+                    <span class="premium-role-icon" style="background: rgba(255, 255, 255, 0.18); color: #ffffff;"><i class="fa-solid fa-credit-card"></i></span>
                     <span><strong>Choose a Subscription Plan</strong></span>
-                    <i class="fa-solid fa-chevron-right premium-role-arrow"></i>
+                    <i class="fa-solid fa-chevron-right premium-role-arrow" style="color: #ffffff;"></i>
                 </a>
                 @endif
             @endauth
