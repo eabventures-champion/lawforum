@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+        <!-- Break out of iframes if loaded inside embedded view -->
+    <script>
+        if (window.self !== window.top) {
+            window.top.location.href = window.location.href.replace(/[?&]embedded=1/g, '');
+        }
+    </script>
     <title>@yield('title', 'Admin Dashboard') | Lawsforum</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,6 +122,12 @@
                     <span>News & Articles</span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/blog*') ? 'active' : '' }}">
+                <a href="{{ route('admin.blog.index') }}">
+                    <i class="fa-solid fa-feather-pointed" style="color: #3b82f6;"></i>
+                    <span>Blog Articles</span>
+                </a>
+            </li>
             <li class="menu-item {{ Request::is('admin/constitutions*') ? 'active' : '' }}">
                 <a href="{{ route('admin.constitutions.index') }}">
                     <i class="fa-solid fa-landmark-flag"></i>
@@ -132,6 +144,18 @@
                 <a href="{{ route('admin.case-laws.index') }}">
                     <i class="fa-solid fa-gavel"></i>
                     <span>Case Laws</span>
+                </a>
+            </li>
+            <li class="menu-item {{ Request::is('admin/library*') ? 'active' : '' }}">
+                <a href="{{ route('admin.library.index') }}">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>PDF Library</span>
+                </a>
+            </li>
+            <li class="menu-item {{ Request::is('admin/legal-categories*') ? 'active' : '' }}">
+                <a href="{{ route('admin.legal-categories.index') }}">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Legal Categories</span>
                 </a>
             </li>
             <li class="menu-item {{ Request::is('admin/homepage-settings*') ? 'active' : '' }}">
@@ -170,10 +194,18 @@
                     <span>Live Chatrooms</span>
                 </a>
             </li>
-            <li class="menu-item {{ Request::is('admin/sidebar-ads*') ? 'active' : '' }}">
-                <a href="{{ route('admin.sidebar-ads.index') }}">
+            <li class="menu-item {{ (Request::is('admin/sidebar-ads*') || Request::is('admin/ads*')) ? 'active' : '' }}">
+                <a href="{{ route('admin.ads.campaigns') }}">
                     <i class="fa-solid fa-rectangle-ad"></i>
-                    <span>Sidebar Ads</span>
+                    <span>Advertisements</span>
+                    @php
+                        try {
+                            $pendingAdCount = \App\AdCampaign::where('status', 'pending_approval')->count();
+                        } catch (\Exception $e) { $pendingAdCount = 0; }
+                    @endphp
+                    @if($pendingAdCount > 0)
+                        <span class="badge" style="margin-left: auto; background: #f59e0b; color: #000; font-weight: 800; border-radius: 100px; padding: 2px 7px; font-size: 10.5px;">{{ $pendingAdCount }}</span>
+                    @endif
                 </a>
             </li>
             <li class="menu-item {{ Request::is('admin/researcher-types*') ? 'active' : '' }}">

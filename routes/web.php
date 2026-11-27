@@ -626,6 +626,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::delete('news/bulk-destroy', 'Admin\NewsController@bulkDestroy')->name('admin.news.bulk-destroy');
     Route::delete('news/launch-invitations/{id}', 'Admin\NewsController@destroyLaunchInvitation')->name('admin.news.launch-invitations.destroy');
     Route::post('news/toggle-coming-soon', 'Admin\NewsController@toggleComingSoon')->name('admin.news.toggle-coming-soon');
+    Route::post('news/toggle-header-menu', 'Admin\NewsController@toggleHeaderMenu')->name('admin.news.toggle-header-menu');
     Route::post('news/update-countdown', 'Admin\NewsController@updateCountdownTarget')->name('admin.news.update-countdown');
     Route::post('news/categories/{id}/toggle', 'Admin\NewsController@toggleCategoryStatus')->name('admin.news.categories.toggle');
     Route::resource('news', 'Admin\NewsController', ['as' => 'admin']);
@@ -683,6 +684,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('maintenance-settings/update', 'Admin\MaintenanceSettingController@update')->name('admin.maintenance-settings.update');
 
     // Header Navigation Menus CRUD Management
+    Route::post('navigation-menus/{id}/toggle', 'Admin\NavigationMenuController@toggleStatus')->name('navigation-menus.toggle');
     Route::resource('navigation-menus', 'Admin\NavigationMenuController');
 
     // Additional Menus Management (Chatroom, Marketplace, Jobs)
@@ -697,8 +699,29 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::resource('job-category-cards', 'Admin\JobCategoryCardController', ['as' => 'admin']);
     Route::post('job-category-cards/{id}/toggle-status', 'Admin\JobCategoryCardController@toggleStatus')->name('admin.job-category-cards.toggle');
 
+    // Blog Management (posts by admins, researchers, lawyers & students)
+    Route::get('blog-categories', 'Admin\BlogCategoryController@index')->name('admin.blog-categories.index');
+    Route::post('blog-categories', 'Admin\BlogCategoryController@store')->name('admin.blog-categories.store');
+    Route::put('blog-categories/{id}', 'Admin\BlogCategoryController@update')->name('admin.blog-categories.update');
+    Route::post('blog-categories/{id}/toggle', 'Admin\BlogCategoryController@toggle')->name('admin.blog-categories.toggle');
+    Route::delete('blog-categories/{id}', 'Admin\BlogCategoryController@destroy')->name('admin.blog-categories.destroy');
+    Route::post('blog/upload-image', 'Admin\BlogController@uploadImage')->name('admin.blog.upload-image');
+    Route::post('blog/{id}/toggle-featured', 'Admin\BlogController@toggleFeatured')->name('admin.blog.toggle-featured');
+    Route::post('blog/{id}/toggle-visibility', 'Admin\BlogController@toggleVisibility')->name('admin.blog.toggle-visibility');
+    Route::resource('blog', 'Admin\BlogController', ['as' => 'admin'])->except(['show']);
+
     // Sidebar Ads Management
     Route::resource('sidebar-ads', 'Admin\SidebarAdController', ['as' => 'admin'])->only(['index', 'edit', 'update']);
+    Route::get('ads/campaigns', 'Admin\AdCampaignController@campaigns')->name('admin.ads.campaigns');
+    Route::post('ads/campaigns/{id}/approve', 'Admin\AdCampaignController@approve')->name('admin.ads.campaigns.approve');
+    Route::post('ads/campaigns/{id}/reject', 'Admin\AdCampaignController@reject')->name('admin.ads.campaigns.reject');
+    Route::post('ads/campaigns/{id}/pause', 'Admin\AdCampaignController@togglePause')->name('admin.ads.campaigns.pause');
+    Route::delete('ads/campaigns/{id}', 'Admin\AdCampaignController@delete')->name('admin.ads.campaigns.delete');
+    Route::get('ads/settings', 'Admin\AdCampaignController@settings')->name('admin.ads.settings');
+    Route::post('ads/settings/update', 'Admin\AdCampaignController@updateSettings')->name('admin.ads.settings.update');
+    Route::post('ads/durations', 'Admin\AdCampaignController@storeDuration')->name('admin.ads.durations.store');
+    Route::put('ads/durations/{id}', 'Admin\AdCampaignController@updateDuration')->name('admin.ads.durations.update');
+    Route::delete('ads/durations/{id}', 'Admin\AdCampaignController@deleteDuration')->name('admin.ads.durations.delete');
 
     // Researcher Types Management
     Route::resource('researcher-types', 'Admin\ResearcherTypeController', ['as' => 'admin']);
@@ -751,12 +774,38 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('profile', 'Admin\ProfileController@index')->name('admin.profile.index');
     Route::put('profile', 'Admin\ProfileController@updateProfile')->name('admin.profile.update');
     Route::put('profile/password', 'Admin\ProfileController@updatePassword')->name('admin.profile.password');
+
+    // Library PDF Management
+    Route::resource('library', 'Admin\LibraryController', ['as' => 'admin']);
+    Route::post('library/{id}/toggle-download', 'Admin\LibraryController@toggleDownload')->name('admin.library.toggle-download');
+    Route::post('library/{id}/toggle-status', 'Admin\LibraryController@toggleStatus')->name('admin.library.toggle-status');
+    Route::get('library/{id}/preview', 'Admin\LibraryController@preview')->name('admin.library.preview');
+
+    // Legal Categories Management
+    Route::resource('legal-categories', 'Admin\LegalCategoryController', ['as' => 'admin']);
+    Route::post('legal-categories/{id}/toggle-status', 'Admin\LegalCategoryController@toggleStatus')->name('admin.legal-categories.toggle-status');
+    Route::get('legal-categories/{id}/documents', 'Admin\LegalCategoryController@manageDocuments')->name('admin.legal-categories.documents');
+    Route::post('legal-categories/{id}/documents', 'Admin\LegalCategoryController@storeDocumentMapping')->name('admin.legal-categories.documents.store');
+    Route::delete('legal-categories/{id}/documents/{mappingId}', 'Admin\LegalCategoryController@destroyDocumentMapping')->name('admin.legal-categories.documents.destroy');
 });
 
 // Legacy User Role Upgrade Route
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/account/upgrade-role', 'AccountUpgradeController@show')->name('account.upgrade.role');
     Route::post('/account/upgrade-role', 'AccountUpgradeController@store')->name('account.upgrade.role.store');
+});
+
+// User Library Routes
+Route::group(['middleware' => ['auth', 'verified']], function () {
+    Route::get('/library', 'LibraryController@index')->name('library.index');
+    Route::get('/accounts/library', 'LibraryController@index')->name('accounts.library');
+    Route::get('/accounts/library/{id}/view', 'LibraryController@viewPdf')->name('library.view');
+    Route::get('/accounts/library/{id}/download', 'LibraryController@downloadPdf')->name('library.download');
+
+    // User Legal Categories Routes
+    Route::get('/categories', 'LegalCategoryController@index')->name('categories.index');
+    Route::get('/accounts/categories', 'LegalCategoryController@index')->name('accounts.categories');
+    Route::get('/accounts/categories/{slug}', 'LegalCategoryController@show')->name('accounts.categories.show');
 });
 
 // User Platform Updates & Tour API routes
@@ -882,3 +931,27 @@ Route::post('/chatroom/heartbeat/{category}', 'ChatroomController@heartbeat')->n
 
 Route::get('/marketplace', 'MarketplaceController@index')->name('marketplace.index');
 Route::get('/jobs', 'JobBoardController@index')->name('jobs.index');
+
+// ============================================
+// BLOG: public reading + author dashboard (admin, researchers, lawyers, students)
+// ============================================
+Route::group(['prefix' => 'accounts/blog', 'middleware' => ['auth', 'verified']], function () {
+    Route::get('/', 'UserBlogController@index')->name('accounts.blog.index');
+    Route::get('/create', 'UserBlogController@create')->name('accounts.blog.create');
+    Route::post('/', 'UserBlogController@store')->name('accounts.blog.store');
+    Route::post('/upload-image', 'UserBlogController@uploadImage')->name('accounts.blog.upload-image');
+    Route::get('/{id}/edit', 'UserBlogController@edit')->name('accounts.blog.edit');
+    Route::put('/{id}', 'UserBlogController@update')->name('accounts.blog.update');
+    Route::post('/{id}/unpublish', 'UserBlogController@unpublish')->name('accounts.blog.unpublish');
+    Route::delete('/{id}', 'UserBlogController@destroy')->name('accounts.blog.destroy');
+});
+Route::get('/blog', 'BlogController@index')->name('blog.index');
+Route::get('/blog/{slug}', 'BlogController@show')->name('blog.show');
+
+// ============================================
+// ADVERTISEMENT: user / guest submission, payment & tracking
+// ============================================
+Route::get('/ads/pricing', 'AdCampaignController@getPricing')->name('ads.pricing');
+Route::post('/ads/submit', 'AdCampaignController@submit')->name('ads.submit');
+Route::post('/ads/verify-payment/{id}', 'AdCampaignController@verifyPayment')->name('ads.verify-payment');
+Route::get('/ads/click/{id}', 'AdCampaignController@trackClick')->name('ads.click');

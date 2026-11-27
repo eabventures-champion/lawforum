@@ -20,5 +20,6 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         'alexpay/webhook',
+        'ads/verify-payment/*',
     ];
 }

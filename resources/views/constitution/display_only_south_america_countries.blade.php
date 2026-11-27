@@ -465,7 +465,7 @@
         }
     </style>
       @include('partials._nav_subdropdown_styles')
-  </head>
+</head>
   <body>
       
     <!-- ====== PREMIUM NAVIGATION ====== -->

@@ -109,6 +109,14 @@
         </h1>
         <p class="page-subtitle">Manage the advertisement banners displayed in the right pane column.</p>
     </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ route('admin.ads.campaigns') }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 13px;">
+            <i class="fa-solid fa-rectangle-ad"></i> View User Ad Campaigns
+        </a>
+        <a href="{{ route('admin.ads.settings') }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 13px;">
+            <i class="fa-solid fa-sliders"></i> Rotation &amp; Pricing
+        </a>
+    </div>
 </div>
 
 <div class="container-fluid px-0">

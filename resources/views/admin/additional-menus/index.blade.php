@@ -80,6 +80,25 @@
                     </label>
                 </div>
 
+                <!-- Blog Toggle -->
+                <div class="setting-switch-wrapper" style="display: flex; align-items: center; justify-content: space-between; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border-color);">
+                    <div>
+                        <span class="switch-label" style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff;">
+                            <i class="fa-solid fa-feather-pointed" style="color: #3b82f6;"></i> Blog Menu
+                        </span>
+                        <small class="switch-desc" style="color: var(--text-secondary); font-size: 12px; display: block;">Shows the Blog link on the header navbar after Jobs.</small>
+                        <div style="margin-top: 6px;">
+                            <a href="{{ route('admin.blog.index') }}" style="color: #3b82f6; font-size: 11.5px; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fa-solid fa-gear"></i> Manage Blog Articles & Categories ({{ \App\BlogPost::count() }})
+                            </a>
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="blog_enabled" value="1" {{ (!isset($settings['blog_enabled']) || $settings['blog_enabled']) ? 'checked' : '' }}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
                 <!-- Researcher Nav Bar Visibility Toggle -->
                 <div class="setting-switch-wrapper" style="display: flex; align-items: center; justify-content: space-between; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border-color);">
                     <div>

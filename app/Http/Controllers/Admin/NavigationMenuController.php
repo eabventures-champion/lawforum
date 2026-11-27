@@ -153,6 +153,26 @@ class NavigationMenuController extends Controller
     /**
      * Remove the specified menu item from storage.
      */
+    public function toggleStatus($id, Request $request)
+    {
+        $menu = NavigationMenu::findOrFail($id);
+        $menu->is_active = !$menu->is_active;
+        $menu->save();
+
+        $statusText = $menu->is_active ? 'activated and is now visible in the header' : 'deactivated and is now hidden from the header';
+        $message = "Menu item '{$menu->title}' has been {$statusText}.";
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'is_active' => $menu->is_active,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
+    }
+
     public function destroy($id)
     {
         $menu = NavigationMenu::findOrFail($id);

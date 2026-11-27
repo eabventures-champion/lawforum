@@ -62,6 +62,24 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Check if the user may author blog posts (Admin, Researcher, Lawyer or Student).
+     */
+    public function canWriteBlog(): bool
+    {
+        // Admins, Researchers, Lawyers and Students may author blog posts
+        return $this->isAdmin()
+            || in_array(strtolower((string) $this->user_type), ['researcher', 'lawyer', 'student'], true);
+    }
+
+    /**
+     * Blog posts authored by this user.
+     */
+    public function blogPosts()
+    {
+        return $this->hasMany(BlogPost::class, 'user_id');
+    }
+
+    /**
      * Check if user currently has an active, valid paid subscription (own or via team).
      */
     public function hasActiveSubscription()

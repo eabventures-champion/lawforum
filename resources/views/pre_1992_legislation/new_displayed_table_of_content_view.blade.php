@@ -2607,7 +2607,7 @@
     gtag('js', new Date());
     gtag('config', 'UA-174662621-1');
     </script>
-  </head>
+</head>
   <!--Start of Tawk.to Script-->
   <script type="text/javascript">
     var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
@@ -5505,5 +5505,6 @@
     </script>
   @include('partials._bookmark_script')
   @include('partials._premium_guest_gate')
+@include('partials._advertise_modal')
 </body>
 </html>

@@ -36,6 +36,10 @@ class GuestAccessMiddleware
         'marketplace/*',
         'jobs',
         'jobs/*',
+        'blog',
+        'blog/*',
+        'ads',
+        'ads/*',
     ];
 
     /**

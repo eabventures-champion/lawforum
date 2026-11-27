@@ -285,7 +285,7 @@
     </style>
     @include('partials._nav_master_styles')
     @include('partials._nav_subdropdown_styles')
-  </head>
+</head>
   <body>
 
     <!-- ====== PREMIUM NAVIGATION ====== -->

@@ -68,11 +68,13 @@
                         @endif
                     </td>
                     <td>
-                        @if($menu->is_active)
-                            <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-color); border: 1px solid rgba(16, 185, 129, 0.2);">Active</span>
-                        @else
-                            <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-color); border: 1px solid rgba(239, 68, 68, 0.2);">Hidden</span>
-                        @endif
+                        <form action="{{ route('navigation-menus.toggle', $menu->id) }}" method="POST" style="margin: 0; display: inline-block;">
+                            @csrf
+                            <button type="submit" title="Click to {{ $menu->is_active ? 'Hide from Header' : 'Show in Header' }}" style="background: {{ $menu->is_active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }}; color: {{ $menu->is_active ? 'var(--success-color)' : 'var(--danger-color)' }}; border: 1px solid {{ $menu->is_active ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)' }}; cursor: pointer; padding: 5px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                                <i class="fa-solid {{ $menu->is_active ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+                                <span>{{ $menu->is_active ? 'Active' : 'Hidden' }}</span>
+                            </button>
+                        </form>
                     </td>
                     <td>
                         <div style="display: flex; gap: 8px;">
@@ -123,11 +125,13 @@
                                 @endif
                             </td>
                             <td>
-                                @if($child->is_active)
-                                    <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-color); border: 1px solid rgba(16, 185, 129, 0.2);">Active</span>
-                                @else
-                                    <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-color); border: 1px solid rgba(239, 68, 68, 0.2);">Hidden</span>
-                                @endif
+                                <form action="{{ route('navigation-menus.toggle', $child->id) }}" method="POST" style="margin: 0; display: inline-block;">
+                                    @csrf
+                                    <button type="submit" title="Click to {{ $child->is_active ? 'Hide from Header' : 'Show in Header' }}" style="background: {{ $child->is_active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }}; color: {{ $child->is_active ? 'var(--success-color)' : 'var(--danger-color)' }}; border: 1px solid {{ $child->is_active ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)' }}; cursor: pointer; padding: 5px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                                        <i class="fa-solid {{ $child->is_active ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+                                        <span>{{ $child->is_active ? 'Active' : 'Hidden' }}</span>
+                                    </button>
+                                </form>
                             </td>
                             <td>
                                 <div style="display: flex; gap: 8px;">
@@ -171,11 +175,13 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if($grandchild->is_active)
-                                            <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-color); border: 1px solid rgba(16, 185, 129, 0.2);">Active</span>
-                                        @else
-                                            <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-color); border: 1px solid rgba(239, 68, 68, 0.2);">Hidden</span>
-                                        @endif
+                                        <form action="{{ route('navigation-menus.toggle', $grandchild->id) }}" method="POST" style="margin: 0; display: inline-block;">
+                                            @csrf
+                                            <button type="submit" title="Click to {{ $grandchild->is_active ? 'Hide from Header' : 'Show in Header' }}" style="background: {{ $grandchild->is_active ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }}; color: {{ $grandchild->is_active ? 'var(--success-color)' : 'var(--danger-color)' }}; border: 1px solid {{ $grandchild->is_active ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)' }}; cursor: pointer; padding: 5px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                                                <i class="fa-solid {{ $grandchild->is_active ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+                                                <span>{{ $grandchild->is_active ? 'Active' : 'Hidden' }}</span>
+                                            </button>
+                                        </form>
                                     </td>
                                     <td>
                                         <div style="display: flex; gap: 8px;">

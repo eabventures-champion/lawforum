@@ -628,7 +628,7 @@
     </style>
     @include('partials._nav_master_styles')
     @include('partials._nav_subdropdown_styles')
-  </head>
+</head>
   <body class="has-scrollable-wrapper">
       
     <!-- ====== PREMIUM NAVIGATION (Homepage Standard) ====== -->

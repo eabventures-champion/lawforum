@@ -109,7 +109,20 @@
         <h1 class="page-title">News & Articles</h1>
         <p class="page-subtitle">Manage legal news, articles, and blog updates.</p>
     </div>
-    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+    @php
+    $isNewsHeaderVisible = isset($newsMenuItem) && $newsMenuItem ? (bool)$newsMenuItem->is_active : true;
+@endphp
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <!-- Quick Header Navbar Toggle -->
+        <form action="{{ route('admin.news.toggle-header-menu') }}" method="POST" style="margin: 0; display: inline-block;" class="ajax-header-menu-toggle-form">
+            @csrf
+            <button type="submit" class="btn top-header-nav-toggle-btn" title="Toggle News & Articles visibility in the top header navbar" style="height: 42px; padding: 0 16px; font-size: 13px; border-radius: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s; {{ $isNewsHeaderVisible ? 'background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);' : 'background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);' }}">
+                <i class="fa-solid {{ $isNewsHeaderVisible ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+                <span>Header Menu: <strong class="header-status-word">{{ $isNewsHeaderVisible ? 'Visible' : 'Hidden' }}</strong></span>
+                <span class="header-action-hint" style="font-size: 11px; opacity: 0.75; margin-left: 2px;">({{ $isNewsHeaderVisible ? 'Click to Hide' : 'Click to Show' }})</span>
+            </button>
+        </form>
+
         <a href="{{ route('admin.news.create') }}" class="btn btn-primary" style="margin-right: 28px; padding: 10px 20px; font-size: 13.5px; border-radius: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
             <i class="fa-solid fa-plus"></i>
             <span>Write New Article</span>
@@ -221,6 +234,34 @@
 <!-- TAB 2: CONTROLS & AUDIENCE (Public Status, Countdown, Tabs & Subscribers) -->
 <!-- ========================================================================= -->
 <div id="tab-panel-controls" class="news-tab-content-panel" style="display: none;">
+
+    <!-- Header Navigation Bar Menu Link Visibility Card -->
+    <div id="news-header-card" style="background: {{ $isNewsHeaderVisible ? 'rgba(16, 185, 129, 0.06)' : 'rgba(239, 68, 68, 0.06)' }}; border: 1px solid {{ $isNewsHeaderVisible ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)' }}; border-radius: 14px; padding: 18px 24px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; transition: all 0.3s ease;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div id="news-header-icon-box" style="width: 44px; height: 44px; border-radius: 12px; background: {{ $isNewsHeaderVisible ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }}; color: {{ $isNewsHeaderVisible ? '#34d399' : '#f87171' }}; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                <i id="news-header-icon" class="fa-solid {{ $isNewsHeaderVisible ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+            </div>
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 15px; font-weight: 700; color: #fff;">Header Navigation Bar Menu Link:</span>
+                    <span id="news-header-badge" style="background: {{ $isNewsHeaderVisible ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }}; color: {{ $isNewsHeaderVisible ? '#34d399' : '#f87171' }}; border: 1px solid {{ $isNewsHeaderVisible ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)' }}; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
+                        <span id="news-header-dot" style="width: 6px; height: 6px; border-radius: 50%; background: {{ $isNewsHeaderVisible ? '#34d399' : '#f87171' }}; display: inline-block;"></span>
+                        <span id="news-header-status-label">{{ $isNewsHeaderVisible ? 'VISIBLE IN HEADER NAVBAR' : 'HIDDEN FROM HEADER NAVBAR' }}</span>
+                    </span>
+                </div>
+                <p id="news-header-desc" style="color: var(--text-secondary); font-size: 12.5px; margin: 4px 0 0;">
+                    {{ $isNewsHeaderVisible ? 'The "News & Articles" menu link is currently displayed in the top header navbar (in orange) across all desktop and mobile pages.' : 'The "News & Articles" menu link is currently hidden from the top header and mobile navigation bars for all visitors.' }}
+                </p>
+            </div>
+        </div>
+        <form action="{{ route('admin.news.toggle-header-menu') }}#controls" method="POST" style="margin: 0;" class="ajax-header-menu-toggle-form">
+            @csrf
+            <button type="submit" id="news-header-action-btn" class="btn" style="height: 38px; padding: 0 18px; border-radius: 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s; {{ $isNewsHeaderVisible ? 'background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4);' : 'background: #10b981; color: #fff; border: 1px solid #10b981;' }}">
+                <i id="news-header-btn-icon" class="fa-solid {{ $isNewsHeaderVisible ? 'fa-eye-slash' : 'fa-eye' }}"></i>
+                <span id="news-header-btn-text">{{ $isNewsHeaderVisible ? 'Hide from Header' : 'Show in Header' }}</span>
+            </button>
+        </form>
+    </div>
 
     <!-- Legal News Dynamic Coming Soon Control Card -->
     <div style="background: {{ $isNewsComingSoon ? 'rgba(244, 63, 94, 0.06)' : 'rgba(16, 185, 129, 0.06)' }}; border: 1px solid {{ $isNewsComingSoon ? 'rgba(244, 63, 94, 0.3)' : 'rgba(16, 185, 129, 0.3)' }}; border-radius: 14px; padding: 18px 24px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
@@ -1119,5 +1160,145 @@
             openNewsPreview(previewId);
         }
     })();
+    // AJAX handler for Header Navigation Menu toggle forms
+    document.querySelectorAll(".ajax-header-menu-toggle-form").forEach(form => {
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+            const submitBtn = form.querySelector("button[type='submit']");
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = "0.7";
+
+            fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                if (data.success) {
+                    const isVisible = !!data.is_active;
+
+                    // Update Top Header Navbar Button
+                    document.querySelectorAll(".top-header-nav-toggle-btn").forEach(btn => {
+                        const icon = btn.querySelector("i");
+                        const statusWord = btn.querySelector(".header-status-word");
+                        const hint = btn.querySelector(".header-action-hint");
+                        if (isVisible) {
+                            btn.style.background = "rgba(16, 185, 129, 0.12)";
+                            btn.style.color = "#34d399";
+                            btn.style.borderColor = "rgba(16, 185, 129, 0.35)";
+                            if (icon) icon.className = "fa-solid fa-eye";
+                            if (statusWord) statusWord.textContent = "Visible";
+                            if (hint) hint.textContent = "(Click to Hide)";
+                        } else {
+                            btn.style.background = "rgba(239, 68, 68, 0.12)";
+                            btn.style.color = "#f87171";
+                            btn.style.borderColor = "rgba(239, 68, 68, 0.35)";
+                            if (icon) icon.className = "fa-solid fa-eye-slash";
+                            if (statusWord) statusWord.textContent = "Hidden";
+                            if (hint) hint.textContent = "(Click to Show)";
+                        }
+                    });
+
+                    // Update Controls Card
+                    const card = document.getElementById("news-header-card");
+                    const iconBox = document.getElementById("news-header-icon-box");
+                    const icon = document.getElementById("news-header-icon");
+                    const badge = document.getElementById("news-header-badge");
+                    const dot = document.getElementById("news-header-dot");
+                    const statusLabel = document.getElementById("news-header-status-label");
+                    const desc = document.getElementById("news-header-desc");
+                    const actionBtn = document.getElementById("news-header-action-btn");
+                    const btnIcon = document.getElementById("news-header-btn-icon");
+                    const btnText = document.getElementById("news-header-btn-text");
+
+                    if (card) {
+                        if (isVisible) {
+                            card.style.background = "rgba(16, 185, 129, 0.06)";
+                            card.style.borderColor = "rgba(16, 185, 129, 0.3)";
+                            if (iconBox) {
+                                iconBox.style.background = "rgba(16, 185, 129, 0.15)";
+                                iconBox.style.color = "#34d399";
+                            }
+                            if (icon) icon.className = "fa-solid fa-eye";
+                            if (badge) {
+                                badge.style.background = "rgba(16, 185, 129, 0.15)";
+                                badge.style.color = "#34d399";
+                                badge.style.borderColor = "rgba(16, 185, 129, 0.35)";
+                            }
+                            if (dot) dot.style.background = "#34d399";
+                            if (statusLabel) statusLabel.textContent = "VISIBLE IN HEADER NAVBAR";
+                            if (desc) desc.textContent = "The \"News & Articles\" menu link is currently displayed in the top header navbar (in orange) across all desktop and mobile pages.";
+                            if (actionBtn) {
+                                actionBtn.style.background = "rgba(239, 68, 68, 0.18)";
+                                actionBtn.style.color = "#f87171";
+                                actionBtn.style.border = "1px solid rgba(239, 68, 68, 0.4)";
+                            }
+                            if (btnIcon) btnIcon.className = "fa-solid fa-eye-slash";
+                            if (btnText) btnText.textContent = "Hide from Header";
+                        } else {
+                            card.style.background = "rgba(239, 68, 68, 0.06)";
+                            card.style.borderColor = "rgba(239, 68, 68, 0.3)";
+                            if (iconBox) {
+                                iconBox.style.background = "rgba(239, 68, 68, 0.15)";
+                                iconBox.style.color = "#f87171";
+                            }
+                            if (icon) icon.className = "fa-solid fa-eye-slash";
+                            if (badge) {
+                                badge.style.background = "rgba(239, 68, 68, 0.15)";
+                                badge.style.color = "#f87171";
+                                badge.style.borderColor = "rgba(239, 68, 68, 0.35)";
+                            }
+                            if (dot) dot.style.background = "#f87171";
+                            if (statusLabel) statusLabel.textContent = "HIDDEN FROM HEADER NAVBAR";
+                            if (desc) desc.textContent = "The \"News & Articles\" menu link is currently hidden from the top header and mobile navigation bars for all visitors.";
+                            if (actionBtn) {
+                                actionBtn.style.background = "#10b981";
+                                actionBtn.style.color = "#fff";
+                                actionBtn.style.border = "1px solid #10b981";
+                            }
+                            if (btnIcon) btnIcon.className = "fa-solid fa-eye";
+                            if (btnText) btnText.textContent = "Show in Header";
+                        }
+                    }
+
+                    // Optional toast
+                    const toast = document.createElement("div");
+                    toast.style.position = "fixed";
+                    toast.style.bottom = "24px";
+                    toast.style.right = "24px";
+                    toast.style.background = isVisible ? "rgba(16, 185, 129, 0.95)" : "rgba(239, 68, 68, 0.95)";
+                    toast.style.color = "#fff";
+                    toast.style.padding = "12px 20px";
+                    toast.style.borderRadius = "10px";
+                    toast.style.boxShadow = "0 8px 24px rgba(0,0,0,0.3)";
+                    toast.style.fontSize = "13.5px";
+                    toast.style.fontWeight = "600";
+                    toast.style.zIndex = "99999";
+                    toast.style.display = "flex";
+                    toast.style.alignItems = "center";
+                    toast.style.gap = "8px";
+                    toast.innerHTML = `<i class="fa-solid ${isVisible ? 'fa-circle-check' : 'fa-eye-slash'}"></i> ${data.message}`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => { toast.remove(); }, 3500);
+                } else {
+                    alert(data.message || "Failed to update header menu status.");
+                }
+            })
+            .catch(err => {
+                console.error("Header menu toggle error:", err);
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                submitBtn.innerHTML = originalHtml;
+                form.submit();
+            });
+        });
+    });
 </script>
 @endsection

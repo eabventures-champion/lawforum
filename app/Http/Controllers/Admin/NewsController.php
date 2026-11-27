@@ -41,7 +41,12 @@ class NewsController extends Controller
 
         $launchInvitations = \App\LaunchInvitation::orderBy('created_at', 'desc')->get();
 
-        return view('admin.news.index', compact('news', 'categories', 'launchInvitations'));
+        $newsMenuItem = \App\NavigationMenu::where(function($q) {
+            $q->where('title', 'like', '%News%')
+              ->orWhere('url', 'like', '%News%');
+        })->whereNull('parent_id')->first();
+
+        return view('admin.news.index', compact('news', 'categories', 'launchInvitations', 'newsMenuItem'));
     }
 
     public function create()
@@ -235,6 +240,37 @@ class NewsController extends Controller
             return response()->json([
                 'success' => true,
                 'is_coming_soon' => $newValue === '1',
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    public function toggleHeaderMenu(Request $request)
+    {
+        $menu = \App\NavigationMenu::where(function($q) {
+            $q->where('title', 'like', '%News%')
+              ->orWhere('url', 'like', '%News%');
+        })->whereNull('parent_id')->first();
+
+        if (!$menu) {
+            $menu = \App\NavigationMenu::firstOrCreate(
+                ['title' => 'News & Articles'],
+                ['url' => '/News/Ghana-News/1', 'order' => 5, 'is_active' => true, 'is_dropdown' => false]
+            );
+        }
+
+        $menu->is_active = !$menu->is_active;
+        $menu->save();
+
+        $statusText = $menu->is_active ? 'visible in the header navbar' : 'hidden from the header navbar';
+        $message = "News & Articles link is now {$statusText}.";
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'is_active' => (bool)$menu->is_active,
                 'message' => $message,
             ]);
         }

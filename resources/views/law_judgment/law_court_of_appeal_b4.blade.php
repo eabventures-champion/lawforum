@@ -112,7 +112,7 @@
         @media (max-width: 768px) { .nav-logo i { font-size: 18px !important; } .nav-logo-text { font-size: 18px !important; letter-spacing: 0.2px !important; } }
     </style>
     @include('partials._nav_subdropdown_styles')
-  </head>
+</head>
   <body>
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">

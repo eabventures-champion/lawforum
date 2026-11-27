@@ -71,6 +71,19 @@ class AppServiceProvider extends ServiceProvider
             } catch (\Exception $e) {
                 $view->with('sidebarAds', collect());
             }
+
+            try {
+                $activeApprovedAds = \App\AdCampaign::active()->latest('approved_at')->get();
+                $adDisplaySeconds = \App\AdSetting::getDisplaySeconds();
+                $adDurationPackages = \App\AdDuration::active()->ordered()->get();
+                $view->with('activeApprovedAds', $activeApprovedAds);
+                $view->with('adDisplaySeconds', $adDisplaySeconds);
+                $view->with('adDurationPackages', $adDurationPackages);
+            } catch (\Exception $e) {
+                $view->with('activeApprovedAds', collect());
+                $view->with('adDisplaySeconds', 8);
+                $view->with('adDurationPackages', collect());
+            }
         });
 
         // Automatically refresh search suggestions & autocomplete vocabulary whenever documents are created, updated, or deleted

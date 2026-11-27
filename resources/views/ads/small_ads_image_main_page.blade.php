@@ -1,4 +1,8 @@
-@if(isset($sidebarAds['slot_1']))
+@if(isset($activeApprovedAds) && $activeApprovedAds->isNotEmpty())
+    <div style="margin-bottom: 20px;">
+        @include('ads.placeholder_advertise')
+    </div>
+@elseif(isset($sidebarAds['slot_1']))
     @php
         $ad = $sidebarAds['slot_1'];
     @endphp

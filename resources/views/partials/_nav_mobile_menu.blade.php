@@ -24,6 +24,8 @@
         $activeSection = 'marketplace';
     } elseif (strpos($currentPath, 'jobs') === 0) {
         $activeSection = 'jobs';
+    } elseif (strpos($currentPath, 'blog') === 0) {
+        $activeSection = 'blog';
     }
 
     $isAdminMob = auth()->check() && (
@@ -190,10 +192,12 @@
             $chatroomEnabledMob = \App\AdditionalMenuSetting::isEnabled('chatroom_enabled', true);
             $marketplaceEnabledMob = \App\AdditionalMenuSetting::isEnabled('marketplace_enabled', true);
             $jobsEnabledMob = \App\AdditionalMenuSetting::isEnabled('jobs_enabled', true);
+            $blogEnabledMob = \App\AdditionalMenuSetting::isEnabled('blog_enabled', true);
             
             $isChatroomActiveMob = ($activeSection === 'chatroom') || (strpos($currentPath, 'chatroom') === 0);
             $isMarketplaceActiveMob = ($activeSection === 'marketplace') || (strpos($currentPath, 'marketplace') === 0);
             $isJobsActiveMob = ($activeSection === 'jobs') || (strpos($currentPath, 'jobs') === 0);
+            $isBlogActiveMob = ($activeSection === 'blog') || (strpos($currentPath, 'blog') === 0);
         @endphp
 
         @if($chatroomEnabledMob)
@@ -254,6 +258,17 @@
                     <i class="fa-solid fa-briefcase mobile-menu-icon" style="color: #f59e0b;"></i>
                     <span class="mobile-menu-label-wrap">
                         <span>Jobs</span>
+                    </span>
+                </a>
+            </div>
+        @endif
+
+        @if($blogEnabledMob)
+            <div class="mobile-nav-group" id="mobileGroup_blog">
+                <a href="/blog" class="mobile-nav-card-link {{ $isBlogActiveMob ? 'active' : '' }}">
+                    <i class="fa-solid fa-feather-pointed mobile-menu-icon" style="color: #3b82f6;"></i>
+                    <span class="mobile-menu-label-wrap">
+                        <span>Blog</span>
                     </span>
                 </a>
             </div>

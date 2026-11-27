@@ -2450,6 +2450,7 @@
                 font-size: 14px;
             }
         }
+
     </style>
     @include('partials._nav_subdropdown_styles')
 </head>
@@ -2534,6 +2535,7 @@
                             <i class="fa-solid fa-user-secret" style="margin-right: 4px;"></i> Guest User
                         </a>
                     @else
+                        <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-login" style="cursor: pointer;">Login</a>
                         <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-signup">Sign Up</a>
                     @endif
                 @else
@@ -2589,6 +2591,7 @@
             @if(request()->cookie('guest_access'))
                 <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="color: var(--text-secondary); cursor: pointer;"><i class="fa-solid fa-user-secret"></i> Guest User</a>
             @else
+                <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="cursor: pointer;">Login</a>
                 <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" style="color: var(--accent-light);">Sign Up</a>
             @endif
         @else
@@ -3027,14 +3030,14 @@
     <!-- Floating Modal Overlay -->
     <div id="feedback-modal" style="display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
         <div id="feedback-modal-card" style="background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; width: 480px; max-width: 90%; max-height: calc(100vh - 60px); overflow-y: auto; margin: 30px 0; padding: 28px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transform: translateY(30px); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); display: flex; flex-direction: column; position: relative;">
-            
+
             <!-- Top Gradient Accent -->
             <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #3b82f6, #8b5cf6);"></div>
 
             <!-- Header -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px;">
-                    <i class="fa-solid fa-headset" style="color: #3b82f6;"></i> Support & Suggestions
+                    <i class="fa-solid fa-headset" style="color: #3b82f6;"></i> Support
                 </h3>
                 <button type="button" onclick="closeFeedbackModal()" style="background: transparent; border: none; color: rgba(255, 255, 255, 0.4); cursor: pointer; font-size: 20px; transition: color 0.2s;" onmouseover="this.style.color='#fff';" onmouseout="this.style.color='rgba(255, 255, 255, 0.4)';">&times;</button>
             </div>
@@ -3110,9 +3113,9 @@
           const modal = document.getElementById('feedback-modal');
           const card = document.getElementById('feedback-modal-card');
           const icon = document.getElementById('feedback-icon');
-          
+
           if (icon) icon.style.transform = 'rotate(15deg)';
-          
+
           document.body.classList.add('feedback-modal-open');
           modal.style.display = 'flex';
           setTimeout(() => {
@@ -3125,7 +3128,7 @@
           const modal = document.getElementById('feedback-modal');
           const card = document.getElementById('feedback-modal-card');
           const icon = document.getElementById('feedback-icon');
-          
+
           if (icon) icon.style.transform = 'none';
 
           document.body.classList.remove('feedback-modal-open');
@@ -3162,15 +3165,15 @@
               if (data.success) {
                   document.getElementById('feedback-form-container').style.display = 'none';
                   document.getElementById('feedback-success-container').style.display = 'block';
-                  
+
                   // Auto close modal after 3 seconds
                   setTimeout(() => {
                       closeFeedbackModal();
                   }, 3000);
               } else {
-                  const errorMsg = (data.errors && data.errors.email ? data.errors.email[0] : null) 
+                  const errorMsg = (data.errors && data.errors.email ? data.errors.email[0] : null)
                                 || (data.errors ? Object.values(data.errors).flat().join('\n') : null)
-                                || data.message 
+                                || data.message
                                 || 'An error occurred during submission. Sender email is compulsory.';
                   alert(errorMsg);
                   submitBtn.disabled = false;
@@ -3193,7 +3196,7 @@
     <script>
         // Navbar scroll effect and menu helpers
         const nav = document.getElementById('mainNav');
-        
+
         // Close dropdown when clicking outside
         document.addEventListener('click', (e) => {
             const dropdown = document.getElementById('userDropdown');
@@ -3222,7 +3225,7 @@
         function animateCounters() {
             if (countersAnimated) return;
             countersAnimated = true;
-            
+
             const counters = document.querySelectorAll('.stat-number[data-target]');
             counters.forEach(counter => {
                 const target = parseInt(counter.getAttribute('data-target'));
@@ -3279,17 +3282,17 @@
                 return;
             }
             if (slideIndex < 0 || slideIndex >= totalSlides || isTransitioning) return;
-            
+
             isTransitioning = true;
-            
+
             try {
                 currentSlide = slideIndex;
-                
+
                 // Translate the wrapper horizontally
                 if (sliderWrapper) {
                     sliderWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
                 }
-                
+
                 // Update active state of indicators
                 const items = document.querySelectorAll('.premium-indicator-item');
                 items.forEach((item, index) => {
@@ -3903,8 +3906,10 @@
             });
         }
 
+
         // Initialize slider
         activateRevealAnimations(0);
+
     </script>
 
     <!--Start of Tawk.to Script-->
@@ -3923,5 +3928,6 @@
 
 @include('partials._premium_guest_gate')
 @include('partials._researcher_event_modal')
+@include('partials._advertise_modal')
 </body>
 </html>

@@ -1424,7 +1424,7 @@
         }
     </style>
     @include('partials._nav_subdropdown_styles')
-  </head>
+</head>
   <body class="has-scrollable-wrapper">
 
     <!-- ====== PREMIUM NAVIGATION ====== -->
@@ -2802,6 +2802,7 @@
     </div>
     @include('partials._bookmark_script')
   @include('partials._premium_guest_gate')
+@include('partials._advertise_modal')
 
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">

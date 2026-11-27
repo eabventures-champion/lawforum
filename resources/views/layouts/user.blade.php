@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+        <!-- Break out of iframes if loaded inside embedded view -->
+    <script>
+        if (window.self !== window.top) {
+            window.top.location.href = window.location.href.replace(/[?&]embedded=1/g, '');
+        }
+    </script>
     <title>@yield('title', 'User Portal') | Legals Forum</title>
 
     <!-- Theme Initialization to Prevent Flash of Unstyled Content -->
@@ -549,12 +555,18 @@
         /* ── Main Content Area ───────────────────────────── */
         .main-content-area {
             flex: 1;
+            min-width: 0;
+            width: calc(100% - var(--sidebar-width));
+            max-width: calc(100% - var(--sidebar-width));
             margin-left: var(--sidebar-width);
-            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
         .sidebar.collapsed ~ .main-content-area {
+            width: calc(100% - var(--sidebar-collapsed));
+            max-width: calc(100% - var(--sidebar-collapsed));
             margin-left: var(--sidebar-collapsed);
         }
 
@@ -1017,7 +1029,11 @@
 
         /* ── Dashboard / Inner Page Content ──────────────── */
         .dashboard-content {
-            padding: 32px;
+            padding: 24px 32px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-x: hidden;
             animation: fadeIn 0.5s ease;
         }
 
@@ -1842,6 +1858,50 @@
                         </a>
                     @endif
                 </li>
+                <li class="menu-item {{ (request()->is('library*') || request()->is('accounts/library*')) ? 'active' : '' }}">
+                    @if($sidebarUserHasAccess)
+                        <a href="/accounts/library">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Library</span>
+                            @php
+                                $sidebarLibraryCount = \App\LibraryPdf::where('is_published', true)->count();
+                            @endphp
+                            @if($sidebarLibraryCount > 0)
+                                <span class="menu-badge">{{ $sidebarLibraryCount }}</span>
+                            @endif
+                        </a>
+                    @else
+                        <a href="/subscription" title="Demo expired - Subscribe to unlock library" style="opacity: 0.75;">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Library</span>
+                            <span class="menu-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.4); font-size: 10px; padding: 2px 6px;">
+                                <i class="fa-solid fa-lock" style="font-size: 9px; width: auto; margin-right: 2px;"></i> Lock
+                            </span>
+                        </a>
+                    @endif
+                </li>
+                <li class="menu-item {{ (request()->is('categories*') || request()->is('accounts/categories*')) ? 'active' : '' }}">
+                    @if($sidebarUserHasAccess)
+                        <a href="/accounts/categories">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Categories</span>
+                            @php
+                                $sidebarCategoriesCount = \App\LegalCategory::where('is_active', true)->count();
+                            @endphp
+                            @if($sidebarCategoriesCount > 0)
+                                <span class="menu-badge" style="background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.4);">{{ $sidebarCategoriesCount }}</span>
+                            @endif
+                        </a>
+                    @else
+                        <a href="/subscription" title="Demo expired - Subscribe to unlock categories" style="opacity: 0.75;">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Categories</span>
+                            <span class="menu-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.4); font-size: 10px; padding: 2px 6px;">
+                                <i class="fa-solid fa-lock" style="font-size: 9px; width: auto; margin-right: 2px;"></i> Lock
+                            </span>
+                        </a>
+                    @endif
+                </li>
                 <li class="menu-item {{ (request()->is('accounts/downloads*') || request()->is('downloads*')) ? 'active' : '' }}">
                     @if($sidebarUserHasAccess)
                         <a href="/accounts/downloads/{{ auth()->user()->id }}">
@@ -2259,7 +2319,7 @@
         updateThemeIcons(currentTheme);
 
         // Intercept top header menu links & sidebar community links to open in dashboard
-        document.querySelectorAll('.top-header-nav a, #dashboardSidebar a[href*="/chatroom"], #dashboardSidebar a[href*="/marketplace"], #dashboardSidebar a[href*="/jobs"]').forEach(function(link) {
+        document.querySelectorAll('.top-header-nav a, #dashboardSidebar a[href*="/chatroom"], #dashboardSidebar a[href*="/marketplace"], #dashboardSidebar a[href*="/jobs"], #dashboardSidebar a[href="/blog"]').forEach(function(link) {
             link.addEventListener('click', function(e) {
                 const href = this.getAttribute('href');
                 if (!href || href === '#' || href.startsWith('javascript:')) return;
@@ -2273,6 +2333,7 @@
     </script>
 
     @include('partials._platform_tour_modal')
+    @include('partials._advertise_modal')
     @yield('scripts')
     @include('partials._bookmark_script')
     @include('partials._premium_guest_gate')

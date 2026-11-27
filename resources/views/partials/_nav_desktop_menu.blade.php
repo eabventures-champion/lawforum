@@ -25,6 +25,8 @@
         $activeSection = 'marketplace';
     } elseif (strpos($currentPath, 'jobs') === 0) {
         $activeSection = 'jobs';
+    } elseif (strpos($currentPath, 'blog') === 0) {
+        $activeSection = 'blog';
     }
 
     $isAdmin = auth()->check() && (
@@ -159,10 +161,12 @@
             $chatroomEnabled = \App\AdditionalMenuSetting::isEnabled('chatroom_enabled', true);
             $marketplaceEnabled = \App\AdditionalMenuSetting::isEnabled('marketplace_enabled', true);
             $jobsEnabled = \App\AdditionalMenuSetting::isEnabled('jobs_enabled', true);
+            $blogEnabled = \App\AdditionalMenuSetting::isEnabled('blog_enabled', true);
             
             $isChatroomActive = ($activeSection === 'chatroom') || (strpos($currentPath, 'chatroom') === 0);
             $isMarketplaceActive = ($activeSection === 'marketplace') || (strpos($currentPath, 'marketplace') === 0);
             $isJobsActive = ($activeSection === 'jobs') || (strpos($currentPath, 'jobs') === 0);
+            $isBlogActive = ($activeSection === 'blog') || (strpos($currentPath, 'blog') === 0);
         @endphp
 
         @if($chatroomEnabled)
@@ -218,6 +222,12 @@
         @if($jobsEnabled)
             <a href="/jobs" class="nav-link-btn {{ $isJobsActive ? 'active' : '' }}" style="text-decoration:none !important;">
                 Jobs
+            </a>
+        @endif
+
+        @if($blogEnabled)
+            <a href="/blog" class="nav-link-btn {{ $isBlogActive ? 'active' : '' }}" style="text-decoration:none !important;">
+                Blog
             </a>
         @endif
     @endif

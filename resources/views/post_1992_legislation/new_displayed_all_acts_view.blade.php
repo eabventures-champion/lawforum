@@ -424,7 +424,7 @@
     </style>
     @include('partials._nav_subdropdown_styles')
     @include('partials._mobile_sidebar_drawer_styles')
-  </head>
+</head>
   <body class="has-scrollable-wrapper">
       
     <!-- ====== PREMIUM NAVIGATION ====== -->

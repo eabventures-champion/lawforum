@@ -5,7 +5,7 @@
     <link rel="stylesheet" href="{{ asset('css/tooltipster.bundle.min.css') }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('css/tooltipster-sideTip-borderless.min.css') }}" type="text/css">    
     @include('partials._nav_subdropdown_styles')
-  </head>
+</head>
 
 <body>
 

@@ -8,6 +8,7 @@
         $sidebarChatroomEnabled = \App\AdditionalMenuSetting::isEnabled('chatroom_enabled', true);
         $sidebarMarketplaceEnabled = \App\AdditionalMenuSetting::isEnabled('marketplace_enabled', true);
         $sidebarJobsEnabled = \App\AdditionalMenuSetting::isEnabled('jobs_enabled', true);
+        $sidebarBlogEnabled = \App\AdditionalMenuSetting::isEnabled('blog_enabled', true);
         $authUserRole = strtolower($authUser->user_type ?? '');
         $isResearcher = ($authUserRole === 'researcher' && !$authUser->isAdmin());
         $userHasFullAccess = $authUser->hasFullAccess();
@@ -23,7 +24,7 @@
         $isResearcherActive = request()->is('chatroom/researcher*') || (is_string($viewParam) && str_starts_with($viewParam, '/chatroom/researcher'));
     @endphp
 
-    @if($sidebarChatroomEnabled || $sidebarMarketplaceEnabled || $sidebarJobsEnabled)
+    @if($sidebarChatroomEnabled || $sidebarMarketplaceEnabled || $sidebarJobsEnabled || $sidebarBlogEnabled)
         <li class="menu-label">Community & Services</li>
 
         {{-- 1. Chatroom with Subcategories --}}
@@ -142,6 +143,24 @@
                     <i class="fa-solid fa-briefcase" style="color: #f59e0b;"></i>
                     <span>Jobs</span>
                 </a>
+            </li>
+        @endif
+
+        {{-- 4. Blog (Public & Author Studio) --}}
+        @if($sidebarBlogEnabled)
+            <li class="menu-item {{ (request()->is('blog*') || request()->is('accounts/blog*') || (is_string($viewParam) && (str_starts_with($viewParam, '/blog') || str_starts_with($viewParam, '/accounts/blog')))) ? 'active' : '' }}">
+                @if(auth()->check() && auth()->user()->canWriteBlog())
+                    <a href="{{ route('accounts.blog.index') }}">
+                        <i class="fa-solid fa-feather-pointed" style="color: #3b82f6;"></i>
+                        <span>Blog Articles</span>
+                        <span class="menu-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.4); font-size: 10px; padding: 2px 6px;">Writer</span>
+                    </a>
+                @else
+                    <a href="/blog">
+                        <i class="fa-solid fa-feather-pointed" style="color: #3b82f6;"></i>
+                        <span>Blog</span>
+                    </a>
+                @endif
             </li>
         @endif
     @endif

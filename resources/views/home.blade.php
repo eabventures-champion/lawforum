@@ -2473,6 +2473,50 @@
                         </a>
                     @endif
                 </li>
+                <li class="menu-item {{ (request()->is('library*') || request()->is('accounts/library*')) ? 'active' : '' }}">
+                    @if($homeUserHasAccess)
+                        <a href="/accounts/library">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Library</span>
+                            @php
+                                $homeLibraryCount = \App\LibraryPdf::where('is_published', true)->count();
+                            @endphp
+                            @if($homeLibraryCount > 0)
+                                <span class="menu-badge">{{ $homeLibraryCount }}</span>
+                            @endif
+                        </a>
+                    @else
+                        <a href="/subscription" title="Demo expired - Subscribe to unlock library" style="opacity: 0.75;">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Library</span>
+                            <span class="menu-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.4); font-size: 10px; padding: 2px 6px;">
+                                <i class="fa-solid fa-lock" style="font-size: 9px; width: auto; margin-right: 2px;"></i> Lock
+                            </span>
+                        </a>
+                    @endif
+                </li>
+                <li class="menu-item {{ (request()->is('categories*') || request()->is('accounts/categories*')) ? 'active' : '' }}">
+                    @if($homeUserHasAccess)
+                        <a href="/accounts/categories">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Categories</span>
+                            @php
+                                $categoriesCount = \App\LegalCategory::where('is_active', true)->count();
+                            @endphp
+                            @if($categoriesCount > 0)
+                                <span class="menu-badge" style="background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.4);">{{ $categoriesCount }}</span>
+                            @endif
+                        </a>
+                    @else
+                        <a href="/subscription" title="Demo expired - Subscribe to unlock categories" style="opacity: 0.75;">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Categories</span>
+                            <span class="menu-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.4); font-size: 10px; padding: 2px 6px;">
+                                <i class="fa-solid fa-lock" style="font-size: 9px; width: auto; margin-right: 2px;"></i> Lock
+                            </span>
+                        </a>
+                    @endif
+                </li>
                 <li class="menu-item">
                     @if($homeUserHasAccess)
                         <a href="/accounts/downloads/{{ auth()->user()->id }}">
@@ -3119,6 +3163,7 @@
                             @endif
                         </div>
                     </div>
+
                 </div>
 
                 <!-- In-Dashboard Page Viewer Workspace (Full Window, No Card Framing) -->
@@ -3372,6 +3417,8 @@
                     titleIcon.className = 'fa-solid fa-store';
                 } else if (url.indexOf('jobs') !== -1) {
                     titleIcon.className = 'fa-solid fa-briefcase';
+                } else if (url.indexOf('blog') !== -1) {
+                    titleIcon.className = 'fa-solid fa-feather-pointed';
                 } else {
                     titleIcon.className = 'fa-solid fa-book-open';
                 }
@@ -3546,7 +3593,7 @@
         }
 
         // Intercept Community & Services (Chatroom, Marketplace, Jobs) sidebar & card links
-        document.querySelectorAll('#dashboardSidebar a[href*="/chatroom"], #dashboardSidebar a[href*="/marketplace"], #dashboardSidebar a[href*="/jobs"], .btn-open-chatroom').forEach(function(link) {
+        document.querySelectorAll('#dashboardSidebar a[href*="/chatroom"], #dashboardSidebar a[href*="/marketplace"], #dashboardSidebar a[href*="/jobs"], #dashboardSidebar a[href="/blog"], .btn-open-chatroom').forEach(function(link) {
             link.addEventListener('click', function(e) {
                 if (this.classList.contains('sidebar-submenu-toggle')) return;
                 const href = this.getAttribute('href');
@@ -3612,6 +3659,7 @@
                 if (viewParam.indexOf('chatroom') !== -1) pageTitle = 'Chatroom & Discussions';
                 else if (viewParam.indexOf('marketplace') !== -1) pageTitle = 'Legal Marketplace';
                 else if (viewParam.indexOf('jobs') !== -1) pageTitle = 'Legal Jobs';
+                else if (viewParam.indexOf('blog') !== -1) pageTitle = 'Legal Blog';
                 openInDashboard(viewParam, pageTitle);
                 updateSidebarActiveView(viewParam);
             } else {
@@ -3625,6 +3673,7 @@
             if (initialView.indexOf('chatroom') !== -1) pageTitle = 'Chatroom & Discussions';
             else if (initialView.indexOf('marketplace') !== -1) pageTitle = 'Legal Marketplace';
             else if (initialView.indexOf('jobs') !== -1) pageTitle = 'Legal Jobs';
+            else if (initialView.indexOf('blog') !== -1) pageTitle = 'Legal Blog';
             openInDashboard(initialView, pageTitle);
             updateSidebarActiveView(initialView);
         }

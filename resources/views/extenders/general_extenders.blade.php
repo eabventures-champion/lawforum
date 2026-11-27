@@ -54,7 +54,7 @@
         gtag('config', 'UA-174662621-1');
         </script>
         
-    </head>
+</head>
 
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
