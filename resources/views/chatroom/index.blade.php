@@ -1233,7 +1233,8 @@
         if (!wrapper) return;
 
         isChatroomLoading = true;
-        wrapper.style.opacity = '0.5';
+        var listEl = wrapper.querySelector('.chatroom-discussions-list');
+        if (listEl) listEl.style.opacity = '0.6';
         wrapper.style.pointerEvents = 'none';
 
         fetch(url)
@@ -1246,7 +1247,18 @@
                 var doc = parser.parseFromString(htmlText, 'text/html');
                 var newWrapper = doc.getElementById('chatroomMainWrapper');
                 if (newWrapper) {
-                    wrapper.innerHTML = newWrapper.innerHTML;
+                    var curHeroInner = wrapper.querySelector('.chatroom-hero-inner');
+                    var newHeroInner = newWrapper.querySelector('.chatroom-hero-inner');
+                    var curBody = wrapper.querySelector('.chatroom-body-container');
+                    var newBody = newWrapper.querySelector('.chatroom-body-container');
+
+                    if (curHeroInner && newHeroInner && curBody && newBody) {
+                        curHeroInner.innerHTML = newHeroInner.innerHTML;
+                        curBody.innerHTML = newBody.innerHTML;
+                    } else {
+                        wrapper.innerHTML = newWrapper.innerHTML;
+                    }
+
                     var newCat = newWrapper.getAttribute('data-current-category') || 'all';
                     wrapper.setAttribute('data-current-category', newCat);
                     document.title = doc.title;
@@ -1263,7 +1275,8 @@
             .finally(function() {
                 isChatroomLoading = false;
                 if (wrapper) {
-                    wrapper.style.opacity = '1';
+                    var updatedList = wrapper.querySelector('.chatroom-discussions-list');
+                    if (updatedList) updatedList.style.opacity = '1';
                     wrapper.style.pointerEvents = '';
                 }
             });

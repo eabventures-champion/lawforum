@@ -56,6 +56,7 @@
             background-color: var(--surface-muted);
             color: var(--text-dark);
             min-height: 100vh;
+            padding-top: 65px;
             display: flex;
             flex-direction: column;
             -webkit-font-smoothing: antialiased;
@@ -66,13 +67,16 @@
             color: inherit;
         }
 
-        /* ====== TOP WHITE NAVBAR ====== */
+        /* ====== TOP WHITE NAVBAR (FIXED) ====== */
         .top-bar {
             background: var(--surface-white);
             border-bottom: 1px solid var(--border-light);
-            position: sticky;
+            position: fixed;
             top: 0;
-            z-index: 100;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
         }
 
         .top-bar-inner {

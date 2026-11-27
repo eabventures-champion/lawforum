@@ -94,6 +94,7 @@
             background-color: var(--surface-white);
             color: var(--text-dark);
             line-height: 1.6;
+            padding-top: 65px;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
@@ -139,7 +140,7 @@
            TOP NAVIGATION (SOLID WHITE HEADER)
            ============================================ */
         .nav-wrap {
-            position: sticky;
+            position: fixed;
             top: 0;
             left: 0;
             right: 0;
@@ -2276,6 +2277,9 @@
         }
 
         @media (max-width: 820px) {
+            body {
+                padding-top: 61px;
+            }
             .nav-menu-links-premium,
             .nav-auth {
                 display: none;
@@ -2297,8 +2301,10 @@
                 gap: 28px;
             }
             .hero-title {
-                font-size: 28px;
-                line-height: 1.16;
+                font-size: clamp(14px, 4.75vw, 28px);
+                line-height: 1.2;
+                letter-spacing: -0.03em;
+                white-space: nowrap;
                 margin-bottom: 12px;
             }
             .hero-subtitle {
