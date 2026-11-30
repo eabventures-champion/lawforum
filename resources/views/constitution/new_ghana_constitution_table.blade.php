@@ -4452,14 +4452,14 @@
                         <button class="nav-tab-premium dropdown-toggle" type="button" id="viewModeSelectorBtn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="min-width: 90px; justify-content: space-between !important; background: var(--accent-gradient) !important; color: #fff !important; border-color: var(--accent) !important; box-shadow: 0 4px 12px var(--accent-glow) !important; cursor: pointer; padding: 6px 12px !important; font-size: 13px !important;">
                             <span><i class="fa-solid fa-book-open mr-1"></i> Reader</span>
                         </button>
-                        <div class="dropdown-menu bg-dark border-secondary" aria-labelledby="viewModeSelectorBtn" style="border-radius: 8px; margin-top: 5px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); border: 1px solid var(--border-color); background-color: rgb(17, 24, 39) !important; z-index: 1050;">
-                            <a class="dropdown-item text-white py-2 px-3 active" href="#" onclick="selectViewMode('reader')" style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: #fff !important; cursor: pointer;">
+                        <div class="dropdown-menu" aria-labelledby="viewModeSelectorBtn" style="min-width: 175px; border-radius: 10px; margin-top: 6px; padding: 6px; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12); z-index: 1050;">
+                            <a class="dropdown-item py-2 px-3 active" href="#" onclick="selectViewMode('reader'); return false;" style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; border-radius: 7px; cursor: pointer;">
                                 <i class="fa-solid fa-book-open" style="width: 16px;"></i> Reader
                             </a>
-                            <a class="dropdown-item text-white py-2 px-3" href="#" onclick="selectViewMode('expanded')" style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: #fff !important; cursor: pointer;">
+                            <a class="dropdown-item py-2 px-3" href="#" onclick="selectViewMode('expanded'); return false;" style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; border-radius: 7px; cursor: pointer;">
                                 <i class="fa-solid fa-expand" style="width: 16px;"></i> Expanded View
                             </a>
-                            <a class="dropdown-item text-white py-2 px-3" href="#" onclick="selectViewMode('split')" style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: #fff !important; cursor: pointer;">
+                            <a class="dropdown-item py-2 px-3" href="#" onclick="selectViewMode('split'); return false;" style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; border-radius: 7px; cursor: pointer;">
                                 <i class="fa-solid fa-columns" style="width: 16px;"></i> Split View
                             </a>
                         </div>
