@@ -3572,7 +3572,8 @@
                 padding: 24px 20px 22px !important;
             }
             html body #display_content .toc-welcome h5.lf-welcome-title {
-                font-size: 20px !important;
+                font-size: 16.5px !important;
+                line-height: 1.35 !important;
             }
             .lf-welcome-features {
                 grid-template-columns: 1fr;
@@ -3580,6 +3581,12 @@
             .lf-welcome-actions a {
                 width: 100%;
                 justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html body #display_content .toc-welcome h5.lf-welcome-title {
+                font-size: 15.5px !important;
             }
         }
 
