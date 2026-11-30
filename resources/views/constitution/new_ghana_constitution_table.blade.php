@@ -3229,22 +3229,22 @@
         }
 
         /* AJAX-Loaded Article & Preamble Content Override (Unified Document Sheet + Bookmark Pill) */
-        #display_content .content-header-wrap,
-        #bodyPanelA .content-header-wrap,
-        #bodyPanelB .content-header-wrap {
+        html body #display_content .content-header-wrap,
+        html body #bodyPanelA .content-header-wrap,
+        html body #bodyPanelB .content-header-wrap {
             max-width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
         }
 
-        #display_content .content-meta-header,
-        #bodyPanelA .content-meta-header,
-        #bodyPanelB .content-meta-header {
+        html body #display_content .content-meta-header,
+        html body #bodyPanelA .content-meta-header,
+        html body #bodyPanelB .content-meta-header {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             border-bottom: 1px solid #f1f5f9 !important;
             border-radius: 16px 16px 0 0 !important;
-            padding: 20px 28px !important;
+            padding: 20px 32px !important;
             margin: 0 !important;
             display: flex !important;
             flex-direction: row !important;
@@ -3252,18 +3252,18 @@
             justify-content: space-between !important;
             gap: 16px !important;
             flex-wrap: wrap !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+            box-shadow: none !important;
         }
 
-        #display_content .content-section-title,
-        #bodyPanelA .content-section-title,
-        #bodyPanelB .content-section-title {
+        html body #display_content .content-section-title,
+        html body #bodyPanelA .content-section-title,
+        html body #bodyPanelB .content-section-title {
             order: 1 !important;
             flex: 1 1 260px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: flex-start !important;
-            gap: 12px !important;
+            gap: 0 !important;
             margin: 0 !important;
             padding: 0 !important;
             text-align: left !important;
@@ -3275,26 +3275,15 @@
             line-height: 1.35 !important;
         }
 
-        #display_content .content-section-title i,
-        #bodyPanelA .content-section-title i,
-        #bodyPanelB .content-section-title i {
-            width: 34px !important;
-            height: 34px !important;
-            min-width: 34px !important;
-            border-radius: 9px !important;
-            background: #f0fdfa !important;
-            border: 1px solid #ccfbf1 !important;
-            color: #0f766e !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            font-size: 14px !important;
-            margin: 0 !important;
+        html body #display_content .content-section-title i,
+        html body #bodyPanelA .content-section-title i,
+        html body #bodyPanelB .content-section-title i {
+            display: none !important;
         }
 
-        #display_content .content-act-header,
-        #bodyPanelA .content-act-header,
-        #bodyPanelB .content-act-header {
+        html body #display_content .content-act-header,
+        html body #bodyPanelA .content-act-header,
+        html body #bodyPanelB .content-act-header {
             order: 2 !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -3304,12 +3293,13 @@
         }
 
         /* User-Friendly Bookmark Pill Button (Article & Preamble) */
-        #display_content .btn-bookmark-toggle,
-        #bodyPanelA .btn-bookmark-toggle,
-        #bodyPanelB .btn-bookmark-toggle {
+        html body #display_content .btn-bookmark-toggle,
+        html body #bodyPanelA .btn-bookmark-toggle,
+        html body #bodyPanelB .btn-bookmark-toggle {
             width: auto !important;
             height: 36px !important;
             padding: 0 14px !important;
+            margin: 0 !important;
             border-radius: 999px !important;
             background: #f8fafc !important;
             border: 1px solid #cbd5e1 !important;
@@ -3326,60 +3316,60 @@
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
         }
 
-        #display_content .btn-bookmark-toggle::after,
-        #bodyPanelA .btn-bookmark-toggle::after,
-        #bodyPanelB .btn-bookmark-toggle::after {
+        html body #display_content .btn-bookmark-toggle::after,
+        html body #bodyPanelA .btn-bookmark-toggle::after,
+        html body #bodyPanelB .btn-bookmark-toggle::after {
             content: 'Bookmark';
             line-height: 1;
         }
 
-        #display_content .btn-bookmark-toggle i,
-        #bodyPanelA .btn-bookmark-toggle i,
-        #bodyPanelB .btn-bookmark-toggle i {
+        html body #display_content .btn-bookmark-toggle i,
+        html body #bodyPanelA .btn-bookmark-toggle i,
+        html body #bodyPanelB .btn-bookmark-toggle i {
             font-size: 13px !important;
             color: #64748b !important;
             transition: color 0.15s ease !important;
         }
 
-        #display_content .btn-bookmark-toggle:hover,
-        #bodyPanelA .btn-bookmark-toggle:hover,
-        #bodyPanelB .btn-bookmark-toggle:hover {
+        html body #display_content .btn-bookmark-toggle:hover,
+        html body #bodyPanelA .btn-bookmark-toggle:hover,
+        html body #bodyPanelB .btn-bookmark-toggle:hover {
             background: #f0fdfa !important;
             border-color: #0f766e !important;
             color: #0f766e !important;
         }
 
-        #display_content .btn-bookmark-toggle:hover i,
-        #bodyPanelA .btn-bookmark-toggle:hover i,
-        #bodyPanelB .btn-bookmark-toggle:hover i {
+        html body #display_content .btn-bookmark-toggle:hover i,
+        html body #bodyPanelA .btn-bookmark-toggle:hover i,
+        html body #bodyPanelB .btn-bookmark-toggle:hover i {
             color: #0f766e !important;
         }
 
-        #display_content .btn-bookmark-toggle.is-bookmarked,
-        #bodyPanelA .btn-bookmark-toggle.is-bookmarked,
-        #bodyPanelB .btn-bookmark-toggle.is-bookmarked {
+        html body #display_content .btn-bookmark-toggle.is-bookmarked,
+        html body #bodyPanelA .btn-bookmark-toggle.is-bookmarked,
+        html body #bodyPanelB .btn-bookmark-toggle.is-bookmarked {
             background: #fef3c7 !important;
             border-color: #f59e0b !important;
             color: #92400e !important;
         }
 
-        #display_content .btn-bookmark-toggle.is-bookmarked::after,
-        #bodyPanelA .btn-bookmark-toggle.is-bookmarked::after,
-        #bodyPanelB .btn-bookmark-toggle.is-bookmarked::after {
+        html body #display_content .btn-bookmark-toggle.is-bookmarked::after,
+        html body #bodyPanelA .btn-bookmark-toggle.is-bookmarked::after,
+        html body #bodyPanelB .btn-bookmark-toggle.is-bookmarked::after {
             content: 'Bookmarked';
         }
 
-        #display_content .btn-bookmark-toggle.is-bookmarked i,
-        #bodyPanelA .btn-bookmark-toggle.is-bookmarked i,
-        #bodyPanelB .btn-bookmark-toggle.is-bookmarked i {
+        html body #display_content .btn-bookmark-toggle.is-bookmarked i,
+        html body #bodyPanelA .btn-bookmark-toggle.is-bookmarked i,
+        html body #bodyPanelB .btn-bookmark-toggle.is-bookmarked i {
             color: #d97706 !important;
         }
 
-        /* Seamless Article Body Sheet (No Double-Nested Card Borders) */
-        #display_content .premium-article-container,
-        #bodyPanelA .premium-article-container,
-        #bodyPanelB .premium-article-container,
-        #acts_expanded_view .premium-article-container {
+        /* Seamless Article Body Sheet (Aligned 32px Padding, Zero Gap) */
+        html body #display_content .premium-article-container,
+        html body #bodyPanelA .premium-article-container,
+        html body #bodyPanelB .premium-article-container,
+        html body #acts_expanded_view .premium-article-container {
             --bg-primary: #ffffff !important;
             --bg-secondary: #f8fafc !important;
             --bg-tertiary: #f1f5f9 !important;
@@ -3405,9 +3395,9 @@
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
         }
 
-        #display_content .premium-article-container .article-card,
-        #bodyPanelA .premium-article-container .article-card,
-        #bodyPanelB .premium-article-container .article-card {
+        html body #display_content .premium-article-container .article-card,
+        html body #bodyPanelA .premium-article-container .article-card,
+        html body #bodyPanelB .premium-article-container .article-card {
             background: transparent !important;
             border: none !important;
             border-radius: 0 !important;
@@ -3416,14 +3406,15 @@
             margin: 0 !important;
         }
 
-        #display_content .premium-article-container .content,
-        #bodyPanelA .premium-article-container .content,
-        #bodyPanelB .premium-article-container .content {
+        html body #display_content .premium-article-container .content,
+        html body #bodyPanelA .premium-article-container .content,
+        html body #bodyPanelB .premium-article-container .content {
             background: transparent !important;
             border: none !important;
             border-radius: 0 !important;
             box-shadow: none !important;
-            padding: 28px 32px 36px !important;
+            padding: 24px 32px 36px !important;
+            margin: 0 !important;
             color: #1e293b !important;
             font-size: 16px !important;
             line-height: 1.85 !important;
