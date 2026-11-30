@@ -2295,7 +2295,7 @@
                 padding: 0 16px;
             }
             .hero-section {
-                padding: 32px 0 56px;
+                padding: 32px 0 88px;
             }
             .hero-grid {
                 gap: 28px;
@@ -2373,7 +2373,7 @@
                 right: auto;
                 left: 50%;
                 top: auto;
-                bottom: 18px;
+                bottom: 56px;
                 transform: translateX(-50%);
                 flex-direction: row;
             }
