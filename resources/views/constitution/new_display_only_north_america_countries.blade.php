@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="background-color:#070a13;">
+<html lang="en" style="background-color:#f8fafc;">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
@@ -607,14 +607,15 @@
         }
     </style>
       @include('partials._nav_subdropdown_styles')
+      @include('partials._constitution_directory_theme')
 </head>
   <body>
       
     <!-- ====== PREMIUM NAVIGATION ====== -->
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
-            <a href="/" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding-left: 0px; padding-top: 5px; padding-bottom: 5px; transition: transform 0.2s ease; vertical-align: middle;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'" class="nav-logo">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; font-size: 22px; margin: 0; line-height: 1;"></i>
+            <a href="/" class="nav-logo">
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
 
