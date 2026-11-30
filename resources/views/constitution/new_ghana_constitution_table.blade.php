@@ -2646,6 +2646,7 @@
             --text-muted: #64748b;
             --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --reader-font-size: 15.5px;
         }
 
         html, body {
@@ -3392,7 +3393,7 @@
             html body #display_content .premium-article-container .content,
             html body #display_content > .content {
                 padding: 18px 16px 32px !important;
-                font-size: 15px !important;
+                font-size: var(--reader-font-size, 15px) !important;
             }
         }
 
@@ -3863,10 +3864,17 @@
             margin: 0 !important;
             color: #1e293b !important;
             font-family: var(--font) !important;
-            font-size: 15.5px !important;
+            font-size: var(--reader-font-size, 15.5px) !important;
             font-weight: 400 !important;
             line-height: 1.8 !important;
             letter-spacing: -0.005em !important;
+        }
+
+        html body #display_content .premium-article-container .content p,
+        html body #display_content .premium-article-container .content li,
+        html body #bodyPanelA .premium-article-container .content p,
+        html body #bodyPanelB .premium-article-container .content p {
+            font-size: inherit !important;
         }
 
         html body #display_content .premium-article-container .content *,
@@ -3919,7 +3927,7 @@
             padding: 26px 32px 38px !important;
             color: #1e293b !important;
             font-family: var(--font) !important;
-            font-size: 15.5px !important;
+            font-size: var(--reader-font-size, 15.5px) !important;
             font-weight: 400 !important;
             line-height: 1.8 !important;
             letter-spacing: -0.005em !important;
@@ -3939,7 +3947,7 @@
         html body #acts_expanded_view div,
         html body #acts_expanded_view li,
         html body #acts_expanded_view span {
-            font-size: 15.5px !important;
+            font-size: var(--reader-font-size, 15.5px) !important;
             line-height: 1.8 !important;
             letter-spacing: -0.005em !important;
             color: #1e293b !important;
@@ -5934,13 +5942,16 @@
             const expanded = document.getElementById('acts_expanded_view');
             
             if (action === 'increase') {
-                if (currentSizeLevel < 1.4) currentSizeLevel += 0.1;
+                if (currentSizeLevel < 1.5) currentSizeLevel = Math.round((currentSizeLevel + 0.1) * 10) / 10;
             } else {
-                if (currentSizeLevel > 0.8) currentSizeLevel -= 0.1;
+                if (currentSizeLevel > 0.75) currentSizeLevel = Math.round((currentSizeLevel - 0.1) * 10) / 10;
             }
             
-            if (reader) reader.style.fontSize = currentSizeLevel + 'rem';
-            if (expanded) expanded.style.fontSize = currentSizeLevel + 'rem';
+            const basePx = window.innerWidth <= 991 ? 15 : 15.5;
+            const computedPx = Math.round(currentSizeLevel * basePx * 10) / 10;
+            document.documentElement.style.setProperty('--reader-font-size', computedPx + 'px');
+            if (reader) reader.style.fontSize = computedPx + 'px';
+            if (expanded) expanded.style.fontSize = computedPx + 'px';
         }
 
         function setSidebarState(side, collapsed) {
