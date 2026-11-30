@@ -1,126 +1,156 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Two-Factor Authentication | Legals Forum Admin</title>
-    
-    <!-- Google Fonts -->
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo/favicon/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('logo/favicon/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('logo/favicon/favicon-16x16.png') }}">
+
+    <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         :root {
-            --bg-primary: #040814;
-            --bg-glow: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.05) 0%, rgba(59, 130, 246, 0.08) 70%, transparent 100%);
-            --card-bg: rgba(13, 20, 38, 0.7);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --accent-color: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.35);
-            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --danger-color: #ef4444;
-            --success-color: #10b981;
-            --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --ink-900: #161925;
+            --surface-white: #ffffff;
+            --surface-muted: #f8fafc;
+            --border-light: #e2e8f0;
+            --border-input: #cbd5e1;
+            --brand-primary: #0f766e;
+            --brand-primary-hover: #0d645d;
+            --brand-tint: #f0fdfa;
+            --brand-tint-border: #ccfbf1;
+            --text-dark: #0f172a;
+            --text-body: #475569;
+            --text-muted: #64748b;
+            --danger-color: #dc2626;
+            --success-color: #059669;
+            --warning-color: #b45309;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
-            background-color: var(--bg-primary);
-            background-image: var(--bg-glow);
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            font-family: var(--font-sans);
+            background-color: var(--surface-muted);
+            color: var(--text-dark);
             min-height: 100vh;
-            padding: 20px;
-            position: relative;
-            overflow-x: hidden;
+            padding-top: 65px;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .ambient-blob-1 {
-            position: absolute;
-            top: -10%;
-            left: -10%;
-            width: 45vw;
-            height: 45vw;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.09) 0%, transparent 70%);
-            z-index: 0;
-            pointer-events: none;
+        a {
+            text-decoration: none;
+            color: inherit;
         }
 
-        .ambient-blob-2 {
-            position: absolute;
-            bottom: -10%;
-            right: -10%;
-            width: 45vw;
-            height: 45vw;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.07) 0%, transparent 70%);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .auth-container {
-            width: 100%;
-            max-width: 460px;
-            z-index: 10;
-            position: relative;
-        }
-
-        .auth-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            padding: 38px 32px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
-            transition: var(--transition-smooth);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Top decorative gradient */
-        .auth-card::before {
-            content: '';
-            position: absolute;
+        /* Solid White Top Header (Fixed) */
+        .top-bar {
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #10b981);
+            width: 100%;
+            z-index: 1000;
         }
 
-        .shield-badge {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.03) 100%);
-            border: 1px solid rgba(59, 130, 246, 0.35);
+        .top-bar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .brand-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-white);
+            color: var(--text-dark);
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--surface-muted);
+            border-color: var(--border-input);
+        }
+
+        /* Centered Auth Stage */
+        .auth-stage {
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 16px auto;
-            box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
-            position: relative;
+            padding: 40px 20px;
         }
 
-        .shield-badge i {
-            font-size: 28px;
-            color: #60a5fa;
-            filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 38px 34px 32px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
         }
 
         .auth-header {
@@ -128,74 +158,86 @@
             margin-bottom: 24px;
         }
 
-        .auth-title {
-            font-size: 21px;
-            font-weight: 700;
+        .shield-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--brand-primary);
             color: #ffffff;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .auth-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-dark);
             margin-bottom: 8px;
-            letter-spacing: -0.3px;
         }
 
         .auth-desc {
-            color: var(--text-secondary);
+            color: var(--text-muted);
             font-size: 13.5px;
             line-height: 1.5;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .masked-email-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            background: rgba(59, 130, 246, 0.08);
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            border-radius: 20px;
-            font-size: 12px;
-            color: #93c5fd;
-            font-weight: 500;
-            margin-bottom: 4px;
+            gap: 7px;
+            padding: 6px 14px;
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            border-radius: 999px;
+            font-size: 12.5px;
+            color: var(--brand-primary);
+            font-weight: 600;
         }
 
+        /* OTP Boxes */
         .otp-inputs-container {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            margin: 24px 0 20px 0;
+            gap: 9px;
+            margin: 24px 0 18px;
         }
 
         .otp-box {
             width: 52px;
-            height: 60px;
-            background: rgba(11, 15, 23, 0.7);
-            border: 1.5px solid var(--border-color);
-            border-radius: 12px;
-            color: #ffffff;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 24px;
+            height: 58px;
+            background: var(--surface-white);
+            border: 1.5px solid var(--border-input);
+            border-radius: 10px;
+            color: var(--text-dark);
+            font-family: var(--font-mono);
+            font-size: 22px;
             font-weight: 700;
             text-align: center;
             outline: none;
-            transition: var(--transition-smooth);
-            caret-color: var(--accent-color);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+            caret-color: var(--brand-primary);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
         }
 
         .otp-box:focus {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.3);
-            background: rgba(17, 24, 39, 0.9);
-            transform: translateY(-2px);
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+            background: var(--surface-white);
         }
 
         .otp-box.filled {
-            border-color: rgba(59, 130, 246, 0.5);
-            background: rgba(30, 41, 59, 0.5);
+            border-color: var(--brand-primary);
+            background: var(--brand-tint);
         }
 
         .otp-divider {
-            color: #4b5563;
+            color: #94a3b8;
             font-size: 18px;
             font-weight: 700;
             user-select: none;
@@ -203,147 +245,197 @@
 
         .otp-box.has-error {
             border-color: var(--danger-color) !important;
-            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+            background: #fef2f2 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
         }
 
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-8px); }
-            40%, 80% { transform: translateX(8px); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
         }
 
         .shake-animation {
-            animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            animation: shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
 
-        .submit-btn {
-            width: 100%;
-            background: var(--accent-gradient);
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            padding: 14px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-            box-shadow: 0 4px 14px var(--accent-glow);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .submit-btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 22px var(--accent-glow);
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
+        /* Timer & Resend Row */
         .timer-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin: 18px 0;
-            font-size: 12.5px;
-            color: var(--text-secondary);
+            margin: 18px 0 22px;
+            font-size: 13px;
+            color: var(--text-muted);
         }
 
         .timer-badge {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            color: #fbbf24;
+            gap: 6px;
+            color: var(--warning-color);
             font-weight: 600;
+            font-variant-numeric: tabular-nums;
         }
 
         .resend-btn {
             background: none;
             border: none;
-            color: var(--accent-color);
-            font-size: 12.5px;
+            color: var(--brand-primary);
+            font-family: var(--font-sans);
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: var(--transition-smooth);
             padding: 0;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
+            transition: color 0.15s ease;
         }
 
         .resend-btn:hover:not(:disabled) {
-            color: #60a5fa;
+            color: var(--brand-primary-hover);
             text-decoration: underline;
         }
 
         .resend-btn:disabled {
-            color: #4b5563;
+            color: #94a3b8;
             cursor: not-allowed;
             text-decoration: none;
         }
 
-        .alert-error {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.25);
-            color: var(--danger-color);
-            border-radius: 12px;
-            padding: 12px 16px;
-            font-size: 13.5px;
-            margin-bottom: 20px;
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            height: 46px;
+            background: var(--ink-900);
+            border: 1px solid var(--ink-900);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 700;
+            font-family: var(--font-sans);
+            cursor: pointer;
             display: flex;
             align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Alerts */
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: flex-start;
             gap: 10px;
-            line-height: 1.4;
+            line-height: 1.45;
+        }
+
+        .alert-error i {
+            color: var(--danger-color);
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
         }
 
         .alert-success {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            color: var(--success-color);
-            border-radius: 12px;
-            padding: 12px 16px;
-            font-size: 13.5px;
-            margin-bottom: 20px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 10px;
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
+        .alert-success i {
+            color: var(--success-color);
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        /* Dev Mode Banner */
+        .dev-otp-banner {
+            margin-top: 18px;
+            padding: 9px 12px;
+            background: var(--brand-tint);
+            border: 1px dashed #99f6e4;
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--brand-primary);
+            text-align: center;
+        }
+
+        .dev-otp-banner strong {
+            font-family: var(--font-mono);
+            letter-spacing: 2px;
+            color: var(--text-dark);
+        }
+
+        /* Footer */
         .auth-footer {
             text-align: center;
-            margin-top: 24px;
-            font-size: 13px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 13.5px;
         }
 
         .auth-footer a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: var(--transition-smooth);
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            color: var(--brand-primary);
+            font-weight: 600;
+            transition: color 0.15s ease;
         }
 
         .auth-footer a:hover {
-            color: var(--text-primary);
+            color: var(--brand-primary-hover);
+            text-decoration: underline;
         }
 
-        /* Responsive */
-        @media (max-width: 480px) {
+        @media (max-width: 520px) {
+            .top-bar-inner {
+                padding: 12px 16px;
+            }
+            .btn-outline span {
+                display: none;
+            }
+            .auth-stage {
+                padding: 28px 16px;
+            }
             .auth-card {
-                padding: 28px 20px;
+                padding: 28px 20px 24px;
             }
             .otp-box {
-                width: 44px;
-                height: 52px;
-                font-size: 20px;
+                width: 42px;
+                height: 50px;
+                font-size: 19px;
             }
             .otp-inputs-container {
                 gap: 6px;
@@ -352,24 +444,32 @@
     </style>
 </head>
 <body>
-
-    <div class="ambient-blob-1"></div>
-    <div class="ambient-blob-2"></div>
-
-    <div class="auth-container">
-        <div class="auth-card" id="authCard">
-            
-            <!-- Shield Badge -->
-            <div class="shield-badge">
-                <i class="fa-solid fa-shield-halved"></i>
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <a href="/" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                <span class="brand-text">Legals Forum</span>
+            </a>
+            <div class="top-bar-actions">
+                <a href="/" class="btn-outline">
+                    <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
+                    <span>Back to Home</span>
+                </a>
             </div>
+        </div>
+    </header>
 
+    <main class="auth-stage">
+        <div class="auth-card" id="authCard">
             <!-- Header -->
             <div class="auth-header">
+                <div class="shield-badge">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
                 <h1 class="auth-title">Two-Factor Authentication</h1>
                 <p class="auth-desc">Enter the 6-digit administrative security code sent to your email address:</p>
                 <div class="masked-email-pill">
-                    <i class="fa-solid fa-envelope"></i>
+                    <i class="fa-solid fa-envelope" style="font-size: 11.5px;"></i>
                     <span>{{ $maskedEmail }}</span>
                 </div>
             </div>
@@ -423,27 +523,26 @@
 
                 <!-- Submit Button -->
                 <button type="submit" class="submit-btn" id="verify-submit-btn">
-                    <span>Verify & Enter Dashboard</span>
-                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>Verify &amp; Enter Dashboard</span>
+                    <i class="fa-solid fa-arrow-right" style="font-size: 13px;"></i>
                 </button>
             </form>
 
             @if(app()->environment('local') && ($devOtpCode ?? session('admin_2fa_dev_code')))
-                <div id="dev-mode-otp-banner" style="margin-top: 20px; padding: 8px 12px; background: rgba(59, 130, 246, 0.08); border: 1px dashed rgba(59, 130, 246, 0.25); border-radius: 8px; font-size: 11px; color: #93c5fd; text-align: center;">
-                    <i class="fa-solid fa-code"></i> Dev Mode OTP: <strong id="dev-mode-otp-code" style="color: #60a5fa; letter-spacing: 2px;">{{ $devOtpCode ?? session('admin_2fa_dev_code') }}</strong>
+                <div id="dev-mode-otp-banner" class="dev-otp-banner">
+                    <i class="fa-solid fa-code"></i> Dev Mode OTP: <strong id="dev-mode-otp-code">{{ $devOtpCode ?? session('admin_2fa_dev_code') }}</strong>
                 </div>
             @endif
 
             <!-- Footer: Return to Login -->
             <div class="auth-footer">
                 <a href="{{ route('admin.login.cancel') }}">
-                    <i class="fa-solid fa-arrow-left"></i>
+                    <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
                     <span>Cancel and return to login</span>
                 </a>
             </div>
-
         </div>
-    </div>
+    </main>
 
     <script>
         const otpInputs = Array.from(document.querySelectorAll('.otp-box'));
@@ -467,7 +566,6 @@
                 if (val) {
                     input.classList.add('filled');
                     input.classList.remove('has-error');
-                    // Move to next input if exists
                     if (index < otpInputs.length - 1) {
                         otpInputs[index + 1].focus();
                         otpInputs[index + 1].select();
@@ -513,7 +611,6 @@
 
                     syncFullCode();
 
-                    // If full 6 digits entered, auto-submit
                     if (cleanDigits.length === 6) {
                         otpInputs[5].focus();
                         submitOtpForm();
@@ -530,7 +627,7 @@
             return code;
         }
 
-        // Handle AJAX form submission for instant high-end feedback
+        // Handle AJAX form submission
         function submitOtpForm(event) {
             if (event) event.preventDefault();
             const code = syncFullCode();
@@ -557,15 +654,15 @@
             .then(res => res.json().then(data => ({ status: res.status, body: data })))
             .then(({ status, body }) => {
                 if (status === 200 && body.success) {
-                    submitBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                    submitBtn.style.background = '#059669';
+                    submitBtn.style.borderColor = '#059669';
                     submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> Verified! Redirecting...`;
                     window.location.href = body.redirect || "{{ route('admin.dashboard') }}";
                 } else {
                     showErrorAlert(body.message || 'The security code you entered is invalid or expired.');
                     triggerShake();
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<span>Verify & Enter Dashboard</span> <i class="fa-solid fa-arrow-right"></i>`;
-                    // Highlight boxes red and clear
+                    submitBtn.innerHTML = `<span>Verify &amp; Enter Dashboard</span> <i class="fa-solid fa-arrow-right" style="font-size: 13px;"></i>`;
                     otpInputs.forEach(box => {
                         box.classList.add('has-error');
                         box.value = '';
@@ -576,14 +673,13 @@
             })
             .catch(err => {
                 console.error('2FA error:', err);
-                // Fallback to standard form submission if fetch failed
                 document.getElementById('otp-form').submit();
             });
         }
 
         function triggerShake() {
             authCard.classList.remove('shake-animation');
-            void authCard.offsetWidth; // Reflow
+            void authCard.offsetWidth;
             authCard.classList.add('shake-animation');
         }
 
@@ -605,8 +701,8 @@
             `;
         }
 
-        // Live 10-minute expiry countdown timer
-        let expirySeconds = {{ $remainingExpirySeconds ?? 600 }};
+        // Live 10-minute expiry countdown timer (whole integer seconds)
+        let expirySeconds = Math.max(0, Math.floor(Number({{ (int) ($remainingExpirySeconds ?? 600) }})));
         let countdownTimeoutId = null;
         const countdownTimerEl = document.getElementById('countdown-timer');
 
@@ -615,23 +711,24 @@
                 clearTimeout(countdownTimeoutId);
                 countdownTimeoutId = null;
             }
-            if (expirySeconds <= 0) {
+            const totalSecs = Math.max(0, Math.floor(expirySeconds));
+            if (totalSecs <= 0) {
                 countdownTimerEl.textContent = 'Expired';
-                countdownTimerEl.style.color = '#ef4444';
+                countdownTimerEl.style.color = '#dc2626';
                 showErrorAlert('Your security code has expired. Please request a new code.');
                 return;
             }
             countdownTimerEl.style.color = '';
-            const mins = Math.floor(expirySeconds / 60);
-            const secs = expirySeconds % 60;
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
             countdownTimerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-            expirySeconds--;
+            expirySeconds = totalSecs - 1;
             countdownTimeoutId = setTimeout(updateCountdown, 1000);
         }
         updateCountdown();
 
-        // 60-second Resend cooldown
-        let resendCooldown = {{ $resendCooldownRemaining ?? 60 }};
+        // 60-second Resend cooldown (whole integer seconds)
+        let resendCooldown = Math.max(0, Math.floor(Number({{ (int) ($resendCooldownRemaining ?? 60) }})));
         let resendTimeoutId = null;
         const resendBtn = document.getElementById('resend-btn');
         const resendLabel = document.getElementById('resend-label');
@@ -641,14 +738,15 @@
                 clearTimeout(resendTimeoutId);
                 resendTimeoutId = null;
             }
-            if (resendCooldown <= 0) {
+            const remaining = Math.max(0, Math.floor(resendCooldown));
+            if (remaining <= 0) {
                 resendBtn.disabled = false;
                 resendLabel.textContent = 'Resend Code';
                 return;
             }
             resendBtn.disabled = true;
-            resendLabel.textContent = `Resend in ${resendCooldown}s`;
-            resendCooldown--;
+            resendLabel.textContent = `Resend in ${remaining}s`;
+            resendCooldown = remaining - 1;
             resendTimeoutId = setTimeout(updateResendCooldown, 1000);
         }
         updateResendCooldown();
@@ -671,17 +769,14 @@
             .then(data => {
                 if (data.success) {
                     showSuccessAlert(data.message || 'A new security code has been sent to your email.');
-                    // Update Dev Mode OTP badge if present
                     const devOtpEl = document.getElementById('dev-mode-otp-code');
                     if (devOtpEl && data.dev_code) {
                         devOtpEl.textContent = data.dev_code;
                     }
-                    // Reset expiry and resend timers
                     expirySeconds = 600;
                     updateCountdown();
                     resendCooldown = 60;
                     updateResendCooldown();
-                    // Clear inputs
                     otpInputs.forEach(box => {
                         box.value = '';
                         box.classList.remove('filled', 'has-error');
@@ -689,7 +784,7 @@
                     otpInputs[0].focus();
                 } else {
                     showErrorAlert(data.message || 'Could not resend security code. Please wait a moment.');
-                    resendCooldown = data.cooldown || 30;
+                    resendCooldown = Math.max(0, Math.floor(Number(data.cooldown || 30)));
                     updateResendCooldown();
                 }
             })

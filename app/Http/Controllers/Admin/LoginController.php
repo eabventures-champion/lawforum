@@ -131,9 +131,9 @@ class LoginController extends Controller
             session(['admin_2fa_dev_code' => $devOtpCode]);
         }
 
-        $remainingExpirySeconds = $activeCode ? max(0, now()->diffInSeconds($activeCode->expires_at, false)) : 600;
+        $remainingExpirySeconds = $activeCode ? (int) max(0, floor(now()->diffInSeconds($activeCode->expires_at, false))) : 600;
         $sentAt = $pending['sent_at'] ?? now()->timestamp;
-        $resendCooldownRemaining = max(0, 60 - (now()->timestamp - $sentAt));
+        $resendCooldownRemaining = (int) max(0, floor(60 - (now()->timestamp - $sentAt)));
 
         return view('admin.auth.two_factor', compact(
             'user',
