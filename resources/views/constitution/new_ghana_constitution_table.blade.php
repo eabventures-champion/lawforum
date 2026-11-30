@@ -3367,13 +3367,32 @@
                 overflow-x: clip !important;
                 overflow-y: visible !important;
             }
-            html body #display_content .content-meta-header {
-                padding: 16px 18px !important;
+            html body #display_content .content-meta-header,
+            html body #display_content .nav-links {
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 10px !important;
+                padding: 13px 16px !important;
+            }
+            html body #display_content .content-section-title,
+            html body #display_content .nav-links span {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                font-size: 14.5px !important;
+                line-height: 1.35 !important;
+            }
+            html body #display_content .btn-bookmark-toggle {
+                height: 32px !important;
+                padding: 0 11px !important;
+                font-size: 12px !important;
+                gap: 5px !important;
+                flex-shrink: 0 !important;
             }
             html body #display_content .premium-article-container .content,
             html body #display_content > .content {
-                padding: 20px 18px 32px !important;
-                font-size: 16px !important;
+                padding: 18px 16px 32px !important;
+                font-size: 15px !important;
             }
         }
 
@@ -3384,6 +3403,24 @@
             }
             html body #display_content .toc-welcome {
                 padding: 22px 16px 20px !important;
+            }
+            html body #display_content .content-meta-header,
+            html body #display_content .nav-links {
+                padding: 12px 14px !important;
+                gap: 10px !important;
+            }
+            html body #display_content .content-section-title,
+            html body #display_content .nav-links span {
+                font-size: 14px !important;
+            }
+            html body #display_content .btn-bookmark-toggle {
+                width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                border-radius: 50% !important;
+            }
+            html body #display_content .btn-bookmark-toggle::after {
+                display: none !important;
             }
         }
 
