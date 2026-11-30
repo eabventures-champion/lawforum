@@ -1,4 +1,4 @@
-{{-- Shared Solid-Color UI Theme for Legislation Directory Pages (Existing Laws / New Laws) --}}
+{{-- Shared Solid-Color UI Theme for Legislation Directory Pages (Existing Laws / New Laws / Case Laws) --}}
 @include('partials._constitution_directory_theme')
 <style id="lf-legislation-directory-theme">
     html body.has-scrollable-wrapper,
@@ -7,125 +7,243 @@
         color: #0f172a !important;
     }
 
-    /* Left Category Sidebar Card */
-    html body .premium-sidebar-card {
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
-        border-top: 3px solid #0f766e !important;
-        border-radius: 16px !important;
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05) !important;
-        color: #0f172a !important;
+    /* Hide off-canvas mobile sidebar trigger/backdrop since menu sits cleanly on top */
+    html body .mobile-sidebar-toggle-btn,
+    html body .mobile-sidebar-backdrop,
+    html body .mobile-sidebar-close-header {
+        display: none !important;
+    }
+
+    /* 2-Column Image-1 Layout (Top Menu + Wide Table on Left 9 cols, Ads/Feed on Right 3 cols) */
+    html body .main-wrapper-scrollable > .container-fluid:has(#leftSidebarCol) {
+        max-width: 1400px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 28px !important;
+        padding-right: 28px !important;
+    }
+
+    html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 9fr) minmax(260px, 3fr) !important;
+        grid-template-rows: auto 1fr !important;
+        column-gap: 28px !important;
+        row-gap: 18px !important;
+        align-items: start !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > #leftSidebarCol {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        z-index: 20 !important;
+    }
+
+    html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > .col-lg-6 {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > .col-lg-3:last-child {
+        grid-column: 2 !important;
+        grid-row: 1 / span 2 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Turn Left Sidebar Card into Clean Top Heading + Horizontal Pill Bar (Matching Image 1) */
+    html body #leftSidebarCol .premium-sidebar-card {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        position: static !important;
+        overflow: visible !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
     }
 
-    html body .premium-sidebar-card > div:first-child {
-        background: #ffffff !important;
-        border-bottom: 1px solid #e2e8f0 !important;
+    html body #leftSidebarCol .premium-sidebar-card > div:first-child {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 0 14px 0 !important;
     }
 
-    html body .premium-sidebar-card h5 {
+    html body #leftSidebarCol .premium-sidebar-card h5 {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         color: #0f172a !important;
         font-weight: 800 !important;
-        font-size: 14.5px !important;
+        font-size: 2rem !important;
+        letter-spacing: -0.03em !important;
+        line-height: 1.15 !important;
+        margin: 0 !important;
     }
 
-    html body .premium-sidebar-card h5 i {
-        color: #0f766e !important;
+    html body #leftSidebarCol .premium-sidebar-card h5 i {
+        display: none !important;
     }
 
-    html body .vertical-nav-group {
-        padding: 10px !important;
+    html body #leftSidebarCol #sidebarNav.vertical-nav-group {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 6px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
         display: flex !important;
-        flex-direction: column !important;
-        gap: 4px !important;
-    }
-
-    html body .vertical-nav-link {
-        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
-        padding: 10px 14px !important;
-        border-radius: 10px !important;
-        border: 1px solid transparent !important;
-        border-left: 3px solid transparent !important;
+        gap: 6px !important;
+    }
+
+    html body #leftSidebarCol .vertical-nav-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+        padding: 8px 15px !important;
+        border-radius: 9px !important;
+        border: none !important;
         background: transparent !important;
-        color: #334155 !important;
+        color: #475569 !important;
         font-size: 13.5px !important;
         font-weight: 600 !important;
         text-decoration: none !important;
-        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+        white-space: nowrap !important;
+        transition: background-color 0.15s ease, color 0.15s ease !important;
     }
 
-    html body .vertical-nav-link i {
+    html body #leftSidebarCol .vertical-nav-link i {
+        margin-right: 0 !important;
+        width: auto !important;
         color: #64748b !important;
+        font-size: 13px !important;
         transition: color 0.15s ease !important;
     }
 
-    html body .vertical-nav-link:hover {
-        background: #f8fafc !important;
-        color: #0f766e !important;
-    }
-
-    html body .vertical-nav-link:hover i {
-        color: #0f766e !important;
-    }
-
-    html body .vertical-nav-link.active {
+    html body #leftSidebarCol .vertical-nav-link:hover {
         background: #f0fdfa !important;
-        border-color: #ccfbf1 !important;
-        border-left: 3px solid #0f766e !important;
         color: #0f766e !important;
+    }
+
+    html body #leftSidebarCol .vertical-nav-link:hover i {
+        color: #0f766e !important;
+    }
+
+    html body #leftSidebarCol .vertical-nav-link.active {
+        background: #0f766e !important;
+        color: #ffffff !important;
         font-weight: 700 !important;
         box-shadow: none !important;
     }
 
-    html body .vertical-nav-link.active i {
-        color: #0f766e !important;
+    html body #leftSidebarCol .vertical-nav-link.active i {
+        color: #ffffff !important;
     }
 
-    /* Decree Sub-Group Accordion */
-    html body .sidebar-decree-group {
-        border-top: 1px solid #f1f5f9 !important;
-        border-bottom: 1px solid #f1f5f9 !important;
-        padding: 4px 0 !important;
-        margin: 2px 0 !important;
+    /* Decree Group as Clean Horizontal Tab Dropdown */
+    html body #leftSidebarCol .sidebar-decree-group {
+        position: relative !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
 
-    html body .sidebar-group-header {
-        display: flex !important;
+    html body #leftSidebarCol .sidebar-group-header {
+        display: inline-flex !important;
         align-items: center !important;
-        padding: 10px 14px !important;
-        border-radius: 10px !important;
-        color: #0f172a !important;
-        font-size: 12.5px !important;
-        font-weight: 700 !important;
-        text-transform: uppercase !important;
-        letter-spacing: 0.05em !important;
+        gap: 7px !important;
+        padding: 8px 15px !important;
+        border-radius: 9px !important;
+        color: #475569 !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
         cursor: pointer !important;
+        white-space: nowrap !important;
         transition: background-color 0.15s ease, color 0.15s ease !important;
     }
 
-    html body .sidebar-group-header:hover {
-        background: #f8fafc !important;
+    html body #leftSidebarCol .sidebar-group-header:hover,
+    html body #leftSidebarCol .sidebar-decree-group.expanded .sidebar-group-header {
+        background: #f0fdfa !important;
         color: #0f766e !important;
     }
 
-    html body .sidebar-group-header i {
-        color: #0f766e !important;
-    }
-
-    html body .sidebar-group-header .decree-chevron {
-        margin-left: auto !important;
+    html body #leftSidebarCol .sidebar-group-header i {
+        margin-right: 0 !important;
+        width: auto !important;
         color: #64748b !important;
-    }
-
-    html body .decree-sub-link {
-        padding-left: 28px !important;
         font-size: 13px !important;
     }
 
-    /* Allow long Act titles in Column 1 to wrap cleanly */
+    html body #leftSidebarCol .sidebar-group-header:hover i,
+    html body #leftSidebarCol .sidebar-decree-group.expanded .sidebar-group-header i {
+        color: #0f766e !important;
+    }
+
+    html body #leftSidebarCol .sidebar-group-header .decree-chevron {
+        font-size: 11px !important;
+        margin-left: 2px !important;
+        transition: transform 0.2s ease !important;
+    }
+
+    html body #leftSidebarCol .sidebar-decree-group.expanded .decree-chevron {
+        transform: rotate(90deg) !important;
+    }
+
+    html body #leftSidebarCol .decree-sub-links {
+        display: none !important;
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        left: 0 !important;
+        min-width: 175px !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 6px !important;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14) !important;
+        z-index: 60 !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+    }
+
+    html body #leftSidebarCol .sidebar-decree-group.expanded .decree-sub-links {
+        display: flex !important;
+    }
+
+    html body #leftSidebarCol .decree-sub-links .decree-sub-link {
+        width: 100% !important;
+        padding: 8px 12px !important;
+        justify-content: flex-start !important;
+    }
+
+    /* Allow long Act / Case titles in Column 1 to wrap cleanly */
     html body table#datatable tbody td:first-child,
     html body table.dataTable tbody td:first-child {
         white-space: normal !important;
@@ -143,42 +261,35 @@
         text-align: right !important;
     }
 
-    /* Mobile Sidebar Drawer & Floating Trigger */
-    html body .mobile-sidebar-toggle-btn {
-        background: #161925 !important;
-        border: 1px solid #161925 !important;
-        color: #ffffff !important;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22) !important;
-    }
-
-    html body .mobile-sidebar-toggle-btn:hover {
-        background: #0f766e !important;
-        border-color: #0f766e !important;
-    }
-
-    @media (max-width: 767px) {
-        html body .mobile-sidebar-drawer {
-            background: #ffffff !important;
-            border-right: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
-        }
-        html body .mobile-sidebar-close-header {
-            background: #f8fafc !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
-        }
-        html body .mobile-sidebar-close-header i {
-            color: #0f766e !important;
-        }
-        html body .mobile-sidebar-close-btn {
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #475569 !important;
-        }
-    }
-
     /* Right Sidebar Cards Spacing */
     html body .col-lg-3 .premium-placeholder-ad {
         margin-bottom: 20px !important;
     }
+
+    @media (max-width: 991px) {
+        html body .main-wrapper-scrollable > .container-fluid:has(#leftSidebarCol) {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
+        html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) {
+            grid-template-columns: 1fr !important;
+            row-gap: 18px !important;
+        }
+        html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > .col-lg-3:last-child {
+            grid-column: 1 !important;
+            grid-row: 3 !important;
+        }
+        html body #leftSidebarCol .premium-sidebar-card h5 {
+            font-size: 1.55rem !important;
+        }
+    }
 </style>
+<script>
+    document.addEventListener('click', function(e) {
+        var dg = document.getElementById('decreeGroup');
+        if (!dg) return;
+        if (e.target.closest('.decree-sub-link') || !dg.contains(e.target)) {
+            dg.classList.remove('expanded');
+        }
+    });
+</script>
