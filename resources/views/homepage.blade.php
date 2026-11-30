@@ -2631,7 +2631,7 @@
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
             <a href="/" class="nav-logo">
-                <span class="nav-logo-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
 
@@ -2701,7 +2701,7 @@
     <div class="mobile-nav-panel" id="mobileNav" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
         <div class="mobile-drawer-header">
             <a href="/" class="nav-logo" onclick="document.getElementById('mobileNav').classList.remove('open')">
-                <span class="nav-logo-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
             <button type="button" class="mobile-nav-close" onclick="document.getElementById('mobileNav').classList.remove('open')" aria-label="Close menu">
@@ -3528,7 +3528,7 @@
             <div class="footer-top">
                 <div class="footer-brand">
                     <a href="/" class="nav-logo">
-                        <span class="nav-logo-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                        @include('partials._header_brand_mark')
                         <span class="nav-logo-text" style="color: #ffffff;">Legals Forum</span>
                     </a>
                     <p>Ghana's premier cloud-based legal research platform. Providing efficient access to legislation, case law, and constitutional resources.</p>

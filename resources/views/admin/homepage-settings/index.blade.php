@@ -40,6 +40,49 @@
                 <i class="fa-solid fa-house" style="color: #3b82f6;"></i> Home / Hero Slide Settings
             </h3>
 
+            <!-- Header Brand Icon Switcher (Gavel Animation vs Logo) -->
+            <div style="background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 16px; padding: 22px 24px; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.16); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                        <i class="fa-solid fa-gavel"></i>
+                    </div>
+                    <div>
+                        <h4 style="color: #fff; margin: 0; font-size: 16px; font-weight: 700;">Header Brand Icon</h4>
+                        <p style="color: var(--text-secondary); margin: 2px 0 0; font-size: 12.5px;">Choose whether to display the animated gavel or the balance scale logo in the site header.</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                    <label class="header-brand-option" style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; cursor: pointer; background: {{ ($headerLogoStyle ?? 'gavel') === 'gavel' ? 'rgba(15, 118, 110, 0.22)' : 'rgba(15, 23, 42, 0.65)' }}; border: 2px solid {{ ($headerLogoStyle ?? 'gavel') === 'gavel' ? '#14b8a6' : 'var(--border-color)' }}; transition: all 0.2s ease;" onclick="selectHeaderBrandOption(this)">
+                        <input type="radio" name="header_logo_style" value="gavel" {{ ($headerLogoStyle ?? 'gavel') === 'gavel' ? 'checked' : '' }} style="accent-color: #14b8a6; width: 16px; height: 16px; cursor: pointer;">
+                        @include('partials._header_brand_mark', ['forceStyle' => 'gavel'])
+                        <div>
+                            <div style="color: #fff; font-weight: 700; font-size: 14px;">Gavel Animation</div>
+                            <div style="color: var(--text-secondary); font-size: 12px;">Animated judge's gavel icon</div>
+                        </div>
+                    </label>
+
+                    <label class="header-brand-option" style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; cursor: pointer; background: {{ ($headerLogoStyle ?? 'gavel') === 'logo' ? 'rgba(15, 118, 110, 0.22)' : 'rgba(15, 23, 42, 0.65)' }}; border: 2px solid {{ ($headerLogoStyle ?? 'gavel') === 'logo' ? '#14b8a6' : 'var(--border-color)' }}; transition: all 0.2s ease;" onclick="selectHeaderBrandOption(this)">
+                        <input type="radio" name="header_logo_style" value="logo" {{ ($headerLogoStyle ?? 'gavel') === 'logo' ? 'checked' : '' }} style="accent-color: #14b8a6; width: 16px; height: 16px; cursor: pointer;">
+                        @include('partials._header_brand_mark', ['forceStyle' => 'logo'])
+                        <div>
+                            <div style="color: #fff; font-weight: 700; font-size: 14px;">Balance Scale Logo</div>
+                            <div style="color: var(--text-secondary); font-size: 12px;">Classic Legals Forum scale icon</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <script>
+                function selectHeaderBrandOption(selectedLabel) {
+                    document.querySelectorAll('.header-brand-option').forEach(function(el) {
+                        el.style.background = 'rgba(15, 23, 42, 0.65)';
+                        el.style.borderColor = 'var(--border-color)';
+                    });
+                    selectedLabel.style.background = 'rgba(15, 118, 110, 0.22)';
+                    selectedLabel.style.borderColor = '#14b8a6';
+                }
+            </script>
+
             <!-- Hero Background Slider Images Manager -->
             <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 16px; padding: 24px; margin-bottom: 28px;">
                 <input type="hidden" name="hero_slides_submitted" value="1">

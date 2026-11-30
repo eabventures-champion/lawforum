@@ -420,7 +420,7 @@
     <header class="top-bar">
         <div class="top-bar-inner">
             <a href="/" class="brand">
-                <span class="brand-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                @include('partials._header_brand_mark')
                 <span class="brand-text">Legals Forum</span>
             </a>
             <div class="top-bar-actions">

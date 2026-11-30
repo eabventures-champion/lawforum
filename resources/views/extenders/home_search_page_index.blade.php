@@ -1528,9 +1528,7 @@
     <header class="search-header" id="searchHeader">
         <div class="header-inner">
             <a href="/" class="brand-link">
-                <div class="brand-icon">
-                    <i class="fa-solid fa-scale-balanced"></i>
-                </div>
+                @include('partials._header_brand_mark')
                 <span class="brand-name">Legals Forum</span>
             </a>
 
@@ -1576,7 +1574,7 @@
     <div class="mobile-nav-panel" id="mobileNav" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
         <div class="mobile-drawer-header">
             <a href="/" class="brand-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
-                <div class="brand-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                @include('partials._header_brand_mark')
                 <span class="brand-name" style="display:inline-block !important;">Legals Forum</span>
             </a>
             <button class="mobile-nav-close" onclick="document.getElementById('mobileNav').classList.remove('open')" title="Close Menu" type="button">

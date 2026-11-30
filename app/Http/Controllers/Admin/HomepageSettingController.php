@@ -42,14 +42,15 @@ class HomepageSettingController extends Controller
      */
     public function index()
     {
-        $settings = HomepageSetting::where('key', '!=', 'hero_bg_slides')
+        $settings = HomepageSetting::whereNotIn('key', ['hero_bg_slides', 'header_logo_style'])
             ->orderBy('id', 'asc')
             ->get()
             ->groupBy('group');
 
         $heroSlides = self::getHeroSlides();
+        $headerLogoStyle = homepage_setting('header_logo_style', 'gavel') ?: 'gavel';
 
-        return view('admin.homepage-settings.index', compact('settings', 'heroSlides'));
+        return view('admin.homepage-settings.index', compact('settings', 'heroSlides', 'headerLogoStyle'));
     }
 
     /**
@@ -60,9 +61,10 @@ class HomepageSettingController extends Controller
         $request->validate([
             'hero_slide_files.*'    => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'new_hero_slide_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'header_logo_style'     => 'nullable|in:gavel,logo',
         ]);
 
-        $allSettings = HomepageSetting::where('key', '!=', 'hero_bg_slides')->get();
+        $allSettings = HomepageSetting::whereNotIn('key', ['hero_bg_slides', 'header_logo_style'])->get();
         $submittedSettings = $request->input('settings', []);
 
         foreach ($allSettings as $setting) {
@@ -76,6 +78,19 @@ class HomepageSettingController extends Controller
             $setting->update([
                 'value' => $value,
             ]);
+        }
+
+        // Save Header Brand Icon Choice (Gavel Animation vs Balance Scale Logo)
+        if ($request->filled('header_logo_style')) {
+            HomepageSetting::updateOrCreate(
+                ['key' => 'header_logo_style'],
+                [
+                    'group' => 'slide_0',
+                    'label' => 'Header Brand Icon',
+                    'type'  => 'text',
+                    'value' => $request->input('header_logo_style'),
+                ]
+            );
         }
 
         // Process Hero Background Slides
