@@ -2330,7 +2330,7 @@
             }
             .hero-actions {
                 width: 100%;
-                margin-top: 16px;
+                margin-top: 36px;
             }
             .hero-actions .btn-hero-primary {
                 width: 100%;
