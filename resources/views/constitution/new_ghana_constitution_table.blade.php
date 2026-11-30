@@ -4374,6 +4374,10 @@
             cursor: pointer !important;
         }
 
+        html body.on-welcome-screen #audioPlayerBanner {
+            display: none !important;
+        }
+
         /* Back to Top Button */
         .workspace-back-to-top {
             background: #161925 !important;
@@ -4475,7 +4479,7 @@
         }
     </style>
 </head>
-  <body class="has-scrollable-wrapper">
+  <body class="has-scrollable-wrapper on-welcome-screen">
 
     <!-- ====== PREMIUM NAVIGATION ====== -->
     <nav class="nav-wrap" id="mainNav">
@@ -5110,6 +5114,7 @@
                                           $('#v-pills-split-tab').hasClass('active') ||
                                           $('#v-pills-split').hasClass('active');
                 if (isExpandedOrSplit) {
+                    document.body.classList.remove('on-welcome-screen');
                     $('.tab-hidden-initially').removeClass('tab-hidden-initially');
                     $('.content-search-box').css('visibility', 'visible');
                     $('.font-adjuster').css('visibility', 'visible');
@@ -5120,6 +5125,7 @@
 
                 const hasWelcome = $('#display_content').find('.toc-welcome').length > 0;
                 if (hasWelcome) {
+                    document.body.classList.add('on-welcome-screen');
                     $('.content-search-box').css('visibility', 'hidden');
                     $('.font-adjuster').css('visibility', 'hidden');
                     $('#readerArticleNav').hide();
@@ -5129,6 +5135,7 @@
                         $('.reading-toolbar').css('display', 'flex');
                     }
                 } else {
+                    document.body.classList.remove('on-welcome-screen');
                     $('.tab-hidden-initially').removeClass('tab-hidden-initially');
                     $('#toolbarArticleNav').css('display', 'flex');
                     $('#audioPlayerBanner').css('display', 'flex');
