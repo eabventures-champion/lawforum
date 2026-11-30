@@ -3552,10 +3552,10 @@
 
         html body #display_content .toc-welcome h5.lf-welcome-title {
             font-family: var(--font-display) !important;
-            font-size: 24px !important;
+            font-size: 19px !important;
             font-weight: 800 !important;
-            letter-spacing: -0.025em !important;
-            line-height: 1.28 !important;
+            letter-spacing: -0.02em !important;
+            line-height: 1.32 !important;
             color: #0f172a !important;
             margin: 0 0 10px 0 !important;
             text-align: left !important;
