@@ -465,7 +465,7 @@
             color: #ffffff;
         }
 
-        /* Mobile Menu Toggle Button (Hamburger) */
+        /* Mobile Menu Toggle Button (Hidden on Desktop, shown on Mobile <= 768px) */
         .mobile-menu-toggle {
             width: 40px;
             height: 40px;
@@ -473,7 +473,7 @@
             background: var(--surface-muted);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
-            display: inline-flex;
+            display: none;
             align-items: center;
             justify-content: center;
             font-size: 16px;
