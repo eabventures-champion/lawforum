@@ -3826,7 +3826,7 @@
         #display_content > .content,
         #bodyPanelA > .content,
         #bodyPanelB > .content,
-        #acts_expanded_view {
+        html body #acts_expanded_view {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             border-radius: 0 0 16px 16px !important;
@@ -3834,13 +3834,39 @@
             color: #1e293b !important;
             font-family: var(--font) !important;
             font-size: 15.5px !important;
+            font-weight: 400 !important;
             line-height: 1.8 !important;
             letter-spacing: -0.005em !important;
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
         }
 
-        #acts_expanded_view {
+        html body #acts_expanded_view {
             border-radius: 16px !important;
+            margin-top: 12px !important;
+        }
+
+        html body #acts_expanded_view *:not(i):not(.fa):not(.fa-solid):not(.fa-regular) {
+            font-family: var(--font) !important;
+        }
+
+        html body #acts_expanded_view p,
+        html body #acts_expanded_view div,
+        html body #acts_expanded_view li,
+        html body #acts_expanded_view span {
+            font-size: 15.5px !important;
+            line-height: 1.8 !important;
+            letter-spacing: -0.005em !important;
+            color: #1e293b !important;
+        }
+
+        html body #acts_expanded_view h1,
+        html body #acts_expanded_view h2,
+        html body #acts_expanded_view h3,
+        html body #acts_expanded_view h4,
+        html body #acts_expanded_view h5 {
+            font-family: var(--font-display) !important;
+            color: #0f172a !important;
+            font-weight: 700 !important;
         }
 
         #display_content .content p,
