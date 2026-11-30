@@ -2731,18 +2731,20 @@
         <!-- Left Panel: Table of Contents -->
         <aside class="workspace-sidebar left-sidebar" id="leftSidebar">
             <div class="sidebar-header">
-                <h6>Table of Contents</h6>
+                <h6><i class="fa-solid fa-list-ul" style="color: #10b981; margin-right: 8px;"></i>Table of Contents</h6>
                 <button class="toggle-sidebar-btn" onclick="toggleSidebar('left')" title="Collapse TOC">
                     <i class="fa-solid fa-angle-left"></i>
                 </button>
             </div>
 
             {{-- Active Document Title (Fixed above search box) --}}
-            <div class="current-doc-title" style="padding: 10px 16px; background: rgba(59, 130, 246, 0.04); border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 4px;">
-                <span style="font-size: 9px; font-weight: 800; color: var(--accent-light); text-transform: uppercase; letter-spacing: 0.8px;">Active Document</span>
-                <span style="font-size: 11px; font-weight: 700; color: var(--text-primary); line-height: 1.4; display: flex; align-items: flex-start; gap: 6px;">
-                    <i class="fa-solid fa-book-bookmark" style="margin-top: 2px; color: var(--accent-light); font-size: 12px; flex-shrink: 0;"></i>
-                    <span>{{ strtoupper($activeAct['title']) }}</span>
+            <div class="current-doc-title" style="padding: 12px 16px; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 5px;">
+                <span style="font-size: 10px; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.08em; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-book-bookmark" style="color: #34d399; font-size: 11px;"></i>
+                    Active Document
+                </span>
+                <span style="font-size: 12.5px; font-weight: 700; color: #f8fafc; line-height: 1.45;">
+                    {{ strtoupper($activeAct['title']) }}
                 </span>
             </div>
 

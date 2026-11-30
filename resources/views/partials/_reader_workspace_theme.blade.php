@@ -2344,18 +2344,35 @@
     </style>
 <style id="lf-legislation-reader-extras">
     /* Legislation Find An Act Button in Dark Left TOC Rail */
+    html body #leftSidebar .btn-customised,
     html body .toc-sidebar .btn-find-act,
     html body .toc-sidebar a.btn-find-act,
     html body .toc-sidebar button.btn-find-act {
-        background: rgba(15, 118, 110, 0.16) !important;
-        border: 1px solid rgba(15, 118, 110, 0.45) !important;
-        color: #5eead4 !important;
+        width: 100% !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        color: #f8fafc !important;
         border-radius: 10px !important;
+        padding: 9px 14px !important;
+        font-size: 12.5px !important;
         font-weight: 700 !important;
+        letter-spacing: 0.03em !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
     }
+    html body #leftSidebar .btn-customised i {
+        color: #34d399 !important;
+    }
+    html body #leftSidebar .btn-customised:hover,
     html body .toc-sidebar .btn-find-act:hover {
         background: #0f766e !important;
         border-color: #0f766e !important;
+        color: #ffffff !important;
+    }
+    html body #leftSidebar .btn-customised:hover i {
         color: #ffffff !important;
     }
     /* Light-Mode Split View Panels */
