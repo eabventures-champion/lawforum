@@ -3654,8 +3654,8 @@
             flex-direction: row !important;
             align-items: center !important;
             justify-content: space-between !important;
-            gap: 16px !important;
-            flex-wrap: wrap !important;
+            gap: 14px !important;
+            flex-wrap: nowrap !important;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
         }
 
@@ -3663,7 +3663,8 @@
         html body #bodyPanelA .content-section-title,
         html body #bodyPanelB .content-section-title {
             order: 1 !important;
-            flex: 1 1 260px !important;
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
             display: flex !important;
             align-items: center !important;
             justify-content: flex-start !important;
@@ -3689,10 +3690,12 @@
         html body #bodyPanelA .content-act-header,
         html body #bodyPanelB .content-act-header {
             order: 2 !important;
-            margin: 0 !important;
+            margin: 0 0 0 auto !important;
             padding: 0 !important;
+            width: auto !important;
             display: inline-flex !important;
             align-items: center !important;
+            justify-content: flex-end !important;
             flex-shrink: 0 !important;
         }
 
@@ -3767,6 +3770,45 @@
         html body #bodyPanelA .btn-bookmark-toggle.is-bookmarked i,
         html body #bodyPanelB .btn-bookmark-toggle.is-bookmarked i {
             color: #d97706 !important;
+        }
+
+        @media (max-width: 991px) {
+            html body #display_content .content-meta-header,
+            html body #display_content .nav-links {
+                padding: 13px 16px !important;
+                gap: 10px !important;
+            }
+            html body #display_content .content-section-title,
+            html body #display_content .nav-links span {
+                font-size: 14.5px !important;
+            }
+            html body #display_content .btn-bookmark-toggle {
+                height: 32px !important;
+                padding: 0 11px !important;
+                font-size: 12px !important;
+                gap: 5px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html body #display_content .content-meta-header,
+            html body #display_content .nav-links {
+                padding: 12px 14px !important;
+                gap: 10px !important;
+            }
+            html body #display_content .content-section-title,
+            html body #display_content .nav-links span {
+                font-size: 14px !important;
+            }
+            html body #display_content .btn-bookmark-toggle {
+                width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                border-radius: 50% !important;
+            }
+            html body #display_content .btn-bookmark-toggle::after {
+                display: none !important;
+            }
         }
 
         /* Seamless Article Body Sheet (Aligned 32px Padding, Zero Gap) */
