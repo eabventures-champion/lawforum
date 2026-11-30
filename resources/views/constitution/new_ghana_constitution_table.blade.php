@@ -3455,38 +3455,281 @@
             color: #ffffff !important;
         }
 
-        /* Audio Player Banner */
-        #audioPlayerBanner {
+        /* Audio Player Banner (Redesigned Solid-Color Floating Dock) */
+        #audioPlayerBanner,
+        #audioPlayerBanner.audio-floating-pane {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+            border-radius: 999px !important;
+            padding: 6px 10px 6px 8px !important;
+            height: 46px !important;
+            gap: 10px !important;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
 
-        #audioPlayerBanner .audio-player-btn {
-            background: #f1f5f9 !important;
-            color: #0f172a !important;
+        #audioPlayerBanner .audio-ctrl-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        #audioPlayerBanner .audio-divider {
+            width: 1px;
+            height: 20px;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        #audioPlayerBanner #audioPlayBtn {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            background: #161925 !important;
+            border: 1px solid #161925 !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        #audioPlayerBanner #audioPlayBtn:hover {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
         }
 
         #audioPlayerBanner #audioPauseBtn {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
             background: #0f766e !important;
+            border: 1px solid #0f766e !important;
             color: #ffffff !important;
+            font-size: 11px !important;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
         }
 
-        #audioPlayerBanner select {
+        #audioPlayerBanner #audioPauseBtn:hover {
+            background: #0d645d !important;
+        }
+
+        #audioPlayerBanner #audioStopBtn {
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 50% !important;
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            font-size: 10px !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        #audioPlayerBanner #audioStopBtn:hover {
+            background: #fef2f2 !important;
+            border-color: #fecaca !important;
+            color: #dc2626 !important;
+        }
+
+        #audioPlayerBanner .audio-status-wrap {
+            margin-left: 0 !important;
+            max-width: 115px !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #audioPlayerBanner .audio-status-label {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            padding: 4px 10px !important;
+            border-radius: 999px !important;
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            font-size: 10.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.04em !important;
+            text-transform: uppercase !important;
+            line-height: 1.1 !important;
+            box-shadow: none !important;
+        }
+
+        #audioPlayerBanner .audio-status-label.playing,
+        #audioPlayerBanner .audio-status-label.active {
+            background: #f0fdfa !important;
+            border-color: #ccfbf1 !important;
+            color: #0f766e !important;
+        }
+
+        #audioPlayerBanner #audioModeSelectDropdown {
+            height: 30px !important;
+            min-width: 122px !important;
+            width: auto !important;
+            padding: 0 26px 0 11px !important;
+            border-radius: 999px !important;
             background-color: #f8fafc !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='%23475569' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 7px center !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+
+        #audioPlayerBanner #audioModeSelectDropdown:focus {
+            border-color: #0f766e !important;
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14) !important;
+        }
+
+        #audioPlayerBanner #audioModeSelectDropdown option {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+
+        #audioPlayerBanner .split-layout-btn {
+            height: 30px !important;
+            padding: 0 10px !important;
+            border-radius: 999px !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #334155 !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+        }
+
+        #audioPlayerBanner .split-layout-btn.active {
+            background: #f0fdfa !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+        }
+
+        #audioPlayerBanner #audioSettingsDropdown {
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 50% !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        #audioPlayerBanner #audioSettingsDropdown:hover {
+            background: #f0fdfa !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+        }
+
+        #audioPlayerBanner #audioSettingsDropdown i {
+            color: inherit !important;
+            font-size: 12px !important;
         }
 
         #audioPlayerBanner .dropdown-menu {
             background-color: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14) !important;
+            bottom: calc(100% + 10px) !important;
+            top: auto !important;
+            margin-top: 0 !important;
         }
 
         #audioPlayerBanner .dropdown-header {
             color: #0f172a !important;
-            border-bottom-color: #e2e8f0 !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            font-family: var(--font-display) !important;
+        }
+
+        #audioPlayerBanner #audioVoiceSelect {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+        }
+
+        #audioPlayerBanner #audioRateLabel {
+            color: #0f766e !important;
+            font-weight: 700 !important;
+        }
+
+        /* Minimize / Restore Button (Works cleanly on BOTH Desktop & Mobile) */
+        #audioPlayerBanner .audio-minimize-pill-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 50% !important;
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            font-size: 11px !important;
+            cursor: pointer !important;
+            padding: 0 !important;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        #audioPlayerBanner .audio-minimize-pill-btn:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+
+        #audioPlayerBanner:not(.pill-minimized) .audio-pill-restore-icon {
+            display: none !important;
+        }
+
+        #audioPlayerBanner.pill-minimized {
+            width: 44px !important;
+            min-width: 44px !important;
+            max-width: 44px !important;
+            height: 44px !important;
+            padding: 0 !important;
+            justify-content: center !important;
+            background: #161925 !important;
+            border-color: #161925 !important;
+            cursor: pointer !important;
+        }
+
+        #audioPlayerBanner.pill-minimized:hover {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+        }
+
+        #audioPlayerBanner.pill-minimized > *:not(.audio-pill-restore-icon) {
+            display: none !important;
+        }
+
+        #audioPlayerBanner.pill-minimized .audio-pill-restore-icon {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            color: #ffffff !important;
+            font-size: 16px !important;
+            cursor: pointer !important;
         }
 
         /* Back to Top Button */
@@ -4049,72 +4292,76 @@
             <span style="font-size: 9px; font-weight: 700; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); margin-top: 6px; letter-spacing: 1px; color: var(--text-secondary);">Notes</span>
         </button>
         <!-- Integrated Audio Reader Panel (direct child of workspace-wrapper for proper z-index on mobile) -->
-        <div id="audioPlayerBanner" class="pill-minimized" style="display: none; align-items: center; gap: 8px; background: rgba(17, 24, 39, 0.4); border: 1px solid var(--border-color); border-radius: 8px; padding: 3px 8px; height: 36px; flex-shrink: 0;">
+        <div id="audioPlayerBanner" style="display: none; align-items: center; flex-shrink: 0;">
             <!-- Left controls: Play / Pause / Stop -->
-            <div class="d-flex align-items-center" style="gap: 4px;">
-                <button id="audioPlayBtn" class="audio-player-btn play-btn" onclick="handleAudioPlay()" title="Play Speech" style="width: 26px; height: 26px; border-radius: 6px; font-size: 10px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.04); border: none; color: #fff; cursor: pointer;">
-                    <i class="fa-solid fa-play"></i>
+            <div class="audio-ctrl-group">
+                <button id="audioPlayBtn" type="button" class="audio-player-btn play-btn" onclick="handleAudioPlay()" title="Play Speech">
+                    <i class="fa-solid fa-play" style="margin-left: 1px;"></i>
                 </button>
-                <button id="audioPauseBtn" class="audio-player-btn play-btn" onclick="handleAudioPause()" title="Pause Speech" style="display:none; background: var(--accent-gradient); width: 26px; height: 26px; border-radius: 6px; font-size: 10px; padding: 0; display: flex; align-items: center; justify-content: center; border: none; color: #fff; cursor: pointer;">
+                <button id="audioPauseBtn" type="button" class="audio-player-btn play-btn" onclick="handleAudioPause()" title="Pause Speech" style="display: none;">
                     <i class="fa-solid fa-pause"></i>
                 </button>
-                <button id="audioStopBtn" class="audio-player-btn stop-btn" onclick="handleAudioStop()" title="Stop Speech" style="width: 26px; height: 26px; border-radius: 6px; font-size: 10px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.04); border: none; color: #fff; cursor: pointer;">
+                <button id="audioStopBtn" type="button" class="audio-player-btn stop-btn" onclick="handleAudioStop()" title="Stop Speech">
                     <i class="fa-solid fa-stop"></i>
                 </button>
             </div>
-            
+
+            <span class="audio-divider" aria-hidden="true"></span>
+
             <!-- Status text -->
-            <div class="audio-status-wrap" style="max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--text-secondary); display: flex; flex-direction: column; justify-content: center; line-height: 1.2;">
-                <span class="audio-status-label" id="audioStatusLabel" style="font-size: 10px; font-weight: 600;">Audio Off</span>
+            <div class="audio-status-wrap">
+                <span class="audio-status-label" id="audioStatusLabel">Audio Off</span>
                 <span class="audio-playing-title" id="audioPlayingTitle" style="display:none; font-size: 9px; color: var(--text-muted);"></span>
             </div>
-            
+
             <!-- Mode selector dropdown -->
             <div id="audioModeSelectorContainer" style="display: flex; align-items: center;">
-                <select class="form-control text-white bg-dark border-secondary" id="audioModeSelectDropdown" onchange="setAudioMode(this.value)" style="height: 26px; font-size: 11px; padding: 2px 5px; border-radius: 5px; width: 110px; background-color: rgba(17, 24, 39, 0.8) !important; color: #fff; border: 1px solid var(--border-color); outline: none;">
+                <select class="form-control" id="audioModeSelectDropdown" onchange="setAudioMode(this.value)">
                     <option value="current">Current Article</option>
                     <option value="all">Read All</option>
                 </select>
             </div>
 
             <!-- Split Layout controls -->
-            <div id="splitLayoutControls" style="display: none; align-items: center; gap: 3px;">
-                <button class="mode-btn active split-layout-btn" id="btnSplitHorizontal" onclick="setSplitDirection('horizontal')" title="Side-by-Side" style="height: 26px; font-size: 10px; padding: 2px 8px; border-radius: 5px; margin: 0; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; cursor: pointer;">
+            <div id="splitLayoutControls" style="display: none; align-items: center; gap: 4px;">
+                <button type="button" class="mode-btn active split-layout-btn" id="btnSplitHorizontal" onclick="setSplitDirection('horizontal')" title="Side-by-Side">
                     <i class="fa-solid fa-columns"></i> Side
                 </button>
-                <button class="mode-btn split-layout-btn" id="btnSplitVertical" onclick="setSplitDirection('vertical')" title="Stacked" style="height: 26px; font-size: 10px; padding: 2px 8px; border-radius: 5px; margin: 0; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; cursor: pointer;">
+                <button type="button" class="mode-btn split-layout-btn" id="btnSplitVertical" onclick="setSplitDirection('vertical')" title="Stacked">
                     <i class="fa-solid fa-window-maximize" style="transform: rotate(90deg); font-size: 9px;"></i> Stack
                 </button>
             </div>
-            
+
+            <span class="audio-divider" aria-hidden="true"></span>
+
             <!-- Settings Popover/Dropdown (Volume / Rate) -->
-            <div class="dropdown">
-                <button class="btn btn-sm btn-dark text-muted border-0 p-0" type="button" id="audioSettingsDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: transparent; cursor: pointer;">
-                    <i class="fa-solid fa-sliders" style="font-size: 11px; color: var(--text-muted);"></i>
+            <div class="dropdown dropup">
+                <button class="btn btn-sm border-0 p-0" type="button" id="audioSettingsDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Audio Settings">
+                    <i class="fa-solid fa-sliders"></i>
                 </button>
-                <div class="dropdown-menu dropdown-menu-right bg-dark border-secondary p-3" aria-labelledby="audioSettingsDropdown" onclick="event.stopPropagation()" style="width: 250px; border-radius: 8px; margin-top: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); border: 1px solid var(--border-color); background-color: rgb(17, 24, 39) !important; z-index: 1050;">
-                    <h6 class="dropdown-header text-white px-0 pb-2 mb-2 border-bottom border-secondary" style="font-size: 12px; font-weight: 700; color: #fff !important; border-bottom: 1px solid rgba(255,255,255,0.1) !important;">Audio Settings</h6>
-                    
+                <div class="dropdown-menu dropdown-menu-right p-3" aria-labelledby="audioSettingsDropdown" onclick="event.stopPropagation()" style="width: 250px; z-index: 1050;">
+                    <h6 class="dropdown-header px-0 pb-2 mb-2" style="font-size: 12px; font-weight: 700;">Audio Settings</h6>
+
                     <div class="form-group mb-2">
-                        <label class="text-muted mb-1" style="font-size: 10px; font-weight: 600; color: var(--text-secondary) !important;">Voice Engine</label>
-                        <select id="audioVoiceSelect" class="form-control text-white bg-dark border-secondary" onchange="syncVoiceSelect(this.value)" onclick="event.stopPropagation()" style="font-size: 11px; height: 28px; padding: 2px; background-color: rgba(0,0,0,0.5) !important; color: #fff; cursor: pointer;"></select>
+                        <label class="mb-1" style="font-size: 11px; font-weight: 600; color: #475569;">Voice Engine</label>
+                        <select id="audioVoiceSelect" class="form-control" onchange="syncVoiceSelect(this.value)" onclick="event.stopPropagation()" style="font-size: 12px; height: 32px; padding: 2px 8px; cursor: pointer;"></select>
                     </div>
                     <div class="form-group mb-0">
-                        <label class="text-muted mb-1 d-flex justify-content-between" style="font-size: 10px; font-weight: 600; color: var(--text-secondary) !important;">
+                        <label class="mb-1 d-flex justify-content-between" style="font-size: 11px; font-weight: 600; color: #475569;">
                             <span>Reading Speed</span>
-                            <span class="text-warning" id="audioRateLabel">1.0x</span>
+                            <span id="audioRateLabel">1.0x</span>
                         </label>
-                        <input type="range" id="audioRateRange" class="w-100" min="0.5" max="2.0" step="0.1" value="1.0" onchange="updateRateLabel(this.value)" style="accent-color: var(--accent-light);">
+                        <input type="range" id="audioRateRange" class="w-100" min="0.5" max="2.0" step="0.1" value="1.0" onchange="updateRateLabel(this.value)" style="accent-color: #0f766e;">
                     </div>
                 </div>
             </div>
-            
-            <!-- Restore Icon (Visible when minimized on mobile) -->
+
+            <!-- Restore Icon (Visible when minimized) -->
             <div class="audio-pill-restore-icon" onclick="toggleAudioPillMinimize(event)" title="Restore Audio Panel">
                 <i class="fa-solid fa-headphones"></i>
             </div>
 
-            <!-- Minimize Button (Visible on mobile) -->
+            <!-- Minimize Button -->
             <button class="audio-minimize-pill-btn" onclick="toggleAudioPillMinimize(event)" title="Minimize Audio Panel" type="button">
                 <i class="fa-solid fa-chevron-down"></i>
             </button>
