@@ -109,28 +109,32 @@
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         border-radius: 12px !important;
-        padding: 6px !important;
+        padding: 5px !important;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: wrap !important;
+        flex-wrap: nowrap !important;
         align-items: center !important;
-        gap: 6px !important;
+        justify-content: space-between !important;
+        gap: 3px !important;
+        overflow: visible !important;
     }
 
     html body #leftSidebarCol .vertical-nav-link {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 7px !important;
-        padding: 8px 15px !important;
-        border-radius: 9px !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        padding: 7px 9px !important;
+        border-radius: 8px !important;
         border: none !important;
         background: transparent !important;
         color: #475569 !important;
-        font-size: 13.5px !important;
+        font-size: 12px !important;
         font-weight: 600 !important;
         text-decoration: none !important;
         white-space: nowrap !important;
+        flex-shrink: 0 !important;
         transition: background-color 0.15s ease, color 0.15s ease !important;
     }
 
@@ -138,7 +142,7 @@
         margin-right: 0 !important;
         width: auto !important;
         color: #64748b !important;
-        font-size: 13px !important;
+        font-size: 11.5px !important;
         transition: color 0.15s ease !important;
     }
 
@@ -281,6 +285,11 @@
         }
         html body #leftSidebarCol .premium-sidebar-card h5 {
             font-size: 1.55rem !important;
+        }
+        html body #leftSidebarCol #sidebarNav.vertical-nav-group {
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            gap: 5px !important;
         }
     }
 </style>
