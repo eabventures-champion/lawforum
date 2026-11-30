@@ -21,7 +21,9 @@
             color: #60a5fa;
         }
     </style>   
-    @include('partials._nav_subdropdown_styles')
+    @if(!request()->ajax())
+        @include('partials._nav_subdropdown_styles')
+    @endif
 </head>
 
 <body>

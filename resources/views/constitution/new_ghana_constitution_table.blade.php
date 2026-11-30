@@ -2655,8 +2655,8 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Solid White Top Navbar (Matches Homepage & Blog) */
-        .nav-wrap {
+        /* Solid White Top Navbar (Matches Homepage & Blog — high specificity so AJAX fragments cannot override) */
+        html body nav#mainNav.nav-wrap {
             background: #ffffff !important;
             border-bottom: 1px solid #e2e8f0 !important;
             backdrop-filter: none !important;
@@ -2664,20 +2664,20 @@
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
         }
 
-        .nav-inner {
+        html body nav#mainNav .nav-inner {
             max-width: 1280px !important;
             padding: 13px 28px !important;
         }
 
-        .nav-logo {
+        html body nav#mainNav .nav-logo {
             gap: 11px !important;
         }
 
-        .nav-logo:hover {
+        html body nav#mainNav .nav-logo:hover {
             transform: none !important;
         }
 
-        .nav-logo i {
+        html body nav#mainNav .nav-logo > i {
             width: 36px !important;
             height: 36px !important;
             border-radius: 9px !important;
@@ -2690,7 +2690,7 @@
             font-size: 16px !important;
         }
 
-        .nav-logo-text {
+        html body nav#mainNav .nav-logo-text {
             font-family: var(--font-display) !important;
             font-size: 18px !important;
             font-weight: 800 !important;
@@ -2701,8 +2701,8 @@
             letter-spacing: -0.02em !important;
         }
 
-        .nav-menu-links-premium a,
-        .nav-menu-links-premium .nav-link-btn {
+        html body nav#mainNav .nav-menu-links-premium a,
+        html body nav#mainNav .nav-menu-links-premium .nav-link-btn {
             color: #0f172a !important;
             font-size: 13.5px !important;
             font-weight: 600 !important;
@@ -2713,22 +2713,22 @@
             border-radius: 8px !important;
         }
 
-        .nav-menu-links-premium a:hover,
-        .nav-menu-links-premium .nav-link-btn:hover {
+        html body nav#mainNav .nav-menu-links-premium a:hover,
+        html body nav#mainNav .nav-menu-links-premium .nav-link-btn:hover {
             color: #0f766e !important;
             background: #f1f5f9 !important;
         }
 
-        .nav-link-btn.active,
-        .nav-link-dropdown.active > .nav-link-btn {
+        html body nav#mainNav .nav-link-btn.active,
+        html body nav#mainNav .nav-link-dropdown.active > .nav-link-btn {
             color: #0f766e !important;
             background: #e6f4f1 !important;
             border: 1px solid #cceae4 !important;
             box-shadow: none !important;
         }
 
-        .nav-wrap .nav-dropdown-menu,
-        .nav-wrap .nav-sub-dropdown-menu {
+        html body nav#mainNav .nav-dropdown-menu,
+        html body nav#mainNav .nav-sub-dropdown-menu {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
@@ -2736,23 +2736,23 @@
             -webkit-backdrop-filter: none !important;
         }
 
-        .nav-wrap .nav-dropdown-menu a,
-        .nav-wrap .nav-sub-dropdown-trigger,
-        .nav-wrap .nav-sub-dropdown-menu a {
+        html body nav#mainNav .nav-dropdown-menu a,
+        html body nav#mainNav .nav-sub-dropdown-trigger,
+        html body nav#mainNav .nav-sub-dropdown-menu a {
             color: #334155 !important;
         }
 
-        .nav-wrap .nav-dropdown-menu a:hover,
-        .nav-wrap .nav-sub-dropdown-menu a:hover {
+        html body nav#mainNav .nav-dropdown-menu a:hover,
+        html body nav#mainNav .nav-sub-dropdown-menu a:hover {
             color: #0f172a !important;
             background: #f1f5f9 !important;
         }
 
-        .nav-dropdown-divider {
+        html body nav#mainNav .nav-dropdown-divider {
             background: #e2e8f0 !important;
         }
 
-        .nav-auth .btn-login {
+        html body nav#mainNav .nav-auth .btn-login {
             color: #0f172a !important;
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
@@ -2763,12 +2763,12 @@
             box-shadow: none !important;
         }
 
-        .nav-auth .btn-login:hover {
+        html body nav#mainNav .nav-auth .btn-login:hover {
             background: #f8fafc !important;
             border-color: #cbd5e1 !important;
         }
 
-        .nav-auth .btn-signup {
+        html body nav#mainNav .nav-auth .btn-signup {
             background: #161925 !important;
             color: #ffffff !important;
             border: 1px solid #161925 !important;
@@ -2779,30 +2779,30 @@
             box-shadow: none !important;
         }
 
-        .nav-auth .btn-signup:hover {
+        html body nav#mainNav .nav-auth .btn-signup:hover {
             background: #0f766e !important;
             border-color: #0f766e !important;
             transform: none !important;
             box-shadow: none !important;
         }
 
-        .nav-user-btn {
+        html body nav#mainNav .nav-user-btn {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             color: #0f172a !important;
             font-weight: 600 !important;
         }
 
-        .nav-user-btn:hover {
+        html body nav#mainNav .nav-user-btn:hover {
             background: #f8fafc !important;
             border-color: #cbd5e1 !important;
         }
 
-        .nav-user-btn i {
+        html body nav#mainNav .nav-user-btn i {
             color: #0f766e !important;
         }
 
-        .nav-mobile-toggle {
+        html body nav#mainNav .nav-mobile-toggle {
             background: #f1f5f9 !important;
             border: 1px solid #e2e8f0 !important;
             color: #0f172a !important;
@@ -4452,6 +4452,9 @@
                         $('.reading-toolbar').css('display', 'flex');
                     }
                 } else {
+                    $('.tab-hidden-initially').removeClass('tab-hidden-initially');
+                    $('#toolbarArticleNav').css('display', 'flex');
+                    $('#audioPlayerBanner').css('display', 'flex');
                     $('.content-search-box').css('visibility', 'visible');
                     $('.font-adjuster').css('visibility', 'visible');
                     $('.reading-toolbar').css('display', 'flex');
@@ -4459,6 +4462,17 @@
                         $('#readerArticleNav').css('display', 'flex');
                     } else {
                         $('#readerArticleNav').hide();
+                    }
+                    if (window._pendingArticleReveal) {
+                        window._pendingArticleReveal = false;
+                        $('.toc-sidebar-module').hide();
+                        $('.content-sidebar-module').show();
+                        if (window.innerWidth <= 991) {
+                            closeMobileSidebars();
+                        } else {
+                            setSidebarState('left', false);
+                            setSidebarState('right', false);
+                        }
                     }
                 }
             }
@@ -4964,10 +4978,15 @@
             updateActiveTOCHighlight();
         });
 
-        // Toggle modules on left sidebar link clicks
+        // Toggle modules on left sidebar link clicks (defer reveal if still on welcome screen to avoid intermediate flash)
         $(document).on('click', '.constitution_content_link, .constitution_preamble_link, .previous_content_constitution_act, .next_content_constitution_act', function() {
             if (window.currentViewMode === 'expanded') {
                 selectViewMode('reader');
+            }
+            const onWelcome = $('#display_content').find('.toc-welcome').length > 0;
+            if (onWelcome) {
+                window._pendingArticleReveal = true;
+                return;
             }
             $('.toc-sidebar-module').hide();
             $('.content-sidebar-module').show();
@@ -5795,9 +5814,14 @@
 
         // Show toolbar article navigation arrows and audio player banner when an article is loaded
         $(document).on('click', '.constitution_content_link, .constitution_preamble_link, .previous_content_constitution_act, .next_content_constitution_act', function(e) {
-            $('.tab-hidden-initially').removeClass('tab-hidden-initially');
-            $('#toolbarArticleNav').css('display', 'flex');
-            $('#audioPlayerBanner').css('display', 'flex');
+            const onWelcome = $('#display_content').find('.toc-welcome').length > 0;
+            if (!onWelcome) {
+                $('.tab-hidden-initially').removeClass('tab-hidden-initially');
+                $('#toolbarArticleNav').css('display', 'flex');
+                $('#audioPlayerBanner').css('display', 'flex');
+            } else {
+                window._pendingArticleReveal = true;
+            }
             
             // Stop voice reader if user manually clicks a link (real user click)
             if (e.originalEvent && VoicePlayer.isPlaying) {

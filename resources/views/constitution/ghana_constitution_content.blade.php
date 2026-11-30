@@ -579,7 +579,9 @@
             transform: translateY(-2px);
         }
     </style>
-    @include('partials._nav_subdropdown_styles')
+    @if(!request()->ajax())
+        @include('partials._nav_subdropdown_styles')
+    @endif
 </head>
 
 <body class="standalone-view">
