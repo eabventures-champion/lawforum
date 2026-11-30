@@ -127,9 +127,9 @@
         }
 
         .role-card.selected.lawyer {
-            background: rgba(245, 158, 11, 0.12);
-            border-color: #f59e0b;
-            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.25);
+            background: rgba(15, 118, 110, 0.12);
+            border-color: #0f766e;
+            box-shadow: 0 10px 25px rgba(15, 118, 110, 0.25);
         }
 
         .role-card.selected.researcher {
@@ -158,9 +158,9 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: rgba(245, 158, 11, 0.15);
-            color: #f59e0b;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: rgba(15, 118, 110, 0.15);
+            color: #0f766e;
+            border: 1px solid rgba(15, 118, 110, 0.3);
             font-size: 10px;
             font-weight: 700;
             padding: 3px 9px;
@@ -172,7 +172,7 @@
         .role-coming-soon .pulse-dot {
             width: 5px;
             height: 5px;
-            background: #f59e0b;
+            background: #0f766e;
             border-radius: 50%;
             animation: pulse-coming-soon 2s infinite;
         }
@@ -201,9 +201,9 @@
         }
 
         .lawyer .role-icon-wrapper {
-            background: rgba(245, 158, 11, 0.15);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: rgba(15, 118, 110, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(15, 118, 110, 0.3);
         }
 
         .researcher .role-icon-wrapper {
@@ -245,7 +245,7 @@
         }
 
         .role-card.selected.lawyer .role-check-indicator {
-            background: #f59e0b;
+            background: #0f766e;
         }
 
         .role-card.selected.researcher .role-check-indicator {
@@ -398,7 +398,7 @@
             if ($defaultRole === 'researcher') {
                 $btnGradient = 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)';
             } elseif ($defaultRole === 'lawyer') {
-                $btnGradient = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+                $btnGradient = 'linear-gradient(135deg, #0f766e 0%, #0d645d 100%)';
             }
         @endphp
 
@@ -535,7 +535,7 @@
                 submitBtn.style.background = 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)';
             } else if (role === 'lawyer') {
                 subfields.style.display = 'none';
-                submitBtn.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+                submitBtn.style.background = 'linear-gradient(135deg, #0f766e 0%, #0d645d 100%)';
             } else {
                 subfields.style.display = 'none';
                 submitBtn.style.background = 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)';

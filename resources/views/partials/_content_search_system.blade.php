@@ -190,8 +190,8 @@
     }
 
     .dropdown-item-snippet mark {
-        background: rgba(245, 158, 11, 0.25);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.25);
+        color: #0f766e;
         font-weight: 700;
         border-radius: 2px;
         padding: 0 2px;
@@ -222,21 +222,21 @@
 
     /* In-Page Highlights */
     mark.search-highlight {
-        background: rgba(245, 158, 11, 0.22);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.22);
+        color: #0f766e;
         padding: 2px 4px;
         border-radius: 4px;
-        border: 1px solid rgba(245, 158, 11, 0.35);
+        border: 1px solid rgba(15, 118, 110, 0.35);
         display: inline;
         transition: all 0.2s ease;
     }
 
     mark.search-highlight.active-highlight {
-        background: #f59e0b !important;
+        background: #0f766e !important;
         color: #060a13 !important;
         font-weight: 700 !important;
-        box-shadow: 0 0 16px rgba(245, 158, 11, 0.6) !important;
-        border-color: #fbbf24 !important;
+        box-shadow: 0 0 16px rgba(15, 118, 110, 0.6) !important;
+        border-color: #10b981 !important;
         border-radius: 4px !important;
     }
 </style>

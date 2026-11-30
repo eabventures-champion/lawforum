@@ -1123,24 +1123,24 @@
             margin-top: 6px;
             padding: 5px 14px;
             border-radius: 100px;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(217, 119, 6, 0.12) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            color: #fbbf24;
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.18) 0%, rgba(13, 100, 93, 0.12) 100%);
+            border: 1px solid rgba(15, 118, 110, 0.4);
+            color: #10b981;
             font-size: 12.5px;
             font-weight: 700;
             text-decoration: none !important;
             transition: all 0.25s ease;
-            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.15);
+            box-shadow: 0 2px 10px rgba(15, 118, 110, 0.15);
             width: fit-content;
             cursor: pointer;
         }
 
         .btn-become-publisher:hover {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(217, 119, 6, 0.22) 100%);
-            border-color: rgba(245, 158, 11, 0.7);
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.3) 0%, rgba(13, 100, 93, 0.22) 100%);
+            border-color: rgba(15, 118, 110, 0.7);
             color: #fff;
             transform: translateY(-1px);
-            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+            box-shadow: 0 4px 16px rgba(15, 118, 110, 0.3);
         }
 
         .badge-publisher-pill {
@@ -1148,8 +1148,8 @@
             font-weight: 800;
             padding: 2px 7px;
             border-radius: 100px;
-            background: rgba(245, 158, 11, 0.3);
-            color: #fbbf24;
+            background: rgba(15, 118, 110, 0.3);
+            color: #10b981;
             letter-spacing: 0.5px;
         }
 
@@ -1173,13 +1173,13 @@
 
         .publisher-modal-card {
             background: var(--bg-secondary);
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            border: 1px solid rgba(15, 118, 110, 0.3);
             border-radius: 20px;
             max-width: 520px;
             width: 100%;
             padding: 30px;
             position: relative;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(245, 158, 11, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(15, 118, 110, 0.1);
         }
 
         .publisher-modal-close {
@@ -1228,30 +1228,30 @@
             width: 100%;
             padding: 12px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #0f766e 0%, #0d645d 100%);
             border: none;
             color: #fff;
             font-weight: 700;
             font-size: 14px;
             cursor: pointer;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+            box-shadow: 0 4px 16px rgba(15, 118, 110, 0.3);
         }
 
         .btn-publisher-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+            box-shadow: 0 6px 20px rgba(15, 118, 110, 0.45);
         }
 
         [data-theme="light"] .btn-become-publisher {
-            background: rgba(245, 158, 11, 0.12);
-            border-color: rgba(245, 158, 11, 0.4);
-            color: #d97706;
+            background: rgba(15, 118, 110, 0.12);
+            border-color: rgba(15, 118, 110, 0.4);
+            color: #0d645d;
         }
 
         [data-theme="light"] .publisher-modal-card {
             background: #ffffff;
-            border-color: rgba(245, 158, 11, 0.3);
+            border-color: rgba(15, 118, 110, 0.3);
         }
 
         .demo-info-grid {
@@ -1295,7 +1295,7 @@
 
         .type-badge.researcher { background: rgba(139,92,246,0.14); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
         .type-badge.student { background: rgba(59,130,246,0.14); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
-        .type-badge.lawyer { background: rgba(245,158,11,0.14); color: #fde68a; border: 1px solid rgba(245,158,11,0.3); }
+        .type-badge.lawyer { background: rgba(15,118,110,0.14); color: #a7f3d0; border: 1px solid rgba(15,118,110,0.3); }
         .type-badge.profession-badge { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
 
         .demo-status-badge {
@@ -1309,7 +1309,7 @@
         }
 
         .demo-status-badge.active { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-        .demo-status-badge.extension { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .demo-status-badge.extension { background: rgba(15,118,110,0.14); color: #10b981; border: 1px solid rgba(15,118,110,0.3); }
         .demo-status-badge.expired { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
 
         .countdown-ring {
@@ -1342,7 +1342,7 @@
             max-width: 100%;
         }
 
-        .demo-warning-banner.extension-warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #fbbf24; }
+        .demo-warning-banner.extension-warn { background: rgba(15,118,110,0.08); border: 1px solid rgba(15,118,110,0.2); color: #10b981; }
         .demo-warning-banner.expired-warn { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #f87171; }
         .demo-warning-banner a {
             color: #60a5fa;
@@ -1512,9 +1512,9 @@
         .portal-title { font-size: 16px; font-weight: 700; color: #fff; }
         .portal-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
 
-        .portal-card.admin-card { border-color: rgba(245,158,11,0.2); }
-        .portal-card.admin-card:hover { border-color: #f59e0b; box-shadow: 0 10px 25px rgba(245,158,11,0.12); }
-        .portal-card.admin-card .portal-icon-wrapper { color: #f59e0b; }
+        .portal-card.admin-card { border-color: rgba(15,118,110,0.2); }
+        .portal-card.admin-card:hover { border-color: #0f766e; box-shadow: 0 10px 25px rgba(15,118,110,0.12); }
+        .portal-card.admin-card .portal-icon-wrapper { color: #0f766e; }
         /* ── Light Theme Variables & Overrides ─────────── */
         [data-theme="light"] {
             --bg-primary: #f4f6fb;
@@ -2564,7 +2564,7 @@
                 @if(auth()->user()->isAdmin())
                 <li class="menu-label">Admin</li>
                 <li class="menu-item">
-                    <a href="/admin" style="color: #f59e0b;">
+                    <a href="/admin" style="color: #0f766e;">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span>Admin Panel</span>
                     </a>
@@ -2621,12 +2621,12 @@
                                         <svg viewBox="0 0 64 64" style="width: 32px; height: 32px;">
                                             <circle class="ring-bg" cx="32" cy="32" r="28"></circle>
                                             <circle class="ring-progress" cx="32" cy="32" r="28"
-                                                stroke="{{ $extensionActive ? '#f59e0b' : '#3b82f6' }}"
+                                                stroke="{{ $extensionActive ? '#0f766e' : '#3b82f6' }}"
                                                 stroke-dasharray="{{ 2 * 3.14159 * 28 }}"
                                                 stroke-dashoffset="{{ (2 * 3.14159 * 28) - ($progressPct / 100) * (2 * 3.14159 * 28) }}"></circle>
                                         </svg>
                                         <div class="ring-text">
-                                            <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#fbbf24' : '#60a5fa' }};">{{ $remaining }}</span>
+                                            <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $remaining }}</span>
                                             <span class="ring-label" style="font-size: 6px;">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
                                         </div>
                                     </div>
@@ -2686,8 +2686,8 @@
                         </li>
                         @if(auth()->user()->isAdmin())
                         <li>
-                            <a href="/admin" class="sidebar-user-link-item" style="color: #fbbf24;">
-                                <i class="fa-solid fa-shield-halved" style="color: #f59e0b;"></i>
+                            <a href="/admin" class="sidebar-user-link-item" style="color: #10b981;">
+                                <i class="fa-solid fa-shield-halved" style="color: #0f766e;"></i>
                                 <span>Admin Panel</span>
                             </a>
                         </li>
@@ -2817,12 +2817,12 @@
                                                 <svg viewBox="0 0 64 64" style="width: 32px; height: 32px;">
                                                     <circle class="ring-bg" cx="32" cy="32" r="28"></circle>
                                                     <circle class="ring-progress" cx="32" cy="32" r="28"
-                                                        stroke="{{ $extensionActive ? '#f59e0b' : '#3b82f6' }}"
+                                                        stroke="{{ $extensionActive ? '#0f766e' : '#3b82f6' }}"
                                                         stroke-dasharray="{{ 2 * 3.14159 * 28 }}"
                                                         stroke-dashoffset="{{ (2 * 3.14159 * 28) - ($progressPct / 100) * (2 * 3.14159 * 28) }}"></circle>
                                                 </svg>
                                                 <div class="ring-text">
-                                                    <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#fbbf24' : '#60a5fa' }};">{{ $remaining }}</span>
+                                                    <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $remaining }}</span>
                                                     <span class="ring-label" style="font-size: 6px;">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
                                                 </div>
                                             </div>
@@ -2882,8 +2882,8 @@
                                 </li>
                                 @if(auth()->user()->isAdmin())
                                 <li>
-                                    <a href="/admin" class="profile-dropdown-item" style="color: #fbbf24;">
-                                        <i class="fa-solid fa-shield-halved" style="color: #f59e0b;"></i>
+                                    <a href="/admin" class="profile-dropdown-item" style="color: #10b981;">
+                                        <i class="fa-solid fa-shield-halved" style="color: #0f766e;"></i>
                                         <span>Admin Panel</span>
                                     </a>
                                 </li>
@@ -2998,12 +2998,12 @@
                                             <svg viewBox="0 0 64 64" style="transform: rotate(-90deg);">
                                                 <circle class="ring-bg" cx="32" cy="32" r="28"></circle>
                                                 <circle class="ring-progress" cx="32" cy="32" r="28"
-                                                    stroke="{{ $extensionActive ? '#f59e0b' : '#3b82f6' }}"
+                                                    stroke="{{ $extensionActive ? '#0f766e' : '#3b82f6' }}"
                                                     stroke-dasharray="{{ 2 * 3.14159 * 28 }}"
                                                     stroke-dashoffset="{{ (2 * 3.14159 * 28) - ($progressPct / 100) * (2 * 3.14159 * 28) }}"></circle>
                                             </svg>
                                             <div class="ring-text">
-                                                <span class="ring-days" style="color: {{ $extensionActive ? '#fbbf24' : '#60a5fa' }};">{{ $remaining }}</span>
+                                                <span class="ring-days" style="color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $remaining }}</span>
                                                 <span class="ring-label">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
                                             </div>
                                         </div>
@@ -3081,7 +3081,7 @@
                                                 <span>Switch to Demo Package</span>
                                             </a>
                                             <a href="{{ url('/subscription') }}" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;">
-                                                <i class="fa-solid fa-crown" style="font-size: 12px; color: #fbbf24;"></i>
+                                                <i class="fa-solid fa-crown" style="font-size: 12px; color: #10b981;"></i>
                                                 <span>Make Payment</span>
                                             </a>
                                         </div>
@@ -3185,7 +3185,7 @@
                         </button>
 
                         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-                            <div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fbbf24;">
+                            <div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(15, 118, 110, 0.15); border: 1px solid rgba(15, 118, 110, 0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #10b981;">
                                 <i class="fa-solid fa-feather-pointed"></i>
                             </div>
                             <div>
@@ -3213,8 +3213,8 @@
                             </div>
                         </div>
 
-                        <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 14px; margin-bottom: 20px;">
-                            <div style="font-size: 12px; color: #fbbf24; font-weight: 600; margin-bottom: 4px;">APPLICATION DETAILS</div>
+                        <div style="background: rgba(15, 118, 110, 0.08); border: 1px solid rgba(15, 118, 110, 0.2); border-radius: 12px; padding: 14px; margin-bottom: 20px;">
+                            <div style="font-size: 12px; color: #10b981; font-weight: 600; margin-bottom: 4px;">APPLICATION DETAILS</div>
                             <div style="font-size: 13px; color: var(--text-primary);">Applying as: <strong>{{ auth()->user()->name }} {{ auth()->user()->lname }}</strong> ({{ auth()->user()->email }})</div>
                         </div>
 
@@ -3371,7 +3371,7 @@
             document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
                 if (theme === 'light') {
                     icon.className = 'fa-solid fa-sun theme-toggle-icon';
-                    icon.style.color = '#f59e0b';
+                    icon.style.color = '#0f766e';
                 } else {
                     icon.className = 'fa-regular fa-moon theme-toggle-icon';
                     icon.style.color = '';

@@ -74,14 +74,14 @@
             </div>
         </div>
 
-        <div class="stat-card" style="padding: 20px; border-left: 3px solid #f59e0b;">
+        <div class="stat-card" style="padding: 20px; border-left: 3px solid #0f766e;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <div>
-                    <div style="color: #f59e0b; font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px;">Pass Requests</div>
+                    <div style="color: #0f766e; font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px;">Pass Requests</div>
                     <div style="font-size: 24px; font-weight: 700; color: #fff;">{{ $totalPassRequests ?? 0 }}</div>
                 </div>
-                <div style="background: rgba(245, 158, 11, 0.1); padding: 12px; border-radius: 12px;">
-                    <i class="fa-solid fa-key" style="font-size: 20px; color: #f59e0b;"></i>
+                <div style="background: rgba(15, 118, 110, 0.1); padding: 12px; border-radius: 12px;">
+                    <i class="fa-solid fa-key" style="font-size: 20px; color: #0f766e;"></i>
                 </div>
             </div>
         </div>
@@ -132,7 +132,7 @@
                                         <i class="fa-solid fa-user-plus"></i> User Signup
                                     </span>
                                 @elseif($notification->type === 'chatroom_pass_request' || ($data['type'] ?? '') === 'chatroom_pass_request')
-                                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25);">
+                                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(15, 118, 110, 0.12); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.25);">
                                         <i class="fa-solid fa-key"></i> Pass Request
                                     </span>
                                 @else
@@ -173,7 +173,7 @@
                                     <span style="color: var(--text-secondary); font-size: 13px;">New signup from <strong>{{ $data['country'] ?? 'Unknown' }}</strong></span>
                                 @elseif($notification->type === 'chatroom_pass_request' || ($data['type'] ?? '') === 'chatroom_pass_request')
                                     <div style="color: #fff; font-size: 13px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500;">
-                                        <i class="fa-solid fa-lock" style="color: #f59e0b; font-size: 11px; margin-right: 4px;"></i> {{ $data['chatroom_title'] ?? $data['subject'] ?? 'Premium Discussion Pass' }}
+                                        <i class="fa-solid fa-lock" style="color: #0f766e; font-size: 11px; margin-right: 4px;"></i> {{ $data['chatroom_title'] ?? $data['subject'] ?? 'Premium Discussion Pass' }}
                                     </div>
                                     <div style="color: var(--text-secondary); font-size: 12px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                         Pass requested by {{ $senderName }}
@@ -287,8 +287,8 @@
                         <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 2px;">Premium Discussion Thread</div>
                         <div id="modal-pass-room-title" style="color: #fff; font-size: 14px; font-weight: 600;"></div>
                     </div>
-                    <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-                        <div style="color: #f59e0b; font-size: 12px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                    <div style="background: rgba(15, 118, 110, 0.08); border: 1px solid rgba(15, 118, 110, 0.2); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                        <div style="color: #0f766e; font-size: 12px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
                             <i class="fa-solid fa-key"></i> Security Pass Access Demand
                         </div>
                         <p style="color: var(--text-secondary); font-size: 12px; margin: 0; line-height: 1.5;">
@@ -416,7 +416,7 @@
             document.getElementById('modal-user-country').textContent = notifData.country || 'Unknown';
             signupExtra.style.display = 'grid';
         } else if (notification.type === 'chatroom_pass_request' || notifData.type === 'chatroom_pass_request') {
-            title.innerHTML = `<i class="fa-solid fa-key" style="color: #f59e0b;"></i> Security Pass Request Details`;
+            title.innerHTML = `<i class="fa-solid fa-key" style="color: #0f766e;"></i> Security Pass Request Details`;
             document.getElementById('modal-pass-room-title').textContent = notifData.chatroom_title || notifData.subject || 'Premium Discussion Room';
             
             const roomLink = document.getElementById('modal-pass-room-link');

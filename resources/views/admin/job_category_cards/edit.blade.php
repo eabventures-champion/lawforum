@@ -64,15 +64,15 @@
                 <div class="form-group">
                     <label for="color" class="form-label" style="font-weight: 600; color: #fff; margin-bottom: 8px; display: block;">Icon Accent Color</label>
                     <div style="display: flex; gap: 8px; align-items: center;">
-                        <input type="color" id="colorPicker" value="{{ $card->color ?: '#f59e0b' }}" style="width: 44px; height: 38px; border: none; border-radius: 8px; cursor: pointer; background: transparent;" onchange="updateColorFromPicker(this.value)">
-                        <input type="text" id="color" name="color" class="form-control" placeholder="#f59e0b" value="{{ old('color', $card->color) }}" oninput="updateColorFromText(this.value)">
+                        <input type="color" id="colorPicker" value="{{ $card->color ?: '#0f766e' }}" style="width: 44px; height: 38px; border: none; border-radius: 8px; cursor: pointer; background: transparent;" onchange="updateColorFromPicker(this.value)">
+                        <input type="text" id="color" name="color" class="form-control" placeholder="#0f766e" value="{{ old('color', $card->color) }}" oninput="updateColorFromText(this.value)">
                     </div>
                     @error('color') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="form-group">
                     <label for="bg_color" class="form-label" style="font-weight: 600; color: #fff; margin-bottom: 8px; display: block;">Icon Background Pill</label>
-                    <input type="text" id="bg_color" name="bg_color" class="form-control" placeholder="rgba(245, 158, 11, 0.15)" value="{{ old('bg_color', $card->bg_color) }}">
+                    <input type="text" id="bg_color" name="bg_color" class="form-control" placeholder="rgba(15, 118, 110, 0.15)" value="{{ old('bg_color', $card->bg_color) }}">
                     <small style="color: var(--text-secondary); font-size: 12px; margin-top: 4px; display: block;">CSS color/rgba string.</small>
                     @error('bg_color') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
                 </div>
@@ -124,10 +124,10 @@
 
         <div style="background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.4);">
             <!-- Gold ribbon corner -->
-            <div style="position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 26px solid #f59e0b; border-right: 26px solid transparent;"></div>
+            <div style="position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 26px solid #0f766e; border-right: 26px solid transparent;"></div>
 
             <!-- Icon Wrap -->
-            <div id="previewIconWrap" style="width: 52px; height: 52px; border-radius: 14px; background: {{ $card->bg_color ?: 'rgba(245, 158, 11, 0.15)' }}; color: {{ $card->color ?: '#f59e0b' }}; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px;">
+            <div id="previewIconWrap" style="width: 52px; height: 52px; border-radius: 14px; background: {{ $card->bg_color ?: 'rgba(15, 118, 110, 0.15)' }}; color: {{ $card->color ?: '#0f766e' }}; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px;">
                 <i id="previewIcon" class="{{ $card->icon ?: 'fa-solid fa-briefcase' }}"></i>
             </div>
 
@@ -164,7 +164,7 @@
             const b = parseInt(hex.substring(4, 6), 16);
             return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
-        return `rgba(245, 158, 11, ${alpha})`;
+        return `rgba(15, 118, 110, ${alpha})`;
     }
 
     function updateColorFromPicker(hex) {
@@ -185,8 +185,8 @@
         const title = document.getElementById('title').value || 'Sample Category Title';
         const desc = document.getElementById('description').value || '';
         const icon = document.getElementById('icon').value || 'fa-solid fa-briefcase';
-        const color = document.getElementById('color').value || '#f59e0b';
-        const bgColor = document.getElementById('bg_color').value || 'rgba(245, 158, 11, 0.15)';
+        const color = document.getElementById('color').value || '#0f766e';
+        const bgColor = document.getElementById('bg_color').value || 'rgba(15, 118, 110, 0.15)';
 
         document.getElementById('previewTitle').innerText = title;
         document.getElementById('previewDesc').innerText = desc;

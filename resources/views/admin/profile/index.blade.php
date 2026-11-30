@@ -62,8 +62,8 @@
         font-size: 16px;
     }
     .profile-card-header-icon.security {
-        background: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
+        background: rgba(15, 118, 110, 0.15);
+        color: #10b981;
     }
     .profile-card-title {
         font-size: 16px;
@@ -241,11 +241,11 @@
         box-shadow: 0 10px 25px rgba(59, 130, 246, 0.45);
     }
     .form-btn-submit.security-btn {
-        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        background: linear-gradient(135deg, #0f766e 0%, #0d645d 100%);
+        box-shadow: 0 6px 20px rgba(15, 118, 110, 0.3);
     }
     .form-btn-submit.security-btn:hover {
-        box-shadow: 0 10px 25px rgba(245, 158, 11, 0.45);
+        box-shadow: 0 10px 25px rgba(15, 118, 110, 0.45);
     }
 
     .input-error-msg {

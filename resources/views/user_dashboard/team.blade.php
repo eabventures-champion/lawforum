@@ -207,15 +207,15 @@
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
     }
     .btn-action-icon.btn-action-revoke {
-        background: rgba(245, 158, 11, 0.12);
-        color: #fbbf24;
-        border-color: rgba(245, 158, 11, 0.3);
+        background: rgba(15, 118, 110, 0.12);
+        color: #10b981;
+        border-color: rgba(15, 118, 110, 0.3);
     }
     .btn-action-icon.btn-action-revoke:hover {
-        background: rgba(245, 158, 11, 0.25);
-        color: #fde68a;
+        background: rgba(15, 118, 110, 0.25);
+        color: #a7f3d0;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
     }
     .btn-action-icon.btn-action-danger {
         background: rgba(239, 68, 68, 0.12);
@@ -289,7 +289,7 @@
                 <div style="background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 14px; padding: 22px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                         <span style="font-size: 18px; font-weight: 700; color: #fff;">Premium Plan</span>
-                        <span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">5 Users</span>
+                        <span style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">5 Users</span>
                     </div>
                     <p style="font-size: 13px; color: #94a3b8; margin-bottom: 16px;">
                         Up to 5 simultaneous researchers. Full collaborative suite, team document downloads, and priority support.
@@ -351,7 +351,7 @@
                         @if($availableSeats > 0)
                             <span style="color: #34d399;"><i class="fa-solid fa-check"></i> {{ $availableSeats }} {{ $availableSeats === 1 ? 'seat' : 'seats' }} available</span>
                         @else
-                            <span style="color: #fbbf24;"><i class="fa-solid fa-lock"></i> All seats occupied</span>
+                            <span style="color: #10b981;"><i class="fa-solid fa-lock"></i> All seats occupied</span>
                         @endif
                     </div>
                 </div>
@@ -462,14 +462,14 @@
                                                 <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span> Active
                                             </span>
                                             @if($isOwner && $member->billing_request_status === 'pending' && $member->requestedPlan)
-                                                <span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                                <span style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                                     <i class="fa-solid fa-bell"></i> Requested: {{ $member->requestedPlan->type }}
                                                 </span>
                                             @endif
                                         </div>
 
                                         @if($isOwner && $member->billing_request_status === 'pending' && $member->requestedPlan)
-                                            <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-left: 3px solid #fbbf24; border-radius: 6px; padding: 8px 12px; max-width: 320px;">
+                                            <div style="background: rgba(15, 118, 110, 0.08); border: 1px solid rgba(15, 118, 110, 0.25); border-left: 3px solid #10b981; border-radius: 6px; padding: 8px 12px; max-width: 320px;">
                                                 @if($member->billing_request_note)
                                                     <div style="font-size: 11px; color: #cbd5e1; font-style: italic; line-height: 1.4; margin-bottom: 8px;">
                                                         "{{ $member->billing_request_note }}"
@@ -530,12 +530,12 @@
                                     </div>
                                 </td>
                                 <td style="white-space: nowrap;">
-                                    <span style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
+                                    <span style="background: rgba(15, 118, 110, 0.14); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
                                         Invitee
                                     </span>
                                 </td>
                                 <td>
-                                    <span style="color: #fbbf24; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <span style="color: #10b981; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
                                         <i class="fa-solid fa-clock" style="font-size: 10px;"></i> Awaiting Acceptance
                                     </span>
                                 </td>

@@ -25,8 +25,8 @@
             --accent-light: #60a5fa;
             --accent-glow: rgba(37, 99, 235, 0.15);
             --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            --gold: #f59e0b;
-            --gold-light: #fbbf24;
+            --gold: #0f766e;
+            --gold-light: #10b981;
         }
 
         /* Search Highlighting */
@@ -774,7 +774,7 @@
         }
         .color-dot:hover { transform: scale(1.2); }
         .color-dot.active { border-color: #fff; box-shadow: 0 0 8px currentColor; }
-        .color-dot[data-color="yellow"] { background: #f59e0b; }
+        .color-dot[data-color="yellow"] { background: #0f766e; }
         .color-dot[data-color="blue"] { background: #3b82f6; }
         .color-dot[data-color="green"] { background: #10b981; }
         .color-dot[data-color="pink"] { background: #ec4899; }
@@ -797,7 +797,7 @@
         .btn-clear-note:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
 
         .highlighted-text-preview {
-            background: rgba(245,158,11,0.08); border-left: 3px solid #f59e0b;
+            background: rgba(15,118,110,0.08); border-left: 3px solid #0f766e;
             padding: 8px 12px; border-radius: 0 8px 8px 0; margin-bottom: 10px;
             font-size: 12px; color: var(--text-secondary); line-height: 1.5;
             max-height: 80px; overflow-y: auto; font-style: italic;
@@ -906,7 +906,7 @@
         .note-card {
             background: rgba(255,255,255,0.02); border: 1px solid var(--border-color);
             border-radius: 10px; padding: 12px 14px; position: relative;
-            transition: all 0.25s ease; border-left: 3px solid #f59e0b;
+            transition: all 0.25s ease; border-left: 3px solid #0f766e;
             margin-bottom: 8px;
             animation: noteSlideIn 0.3s ease;
         }
@@ -1519,15 +1519,15 @@
 
                         @guest
                             <div class="sidebar-divider"></div>
-                            <div class="guest-notes-teaser-card" onclick="if(typeof openNotesGateModal==='function'){ openNotesGateModal(); }" style="margin-top: 12px; padding: 18px 14px; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
-                                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
+                            <div class="guest-notes-teaser-card" onclick="if(typeof openNotesGateModal==='function'){ openNotesGateModal(); }" style="margin-top: 12px; padding: 18px 14px; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(15, 118, 110, 0.35); border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(15, 118, 110, 0.12); color: #0f766e; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </div>
                                 <h5 style="color: #fff; font-size: 13.5px; font-weight: 700; margin-bottom: 6px;">Personal Notes & Annotations</h5>
                                 <p style="color: #94a3b8; font-size: 11.5px; line-height: 1.5; margin-bottom: 14px;">
                                     Highlight key legal ratios and attach personal notes directly to judgment text.
                                 </p>
-                                <button type="button" style="width: 100%; padding: 8px 12px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #070a13; font-weight: 700; font-size: 11.5px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <button type="button" style="width: 100%; padding: 8px 12px; background: linear-gradient(135deg, #0f766e 0%, #0d645d 100%); color: #070a13; font-weight: 700; font-size: 11.5px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                                     <i class="fa-solid fa-lock" style="font-size: 10px;"></i> Unlock Notes Feature
                                 </button>
                             </div>
@@ -1838,15 +1838,15 @@
 
                         @guest
                             <div class="sidebar-divider"></div>
-                            <div class="guest-notes-teaser-card" onclick="if(typeof openNotesGateModal==='function'){ openNotesGateModal(); }" style="margin-top: 12px; padding: 18px 14px; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
-                                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
+                            <div class="guest-notes-teaser-card" onclick="if(typeof openNotesGateModal==='function'){ openNotesGateModal(); }" style="margin-top: 12px; padding: 18px 14px; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(15, 118, 110, 0.35); border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(15, 118, 110, 0.12); color: #0f766e; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </div>
                                 <h5 style="color: #fff; font-size: 13.5px; font-weight: 700; margin-bottom: 6px;">Personal Notes & Annotations</h5>
                                 <p style="color: #94a3b8; font-size: 11.5px; line-height: 1.5; margin-bottom: 14px;">
                                     Highlight key legal ratios and attach personal notes directly to judgment text.
                                 </p>
-                                <button type="button" style="width: 100%; padding: 8px 12px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #070a13; font-weight: 700; font-size: 11.5px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <button type="button" style="width: 100%; padding: 8px 12px; background: linear-gradient(135deg, #0f766e 0%, #0d645d 100%); color: #070a13; font-weight: 700; font-size: 11.5px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                                     <i class="fa-solid fa-lock" style="font-size: 10px;"></i> Unlock Notes Feature
                                 </button>
                             </div>

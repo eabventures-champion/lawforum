@@ -50,12 +50,12 @@
 
             <div>
                 <label style="display: block; font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
-                    <i class="fa-solid fa-clock-rotate-left" style="color: #f59e0b; margin-right: 6px;"></i>
+                    <i class="fa-solid fa-clock-rotate-left" style="color: #0f766e; margin-right: 6px;"></i>
                     Extension Duration (days)
                 </label>
                 <input type="number" id="demo_extension_days" name="demo_extension_days" value="{{ old('demo_extension_days', $demo_extension_days) }}" required min="1" style="width: 100%; max-width: 220px; padding: 10px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 14px; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
                 <small style="display: block; color: var(--text-secondary); margin-top: 6px;">
-                    Grace extension period when main demo expires. Default: <span id="defaultDemoExtensionText" style="color: #f59e0b; font-weight: 600;">{{ old('demo_extension_days', $demo_extension_days) }} {{ (int)old('demo_extension_days', $demo_extension_days) === 1 ? 'day' : 'days' }}</span>.
+                    Grace extension period when main demo expires. Default: <span id="defaultDemoExtensionText" style="color: #0f766e; font-weight: 600;">{{ old('demo_extension_days', $demo_extension_days) }} {{ (int)old('demo_extension_days', $demo_extension_days) === 1 ? 'day' : 'days' }}</span>.
                 </small>
                 @error('demo_extension_days')
                     <span style="color: #ef4444; font-size: 13px; margin-top: 4px; display: block;">{{ $message }}</span>
@@ -69,7 +69,7 @@
                 <i class="fa-solid fa-circle-info" style="color: #3b82f6; margin-top: 3px; font-size: 16px;"></i>
                 <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
                     <strong style="color: var(--text-primary);">Automatic Text Sync:</strong><br>
-                    You can use <code style="background: rgba(0,0,0,0.3); color: #60a5fa; padding: 2px 6px; border-radius: 4px; font-weight: 600;">{days}</code> and <code style="background: rgba(0,0,0,0.3); color: #f59e0b; padding: 2px 6px; border-radius: 4px; font-weight: 600;">{extension_days}</code> in any subtitle or bullet point below. They will automatically render as <strong id="howItWorksDuration" style="color: #60a5fa;">{{ old('demo_duration_days', $demo_duration_days) }} {{ (int)old('demo_duration_days', $demo_duration_days) === 1 ? 'day' : 'days' }}</strong> and <strong id="howItWorksExtension" style="color: #f59e0b;">{{ old('demo_extension_days', $demo_extension_days) }}-day extension</strong>.
+                    You can use <code style="background: rgba(0,0,0,0.3); color: #60a5fa; padding: 2px 6px; border-radius: 4px; font-weight: 600;">{days}</code> and <code style="background: rgba(0,0,0,0.3); color: #0f766e; padding: 2px 6px; border-radius: 4px; font-weight: 600;">{extension_days}</code> in any subtitle or bullet point below. They will automatically render as <strong id="howItWorksDuration" style="color: #60a5fa;">{{ old('demo_duration_days', $demo_duration_days) }} {{ (int)old('demo_duration_days', $demo_duration_days) === 1 ? 'day' : 'days' }}</strong> and <strong id="howItWorksExtension" style="color: #0f766e;">{{ old('demo_extension_days', $demo_extension_days) }}-day extension</strong>.
                 </div>
             </div>
         </div>
@@ -149,7 +149,7 @@
                     Feature Bullet Points (One per line)
                 </label>
                 <textarea name="choose_plan_demo_features" rows="5" style="width: 100%; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 13.5px; line-height: 1.6; outline: none; resize: vertical;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">{{ old('choose_plan_demo_features', $choose_plan_demo_features) }}</textarea>
-                <small style="display: block; color: var(--text-secondary); margin-top: 4px;">Enter each bullet feature on a new line. You can use <code style="color: #f59e0b;">{extension_days}</code>.</small>
+                <small style="display: block; color: var(--text-secondary); margin-top: 4px;">Enter each bullet feature on a new line. You can use <code style="color: #0f766e;">{extension_days}</code>.</small>
             </div>
 
             <div style="margin-bottom: 10px;">
@@ -162,9 +162,9 @@
         </div>
 
         {{-- SUBSCRIBE PLAN CARD --}}
-        <div class="card-table" style="padding: 28px; border-radius: 16px; border-top: 4px solid #f59e0b;">
+        <div class="card-table" style="padding: 28px; border-radius: 16px; border-top: 4px solid #0f766e;">
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
-                <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #f59e0b;">
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(15, 118, 110, 0.15); display: flex; align-items: center; justify-content: center; color: #0f766e;">
                     <i class="fa-solid fa-crown" style="font-size: 16px;"></i>
                 </div>
                 <div>

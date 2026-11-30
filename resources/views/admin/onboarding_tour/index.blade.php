@@ -35,7 +35,7 @@
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
         <div>
             <h2 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 2px;">
-                <i class="fa-solid fa-hand-wave mr-1" style="color: #f59e0b;"></i> First-Time Welcome Prompt Settings
+                <i class="fa-solid fa-hand-wave mr-1" style="color: #0f766e;"></i> First-Time Welcome Prompt Settings
             </h2>
             <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0;">Configure the greeting dialog presented to newly registered or first-time users.</p>
         </div>
@@ -135,8 +135,8 @@
 
                 <div style="display: grid; grid-template-columns: 240px 1fr; gap: 14px; margin-bottom: 16px;">
                     <div>
-                        <label style="display: block; font-size: 12px; font-weight: 700; color: #fbbf24; margin-bottom: 4px;">Feature Highlight Title</label>
-                        <input type="text" name="highlight_title" value="{{ $step->highlight_title }}" class="form-control" style="width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); color: #fbbf24; padding: 8px 12px; border-radius: 8px; font-size: 12.5px;">
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #10b981; margin-bottom: 4px;">Feature Highlight Title</label>
+                        <input type="text" name="highlight_title" value="{{ $step->highlight_title }}" class="form-control" style="width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); color: #10b981; padding: 8px 12px; border-radius: 8px; font-size: 12.5px;">
                     </div>
                     <div>
                         <label style="display: block; font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 4px;">Feature Highlight Text / Tip</label>
@@ -191,8 +191,8 @@
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px;">
                 <div>
-                    <label style="display: block; font-size: 12.5px; font-weight: 700; color: #fbbf24; margin-bottom: 4px;">Highlight Title</label>
-                    <input type="text" name="highlight_title" placeholder="Quick Tip" style="width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); color: #fbbf24; padding: 9px 12px; border-radius: 8px;">
+                    <label style="display: block; font-size: 12.5px; font-weight: 700; color: #10b981; margin-bottom: 4px;">Highlight Title</label>
+                    <input type="text" name="highlight_title" placeholder="Quick Tip" style="width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); color: #10b981; padding: 9px 12px; border-radius: 8px;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 12.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px;">Highlight Text</label>

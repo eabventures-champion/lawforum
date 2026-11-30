@@ -117,7 +117,7 @@
                             <td>{{ $child->order }}</td>
                             <td>
                                 @if($child->is_dropdown)
-                                    <span class="badge" style="background: rgba(245, 158, 11, 0.1); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.2);">Sub-Dropdown</span>
+                                    <span class="badge" style="background: rgba(15, 118, 110, 0.1); color: var(--gold); border: 1px solid rgba(15, 118, 110, 0.2);">Sub-Dropdown</span>
                                 @elseif($child->custom_content)
                                     <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-color); border: 1px solid rgba(16, 185, 129, 0.2);">Custom Page</span>
                                 @else

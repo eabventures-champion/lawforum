@@ -123,7 +123,7 @@
                                     <span class="source-tag"><i class="fa-solid fa-gavel" style="color: #ec4899;"></i> Case Precedents</span>
                                 @endif
                                 @if(in_array('customary', $sources))
-                                    <span class="source-tag"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i> Customary Jurisprudence</span>
+                                    <span class="source-tag"><i class="fa-solid fa-crown" style="color: #0f766e;"></i> Customary Jurisprudence</span>
                                 @endif
                                 @if(in_array('international', $sources))
                                     <span class="source-tag"><i class="fa-solid fa-globe" style="color: #06b6d4;"></i> Treaties & Int'l Laws</span>

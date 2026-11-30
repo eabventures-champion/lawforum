@@ -151,7 +151,7 @@
     }
 
     .premium-role-btn.student:hover    { border-color: #2563eb; background: #f8fafc; }
-    .premium-role-btn.lawyer:hover     { border-color: #d97706; background: #f8fafc; }
+    .premium-role-btn.lawyer:hover     { border-color: #0d645d; background: #f8fafc; }
     .premium-role-btn.researcher:hover { border-color: #0f766e; background: #f8fafc; }
 
     .premium-role-icon {
@@ -166,7 +166,7 @@
         flex-shrink: 0;
     }
     .student .premium-role-icon    { background: #dbeafe; color: #1d4ed8; }
-    .lawyer .premium-role-icon     { background: #fef3c7; color: #b45309; }
+    .lawyer .premium-role-icon     { background: #ecfdf5; color: #065f46; }
     .researcher .premium-role-icon { background: #f3e8ff; color: #7e22ce; }
 
     .premium-role-arrow {
@@ -196,9 +196,9 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #fffbeb;
-        color: #b45309;
-        border: 1px solid #fde68a;
+        background: #f0fdfa;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
         font-size: 10.5px;
         font-weight: 700;
         padding: 4px 9px;
@@ -211,7 +211,7 @@
     .premium-role-badge-soon .pulse-dot {
         width: 6px;
         height: 6px;
-        background: #d97706;
+        background: #0d645d;
         border-radius: 50%;
     }
 
@@ -259,9 +259,9 @@
         background: rgba(15, 23, 42, 0.92);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(245, 158, 11, 0.45);
+        border: 1px solid rgba(15, 118, 110, 0.45);
         border-radius: 50px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 15px rgba(245, 158, 11, 0.15);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 15px rgba(15, 118, 110, 0.15);
         cursor: pointer;
         transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         animation: guestPillFloat 3s infinite ease-in-out alternate;
@@ -274,8 +274,8 @@
 
     .guest-floating-notes-pill:hover {
         transform: translateY(-4px) scale(1.03) !important;
-        border-color: rgba(245, 158, 11, 0.8) !important;
-        box-shadow: 0 16px 40px rgba(245, 158, 11, 0.3) !important;
+        border-color: rgba(15, 118, 110, 0.8) !important;
+        box-shadow: 0 16px 40px rgba(15, 118, 110, 0.3) !important;
     }
 
     .guest-pill-content {
@@ -288,8 +288,8 @@
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        background: rgba(245, 158, 11, 0.18);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.18);
+        color: #0f766e;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -304,7 +304,7 @@
     }
 
     .guest-pill-lock {
-        color: #f59e0b;
+        color: #0f766e;
         font-size: 11px;
     }
 

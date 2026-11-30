@@ -65,11 +65,11 @@
                 <div class="setting-switch-wrapper" style="display: flex; align-items: center; justify-content: space-between; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border-color);">
                     <div>
                         <span class="switch-label" style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff;">
-                            <i class="fa-solid fa-briefcase" style="color: #f59e0b;"></i> Jobs Menu
+                            <i class="fa-solid fa-briefcase" style="color: #0f766e;"></i> Jobs Menu
                         </span>
                         <small class="switch-desc" style="color: var(--text-secondary); font-size: 12px; display: block;">Shows the Legal Jobs Board link on the navbar.</small>
                         <div style="margin-top: 6px;">
-                            <a href="{{ route('admin.job-category-cards.index') }}" style="color: #f59e0b; font-size: 11.5px; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="{{ route('admin.job-category-cards.index') }}" style="color: #0f766e; font-size: 11.5px; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-gear"></i> Manage Job Category Cards ({{ \App\JobCategoryCard::count() }})
                             </a>
                         </div>
@@ -219,7 +219,7 @@
                     <td>
                         <div style="font-weight: 700; color: #fff; font-size: 14px; display: flex; align-items: center; gap: 8px;">
                             @if($room->is_pinned)
-                                <span title="Pinned Topic" style="color: #f59e0b;"><i class="fa-solid fa-thumbtack"></i></span>
+                                <span title="Pinned Topic" style="color: #0f766e;"><i class="fa-solid fa-thumbtack"></i></span>
                             @endif
                             @if($room->is_locked)
                                 <span title="Locked Topic" style="color: #ef4444;"><i class="fa-solid fa-lock"></i></span>
@@ -263,11 +263,11 @@
                     <td>
                         <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
                             @if($room->is_premium)
-                                <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); padding: 3px 8px; border-radius: 100px; font-size: 10.5px; font-weight: 700;">
+                                <span class="badge" style="background: rgba(15, 118, 110, 0.15); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.3); padding: 3px 8px; border-radius: 100px; font-size: 10.5px; font-weight: 700;">
                                     <i class="fa-solid fa-crown mr-1"></i> Premium
                                 </span>
                                 @if($room->security_code)
-                                    <span style="font-family: monospace; font-size: 11px; color: #fbbf24; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; border: 1px dashed rgba(245, 158, 11, 0.3);">
+                                    <span style="font-family: monospace; font-size: 11px; color: #10b981; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; border: 1px dashed rgba(15, 118, 110, 0.3);">
                                         Pass: {{ $room->security_code }}
                                     </span>
                                 @endif

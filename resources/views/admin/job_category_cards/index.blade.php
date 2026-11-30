@@ -61,11 +61,11 @@
         <tbody>
             @forelse($cards as $card)
                 <tr>
-                    <td style="font-weight: 700; color: #f59e0b; text-align: center;">
+                    <td style="font-weight: 700; color: #0f766e; text-align: center;">
                         #{{ $card->sort_order }}
                     </td>
                     <td>
-                        <div style="width: 44px; height: 44px; border-radius: 12px; background: {{ $card->bg_color ?: 'rgba(245, 158, 11, 0.15)' }}; color: {{ $card->color ?: '#f59e0b' }}; display: flex; align-items: center; justify-content: center; font-size: 19px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: {{ $card->bg_color ?: 'rgba(15, 118, 110, 0.15)' }}; color: {{ $card->color ?: '#0f766e' }}; display: flex; align-items: center; justify-content: center; font-size: 19px; border: 1px solid rgba(255, 255, 255, 0.08);">
                             <i class="{{ $card->icon ?: 'fa-solid fa-briefcase' }}"></i>
                         </div>
                     </td>

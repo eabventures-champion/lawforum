@@ -9,7 +9,7 @@
         <!-- Top Meta Bar -->
         <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 11px;">
             <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 800; padding: 1px 6px; border-radius: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <span style="background: rgba(15, 118, 110, 0.2); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); font-weight: 800; padding: 1px 6px; border-radius: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
                     Sponsored
                 </span>
                 @if($approvedAds->count() > 1)
@@ -17,7 +17,7 @@
                 @endif
             </div>
 
-            <a href="javascript:void(0)" onclick="openAdvertiseModal()" style="color: #94a3b8; text-decoration: none; font-size: 11px; display: flex; align-items: center; gap: 4px; transition: color 0.2s;" onmouseover="this.style.color='#f59e0b'" onmouseout="this.style.color='#94a3b8'" title="Advertise your product on Legals Forum">
+            <a href="javascript:void(0)" onclick="openAdvertiseModal()" style="color: #94a3b8; text-decoration: none; font-size: 11px; display: flex; align-items: center; gap: 4px; transition: color 0.2s;" onmouseover="this.style.color='#0f766e'" onmouseout="this.style.color='#94a3b8'" title="Advertise your product on Legals Forum">
                 <i class="fa-solid fa-bullhorn" style="font-size: 10px;"></i> Advertise With Us
             </a>
         </div>
@@ -41,7 +41,7 @@
                 @foreach($approvedAds as $idx => $liveAd)
                     <span class="lf-ad-dot {{ $idx === 0 ? 'active' : '' }}" 
                           onclick="goToAdSlide({{ $idx }})" 
-                          style="width: 7px; height: 7px; border-radius: 50%; background: {{ $idx === 0 ? '#f59e0b' : 'rgba(255,255,255,0.25)' }}; cursor: pointer; transition: all 0.2s ease;"></span>
+                          style="width: 7px; height: 7px; border-radius: 50%; background: {{ $idx === 0 ? '#0f766e' : 'rgba(255,255,255,0.25)' }}; cursor: pointer; transition: all 0.2s ease;"></span>
                 @endforeach
             </div>
         @endif
@@ -68,7 +68,7 @@
 
                 slides[current].style.display = 'block';
                 setTimeout(function() { slides[current].style.opacity = '1'; }, 20);
-                if (dots[current]) dots[current].style.background = '#f59e0b';
+                if (dots[current]) dots[current].style.background = '#0f766e';
                 if (indicator) indicator.innerText = (current + 1) + ' of ' + total;
             };
 
@@ -94,8 +94,8 @@
 
 @else
     {{-- Default Placeholder Ad Card --}}
-<div class="card premium-placeholder-ad" style="background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px dashed rgba(245, 158, 11, 0.25); border-radius: 12px; overflow: hidden; padding: 24px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.25); transition: all 0.3s ease; margin-bottom: 20px !important;">
-        <div class="placeholder-icon mb-3" style="display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);">
+<div class="card premium-placeholder-ad" style="background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px dashed rgba(15, 118, 110, 0.25); border-radius: 12px; overflow: hidden; padding: 24px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.25); transition: all 0.3s ease; margin-bottom: 20px !important;">
+        <div class="placeholder-icon mb-3" style="display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: rgba(15, 118, 110, 0.1); border: 1px solid rgba(15, 118, 110, 0.2);">
             <i class="fa-solid fa-rectangle-ad text-warning" style="font-size: 24px;"></i>
         </div>
         
@@ -108,9 +108,9 @@
         <button type="button" 
                 onclick="openAdvertiseModal()" 
                 class="btn btn-outline-warning btn-sm btn-block btn-advertise-with-us" 
-                style="border-radius: 8px; font-weight: 600; font-size: 12px; padding: 8px 12px; transition: all 0.2s ease; border: 1px solid var(--gold, #f59e0b); color: var(--gold, #f59e0b); background: transparent; cursor: pointer;"
-                onmouseover="this.style.background='var(--accent-gradient, linear-gradient(135deg, #f59e0b, #d97706))'; this.style.color='#fff'; this.style.borderColor='transparent';"
-                onmouseout="this.style.background='transparent'; this.style.color='var(--gold, #f59e0b)'; this.style.borderColor='var(--gold, #f59e0b)';">
+                style="border-radius: 8px; font-weight: 600; font-size: 12px; padding: 8px 12px; transition: all 0.2s ease; border: 1px solid var(--gold, #0f766e); color: var(--gold, #0f766e); background: transparent; cursor: pointer;"
+                onmouseover="this.style.background='var(--accent-gradient, linear-gradient(135deg, #0f766e, #0d645d))'; this.style.color='#fff'; this.style.borderColor='transparent';"
+                onmouseout="this.style.background='transparent'; this.style.color='var(--gold, #0f766e)'; this.style.borderColor='var(--gold, #0f766e)';">
             <i class="fa-solid fa-bullhorn mr-1"></i> Advertise With Us
         </button>
     </div>

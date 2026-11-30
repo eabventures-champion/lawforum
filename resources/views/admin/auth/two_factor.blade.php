@@ -33,7 +33,7 @@
             --text-muted: #64748b;
             --danger-color: #dc2626;
             --success-color: #059669;
-            --warning-color: #b45309;
+            --warning-color: #065f46;
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

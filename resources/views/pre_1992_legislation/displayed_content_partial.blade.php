@@ -38,7 +38,7 @@
     }
 
     .reader-section-title i {
-        color: #f59e0b;
+        color: #0f766e;
         font-size: 15px;
     }
 
@@ -54,7 +54,7 @@
         border-radius: 10px !important;
         background: rgba(255, 255, 255, 0.04) !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        color: #f59e0b !important;
+        color: #0f766e !important;
         cursor: pointer !important;
         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
         text-decoration: none !important;
@@ -64,36 +64,36 @@
     .reader-bookmark-btn i,
     .btn-bookmark-toggle i {
         font-size: 15px !important;
-        color: #f59e0b !important;
+        color: #0f766e !important;
         transition: transform 0.2s ease !important;
     }
 
     .reader-bookmark-btn:hover,
     .btn-bookmark-toggle:hover {
-        background: rgba(245, 158, 11, 0.15) !important;
-        border-color: rgba(245, 158, 11, 0.5) !important;
-        color: #fbbf24 !important;
+        background: rgba(15, 118, 110, 0.15) !important;
+        border-color: rgba(15, 118, 110, 0.5) !important;
+        color: #10b981 !important;
         transform: translateY(-1px) scale(1.05) !important;
-        box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25) !important;
+        box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25) !important;
     }
 
     .reader-bookmark-btn:hover i,
     .btn-bookmark-toggle:hover i {
         transform: scale(1.15) !important;
-        color: #fbbf24 !important;
+        color: #10b981 !important;
     }
 
     .reader-bookmark-btn.is-bookmarked,
     .btn-bookmark-toggle.is-bookmarked {
-        background: rgba(245, 158, 11, 0.2) !important;
-        border-color: #f59e0b !important;
-        color: #fbbf24 !important;
-        box-shadow: 0 0 16px rgba(245, 158, 11, 0.3) !important;
+        background: rgba(15, 118, 110, 0.2) !important;
+        border-color: #0f766e !important;
+        color: #10b981 !important;
+        box-shadow: 0 0 16px rgba(15, 118, 110, 0.3) !important;
     }
 
     .reader-bookmark-btn.is-bookmarked i,
     .btn-bookmark-toggle.is-bookmarked i {
-        color: #f59e0b !important;
+        color: #0f766e !important;
     }
 
     .premium-article-container {

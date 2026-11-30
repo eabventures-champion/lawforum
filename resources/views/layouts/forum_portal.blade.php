@@ -32,8 +32,8 @@
             --accent-light: #60a5fa;
             --accent-glow: rgba(59, 130, 246, 0.25);
             --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-            --gold: #f59e0b;
-            --gold-glow: rgba(245, 158, 11, 0.2);
+            --gold: #0f766e;
+            --gold-glow: rgba(15, 118, 110, 0.2);
             --emerald: #10b981;
             --emerald-glow: rgba(16, 185, 129, 0.2);
             --rose: #f43f5e;

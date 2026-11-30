@@ -26,7 +26,7 @@
 
         <div class="notification-menu-footer">
             <button type="button" class="btn-start-full-tour" onclick="startFullTourFromMenu(event)">
-                <i class="fa-solid fa-compass" style="color: #f59e0b;"></i>
+                <i class="fa-solid fa-compass" style="color: #0f766e;"></i>
                 <span>Take Full Dashboard Tour</span>
             </button>
         </div>
@@ -169,9 +169,9 @@
     border: 1px solid rgba(59, 130, 246, 0.3);
 }
 .notif-badge-bespoke {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    background: rgba(15, 118, 110, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(15, 118, 110, 0.3);
 }
 
 .notif-time {
@@ -258,17 +258,17 @@
     gap: 8px;
     padding: 8px 12px;
     border-radius: 8px;
-    background: rgba(245, 158, 11, 0.1);
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    color: #fbbf24;
+    background: rgba(15, 118, 110, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.25);
+    color: #10b981;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
 }
 .btn-start-full-tour:hover {
-    background: rgba(245, 158, 11, 0.2);
-    border-color: rgba(245, 158, 11, 0.4);
+    background: rgba(15, 118, 110, 0.2);
+    border-color: rgba(15, 118, 110, 0.4);
 }
 
 @media (max-width: 768px) {

@@ -6,7 +6,7 @@
 
     // Category branding & routes
     $catMap = [
-        'ghana-news'   => ['id' => 1, 'label' => 'Ghana News',   'color' => '#f59e0b', 'icon' => 'fa-landmark'],
+        'ghana-news'   => ['id' => 1, 'label' => 'Ghana News',   'color' => '#0f766e', 'icon' => 'fa-landmark'],
         'africa-news'  => ['id' => 2, 'label' => 'Africa News',  'color' => '#10b981', 'icon' => 'fa-globe-africa'],
         'europe-news'  => ['id' => 3, 'label' => 'Europe News',  'color' => '#a855f7', 'icon' => 'fa-building-columns'],
         'america-news' => ['id' => 4, 'label' => 'America News', 'color' => '#3b82f6', 'icon' => 'fa-scale-balanced'],
@@ -92,7 +92,7 @@
         @empty
             <div class="carousel-slide active" data-slide="0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; opacity: 1; z-index: 2;">
                 <div>
-                    <div style="color: #f59e0b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+                    <div style="color: #0f766e; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
                         <i class="fa-solid fa-landmark mr-1"></i> Ghana News
                     </div>
                     <h6 style="color: #f8fafc; font-weight: 700; font-size: 13px; line-height: 1.4; margin-bottom: 6px;">

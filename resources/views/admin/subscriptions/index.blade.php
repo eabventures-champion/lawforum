@@ -25,7 +25,7 @@
         <p class="page-subtitle">Configure pricing tiers, document download allowances, duration text, badges, features, and active packages visible on the user subscription page.</p>
     </div>
     <div style="display: flex; gap: 12px; align-items: center; margin-right: 32px; flex-wrap: wrap;">
-        <a href="{{ route('admin.payment-settings.index') }}" class="btn btn-secondary btn-action" style="background: rgba(245, 158, 11, 0.1); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);">
+        <a href="{{ route('admin.payment-settings.index') }}" class="btn btn-secondary btn-action" style="background: rgba(15, 118, 110, 0.1); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3);">
             <i class="fa-solid fa-key"></i> Payment Gateway Keys
         </a>
         <a href="/subscription" target="_blank" class="btn btn-secondary btn-action" style="background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25);">
@@ -102,7 +102,7 @@
                                         {{ $plan->badge ?: 'Most Popular' }}
                                     </span>
                                 @elseif($plan->badge)
-                                    <span style="background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); padding: 1.5px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700;">
+                                    <span style="background: rgba(15, 118, 110, 0.18); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); padding: 1.5px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700;">
                                         {{ $plan->badge }}
                                     </span>
                                 @endif

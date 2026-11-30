@@ -540,7 +540,7 @@
     }
 
     .chatroom-thread-card.is-premium {
-        border-left: 4px solid #d97706;
+        border-left: 4px solid #0d645d;
     }
 
     .thread-main-col {
@@ -588,9 +588,9 @@
     }
 
     .chip-premium {
-        background: #fffbeb;
-        color: #b45309;
-        border: 1px solid #fde68a;
+        background: #f0fdfa;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
     }
 
     .chip-ended {
@@ -746,13 +746,13 @@
     }
 
     .thread-action-btn.btn-locked {
-        background: #fffbeb;
-        color: #b45309 !important;
-        border: 1px solid #fde68a;
+        background: #f0fdfa;
+        color: #065f46 !important;
+        border: 1px solid #a7f3d0;
     }
 
     .thread-action-btn.btn-locked:hover {
-        background: #fef3c7;
+        background: #ecfdf5;
     }
 
     /* Empty State */
@@ -970,9 +970,9 @@
                        onclick="openPremiumLockModal('Premium Rooms Restricted', 'Guest users cannot access premium rooms. Please sign in or register to explore premium discussions.')"
                        class="chatroom-filter-tab"
                        title="Sign in required for premium rooms">
-                        <i class="fa-solid fa-crown" style="color: #d97706;"></i>
+                        <i class="fa-solid fa-crown" style="color: #0d645d;"></i>
                         <span>Premium</span>
-                        <i class="fa-solid fa-lock" style="font-size: 10px; color: #d97706;"></i>
+                        <i class="fa-solid fa-lock" style="font-size: 10px; color: #0d645d;"></i>
                     </a>
                 @else
                     <a href="{{ $premiumTabUrl }}" class="chatroom-filter-tab {{ $tab === 'premium' ? 'active' : '' }}">
@@ -1060,7 +1060,7 @@
                             <a href="{{ $threadUrl }}" class="thread-title-link">
                                 <span>{{ $room->title }}</span>
                                 @if($room->is_premium && !$room->isUnlockedBy(auth()->user(), session()->getId()))
-                                    <i class="fa-solid fa-lock" style="color: #d97706; margin-left: 6px; font-size: 13px;" title="Security Pass Required"></i>
+                                    <i class="fa-solid fa-lock" style="color: #0d645d; margin-left: 6px; font-size: 13px;" title="Security Pass Required"></i>
                                 @endif
                             </a>
                         </h3>
@@ -1152,7 +1152,7 @@
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <div style="width: 48px; height: 48px; border-radius: 12px; background: #fef3c7; color: #b45309; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px;">
+        <div style="width: 48px; height: 48px; border-radius: 12px; background: #ecfdf5; color: #065f46; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px;">
             <i class="fa-solid fa-crown"></i>
         </div>
 

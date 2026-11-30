@@ -99,7 +99,7 @@
         border: 1px solid var(--border-color);
         border-radius: 14px;
         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        border-left: 4px solid #f59e0b;
+        border-left: 4px solid #0f766e;
         box-sizing: border-box;
         position: relative;
     }
@@ -108,7 +108,7 @@
     .note-dashboard-card[data-color="green"] { border-left-color: #10b981; }
     .note-dashboard-card[data-color="pink"] { border-left-color: #ec4899; }
     .note-dashboard-card[data-color="purple"] { border-left-color: #8b5cf6; }
-    .note-dashboard-card[data-color="yellow"] { border-left-color: #f59e0b; }
+    .note-dashboard-card[data-color="yellow"] { border-left-color: #0f766e; }
 
     .note-type-badge {
         font-size: 10.5px;
@@ -122,7 +122,7 @@
         gap: 4px;
         white-space: nowrap;
     }
-    .badge-constitution { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-constitution { background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); }
     .badge-case-law { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
     .badge-pre-1992 { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
     .badge-legislation { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
@@ -272,12 +272,12 @@
     }
 
     .note-quote-box {
-        background: rgba(245, 158, 11, 0.06);
-        border-left: 3px solid rgba(245, 158, 11, 0.4);
+        background: rgba(15, 118, 110, 0.06);
+        border-left: 3px solid rgba(15, 118, 110, 0.4);
         padding: 4px 8px;
         border-radius: 0 5px 5px 0;
         font-size: 11.5px;
-        color: #fde68a;
+        color: #a7f3d0;
         line-height: 1.4;
         font-style: italic;
         word-break: break-word;
@@ -285,7 +285,7 @@
         transition: background 0.2s ease;
     }
     .note-quote-box:hover {
-        background: rgba(245, 158, 11, 0.12);
+        background: rgba(15, 118, 110, 0.12);
     }
 
     .note-text-content {
@@ -1129,14 +1129,14 @@
             <div class="custom-filter-menu" id="dropdownColorMenu">
                 <div class="custom-filter-option active" onclick="selectCustomFilter('filterColor', 'all', 'All Colors', 'labelColor', 'dropdownColorMenu')">
                     <span style="display: inline-flex; align-items: center; gap: 8px;">
-                        <span class="color-dot" style="background: linear-gradient(135deg, #f59e0b, #3b82f6, #10b981, #ec4899, #8b5cf6);"></span>
+                        <span class="color-dot" style="background: linear-gradient(135deg, #0f766e, #3b82f6, #10b981, #ec4899, #8b5cf6);"></span>
                         All Colors
                     </span>
                     <i class="fa-solid fa-check check-icon"></i>
                 </div>
                 <div class="custom-filter-option" onclick="selectCustomFilter('filterColor', 'yellow', '🟡 Yellow', 'labelColor', 'dropdownColorMenu')">
                     <span style="display: inline-flex; align-items: center; gap: 8px;">
-                        <span class="color-dot" style="background: #f59e0b;"></span>
+                        <span class="color-dot" style="background: #0f766e;"></span>
                         Yellow
                     </span>
                     <i class="fa-solid fa-check check-icon"></i>
@@ -1409,10 +1409,10 @@
             <div id="noteModalContentWrapper" style="display: none;">
                 {{-- Highlight Quote Section --}}
                 <div id="noteModalQuoteWrapper" style="margin-bottom: 20px; display: none;">
-                    <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #f59e0b; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                    <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #0f766e; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-quote-left"></i> Highlighted Excerpt
                     </div>
-                    <div id="noteModalQuote" style="background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; padding: 14px 18px; border-radius: 0 10px 10px 0; color: #fde68a; font-style: italic; font-size: 14.5px; line-height: 1.6;"></div>
+                    <div id="noteModalQuote" style="background: rgba(15, 118, 110, 0.08); border-left: 3px solid #0f766e; padding: 14px 18px; border-radius: 0 10px 10px 0; color: #a7f3d0; font-style: italic; font-size: 14.5px; line-height: 1.6;"></div>
                 </div>
 
                 {{-- Personal Note Section --}}
@@ -1472,7 +1472,7 @@
                 </button>
             </div>
             <div style="display: flex; gap: 10px; align-items: center;">
-                <a id="noteModalFullReaderLink" href="#" target="_blank" class="btn-view-note" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">
+                <a id="noteModalFullReaderLink" href="#" target="_blank" class="btn-view-note" style="background: rgba(15, 118, 110, 0.15); border-color: rgba(15, 118, 110, 0.35); color: #0f766e;">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in Reader
                 </a>
                 <button type="button" class="btn-action-note" onclick="closeNoteModal()" style="padding: 7px 16px; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); color: #e2e8f0;">
@@ -1502,10 +1502,10 @@
         <div class="note-modal-body">
             {{-- Highlight Excerpt Preview in Edit Modal --}}
             <div id="noteEditModalQuoteWrapper" style="margin-bottom: 16px; display: none;">
-                <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #f59e0b; margin-bottom: 6px;">
+                <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #0f766e; margin-bottom: 6px;">
                     <i class="fa-solid fa-quote-left mr-1"></i> Highlighted Excerpt
                 </div>
-                <div id="noteEditModalQuote" style="background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; padding: 10px 14px; border-radius: 0 8px 8px 0; color: #fde68a; font-style: italic; font-size: 13px; line-height: 1.5;"></div>
+                <div id="noteEditModalQuote" style="background: rgba(15, 118, 110, 0.08); border-left: 3px solid #0f766e; padding: 10px 14px; border-radius: 0 8px 8px 0; color: #a7f3d0; font-style: italic; font-size: 13px; line-height: 1.5;"></div>
             </div>
 
             {{-- Color Picker Selector --}}
@@ -1514,7 +1514,7 @@
                 <div class="color-picker-group">
                     <label>
                         <input type="radio" name="note_edit_color" value="yellow" class="color-chip-radio" id="colorRadioYellow">
-                        <span class="color-chip-label" style="background: #f59e0b;" title="Yellow"></span>
+                        <span class="color-chip-label" style="background: #0f766e;" title="Yellow"></span>
                     </label>
                     <label>
                         <input type="radio" name="note_edit_color" value="blue" class="color-chip-radio" id="colorRadioBlue">

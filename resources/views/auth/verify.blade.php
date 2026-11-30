@@ -312,9 +312,9 @@
     <div class="ambient-blob-2"></div>
 
     @if (session('demo_expiry_warning'))
-        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; max-width: 460px; width: 100%; z-index: 10; position: relative;">
-            <i class="fa-solid fa-clock" style="color: #f59e0b; font-size: 18px;"></i>
-            <span style="font-size: 13.5px; color: #fbbf24; font-weight: 500;">{{ session('demo_expiry_warning') }}</span>
+        <div style="background: rgba(15, 118, 110, 0.1); border: 1px solid rgba(15, 118, 110, 0.25); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; max-width: 460px; width: 100%; z-index: 10; position: relative;">
+            <i class="fa-solid fa-clock" style="color: #0f766e; font-size: 18px;"></i>
+            <span style="font-size: 13.5px; color: #10b981; font-weight: 500;">{{ session('demo_expiry_warning') }}</span>
         </div>
     @endif
 
@@ -386,8 +386,8 @@
     @if (session('subscription_activated') || session('payment_success'))
         <div class="modal-overlay active" id="welcomeModal">
             <div class="modal-card">
-                <div class="modal-badge" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25);">
-                    <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
+                <div class="modal-badge" style="background: rgba(15, 118, 110, 0.1); border-color: rgba(15, 118, 110, 0.25);">
+                    <i class="fa-solid fa-crown" style="color: #0f766e;"></i>
                 </div>
                 <h2 class="modal-title">Payment Successful!</h2>
                 <p class="modal-message">

@@ -649,7 +649,7 @@
             </h3>
             <div style="display: flex; flex-direction: column; gap: 8px;">
                 <a href="/constitution/Republic/Ghana/1" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text-secondary);">
-                    <span><i class="fa-solid fa-landmark" style="color: #f59e0b; margin-right: 8px;"></i> 1992 Constitution</span>
+                    <span><i class="fa-solid fa-landmark" style="color: #0f766e; margin-right: 8px;"></i> 1992 Constitution</span>
                     <i class="fa-solid fa-chevron-right" style="font-size: 11px; opacity: 0.5;"></i>
                 </a>
                 <a href="/judgement/Ghana" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text-secondary);">

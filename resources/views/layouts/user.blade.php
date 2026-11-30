@@ -48,7 +48,7 @@
             --text-muted: #6b7280;
             --success-color: #10b981;
             --danger-color: #ef4444;
-            --warning-color: #f59e0b;
+            --warning-color: #0f766e;
             --sidebar-width: 260px;
             --sidebar-collapsed: 72px;
             --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1140,9 +1140,9 @@
         }
 
         .badge-amber {
-            background: rgba(245, 158, 11, 0.12);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.25);
+            background: rgba(15, 118, 110, 0.12);
+            color: #10b981;
+            border: 1px solid rgba(15, 118, 110, 0.25);
         }
 
         /* Button styles */
@@ -1950,7 +1950,7 @@
                 @if(auth()->user()->isAdmin())
                 <li class="menu-label">Admin</li>
                 <li class="menu-item {{ request()->is('admin*') ? 'active' : '' }}">
-                    <a href="/admin" style="color: #f59e0b;">
+                    <a href="/admin" style="color: #0f766e;">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span>Admin Panel</span>
                     </a>
@@ -2002,8 +2002,8 @@
                         </li>
                         @if(auth()->user()->isAdmin())
                         <li>
-                            <a href="/admin" class="sidebar-user-link-item" style="color: #fbbf24;">
-                                <i class="fa-solid fa-shield-halved" style="color: #f59e0b;"></i>
+                            <a href="/admin" class="sidebar-user-link-item" style="color: #10b981;">
+                                <i class="fa-solid fa-shield-halved" style="color: #0f766e;"></i>
                                 <span>Admin Panel</span>
                             </a>
                         </li>
@@ -2128,8 +2128,8 @@
                                 </li>
                                 @if(auth()->user()->isAdmin())
                                 <li>
-                                    <a href="/admin" class="profile-dropdown-item" style="color: #fbbf24;">
-                                        <i class="fa-solid fa-shield-halved" style="color: #f59e0b;"></i>
+                                    <a href="/admin" class="profile-dropdown-item" style="color: #10b981;">
+                                        <i class="fa-solid fa-shield-halved" style="color: #0f766e;"></i>
                                         <span>Admin Panel</span>
                                     </a>
                                 </li>
@@ -2303,7 +2303,7 @@
             document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
                 if (theme === 'light') {
                     icon.className = 'fa-solid fa-sun theme-toggle-icon';
-                    icon.style.color = '#f59e0b';
+                    icon.style.color = '#0f766e';
                 } else {
                     icon.className = 'fa-regular fa-moon theme-toggle-icon';
                     icon.style.color = '';

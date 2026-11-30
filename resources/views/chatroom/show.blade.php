@@ -45,7 +45,7 @@
             <div class="locked-gate-icon">
                 <i class="fa-solid fa-key"></i>
             </div>
-            <div class="locked-gate-tag" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">
+            <div class="locked-gate-tag" style="background: rgba(15, 118, 110, 0.15); border-color: rgba(15, 118, 110, 0.35); color: #0f766e;">
                 <i class="fa-solid fa-shield-halved"></i> Premium Room • Security Pass Protected
             </div>
             <h2 class="locked-gate-title">
@@ -55,20 +55,20 @@
                 Discussion initiated by <strong style="color: #fff;">{{ $room->author_name }}</strong> 
                 <span style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600; margin-left: 4px;">{{ $room->author_role }}</span>
                 @if($room->expires_at)
-                    • <span style="color: #fbbf24;"><i class="fa-solid fa-clock-rotate-left"></i> Valid until {{ $room->expires_at->format('M d, Y') }}</span>
+                    • <span style="color: #10b981;"><i class="fa-solid fa-clock-rotate-left"></i> Valid until {{ $room->expires_at->format('M d, Y') }}</span>
                 @endif
             </div>
 
             @if($room->description)
-                <p class="locked-gate-desc" style="font-style: italic; background: rgba(0,0,0,0.25); border-left: 3px solid #f59e0b; padding: 10px 14px; border-radius: 6px; text-align: left; max-width: 580px; margin: 0 auto 24px auto;">
+                <p class="locked-gate-desc" style="font-style: italic; background: rgba(0,0,0,0.25); border-left: 3px solid #0f766e; padding: 10px 14px; border-radius: 6px; text-align: left; max-width: 580px; margin: 0 auto 24px auto;">
                     "{{ Str::limit($room->description, 220) }}"
                 </p>
             @endif
 
             <!-- Section 1: Enter Security Pass -->
-            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 16px; padding: 22px; max-width: 480px; margin: 0 auto 24px auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(15, 118, 110, 0.35); border-radius: 16px; padding: 22px; max-width: 480px; margin: 0 auto 24px auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
                 <div style="font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                    <i class="fa-solid fa-lock" style="color: #f59e0b;"></i> Enter Security Pass to Unlock & Join
+                    <i class="fa-solid fa-lock" style="color: #0f766e;"></i> Enter Security Pass to Unlock & Join
                 </div>
                 <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
                     If the author has provided you with the security pass code, enter it below to participate.
@@ -77,9 +77,9 @@
                 <form action="{{ route('chatroom.unlockPass', $room->id) }}" method="POST" style="display: flex; gap: 8px;">
                     @csrf
                     <input type="text" name="security_code" required placeholder="e.g. SEC-XXXXXX" 
-                           style="flex: 1; background: #070d19; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; padding: 10px 14px; color: #fbbf24; font-family: monospace; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; outline: none;">
+                           style="flex: 1; background: #070d19; border: 1px solid rgba(15, 118, 110, 0.4); border-radius: 10px; padding: 10px 14px; color: #10b981; font-family: monospace; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; outline: none;">
                     <button type="submit" 
-                            style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);">
+                            style="background: linear-gradient(135deg, #0f766e 0%, #0d645d 100%); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 14px rgba(15, 118, 110, 0.3);">
                         <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> Unlock & Join
                     </button>
                 </form>
@@ -116,16 +116,16 @@
     @else
         <!-- Creator / Admin VIP Control Banner -->
         @if($isCreator || $isAdmin)
-            <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <div style="background: linear-gradient(135deg, rgba(15, 118, 110, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(15, 118, 110, 0.4); border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
                 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(245, 158, 11, 0.2); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(15, 118, 110, 0.2); color: #0f766e; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-crown"></i>
                         </div>
                         <div>
                             <div style="font-size: 14px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
                                 <span>Researcher Creator Panel</span>
-                                <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 700;">VIP Discussion</span>
+                                <span style="background: rgba(15, 118, 110, 0.2); color: #10b981; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 700;">VIP Discussion</span>
                             </div>
                             <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
                                 @if($room->isExpired())
@@ -141,11 +141,11 @@
 
                     <!-- Security Pass Display & Share Controls -->
                     @if($room->security_code)
-                        <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.4); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; padding: 6px 12px;">
+                        <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.4); border: 1px solid rgba(15, 118, 110, 0.3); border-radius: 10px; padding: 6px 12px;">
                             <span style="font-size: 11.5px; color: var(--text-secondary);">Security Pass:</span>
-                            <code id="creatorPassCode" style="color: #fbbf24; font-size: 14px; font-weight: 800; letter-spacing: 1px;">{{ $room->security_code }}</code>
+                            <code id="creatorPassCode" style="color: #10b981; font-size: 14px; font-weight: 800; letter-spacing: 1px;">{{ $room->security_code }}</code>
                             <button type="button" onclick="copySecurityPass('{{ $room->security_code }}')" 
-                                    style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                                    style="background: rgba(15, 118, 110, 0.2); border: 1px solid rgba(15, 118, 110, 0.4); color: #10b981; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">
                                 <i class="fa-regular fa-copy"></i> Copy
                             </button>
                         </div>
@@ -153,9 +153,9 @@
                 </div>
 
                 <!-- Creator Action Tools -->
-                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px dashed rgba(245, 158, 11, 0.2);">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px dashed rgba(15, 118, 110, 0.2);">
                     <div style="font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-share-nodes" style="color: #f59e0b;"></i>
+                        <i class="fa-solid fa-share-nodes" style="color: #0f766e;"></i>
                         <span>Share Pass with Participants:</span>
                     </div>
 
@@ -178,8 +178,8 @@
 
                 <!-- Incoming Pending Pass Requests (if any) -->
                 @if(isset($pendingRequests) && $pendingRequests->isNotEmpty())
-                    <div style="margin-top: 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; padding: 12px;">
-                        <div style="font-size: 12.5px; font-weight: 700; color: #fbbf24; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                    <div style="margin-top: 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(15, 118, 110, 0.3); border-radius: 10px; padding: 12px;">
+                        <div style="font-size: 12.5px; font-weight: 700; color: #10b981; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                             <i class="fa-solid fa-inbox"></i> Incoming Pass Requests ({{ $pendingRequests->count() }})
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -266,7 +266,7 @@
                     <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
                         <form action="{{ route('admin.additional-menus.chatroom.pin', $room->id) }}" method="POST" style="display: inline;">
                             @csrf
-                            <button type="submit" title="{{ $room->is_pinned ? 'Unpin Discussion' : 'Pin Discussion' }}" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #f59e0b; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                            <button type="submit" title="{{ $room->is_pinned ? 'Unpin Discussion' : 'Pin Discussion' }}" style="background: rgba(15, 118, 110, 0.15); border: 1px solid rgba(15, 118, 110, 0.3); color: #0f766e; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
                                 <i class="fa-solid fa-thumbtack"></i> <span>{{ $room->is_pinned ? 'Pinned' : 'Pin' }}</span>
                             </button>
                         </form>
@@ -350,12 +350,12 @@
                 </div>
             @else
                 @if($room->isExpired() && ($isCreator || $isAdmin))
-                    <div class="thread-locked-alert" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; margin-bottom: 16px;">
+                    <div class="thread-locked-alert" style="background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.3); color: #10b981; margin-bottom: 16px;">
                         <i class="fa-solid fa-clock-rotate-left"></i>
                         <span>This thread reached its 1-month duration limit, but as the <strong>Researcher / Author</strong> you retain continuous access to post and archive responses.</span>
                     </div>
                 @elseif($room->is_locked)
-                    <div class="thread-locked-alert" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; margin-bottom: 16px;">
+                    <div class="thread-locked-alert" style="background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.3); color: #10b981; margin-bottom: 16px;">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span>This thread is locked for regular members, but as an <strong>Administrator</strong> you can post official responses.</span>
                     </div>
@@ -399,10 +399,10 @@
 <div id="requestPassModal" 
      onclick="if(event.target === this) this.style.display='none'"
      style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 300000; align-items: center; justify-content: center; padding: 20px 16px; backdrop-filter: blur(8px);">
-    <div style="background: #0f172a; border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 18px; width: 100%; max-width: 500px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.6); animation: modalSlideUp 0.25s ease;">
+    <div style="background: #0f172a; border: 1px solid rgba(15, 118, 110, 0.3); border-radius: 18px; width: 100%; max-width: 500px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.6); animation: modalSlideUp 0.25s ease;">
         <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(245, 158, 11, 0.2); color: #f59e0b; display: flex; align-items: center; justify-content: center;">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(15, 118, 110, 0.2); color: #0f766e; display: flex; align-items: center; justify-content: center;">
                     <i class="fa-solid fa-key"></i>
                 </div>
                 <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff;">Request Security Pass</h3>
@@ -578,7 +578,7 @@
     /* Locked Gate */
     .thread-locked-gate {
         background: var(--card-bg, #0b1329);
-        border: 1px solid rgba(245, 158, 11, 0.4);
+        border: 1px solid rgba(15, 118, 110, 0.4);
         border-radius: 20px;
         padding: 48px 32px;
         text-align: center;
@@ -590,24 +590,24 @@
         width: 64px;
         height: 64px;
         border-radius: 20px;
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.2) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.4);
+        background: linear-gradient(135deg, rgba(15, 118, 110, 0.2) 0%, rgba(13, 100, 93, 0.2) 100%);
+        border: 1px solid rgba(15, 118, 110, 0.4);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 28px;
-        color: #f59e0b;
+        color: #0f766e;
         margin: 0 auto 20px auto;
-        box-shadow: 0 10px 25px rgba(245, 158, 11, 0.25);
+        box-shadow: 0 10px 25px rgba(15, 118, 110, 0.25);
     }
 
     .locked-gate-tag {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(245, 158, 11, 0.12);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.12);
+        border: 1px solid rgba(15, 118, 110, 0.3);
+        color: #0f766e;
         padding: 4px 12px;
         border-radius: 100px;
         font-size: 11.5px;
@@ -691,8 +691,8 @@
     }
 
     .thread-hero-card.is-premium {
-        border-color: rgba(245, 158, 11, 0.45);
-        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.08);
+        border-color: rgba(15, 118, 110, 0.45);
+        box-shadow: 0 10px 30px rgba(15, 118, 110, 0.08);
     }
 
     .thread-hero-header {
@@ -756,9 +756,9 @@
     }
 
     .thread-premium-chip {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.2) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.5);
-        color: #f59e0b;
+        background: linear-gradient(135deg, rgba(15, 118, 110, 0.2) 0%, rgba(13, 100, 93, 0.2) 100%);
+        border: 1px solid rgba(15, 118, 110, 0.5);
+        color: #0f766e;
         padding: 4px 12px;
         border-radius: 100px;
         font-size: 12px;

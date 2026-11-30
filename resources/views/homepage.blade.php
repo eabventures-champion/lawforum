@@ -47,8 +47,8 @@
             --brand-primary-hover: #0d645d;
             --brand-emerald: #10b981;
             --brand-emerald-hover: #059669;
-            --brand-amber: #d97706;
-            --brand-amber-bright: #f59e0b;
+            --brand-amber: #0d645d;
+            --brand-amber-bright: #0f766e;
             --brand-blue: #2563eb;
             --brand-rose: #e11d48;
 
@@ -1126,7 +1126,7 @@
         }
         .sugg-act { background: #dcfce7; color: #15803d; }
         .sugg-case { background: #dbeafe; color: #1d4ed8; }
-        .sugg-spell { background: #fef3c7; color: #b45309; }
+        .sugg-spell { background: #ecfdf5; color: #065f46; }
         .sugg-term { background: #f1f5f9; color: #475569; }
         .sugg-highlight { color: var(--brand-primary); font-weight: 800; }
 
@@ -1277,7 +1277,7 @@
         }
 
         .preview-metric-value.emerald { color: #34d399; }
-        .preview-metric-value.amber { color: #fbbf24; }
+        .preview-metric-value.amber { color: #10b981; }
 
         .preview-quick-panel {
             background: var(--ink-900);
@@ -1511,7 +1511,7 @@
         }
 
         .resource-card.accent-emerald { --card-accent: #10b981; }
-        .resource-card.accent-amber   { --card-accent: #d97706; }
+        .resource-card.accent-amber   { --card-accent: #0d645d; }
         .resource-card.accent-rose    { --card-accent: #e11d48; }
         .resource-card.accent-blue    { --card-accent: #2563eb; }
         .resource-card.accent-purple  { --card-accent: #7c3aed; }
@@ -1556,7 +1556,7 @@
         }
 
         .num-emerald { background: #dcfce7; color: #15803d; }
-        .num-amber   { background: #fef3c7; color: #b45309; }
+        .num-amber   { background: #ecfdf5; color: #065f46; }
         .num-rose    { background: #ffe4e6; color: #be123c; }
         .num-blue    { background: #dbeafe; color: #1d4ed8; }
         .num-purple  { background: #f3e8ff; color: #7e22ce; }
@@ -1569,8 +1569,8 @@
             letter-spacing: 0.04em;
             padding: 3px 7px;
             border-radius: 5px;
-            background: #fef3c7;
-            color: #b45309;
+            background: #ecfdf5;
+            color: #065f46;
             white-space: nowrap;
         }
 
@@ -1657,7 +1657,7 @@
         }
 
         .stat-number.blue    { color: #1d4ed8; }
-        .stat-number.gold    { color: #b45309; }
+        .stat-number.gold    { color: #065f46; }
         .stat-number.emerald { color: #0f766e; }
         .stat-number.violet  { color: #161925; }
 
@@ -1767,7 +1767,7 @@
             flex-shrink: 0;
         }
 
-        .benefit-icon.gold    { background: #fef3c7; color: #b45309; }
+        .benefit-icon.gold    { background: #ecfdf5; color: #065f46; }
         .benefit-icon.blue    { background: #dbeafe; color: #1d4ed8; }
         .benefit-icon.emerald { background: #dcfce7; color: #15803d; }
         .benefit-icon.violet  { background: #f3e8ff; color: #7e22ce; }
@@ -1876,7 +1876,7 @@
             margin-bottom: 4px;
         }
 
-        .s-gold    { color: #b45309; }
+        .s-gold    { color: #065f46; }
         .s-blue    { color: #1d4ed8; }
         .s-emerald { color: #0f766e; }
         .s-violet  { color: #161925; }
@@ -3773,7 +3773,7 @@
             if (popularTags && popularTags.length > 0) {
                 html += '<div style="flex-shrink: 0;">';
                 html += '<div class="search-history-header">';
-                html += '<span class="search-history-header-title"><i class="fa-solid fa-fire" style="color:#d97706;"></i> Popular Suggestions</span>';
+                html += '<span class="search-history-header-title"><i class="fa-solid fa-fire" style="color:#0d645d;"></i> Popular Suggestions</span>';
                 html += '</div>';
                 html += '<div style="display:flex; flex-wrap:wrap; gap:7px; padding-bottom:' + (data && data.length > 0 ? '12px' : '2px') + '; border-bottom:' + (data && data.length > 0 ? '1px solid #e2e8f0' : 'none') + ';">';
                 popularTags.forEach(term => {
@@ -3837,9 +3837,9 @@
             if (didYouMean && didYouMean.toLowerCase() !== query.toLowerCase()) {
                 const escapedCorrection = didYouMean.replace(/"/g, '&quot;').replace(/</g, '&lt;');
                 html += '<div style="flex-shrink: 0; margin-bottom: 8px;">';
-                html += '<div class="search-history-header"><span class="search-history-header-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:#d97706;"></i> Spelling Suggestion</span></div>';
-                html += '<div class="search-history-item" data-query="' + escapedCorrection + '" style="background: #fffbeb; border: 1px solid #fde68a;">';
-                html += '<div class="search-history-item-icon" style="background:#fef3c7; color:#b45309;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>';
+                html += '<div class="search-history-header"><span class="search-history-header-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:#0d645d;"></i> Spelling Suggestion</span></div>';
+                html += '<div class="search-history-item" data-query="' + escapedCorrection + '" style="background: #f0fdfa; border: 1px solid #a7f3d0;">';
+                html += '<div class="search-history-item-icon" style="background:#ecfdf5; color:#065f46;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>';
                 html += '<div class="search-history-item-text"><div class="search-history-item-query">Did you mean: <strong>' + escapedCorrection + '</strong>?</div></div>';
                 html += '<span class="search-sugg-badge sugg-spell">Fix</span>';
                 html += '</div></div>';

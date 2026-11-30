@@ -22,7 +22,7 @@
     }
     .mobile-sidebar-toggle-btn:hover {
         width: 40px;
-        color: #f59e0b;
+        color: #0f766e;
     }
     
     .mobile-sidebar-toggle-btn {

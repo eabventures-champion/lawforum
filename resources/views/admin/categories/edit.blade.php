@@ -155,7 +155,7 @@
                         <span class="color-swatch" data-color="#3b82f6" style="background: #3b82f6;" title="Blue"></span>
                         <span class="color-swatch" data-color="#10b981" style="background: #10b981;" title="Emerald"></span>
                         <span class="color-swatch" data-color="#8b5cf6" style="background: #8b5cf6;" title="Purple"></span>
-                        <span class="color-swatch" data-color="#f59e0b" style="background: #f59e0b;" title="Amber"></span>
+                        <span class="color-swatch" data-color="#0f766e" style="background: #0f766e;" title="Amber"></span>
                         <span class="color-swatch" data-color="#ec4899" style="background: #ec4899;" title="Rose"></span>
                         <span class="color-swatch" data-color="#06b6d4" style="background: #06b6d4;" title="Cyan"></span>
                     </div>

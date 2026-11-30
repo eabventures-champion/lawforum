@@ -19,20 +19,20 @@
         z-index: 10;
     }
     .btn-bookmark-toggle:hover {
-        background: rgba(245, 158, 11, 0.15);
-        border-color: rgba(245, 158, 11, 0.5);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.15);
+        border-color: rgba(15, 118, 110, 0.5);
+        color: #0f766e;
         transform: scale(1.08);
     }
     .btn-bookmark-toggle.is-bookmarked {
-        background: rgba(245, 158, 11, 0.18) !important;
-        border-color: #f59e0b !important;
-        color: #f59e0b !important;
-        box-shadow: 0 0 14px rgba(245, 158, 11, 0.3) !important;
+        background: rgba(15, 118, 110, 0.18) !important;
+        border-color: #0f766e !important;
+        color: #0f766e !important;
+        box-shadow: 0 0 14px rgba(15, 118, 110, 0.3) !important;
     }
     .btn-bookmark-toggle.is-bookmarked i {
         font-weight: 900 !important; /* fa-solid */
-        color: #f59e0b !important;
+        color: #0f766e !important;
     }
 
     /* Toast Notification */
@@ -63,8 +63,8 @@
         visibility: visible !important;
         transform: translateY(0) scale(1) !important;
     }
-    .lf-bookmark-toast.success { border-color: rgba(245, 158, 11, 0.4) !important; }
-    .lf-bookmark-toast.success i { color: #f59e0b !important; font-size: 18px !important; }
+    .lf-bookmark-toast.success { border-color: rgba(15, 118, 110, 0.4) !important; }
+    .lf-bookmark-toast.success i { color: #0f766e !important; font-size: 18px !important; }
     .lf-bookmark-toast.info { border-color: rgba(59, 130, 246, 0.4) !important; }
     .lf-bookmark-toast.info i { color: #60a5fa !important; font-size: 18px !important; }
     .lf-bookmark-toast.error { border-color: rgba(239, 68, 68, 0.4) !important; }

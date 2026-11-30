@@ -25,8 +25,8 @@
     }
     .bookmarks-search-input:focus {
         outline: none;
-        border-color: #f59e0b;
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        border-color: #0f766e;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
     }
     .bookmarks-search-input::placeholder {
         color: var(--text-muted);
@@ -90,7 +90,7 @@
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 12px;
         padding: 6px;
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.1);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8), 0 0 20px rgba(15, 118, 110, 0.1);
         z-index: 150;
         display: none;
         box-sizing: border-box;
@@ -119,8 +119,8 @@
         color: #fff;
     }
     .custom-filter-option.active {
-        background: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
+        background: rgba(15, 118, 110, 0.15);
+        color: #10b981;
         font-weight: 600;
     }
     .custom-filter-option .check-icon {
@@ -171,10 +171,10 @@
         background: rgba(255, 255, 255, 0.04);
     }
     .view-toggle-btn.active {
-        background: rgba(245, 158, 11, 0.18);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+        background: rgba(15, 118, 110, 0.18);
+        color: #10b981;
+        border: 1px solid rgba(15, 118, 110, 0.35);
+        box-shadow: 0 2px 8px rgba(15, 118, 110, 0.2);
     }
 
     /* ====== BOOKMARKS CONTAINER ====== */
@@ -191,14 +191,14 @@
         border: 1px solid var(--border-color);
         border-radius: 14px;
         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        border-left: 4px solid #f59e0b;
+        border-left: 4px solid #0f766e;
         box-sizing: border-box;
         position: relative;
         overflow: hidden;
     }
     .bookmark-card[data-type="constitution"] { border-left-color: #3b82f6; }
     .bookmark-card[data-type="case_law"] { border-left-color: #10b981; }
-    .bookmark-card[data-type="pre_1992"] { border-left-color: #f97316; }
+    .bookmark-card[data-type="pre_1992"] { border-left-color: #0f766e; }
     .bookmark-card[data-type="legislation"] { border-left-color: #8b5cf6; }
 
     .bookmark-type-badge {
@@ -215,7 +215,7 @@
     }
     .badge-constitution { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
     .badge-case-law { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-    .badge-pre-1992 { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
+    .badge-pre-1992 { background: rgba(15, 118, 110, 0.15); color: #fb923c; border: 1px solid rgba(15, 118, 110, 0.3); }
     .badge-legislation { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
 
     .bookmark-date {
@@ -237,7 +237,7 @@
         word-break: break-word;
     }
     .bookmark-section-title:hover {
-        color: #f59e0b;
+        color: #0f766e;
     }
 
     .bookmark-doc-title {
@@ -410,17 +410,17 @@
         box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35) !important;
     }
     .bm-btn-primary {
-        background: rgba(245, 158, 11, 0.15) !important;
-        border: 1px solid rgba(245, 158, 11, 0.35) !important;
-        color: #f59e0b !important;
+        background: rgba(15, 118, 110, 0.15) !important;
+        border: 1px solid rgba(15, 118, 110, 0.35) !important;
+        color: #0f766e !important;
     }
     .bm-btn-primary:hover {
-        background: #f59e0b !important;
-        border-color: #f59e0b !important;
+        background: #0f766e !important;
+        border-color: #0f766e !important;
         color: #0b1120 !important;
         font-weight: 700 !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+        box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35) !important;
     }
     .bm-btn-secondary {
         background: rgba(255, 255, 255, 0.08) !important;
@@ -506,7 +506,7 @@
         flex-wrap: wrap;
     }
     #bookmarksListDashboard.view-linear .bookmark-card:hover {
-        border-color: rgba(245, 158, 11, 0.4);
+        border-color: rgba(15, 118, 110, 0.4);
         background: rgba(255, 255, 255, 0.035);
         transform: translateX(2px);
         box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
@@ -804,9 +804,9 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div>
             <h1 class="card-title" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <i class="fa-solid fa-bookmark" style="color: #f59e0b; font-size: 22px;"></i>
+                <i class="fa-solid fa-bookmark" style="color: #0f766e; font-size: 22px;"></i>
                 <span>My Bookmarks</span>
-                <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); padding: 2px 9px; border-radius: 12px; font-size: 13px; font-weight: 700;">
+                <span class="badge" style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); padding: 2px 9px; border-radius: 12px; font-size: 13px; font-weight: 700;">
                     <span id="bookmarksCountDisplay">{{ count($bookmarks) }}</span>
                 </span>
             </h1>
@@ -996,8 +996,8 @@
             </div>
         @empty
             <div id="noBookmarksInitial" style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 60px 20px; background: rgba(255,255,255,0.015); border: 1px dashed var(--border-color); border-radius: 16px;">
-                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                    <i class="fa-solid fa-bookmark" style="font-size: 24px; color: #f59e0b;"></i>
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(15, 118, 110, 0.1); border: 1px solid rgba(15, 118, 110, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <i class="fa-solid fa-bookmark" style="font-size: 24px; color: #0f766e;"></i>
                 </div>
                 <h3 style="color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 8px;">No Bookmarks Saved Yet</h3>
                 <p style="font-size: 13.5px; color: var(--text-secondary); max-width: 460px; margin: 0 auto 20px;">
@@ -1054,7 +1054,7 @@
 
         <div id="bmModalBody" class="bm-modal-body">
             <div id="bmModalLoader" style="text-align: center; padding: 50px 20px; color: var(--text-muted);">
-                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 32px; color: #f59e0b; margin-bottom: 14px; display: block;"></i>
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 32px; color: #0f766e; margin-bottom: 14px; display: block;"></i>
                 <span>Loading legal content...</span>
             </div>
             <div id="bmModalContentWrapper" style="display: none;"></div>
@@ -1071,7 +1071,7 @@
                 </div>
 
                 {{-- Selected Highlight Excerpt Preview --}}
-                <div id="bmNoteExcerptBox" style="display: none; background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; padding: 8px 12px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 12.5px; color: #fde68a; font-style: italic;">
+                <div id="bmNoteExcerptBox" style="display: none; background: rgba(15, 118, 110, 0.08); border-left: 3px solid #0f766e; padding: 8px 12px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 12.5px; color: #a7f3d0; font-style: italic;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
                         <div>
                             <i class="fa-solid fa-quote-left mr-1" style="font-size: 10px;"></i>
@@ -1086,7 +1086,7 @@
                     <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Accent Color:</span>
                     <label>
                         <input type="radio" name="bm_note_color" value="yellow" checked class="color-chip-radio">
-                        <span class="color-chip-label" style="background: #f59e0b;" title="Yellow"></span>
+                        <span class="color-chip-label" style="background: #0f766e;" title="Yellow"></span>
                     </label>
                     <label>
                         <input type="radio" name="bm_note_color" value="blue" class="color-chip-radio">

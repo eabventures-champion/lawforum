@@ -40,7 +40,7 @@
             margin-bottom: 20px;
             page-break-inside: avoid;
         }
-        .note-card.yellow { border-left-color: #f59e0b; }
+        .note-card.yellow { border-left-color: #0f766e; }
         .note-card.blue { border-left-color: #3b82f6; }
         .note-card.green { border-left-color: #10b981; }
         .note-card.pink { border-left-color: #ec4899; }
@@ -63,14 +63,14 @@
             margin-bottom: 8px;
             text-transform: uppercase;
         }
-        .badge.constitution { background: #fef3c7; color: #92400e; }
+        .badge.constitution { background: #ecfdf5; color: #065f46; }
         .badge.case_law { background: #f3e8ff; color: #6b21a8; }
         .badge.pre_1992 { background: #d1fae5; color: #065f46; }
         .badge.post_1992 { background: #dbeafe; color: #1e40af; }
 
         .quote-box {
             background-color: #ffffff;
-            border-left: 3px solid #f59e0b;
+            border-left: 3px solid #0f766e;
             border: 1px solid #f1f5f9;
             border-left-width: 3px;
             border-left-color: #cbd5e1;

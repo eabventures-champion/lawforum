@@ -272,9 +272,9 @@
         gap: 7px;
         padding: 5px 12px;
         border-radius: 6px;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        color: #b45309;
+        background: #f0fdfa;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
         font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
@@ -487,7 +487,7 @@
 
     $palette = [
         ['accent' => '#0f766e', 'bg' => '#e6f4f1', 'color' => '#0f766e'],
-        ['accent' => '#d97706', 'bg' => '#fef3c7', 'color' => '#b45309'],
+        ['accent' => '#0d645d', 'bg' => '#ecfdf5', 'color' => '#065f46'],
         ['accent' => '#2563eb', 'bg' => '#dbeafe', 'color' => '#1d4ed8'],
         ['accent' => '#7c3aed', 'bg' => '#f3e8ff', 'color' => '#7e22ce'],
         ['accent' => '#e11d48', 'bg' => '#ffe4e6', 'color' => '#be123c'],
@@ -562,7 +562,7 @@
             @endif
         @empty
             <div class="jobs-empty-card">
-                <div style="width: 54px; height: 54px; border-radius: 12px; background: #fef3c7; color: #b45309; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px;">
+                <div style="width: 54px; height: 54px; border-radius: 12px; background: #ecfdf5; color: #065f46; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px;">
                     <i class="fa-solid fa-briefcase"></i>
                 </div>
                 <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">No Job Categories Found</div>

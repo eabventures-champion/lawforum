@@ -25,8 +25,8 @@
         --accent-blue: #3b82f6;
         --accent-blue-light: #60a5fa;
         --accent-glow: rgba(59, 130, 246, 0.25);
-        --gold: #f59e0b;
-        --gold-glow: rgba(245, 158, 11, 0.2);
+        --gold: #0f766e;
+        --gold-glow: rgba(15, 118, 110, 0.2);
     }
 
     html, body {
@@ -210,7 +210,7 @@
         left: 0;
         right: 0;
         height: 3px;
-        background: linear-gradient(90deg, #3b82f6 0%, #f59e0b 50%, #8b5cf6 100%);
+        background: linear-gradient(90deg, #3b82f6 0%, #0f766e 50%, #8b5cf6 100%);
     }
 
     /* Court Emblem & Jurisdiction Header */
@@ -226,12 +226,12 @@
         width: 52px;
         height: 52px;
         border-radius: 50%;
-        background: rgba(245, 158, 11, 0.1);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.1);
+        border: 1px solid rgba(15, 118, 110, 0.3);
+        color: #0f766e;
         font-size: 22px;
         margin-bottom: 14px;
-        box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+        box-shadow: 0 0 20px rgba(15, 118, 110, 0.15);
     }
     .court-title-text {
         font-family: 'Cinzel', serif;
@@ -288,10 +288,10 @@
         justify-content: center;
         padding: 4px 18px;
         margin: 10px 0;
-        background: rgba(245, 158, 11, 0.12);
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        background: rgba(15, 118, 110, 0.12);
+        border: 1px solid rgba(15, 118, 110, 0.3);
         border-radius: 20px;
-        color: #f59e0b;
+        color: #0f766e;
         font-family: 'Cinzel', serif;
         font-size: 12px;
         font-weight: 800;
@@ -331,8 +331,8 @@
         flex-shrink: 0;
     }
     .meta-chip.date .meta-chip-icon {
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
+        background: rgba(15, 118, 110, 0.15);
+        color: #0f766e;
     }
     .meta-chip.suit .meta-chip-icon {
         background: rgba(59, 130, 246, 0.15);

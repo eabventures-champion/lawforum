@@ -285,7 +285,7 @@
         <span class="badge-accent" style="font-size: 12px; background: rgba(16, 185, 129, 0.15); color: #34d399;">
             <i class="fa-solid fa-file-lines"></i> {{ collect($groupedParts)->flatten(1)->count() + count($generalSections) }} Sections
         </span>
-        <span class="badge-accent" style="font-size: 12px; background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+        <span class="badge-accent" style="font-size: 12px; background: rgba(15, 118, 110, 0.15); color: #10b981;">
             <i class="fa-solid fa-table-list"></i> {{ count($schedules) }} Schedules
         </span>
     </div>
@@ -307,7 +307,7 @@
         <button type="button" class="btn btn-primary" onclick="openAddSectionModal()" style="height: 38px; font-size: 13px;">
             <i class="fa-solid fa-plus"></i> Add Section
         </button>
-        <button type="button" class="btn btn-primary" onclick="openAddScheduleModal()" style="height: 38px; font-size: 13px; background: #f59e0b; border-color: #f59e0b; color: #000;">
+        <button type="button" class="btn btn-primary" onclick="openAddScheduleModal()" style="height: 38px; font-size: 13px; background: #0f766e; border-color: #0f766e; color: #000;">
             <i class="fa-solid fa-table-list"></i> Add Schedule
         </button>
     </div>
@@ -327,7 +327,7 @@
             <button type="button" class="btn btn-primary" onclick="openAddSectionModal()">
                 <i class="fa-solid fa-plus"></i> Add First Section
             </button>
-            <button type="button" class="btn btn-primary" onclick="openAddScheduleModal()" style="background: #f59e0b; border-color: #f59e0b; color: #000;">
+            <button type="button" class="btn btn-primary" onclick="openAddScheduleModal()" style="background: #0f766e; border-color: #0f766e; color: #000;">
                 <i class="fa-solid fa-table-list"></i> Add Schedule
             </button>
         </div>
@@ -392,17 +392,17 @@
 
 <!-- Schedules Block -->
 @if(count($schedules) > 0)
-    <div class="part-card part-container-block" style="border-color: rgba(245, 158, 11, 0.3);">
-        <div class="part-header" onclick="togglePartCard(this)" style="background: rgba(245, 158, 11, 0.05);">
+    <div class="part-card part-container-block" style="border-color: rgba(15, 118, 110, 0.3);">
+        <div class="part-header" onclick="togglePartCard(this)" style="background: rgba(15, 118, 110, 0.05);">
             <div class="part-title">
-                <i class="fa-solid fa-table-list" style="color: #f59e0b; font-size: 14px;"></i>
+                <i class="fa-solid fa-table-list" style="color: #0f766e; font-size: 14px;"></i>
                 <span class="part-name-text">SCHEDULES</span>
-                <span style="font-size: 11px; background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 2px 8px; border-radius: 10px; font-weight: 600;">
+                <span style="font-size: 11px; background: rgba(15, 118, 110, 0.15); color: #10b981; padding: 2px 8px; border-radius: 10px; font-weight: 600;">
                     {{ count($schedules) }} {{ Str::plural('schedule', count($schedules)) }}
                 </span>
             </div>
             <div style="display: flex; align-items: center; gap: 12px;">
-                <button type="button" class="btn btn-secondary btn-action" title="Add Another Schedule" onclick="event.stopPropagation(); openAddScheduleModal()" style="padding: 4px 10px; font-size: 12px; gap: 6px; border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
+                <button type="button" class="btn btn-secondary btn-action" title="Add Another Schedule" onclick="event.stopPropagation(); openAddScheduleModal()" style="padding: 4px 10px; font-size: 12px; gap: 6px; border-color: rgba(15, 118, 110, 0.4); color: #10b981;">
                     <i class="fa-solid fa-plus"></i> Add Schedule
                 </button>
                 <i class="fa-solid fa-chevron-down part-toggle-icon"></i>
@@ -414,10 +414,10 @@
                 <div class="section-item-row" data-search="{{ strtolower($sch->section . ' schedule schedules') }}" data-part="SCHEDULE" data-priority="{{ $sch->priority ?? 0 }}">
                     <div style="flex: 1; min-width: 0;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
-                            <span style="font-size: 11px; background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); padding: 2px 8px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                            <span style="font-size: 11px; background: rgba(15, 118, 110, 0.12); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.25); padding: 2px 8px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
                                 <i class="fa-solid fa-arrow-down-1-9" style="font-size: 10px;"></i> Priority / Order: {{ $sch->priority ?? 0 }}
                             </span>
-                            <span style="font-weight: 600; color: #fbbf24; font-size: 14px;">
+                            <span style="font-weight: 600; color: #10b981; font-size: 14px;">
                                 {{ $sch->section }}
                             </span>
                         </div>
@@ -426,7 +426,7 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                        <button type="button" class="btn-action" title="Preview Full Schedule Content" onclick="openPreviewModal('{{ addslashes($sch->section) }}', 'SCHEDULE', {{ json_encode($sch->content) }}, {{ $sch->priority ?? 0 }})" style="color: #fbbf24; border-color: rgba(245, 158, 11, 0.3);">
+                        <button type="button" class="btn-action" title="Preview Full Schedule Content" onclick="openPreviewModal('{{ addslashes($sch->section) }}', 'SCHEDULE', {{ json_encode($sch->content) }}, {{ $sch->priority ?? 0 }})" style="color: #10b981; border-color: rgba(15, 118, 110, 0.3);">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                         <button type="button" class="btn-action edit" title="Edit Schedule" onclick="openEditSectionModal({{ $sch->id }}, 'SCHEDULE', '{{ addslashes($sch->section) }}', {{ $sch->priority ?? 0 }}, {{ json_encode($sch->content) }}, true)">
@@ -566,8 +566,8 @@
 <div id="modal-add-schedule" class="custom-modal-backdrop" style="display: none;">
     <div class="custom-modal-dialog">
         <div class="custom-modal-header">
-            <h3 style="margin: 0; font-size: 17px; color: #fbbf24; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-table-list" style="color: #f59e0b;"></i> Add Schedule
+            <h3 style="margin: 0; font-size: 17px; color: #10b981; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-table-list" style="color: #0f766e;"></i> Add Schedule
             </h3>
             <button type="button" onclick="closeAddScheduleModal()" class="modal-close-btn">&times;</button>
         </div>
@@ -576,7 +576,7 @@
             <input type="hidden" name="is_schedule" value="1">
             <input type="hidden" name="part" value="SCHEDULE">
             <div class="custom-modal-body">
-                <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; color: #fbbf24;">
+                <div style="background: rgba(15, 118, 110, 0.08); border: 1px solid rgba(15, 118, 110, 0.2); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; color: #10b981;">
                     <i class="fa-solid fa-info-circle"></i> This item will automatically be classified under <strong>SCHEDULE</strong> in the law's table of contents.
                 </div>
 
@@ -600,7 +600,7 @@
             </div>
             <div class="custom-modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeAddScheduleModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary" style="background: #f59e0b; border-color: #f59e0b; color: #000;">
+                <button type="submit" class="btn btn-primary" style="background: #0f766e; border-color: #0f766e; color: #000;">
                     <i class="fa-solid fa-check"></i> Save Schedule
                 </button>
             </div>
@@ -887,10 +887,10 @@
         const submitBtn = document.getElementById('edit-submit-btn');
 
         if (isSchedule) {
-            heading.innerHTML = '<i class="fa-solid fa-table-list" style="color: #f59e0b;"></i> Edit Schedule';
+            heading.innerHTML = '<i class="fa-solid fa-table-list" style="color: #0f766e;"></i> Edit Schedule';
             partGroup.style.display = 'none';
-            submitBtn.style.background = '#f59e0b';
-            submitBtn.style.borderColor = '#f59e0b';
+            submitBtn.style.background = '#0f766e';
+            submitBtn.style.borderColor = '#0f766e';
             submitBtn.style.color = '#000';
         } else {
             heading.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color: #3b82f6;"></i> Edit Section';

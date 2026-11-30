@@ -106,7 +106,7 @@
         align-items: center;
         gap: 5px;
     }
-    .status-pill.pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .status-pill.pending { background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); }
     .status-pill.active { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
     .status-pill.paused { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
     .status-pill.expired { background: rgba(100, 116, 139, 0.15); color: #64748b; border: 1px solid rgba(100, 116, 139, 0.3); }
@@ -118,7 +118,7 @@
 <div class="page-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
     <div>
         <h1 class="page-title" style="margin: 0; font-size: 24px; font-weight: 800; color: #fff;">
-            <i class="fa-solid fa-rectangle-ad" style="color: #f59e0b; margin-right: 8px;"></i>
+            <i class="fa-solid fa-rectangle-ad" style="color: #0f766e; margin-right: 8px;"></i>
             User Advertisements &amp; Campaigns
         </h1>
         <p class="page-subtitle" style="margin: 4px 0 0; color: #94a3b8; font-size: 13.5px;">
@@ -147,7 +147,7 @@
 <!-- Stat Cards -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px;">
     <div class="ad-stat-card">
-        <div class="ad-stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+        <div class="ad-stat-icon" style="background: rgba(15, 118, 110, 0.15); color: #0f766e;">
             <i class="fa-solid fa-hourglass-half"></i>
         </div>
         <div>
@@ -195,7 +195,7 @@
                 All <span class="badge-counter" style="background: rgba(255,255,255,0.1); color: #fff;">{{ $counts['all'] }}</span>
             </a>
             <a href="{{ route('admin.ads.campaigns', ['status' => 'pending']) }}" class="nav-tab-item {{ $status === 'pending' ? 'active' : '' }}">
-                Pending Review <span class="badge-counter" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">{{ $counts['pending'] }}</span>
+                Pending Review <span class="badge-counter" style="background: rgba(15, 118, 110, 0.2); color: #10b981;">{{ $counts['pending'] }}</span>
             </a>
             <a href="{{ route('admin.ads.campaigns', ['status' => 'active']) }}" class="nav-tab-item {{ $status === 'active' ? 'active' : '' }}">
                 Active Live <span class="badge-counter" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">{{ $counts['active'] }}</span>
@@ -249,7 +249,7 @@
                             @if($camp->user)
                                 <span style="font-size: 10px; background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 1px 6px; border-radius: 4px;">User #{{ $camp->user_id }}</span>
                             @else
-                                <span style="font-size: 10px; background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 1px 6px; border-radius: 4px;">Guest</span>
+                                <span style="font-size: 10px; background: rgba(15, 118, 110, 0.12); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); padding: 1px 6px; border-radius: 4px;">Guest</span>
                             @endif
                         </td>
 
@@ -286,11 +286,11 @@
 
                         <!-- Amount & Payment -->
                         <td>
-                            <div style="font-weight: 800; color: #f59e0b; font-size: 14px;">{{ $camp->formatted_amount }}</div>
+                            <div style="font-weight: 800; color: #0f766e; font-size: 14px;">{{ $camp->formatted_amount }}</div>
                             @if($camp->payment_status === 'paid')
                                 <span style="font-size: 11px; color: #10b981; font-weight: 600;"><i class="fa-solid fa-circle-check mr-1"></i> Paid</span>
                             @else
-                                <span style="font-size: 11px; color: #f59e0b; font-weight: 600;"><i class="fa-solid fa-clock mr-1"></i> Pending Payment</span>
+                                <span style="font-size: 11px; color: #0f766e; font-weight: 600;"><i class="fa-solid fa-clock mr-1"></i> Pending Payment</span>
                             @endif
                             @if($camp->payment_reference)
                                 <div style="font-size: 10px; color: #64748b; font-family: monospace;">{{ $camp->payment_reference }}</div>

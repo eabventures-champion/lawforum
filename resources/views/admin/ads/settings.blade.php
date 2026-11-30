@@ -175,7 +175,7 @@
                                 {{ $d->days }} Days
                             </span>
                         </td>
-                        <td style="font-size: 16px; font-weight: 900; color: #f59e0b;">
+                        <td style="font-size: 16px; font-weight: 900; color: #0f766e;">
                             {{ $d->formatted_price }}
                         </td>
                         <td>{{ $d->sort_order }}</td>

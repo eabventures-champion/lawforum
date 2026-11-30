@@ -61,7 +61,7 @@
                         @endif
 
                         @if($slide->is_coming_soon)
-                            <span class="badge" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); margin-left: 4px;">Coming Soon</span>
+                            <span class="badge" style="background: rgba(15, 118, 110, 0.1); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.2); margin-left: 4px;">Coming Soon</span>
                         @endif
                     </td>
                     <td>

@@ -949,7 +949,7 @@
                 <a href="/constitution/Republic/Ghana/1" class="drawer-link"><i class="fa-solid fa-landmark" style="color: #fb7185;"></i> 1992 Constitution</a>
                 <a href="/existing-laws" class="drawer-link"><i class="fa-solid fa-scroll" style="color: #34d399;"></i> Existing Laws</a>
                 <a href="/new-laws" class="drawer-link"><i class="fa-solid fa-scale-balanced" style="color: #c084fc;"></i> New Laws</a>
-                <a href="mailto:info@legalsforum.com" class="drawer-link"><i class="fa-solid fa-envelope" style="color: #f59e0b;"></i> Contact Support</a>
+                <a href="mailto:info@legalsforum.com" class="drawer-link"><i class="fa-solid fa-envelope" style="color: #0f766e;"></i> Contact Support</a>
             </div>
         </div>
     </header>

@@ -28,7 +28,7 @@
 
             <div class="tour-feature-highlight" id="tourFeatureHighlight">
                 <div class="tour-highlight-badge">
-                    <i class="fa-solid fa-bolt-lightning" style="color: #f59e0b;"></i>
+                    <i class="fa-solid fa-bolt-lightning" style="color: #0f766e;"></i>
                     <span id="tourHighlightTitle">Key Capability</span>
                 </div>
                 <div class="tour-highlight-text" id="tourHighlightText">
@@ -245,7 +245,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #fbbf24;
+    color: #10b981;
     margin-bottom: 4px;
 }
 

@@ -911,7 +911,7 @@
         <!-- Side Highlights Stack -->
         <div class="highlights-column">
             <div class="highlights-header">
-                <h3><i class="fa-solid fa-bolt" style="color: #f59e0b;"></i> Top Highlights</h3>
+                <h3><i class="fa-solid fa-bolt" style="color: #0f766e;"></i> Top Highlights</h3>
                 <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Editor's Pick</span>
             </div>
 
@@ -1046,7 +1046,7 @@
                 </h3>
                 <div class="resource-pills">
                     <a href="/constitution/Republic/Ghana/1" class="resource-pill">
-                        <span><i class="fa-solid fa-landmark" style="color: #f59e0b; margin-right: 8px;"></i> 1992 Constitution</span>
+                        <span><i class="fa-solid fa-landmark" style="color: #0f766e; margin-right: 8px;"></i> 1992 Constitution</span>
                         <i class="fa-solid fa-chevron-right" style="font-size: 11px; opacity: 0.5;"></i>
                     </a>
                     <a href="/new-laws" class="resource-pill">

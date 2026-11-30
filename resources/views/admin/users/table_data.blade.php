@@ -30,7 +30,7 @@
                         <span>{{ $user->name }} {{ $user->lname }}</span>
 
                         @if($isTeamOwner)
-                            <span class="badge" style="font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="Primary Subscriber / Team Account Holder">
+                            <span class="badge" style="font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="Primary Subscriber / Team Account Holder">
                                 <i class="fa-solid fa-crown" style="font-size: 9.5px;"></i> Account Holder
                             </span>
                             @if($hasCollaborators)
@@ -57,7 +57,7 @@
                                 <i class="fa-solid fa-graduation-cap" style="font-size: 10px;"></i> Student
                             </span>
                         @elseif($user->user_type === 'lawyer')
-                            <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); display: inline-flex; align-items: center; gap: 4px;">
+                            <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-gavel" style="font-size: 10px;"></i> Lawyer
                             </span>
                         @elseif($user->user_type === 'researcher')
@@ -114,7 +114,7 @@
                                     <i class="fa-solid fa-circle-check"></i> Confirmed
                                 </span>
                             @else
-                                <span style="font-size: 11px; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                                <span style="font-size: 11px; color: #10b981; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
                                     <i class="fa-solid fa-clock"></i> Unconfirmed (Guest)
                                 </span>
                             @endif
@@ -142,8 +142,8 @@
                                 $planBadgeStyle = 'background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);';
                                 $crownColor = '#c084fc';
                             } elseif (strpos($lowerPlan, 'unlimited') !== false) {
-                                $planBadgeStyle = 'background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);';
-                                $crownColor = '#fbbf24';
+                                $planBadgeStyle = 'background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35);';
+                                $crownColor = '#10b981';
                             }
                         }
                     @endphp
@@ -174,7 +174,7 @@
                                     $usedSeats = $acceptedMembers->count() + 1;
                                 @endphp
                                 <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.35; margin-top: 2px;">
-                                    <div style="color: #fbbf24; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                    <div style="color: #10b981; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                         <i class="fa-solid fa-crown" style="font-size: 9.5px;"></i> Primary Account ({{ $usedSeats }}/{{ $maxSeats }} Seats)
                                     </div>
                                     @if($user->subscription_expiry)
@@ -242,10 +242,10 @@
             </tr>
             @if($isTeamOwner && $hasCollaborators)
                 <tr id="team-drawer-{{ $user->id }}" class="team-drawer-row" style="display: none; background: rgba(15, 23, 42, 0.85);">
-                    <td colspan="5" style="padding: 12px 20px 16px 52px; border-top: 1px dashed rgba(245, 158, 11, 0.25); border-bottom: 2px solid rgba(245, 158, 11, 0.3);">
-                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #fbbf24; border-radius: 8px; padding: 12px 16px;">
+                    <td colspan="5" style="padding: 12px 20px 16px 52px; border-top: 1px dashed rgba(15, 118, 110, 0.25); border-bottom: 2px solid rgba(15, 118, 110, 0.3);">
+                        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #10b981; border-radius: 8px; padding: 12px 16px;">
                             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-                                <span style="font-size: 12px; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 12px; font-weight: 700; color: #10b981; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">
                                     <i class="fa-solid fa-users-viewfinder"></i> Collaborators Under {{ $user->name }} {{ $user->lname }} ({{ $acceptedMembers->count() }})
                                 </span>
                                 @php

@@ -45,7 +45,7 @@
         <!-- Prominent Offer Banner -->
         <div style="background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 14px; padding: 16px 20px; margin: 16px 0 20px 0;">
             <div style="font-size: 19px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.3px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                <span style="color: #fbbf24;">🎉</span>
+                <span style="color: #10b981;">🎉</span>
                 <span>Sign up and get 1 month for free</span>
             </div>
             <p style="font-size: 13px; color: #94a3b8; margin: 8px 0 0 0; line-height: 1.5;">
@@ -264,7 +264,7 @@ body.researcher-modal-open {
                 particleCount: 70,
                 spread: 75,
                 origin: { y: 0.42 },
-                colors: ['#a78bfa', '#60a5fa', '#f472b6', '#fbbf24', '#34d399', '#ffffff'],
+                colors: ['#a78bfa', '#60a5fa', '#f472b6', '#10b981', '#34d399', '#ffffff'],
                 zIndex: 100002
             });
 
@@ -275,7 +275,7 @@ body.researcher-modal-open {
                     angle: 60,
                     spread: 60,
                     origin: { x: 0.35, y: 0.42 },
-                    colors: ['#fbbf24', '#8b5cf6', '#ec4899'],
+                    colors: ['#10b981', '#8b5cf6', '#ec4899'],
                     zIndex: 100002
                 });
                 confetti({
@@ -283,7 +283,7 @@ body.researcher-modal-open {
                     angle: 120,
                     spread: 60,
                     origin: { x: 0.65, y: 0.42 },
-                    colors: ['#3b82f6', '#10b981', '#fbbf24'],
+                    colors: ['#3b82f6', '#10b981', '#10b981'],
                     zIndex: 100002
                 });
             }, 220);

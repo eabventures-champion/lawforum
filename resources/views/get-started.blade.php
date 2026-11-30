@@ -295,7 +295,7 @@
 
         .role-guest .role-icon      { background: #dcfce7; color: #15803d; }
         .role-student .role-icon    { background: #dbeafe; color: #1d4ed8; }
-        .role-lawyer .role-icon     { background: #fef3c7; color: #b45309; }
+        .role-lawyer .role-icon     { background: #ecfdf5; color: #065f46; }
         .role-researcher .role-icon { background: #f3e8ff; color: #7e22ce; }
 
         .role-tier-pill {
@@ -310,16 +310,16 @@
 
         .tier-guest      { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
         .tier-student    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-        .tier-lawyer     { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .tier-lawyer     { background: #f0fdfa; color: #065f46; border: 1px solid #a7f3d0; }
         .tier-researcher { background: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; }
 
         .coming-soon-badge {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: #fffbeb;
-            color: #b45309;
-            border: 1px solid #fde68a;
+            background: #f0fdfa;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
             font-size: 11px;
             font-weight: 700;
             padding: 4px 10px;

@@ -27,9 +27,9 @@
             $roleTitle = 'Student User';
         } elseif ($userType === 'lawyer') {
             $roleIcon = 'fa-gavel';
-            $roleBg = 'rgba(245, 158, 11, 0.15)';
-            $roleColor = '#f59e0b';
-            $roleBorder = 'rgba(245, 158, 11, 0.3)';
+            $roleBg = 'rgba(15, 118, 110, 0.15)';
+            $roleColor = '#0f766e';
+            $roleBorder = 'rgba(15, 118, 110, 0.3)';
             $roleTitle = 'Lawyer User';
         } elseif ($userType === 'researcher') {
             $roleIcon = 'fa-microscope';

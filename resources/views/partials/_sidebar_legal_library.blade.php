@@ -88,15 +88,15 @@
             <li class="menu-item sidebar-legal-library-item">
                 @if($isMenuLocked)
                     <a href="{{ url('/subscription') }}" title="Subscribe to unlock {{ $menu->title }}" style="opacity: 0.85;">
-                        <i class="fa-solid {{ $menuIcon }}" style="{{ strpos($titleLower, 'news') !== false ? 'color: #f97316;' : '' }}"></i>
+                        <i class="fa-solid {{ $menuIcon }}" style="{{ strpos($titleLower, 'news') !== false ? 'color: #0f766e;' : '' }}"></i>
                         <span>{{ $menu->title }}</span>
                         <span class="menu-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.4); font-size: 10px; padding: 2px 6px; margin-left: auto;">
                             <i class="fa-solid fa-lock" style="font-size: 9px; width: auto; margin-right: 2px;"></i> Lock
                         </span>
                     </a>
                 @else
-                    <a href="{{ $menuUrl }}" style="{{ strpos($titleLower, 'news') !== false ? 'color: #f97316;' : '' }}">
-                        <i class="fa-solid {{ $menuIcon }}" style="{{ strpos($titleLower, 'news') !== false ? 'color: #f97316;' : '' }}"></i>
+                    <a href="{{ $menuUrl }}" style="{{ strpos($titleLower, 'news') !== false ? 'color: #0f766e;' : '' }}">
+                        <i class="fa-solid {{ $menuIcon }}" style="{{ strpos($titleLower, 'news') !== false ? 'color: #0f766e;' : '' }}"></i>
                         <span>{{ $menu->title }}</span>
                     </a>
                 @endif

@@ -9,7 +9,7 @@
             </div>
             <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
                 @if(!empty($case->date))
-                    <span class="badge" style="background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.35); font-size: 11px; padding: 2px 8px; font-weight: 600;">
+                    <span class="badge" style="background: rgba(15, 118, 110, 0.15); color: #fb923c; border: 1px solid rgba(15, 118, 110, 0.35); font-size: 11px; padding: 2px 8px; font-weight: 600;">
                         <i class="fa-regular fa-calendar-days" style="font-size: 10px; margin-right: 3px;"></i> {{ $case->date }}
                     </span>
                 @endif

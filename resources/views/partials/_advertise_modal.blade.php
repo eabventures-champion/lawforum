@@ -5,7 +5,7 @@
             <!-- Modal Header -->
             <div class="lf-ad-modal-header">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); display: flex; align-items: center; justify-content: center; color: #f59e0b; font-size: 20px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(15, 118, 110, 0.15); border: 1px solid rgba(15, 118, 110, 0.35); display: flex; align-items: center; justify-content: center; color: #0f766e; font-size: 20px;">
                         <i class="fa-solid fa-bullhorn"></i>
                     </div>
                     <div>
@@ -64,7 +64,7 @@
                         <div class="lf-form-group">
                             <label class="lf-form-label">
                                 <span>3. Duration & Charged Amount <strong style="color: #ef4444;">*</strong></span>
-                                <span style="font-size: 11px; font-weight: 500; color: #f59e0b;">Rates configured by Admin</span>
+                                <span style="font-size: 11px; font-weight: 500; color: #0f766e;">Rates configured by Admin</span>
                             </label>
                             
                             <div class="lf-duration-grid" id="adDurationGrid">
@@ -91,7 +91,7 @@
                                     <span>4. Advertiser Information</span>
                                 </label>
                                 @guest
-                                    <span style="font-size: 11px; color: #f59e0b; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); padding: 2px 8px; border-radius: 6px;">
+                                    <span style="font-size: 11px; color: #0f766e; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.3); padding: 2px 8px; border-radius: 6px;">
                                         <i class="fa-solid fa-user-secret mr-1"></i> Guest Advertiser
                                     </span>
                                 @else
@@ -134,7 +134,7 @@
                             </div>
 
                             <div style="margin-top: 10px; font-size: 11.5px; color: #94a3b8; line-height: 1.4; display: flex; align-items: flex-start; gap: 6px;">
-                                <i class="fa-solid fa-bell" style="color: #f59e0b; margin-top: 2px;"></i>
+                                <i class="fa-solid fa-bell" style="color: #0f766e; margin-top: 2px;"></i>
                                 <span>When your ad is about to expire, a reminder will be sent to your email with quick options to renew or terminate your slot.</span>
                             </div>
                         </div>
@@ -209,7 +209,7 @@
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px; max-width: 380px; margin: 0 auto 24px; text-align: left; font-size: 13px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                             <span style="color: #94a3b8;">Status:</span>
-                            <span style="color: #f59e0b; font-weight: 700;"><i class="fa-solid fa-clock mr-1"></i> Pending Admin Approval</span>
+                            <span style="color: #0f766e; font-weight: 700;"><i class="fa-solid fa-clock mr-1"></i> Pending Admin Approval</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                             <span style="color: #94a3b8;">Advertiser:</span>
@@ -378,9 +378,9 @@
     background: rgba(255, 255, 255, 0.06);
 }
 .lf-duration-card.selected {
-    border-color: #f59e0b;
-    background: rgba(245, 158, 11, 0.08);
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
+    border-color: #0f766e;
+    background: rgba(15, 118, 110, 0.08);
+    box-shadow: 0 0 16px rgba(15, 118, 110, 0.15);
 }
 .lf-duration-check {
     position: absolute;
@@ -397,7 +397,7 @@
     color: transparent;
 }
 .lf-duration-card.selected .lf-duration-check {
-    background: #f59e0b;
+    background: #0f766e;
     color: #000;
 }
 .lf-duration-title {
@@ -409,7 +409,7 @@
 .lf-duration-price {
     font-size: 16px;
     font-weight: 800;
-    color: #f59e0b;
+    color: #0f766e;
     margin-bottom: 4px;
 }
 .lf-duration-badge {
@@ -420,15 +420,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(59, 130, 246, 0.1));
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(59, 130, 246, 0.1));
+    border: 1px solid rgba(15, 118, 110, 0.3);
     border-radius: 14px;
     padding: 14px 18px;
     margin-bottom: 20px;
 }
 .btn-ad-submit {
     flex: 1;
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: linear-gradient(135deg, #0f766e, #0d645d);
     color: #070a13;
     font-weight: 800;
     font-size: 13.5px;
@@ -443,7 +443,7 @@
 }
 .btn-ad-submit:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    box-shadow: 0 6px 20px rgba(15, 118, 110, 0.35);
 }
 .btn-ad-submit:disabled {
     opacity: 0.6;

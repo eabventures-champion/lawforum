@@ -24,7 +24,7 @@
             --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
             --text-primary: #f3f4f6;
             --text-secondary: #9ca3af;
-            --warning-color: #f59e0b;
+            --warning-color: #0f766e;
         }
 
         * {
@@ -67,7 +67,7 @@
             right: -15%;
             width: 45vw;
             height: 45vw;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(15, 118, 110, 0.1) 0%, transparent 70%);
             border-radius: 50%;
             filter: blur(60px);
             z-index: 0;
@@ -98,20 +98,20 @@
             height: 80px;
             margin: 0 auto 24px auto;
             border-radius: 22px;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.2) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.15) 0%, rgba(13, 100, 93, 0.2) 100%);
+            border: 1px solid rgba(15, 118, 110, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--warning-color);
             font-size: 34px;
-            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.2);
+            box-shadow: 0 10px 25px rgba(15, 118, 110, 0.2);
             animation: pulse-glow 3s infinite alternate ease-in-out;
         }
 
         @keyframes pulse-glow {
-            0% { box-shadow: 0 8px 20px rgba(245, 158, 11, 0.15); transform: scale(1); }
-            100% { box-shadow: 0 14px 30px rgba(245, 158, 11, 0.35); transform: scale(1.03); }
+            0% { box-shadow: 0 8px 20px rgba(15, 118, 110, 0.15); transform: scale(1); }
+            100% { box-shadow: 0 14px 30px rgba(15, 118, 110, 0.35); transform: scale(1.03); }
         }
 
         /* Tag */
@@ -121,9 +121,9 @@
             gap: 6px;
             padding: 4px 12px;
             border-radius: 100px;
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            color: #fbbf24;
+            background: rgba(15, 118, 110, 0.12);
+            border: 1px solid rgba(15, 118, 110, 0.3);
+            color: #10b981;
             font-size: 12px;
             font-weight: 700;
             letter-spacing: 0.5px;

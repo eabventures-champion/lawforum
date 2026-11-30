@@ -22,7 +22,7 @@
             --accent-indigo: #6366f1;
             --accent-violet: #8b5cf6;
             --accent-blue: #3b82f6;
-            --accent-gold: #f59e0b;
+            --accent-gold: #0f766e;
             --text-heading: #ffffff;
             --text-body: #cbd5e1;
             --text-muted: #94a3b8;
@@ -295,7 +295,7 @@
         }
 
         .event-ribbon span.ribbon-badge {
-            background: #fbbf24;
+            background: #10b981;
             color: #0f172a;
             font-size: 10px;
             font-weight: 800;
@@ -321,10 +321,10 @@
             width: 72px;
             height: 72px;
             border-radius: 22px;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(217, 119, 6, 0.08) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            color: #fbbf24;
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.18) 0%, rgba(13, 100, 93, 0.08) 100%);
+            border: 1px solid rgba(15, 118, 110, 0.35);
+            box-shadow: 0 12px 30px rgba(15, 118, 110, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            color: #10b981;
             font-size: 32px;
             margin-bottom: 16px;
             transition: transform 0.3s ease;
@@ -973,7 +973,7 @@
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <h3 class="plan-heading-title" style="font-size: 22px;">{{ $subscribeTitle ?? 'Subscribe Now' }}</h3>
-                                    <span style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Recommended</span>
+                                    <span style="background: rgba(15, 118, 110, 0.15); border: 1px solid rgba(15, 118, 110, 0.35); color: #10b981; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Recommended</span>
                                 </div>
                                 <p class="plan-heading-subtitle">{{ $subscribeSubtitle ?? 'Unlimited premium access' }}</p>
                             </div>

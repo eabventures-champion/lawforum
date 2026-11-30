@@ -52,7 +52,7 @@
         {{-- Constitution Limit --}}
         <div style="margin-bottom: 28px;">
             <label style="display: block; font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
-                <i class="fa-solid fa-scale-balanced" style="color: #f59e0b; margin-right: 6px;"></i>
+                <i class="fa-solid fa-scale-balanced" style="color: #0f766e; margin-right: 6px;"></i>
                 Constitution Scroll Limit (%)
             </label>
             <div style="display: flex; align-items: center; gap: 8px;">

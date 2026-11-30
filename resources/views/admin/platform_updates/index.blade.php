@@ -53,7 +53,7 @@
                                 <i class="fa-solid fa-users mr-1"></i> All Roles
                             </span>
                         @else
-                            <span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700;">
+                            <span style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700;">
                                 <i class="fa-solid fa-user-tag mr-1"></i> {{ ucfirst($update->target_role) }}
                             </span>
                         @endif

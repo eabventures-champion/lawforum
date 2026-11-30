@@ -180,7 +180,7 @@
         }
 
         .popular-badge i {
-            color: #fbbf24;
+            color: #10b981;
         }
 
         /* Card Header */
@@ -199,9 +199,9 @@
             letter-spacing: 0.5px;
             padding: 3px 10px;
             border-radius: 6px;
-            background: rgba(245, 158, 11, 0.15);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: rgba(15, 118, 110, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(15, 118, 110, 0.3);
             margin-bottom: 12px;
         }
 
@@ -417,16 +417,16 @@
         }
 
         .btn-purchase.btn-pending-request {
-            background: rgba(245, 158, 11, 0.15) !important;
-            border: 1px solid rgba(245, 158, 11, 0.45) !important;
-            color: #fbbf24 !important;
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2) !important;
+            background: rgba(15, 118, 110, 0.15) !important;
+            border: 1px solid rgba(15, 118, 110, 0.45) !important;
+            color: #10b981 !important;
+            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.2) !important;
         }
 
         .btn-purchase.btn-pending-request:hover {
-            background: rgba(245, 158, 11, 0.25) !important;
-            border-color: rgba(245, 158, 11, 0.6) !important;
-            color: #fef3c7 !important;
+            background: rgba(15, 118, 110, 0.25) !important;
+            border-color: rgba(15, 118, 110, 0.6) !important;
+            color: #ecfdf5 !important;
             transform: translateY(-2px);
         }
 
@@ -887,7 +887,7 @@
                             Direct plan upgrades are managed by the primary Account Holder (<strong>{{ $teamOwnerName }}</strong>). Need more team seats or higher limits? You can submit a 1-click plan change request below.
                         </p>
                         @if($pendingRequestedPlan)
-                            <div style="margin-top: 6px; font-size: 12px; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
+                            <div style="margin-top: 6px; font-size: 12px; color: #10b981; display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-hourglass-half"></i>
                                 <span>Pending Request: <strong>{{ $pendingRequestedPlan->type }} Plan</strong> (sent {{ \Carbon\Carbon::parse($membership->billing_requested_at)->diffForHumans() }})</span>
                             </div>
@@ -1121,8 +1121,8 @@
                     </div>
                 </div>
 
-                <div id="reqModalPendingNotice" style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; color: #fde68a;">
-                    <i class="fa-solid fa-clock-rotate-left" style="color: #fbbf24; margin-right: 6px;"></i>
+                <div id="reqModalPendingNotice" style="display: none; background: rgba(15, 118, 110, 0.12); border: 1px solid rgba(15, 118, 110, 0.35); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; color: #a7f3d0;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color: #10b981; margin-right: 6px;"></i>
                     You currently have an active request for this plan awaiting Account Holder review. Submitting below will update your request note.
                 </div>
 

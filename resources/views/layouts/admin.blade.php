@@ -204,7 +204,7 @@
                         } catch (\Exception $e) { $pendingAdCount = 0; }
                     @endphp
                     @if($pendingAdCount > 0)
-                        <span class="badge" style="margin-left: auto; background: #f59e0b; color: #000; font-weight: 800; border-radius: 100px; padding: 2px 7px; font-size: 10.5px;">{{ $pendingAdCount }}</span>
+                        <span class="badge" style="margin-left: auto; background: #0f766e; color: #000; font-weight: 800; border-radius: 100px; padding: 2px 7px; font-size: 10.5px;">{{ $pendingAdCount }}</span>
                     @endif
                 </a>
             </li>

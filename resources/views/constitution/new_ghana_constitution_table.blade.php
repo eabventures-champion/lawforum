@@ -40,8 +40,8 @@
             --accent-light: #60a5fa;
             --accent-glow: rgba(59, 130, 246, 0.25);
             --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-            --gold: #f59e0b;
-            --gold-glow: rgba(245, 158, 11, 0.2);
+            --gold: #0f766e;
+            --gold-glow: rgba(15, 118, 110, 0.2);
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
@@ -794,8 +794,8 @@
         }
 
         .preamble-card {
-            background: rgba(245, 158, 11, 0.05);
-            border: 1px solid rgba(245, 158, 11, 0.15);
+            background: rgba(15, 118, 110, 0.05);
+            border: 1px solid rgba(15, 118, 110, 0.15);
             border-radius: 10px;
             padding: 8px 14px !important;
             text-align: center;
@@ -867,8 +867,8 @@
            COLLAPSIBLE CHAPTER ACCORDION TREE (Left Pane)
            ============================================ */
         .btn-outlined {
-            background: rgba(245, 158, 11, 0.1) !important;
-            border: 1px solid rgba(245, 158, 11, 0.3) !important;
+            background: rgba(15, 118, 110, 0.1) !important;
+            border: 1px solid rgba(15, 118, 110, 0.3) !important;
             color: var(--gold) !important;
             font-weight: 700 !important;
             border-radius: 8px !important;
@@ -882,7 +882,7 @@
         }
 
         .btn-outlined:hover {
-            background: rgba(245, 158, 11, 0.2) !important;
+            background: rgba(15, 118, 110, 0.2) !important;
             border-color: var(--gold) !important;
             box-shadow: 0 6px 18px var(--gold-glow);
             transform: translateY(-1px);
@@ -1420,11 +1420,11 @@
         }
 
         mark.highlight-match {
-            background-color: rgba(245, 158, 11, 0.35) !important;
+            background-color: rgba(15, 118, 110, 0.35) !important;
             color: #fff !important;
             border-radius: 2px;
             padding: 0 2px;
-            box-shadow: 0 0 4px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 0 4px rgba(15, 118, 110, 0.4);
             transition: all 0.2s ease;
         }
 
@@ -1765,7 +1765,7 @@
         }
 
         .panel-body a.constitution_content_link.active-playing-audio {
-            background: rgba(245, 158, 11, 0.12) !important;
+            background: rgba(15, 118, 110, 0.12) !important;
             color: var(--gold) !important;
             border-left: 3px solid var(--gold) !important;
             padding-left: 12px !important;
@@ -1775,11 +1775,11 @@
             transition: background-color 0.15s ease, color 0.15s ease;
         }
         .tts-sentence.active-sentence {
-            background-color: rgba(245, 158, 11, 0.22) !important;
+            background-color: rgba(15, 118, 110, 0.22) !important;
             color: #fff !important;
             border-radius: 4px;
             padding: 0 4px;
-            box-shadow: 0 0 6px rgba(245, 158, 11, 0.15);
+            box-shadow: 0 0 6px rgba(15, 118, 110, 0.15);
         }
 
         /* ============================================
@@ -1819,7 +1819,7 @@
         }
         .color-dot:hover { transform: scale(1.2); }
         .color-dot.active { border-color: #fff; box-shadow: 0 0 8px currentColor; }
-        .color-dot[data-color="yellow"] { background: #f59e0b; }
+        .color-dot[data-color="yellow"] { background: #0f766e; }
         .color-dot[data-color="blue"] { background: #3b82f6; }
         .color-dot[data-color="green"] { background: #10b981; }
         .color-dot[data-color="pink"] { background: #ec4899; }
@@ -1842,7 +1842,7 @@
         .btn-clear-note:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
 
         .highlighted-text-preview {
-            background: rgba(245,158,11,0.08); border-left: 3px solid #f59e0b;
+            background: rgba(15,118,110,0.08); border-left: 3px solid #0f766e;
             padding: 8px 12px; border-radius: 0 8px 8px 0; margin-bottom: 10px;
             font-size: 12px; color: var(--text-secondary); line-height: 1.5;
             max-height: 80px; overflow-y: auto; font-style: italic;
@@ -1951,7 +1951,7 @@
         .note-card {
             background: rgba(255,255,255,0.02); border: 1px solid var(--border-color);
             border-radius: 10px; padding: 12px 14px; position: relative;
-            transition: all 0.25s ease; border-left: 3px solid #f59e0b;
+            transition: all 0.25s ease; border-left: 3px solid #0f766e;
             margin-bottom: 8px;
             animation: noteSlideIn 0.3s ease;
         }
@@ -2639,7 +2639,7 @@
             --ink-900: #161925;
             --brand-tint: #f0fdfa;
             --brand-tint-border: #ccfbf1;
-            --gold: #b45309;
+            --gold: #065f46;
             --gold-glow: rgba(180, 83, 9, 0.12);
             --text-primary: #0f172a;
             --text-secondary: #475569;
@@ -3820,9 +3820,9 @@
         html body #display_content .btn-bookmark-toggle.is-bookmarked,
         html body #bodyPanelA .btn-bookmark-toggle.is-bookmarked,
         html body #bodyPanelB .btn-bookmark-toggle.is-bookmarked {
-            background: #fef3c7 !important;
-            border-color: #f59e0b !important;
-            color: #92400e !important;
+            background: #ecfdf5 !important;
+            border-color: #0f766e !important;
+            color: #065f46 !important;
         }
 
         html body #display_content .btn-bookmark-toggle.is-bookmarked::after,
@@ -3834,7 +3834,7 @@
         html body #display_content .btn-bookmark-toggle.is-bookmarked i,
         html body #bodyPanelA .btn-bookmark-toggle.is-bookmarked i,
         html body #bodyPanelB .btn-bookmark-toggle.is-bookmarked i {
-            color: #d97706 !important;
+            color: #0d645d !important;
         }
 
         @media (max-width: 991px) {
@@ -5355,15 +5355,15 @@
                     <div class="sidebar-divider"></div>
 
                     @guest
-                        <div class="guest-notes-teaser-card" onclick="if(typeof openNotesGateModal==='function'){ openNotesGateModal(); }" style="margin-top: 14px; margin-bottom: 20px; padding: 20px 16px; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
-                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
+                        <div class="guest-notes-teaser-card" onclick="if(typeof openNotesGateModal==='function'){ openNotesGateModal(); }" style="margin-top: 14px; margin-bottom: 20px; padding: 20px 16px; background: rgba(15, 23, 42, 0.6); border: 1px dashed rgba(15, 118, 110, 0.35); border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(15, 118, 110, 0.12); color: #0f766e; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </div>
                             <h5 style="color: #fff; font-size: 13.5px; font-weight: 700; margin-bottom: 6px;">Personal Notes & Annotations</h5>
                             <p style="color: #94a3b8; font-size: 11.5px; line-height: 1.5; margin-bottom: 14px;">
                                 Highlight key legal ratios and attach personal notes directly to judgment text.
                             </p>
-                            <button type="button" style="width: 100%; padding: 10px 12px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #070a13; font-weight: 700; font-size: 12px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <button type="button" style="width: 100%; padding: 10px 12px; background: linear-gradient(135deg, #0f766e 0%, #0d645d 100%); color: #070a13; font-weight: 700; font-size: 12px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                                 <i class="fa-solid fa-lock" style="font-size: 10px;"></i> Unlock Notes Feature
                             </button>
                         </div>

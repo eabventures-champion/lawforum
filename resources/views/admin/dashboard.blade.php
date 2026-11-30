@@ -280,7 +280,7 @@
                                         </span>
                                         @if($recentPlanName)
                                             <span class="badge" style="font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
-                                                <i class="fa-solid fa-crown" style="font-size: 9px; color: #fbbf24;"></i> {{ $recentPlanName }}
+                                                <i class="fa-solid fa-crown" style="font-size: 9px; color: #10b981;"></i> {{ $recentPlanName }}
                                             </span>
                                         @endif
                                     </div>
@@ -437,7 +437,7 @@
                                 @php $plan = $subscriber->getSubscriptionPlanName(); @endphp
                                 @if($plan)
                                     <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
-                                        <i class="fa-solid fa-crown" style="font-size: 10px; color: #fbbf24;"></i> {{ $plan }}
+                                        <i class="fa-solid fa-crown" style="font-size: 10px; color: #10b981;"></i> {{ $plan }}
                                     </span>
                                 @else
                                     <span style="color: var(--text-secondary); font-size: 12px;">Standard</span>

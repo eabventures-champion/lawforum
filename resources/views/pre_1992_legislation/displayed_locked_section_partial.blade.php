@@ -17,7 +17,7 @@
         max-width: 740px;
         margin: 40px auto;
         background: rgba(15, 23, 42, 0.78);
-        border: 1px solid rgba(245, 158, 11, 0.25);
+        border: 1px solid rgba(15, 118, 110, 0.25);
         border-radius: 22px;
         padding: 38px 32px 34px;
         text-align: center;
@@ -35,22 +35,22 @@
         left: 0;
         right: 0;
         height: 3px;
-        background: linear-gradient(90deg, #3b82f6, #f59e0b, #8b5cf6);
+        background: linear-gradient(90deg, #3b82f6, #0f766e, #8b5cf6);
     }
 
     .lock-icon-wrap-partial {
         width: 68px;
         height: 68px;
         border-radius: 20px;
-        background: radial-gradient(circle at 30% 30%, rgba(245, 158, 11, 0.25), rgba(245, 158, 11, 0.08));
-        border: 1.5px solid rgba(245, 158, 11, 0.45);
-        color: #fbbf24;
+        background: radial-gradient(circle at 30% 30%, rgba(15, 118, 110, 0.25), rgba(15, 118, 110, 0.08));
+        border: 1.5px solid rgba(15, 118, 110, 0.45);
+        color: #10b981;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 28px;
         margin-bottom: 18px;
-        box-shadow: 0 0 30px rgba(245, 158, 11, 0.25);
+        box-shadow: 0 0 30px rgba(15, 118, 110, 0.25);
     }
 
     .gate-badge-partial {
@@ -63,9 +63,9 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.7px;
-        background: rgba(245, 158, 11, 0.12);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.28);
+        background: rgba(15, 118, 110, 0.12);
+        color: #10b981;
+        border: 1px solid rgba(15, 118, 110, 0.28);
         margin-bottom: 14px;
     }
 
@@ -136,8 +136,8 @@
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
     .role-card-partial.featured-partial {
-        border-color: rgba(245, 158, 11, 0.45);
-        background: rgba(245, 158, 11, 0.06);
+        border-color: rgba(15, 118, 110, 0.45);
+        background: rgba(15, 118, 110, 0.06);
     }
 
     .role-card-partial.card-disabled {
@@ -157,9 +157,9 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        background: rgba(15, 118, 110, 0.15);
+        color: #0f766e;
+        border: 1px solid rgba(15, 118, 110, 0.3);
         font-size: 10px;
         font-weight: 700;
         padding: 2px 8px;
@@ -170,7 +170,7 @@
     .coming-soon-badge-sm-partial .pulse-dot {
         width: 5px;
         height: 5px;
-        background: #f59e0b;
+        background: #0f766e;
         border-radius: 50%;
         animation: pulse-coming-soon 2s infinite;
     }
@@ -202,9 +202,9 @@
         border: 1px solid rgba(59, 130, 246, 0.3);
     }
     .role-lawyer-partial .role-icon-partial {
-        background: rgba(245, 158, 11, 0.2);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.4);
+        background: rgba(15, 118, 110, 0.2);
+        color: #0f766e;
+        border: 1px solid rgba(15, 118, 110, 0.4);
     }
     .role-researcher-partial .role-icon-partial {
         background: rgba(139, 92, 246, 0.18);
@@ -236,7 +236,7 @@
         margin-top: auto;
     }
     .role-student-partial .role-btn-text-partial { color: #60a5fa; }
-    .role-lawyer-partial .role-btn-text-partial { color: #fbbf24; }
+    .role-lawyer-partial .role-btn-text-partial { color: #10b981; }
     .role-researcher-partial .role-btn-text-partial { color: #c4b5fd; }
 
     .role-featured-tag-partial {
@@ -249,9 +249,9 @@
         letter-spacing: 0.6px;
         padding: 2px 7px;
         border-radius: 6px;
-        background: rgba(245, 158, 11, 0.25);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.4);
+        background: rgba(15, 118, 110, 0.25);
+        color: #10b981;
+        border: 1px solid rgba(15, 118, 110, 0.4);
     }
 
     .gate-footer-partial {

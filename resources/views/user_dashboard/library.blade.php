@@ -210,9 +210,9 @@
         border: 1px solid rgba(16, 185, 129, 0.25);
     }
     .perm-readonly {
-        background: rgba(245, 158, 11, 0.12);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.25);
+        background: rgba(15, 118, 110, 0.12);
+        color: #10b981;
+        border: 1px solid rgba(15, 118, 110, 0.25);
     }
 
     /* ── Action Buttons ──────────────────────────────── */
@@ -581,7 +581,7 @@
             dlBtn.style.display = 'inline-flex';
             dlBtn.href = downloadUrl;
         } else {
-            badge.innerHTML = '<span style="color: #fbbf24;"><i class="fa-solid fa-lock"></i> Protected Document &bull; Online Reading Only</span>';
+            badge.innerHTML = '<span style="color: #10b981;"><i class="fa-solid fa-lock"></i> Protected Document &bull; Online Reading Only</span>';
             dlBtn.style.display = 'none';
         }
 

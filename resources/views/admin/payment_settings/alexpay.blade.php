@@ -60,13 +60,13 @@
     </div>
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <!-- Quick Mode Indicator Pill -->
-        <span style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; {{ $alexpayMode === 'live' ? 'background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);' : 'background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);' }}">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ $alexpayMode === 'live' ? '#10b981' : '#f59e0b' }}; box-shadow: 0 0 10px {{ $alexpayMode === 'live' ? '#10b981' : '#f59e0b' }};"></span>
+        <span style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; {{ $alexpayMode === 'live' ? 'background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);' : 'background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35);' }}">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ $alexpayMode === 'live' ? '#10b981' : '#0f766e' }}; box-shadow: 0 0 10px {{ $alexpayMode === 'live' ? '#10b981' : '#0f766e' }};"></span>
             {{ $alexpayMode === 'live' ? 'Live Mode Active' : 'Test Mode Active' }}
         </span>
 
         <!-- Quick 1-Click Alternate Mode Button -->
-        <button type="button" id="quickToggleModeBtn" onclick="toggleAlexpayMode()" class="btn" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; {{ $alexpayMode === 'live' ? 'background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24;' : 'background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399;' }}">
+        <button type="button" id="quickToggleModeBtn" onclick="toggleAlexpayMode()" class="btn" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; {{ $alexpayMode === 'live' ? 'background: rgba(15, 118, 110, 0.15); border: 1px solid rgba(15, 118, 110, 0.4); color: #10b981;' : 'background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399;' }}">
             <i class="fa-solid fa-repeat"></i>
             <span>Switch to {{ $alexpayMode === 'live' ? 'Test Mode' : 'Live Mode' }}</span>
         </button>
@@ -78,10 +78,10 @@
 </div>
 
 <!-- Active Gateway Status Overview Banner -->
-<div class="card-table" style="padding: 20px 24px; margin-bottom: 24px; border-radius: 16px; background: linear-gradient(135deg, rgba(13, 20, 38, 0.7), rgba(8, 12, 28, 0.85)); border: 1px solid {{ $alexpayMode === 'live' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)' }};">
+<div class="card-table" style="padding: 20px 24px; margin-bottom: 24px; border-radius: 16px; background: linear-gradient(135deg, rgba(13, 20, 38, 0.7), rgba(8, 12, 28, 0.85)); border: 1px solid {{ $alexpayMode === 'live' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(15, 118, 110, 0.3)' }};">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 16px;">
-            <div style="width: 48px; height: 48px; border-radius: 14px; background: {{ $alexpayMode === 'live' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)' }}; border: 1px solid {{ $alexpayMode === 'live' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)' }}; display: flex; align-items: center; justify-content: center; font-size: 20px; color: {{ $alexpayMode === 'live' ? '#34d399' : '#fbbf24' }}; flex-shrink: 0;">
+            <div style="width: 48px; height: 48px; border-radius: 14px; background: {{ $alexpayMode === 'live' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(15, 118, 110, 0.15)' }}; border: 1px solid {{ $alexpayMode === 'live' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(15, 118, 110, 0.3)' }}; display: flex; align-items: center; justify-content: center; font-size: 20px; color: {{ $alexpayMode === 'live' ? '#34d399' : '#10b981' }}; flex-shrink: 0;">
                 <i class="fa-solid {{ $alexpayMode === 'live' ? 'fa-bolt' : 'fa-flask' }}"></i>
             </div>
             <div>
@@ -95,7 +95,7 @@
                 </div>
                 <div style="font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span>Active Public Key:</span>
-                    <code style="background: rgba(0, 0, 0, 0.4); color: {{ $alexpayMode === 'live' ? '#34d399' : '#fbbf24' }}; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-family: monospace;">
+                    <code style="background: rgba(0, 0, 0, 0.4); color: {{ $alexpayMode === 'live' ? '#34d399' : '#10b981' }}; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-family: monospace;">
                         {{ $alexpay_active_public_key ?: 'No public key configured' }}
                     </code>
                     @if($alexpay_active_public_key)
@@ -132,20 +132,20 @@
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 12px;">
             <!-- Option 1: Test Mode Card -->
-            <label class="mode-card {{ $alexpayMode === 'test' ? 'selected' : '' }}" style="display: block; position: relative; padding: 22px 24px; border-radius: 14px; background: rgba(255, 255, 255, 0.02); border: 2px solid {{ $alexpayMode === 'test' ? '#f59e0b' : 'rgba(255, 255, 255, 0.08)' }}; cursor: pointer; transition: all 0.25s ease;" id="modeCardTest">
+            <label class="mode-card {{ $alexpayMode === 'test' ? 'selected' : '' }}" style="display: block; position: relative; padding: 22px 24px; border-radius: 14px; background: rgba(255, 255, 255, 0.02); border: 2px solid {{ $alexpayMode === 'test' ? '#0f766e' : 'rgba(255, 255, 255, 0.08)' }}; cursor: pointer; transition: all 0.25s ease;" id="modeCardTest">
                 <input type="radio" name="alexpay_mode" value="test" {{ $alexpayMode === 'test' ? 'checked' : '' }} style="position: absolute; opacity: 0; pointer-events: none;" onchange="updateModeSelection('test')">
                 <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(15, 118, 110, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 16px;">
                             <i class="fa-solid fa-flask"></i>
                         </div>
                         <div>
                             <div style="font-size: 16px; font-weight: 700; color: #fff;">Test Mode (Sandbox)</div>
-                            <span style="font-size: 11.5px; color: #fbbf24; font-weight: 600;">Safe Testing Environment</span>
+                            <span style="font-size: 11.5px; color: #10b981; font-weight: 600;">Safe Testing Environment</span>
                         </div>
                     </div>
-                    <span class="mode-radio-dot" style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid {{ $alexpayMode === 'test' ? '#f59e0b' : '#64748b' }}; display: flex; align-items: center; justify-content: center;">
-                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; display: {{ $alexpayMode === 'test' ? 'block' : 'none' }};" id="radioDotTest"></span>
+                    <span class="mode-radio-dot" style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid {{ $alexpayMode === 'test' ? '#0f766e' : '#64748b' }}; display: flex; align-items: center; justify-content: center;">
+                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #0f766e; display: {{ $alexpayMode === 'test' ? 'block' : 'none' }};" id="radioDotTest"></span>
                     </span>
                 </div>
                 <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
@@ -178,10 +178,10 @@
     </div>
 
     {{-- SECTION 2: TEST CREDENTIALS (SANDBOX) --}}
-    <div class="card-table" style="padding: 28px; margin-bottom: 28px; border-radius: 16px; border-left: 4px solid #f59e0b;">
+    <div class="card-table" style="padding: 28px; margin-bottom: 28px; border-radius: 16px; border-left: 4px solid #0f766e;">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #fbbf24;">
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(15, 118, 110, 0.15); display: flex; align-items: center; justify-content: center; color: #10b981;">
                     <i class="fa-solid fa-flask" style="font-size: 16px;"></i>
                 </div>
                 <div>
@@ -195,22 +195,22 @@
             <!-- Test Public Key -->
             <div>
                 <label style="display: block; font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
-                    <i class="fa-solid fa-key" style="color: #f59e0b; margin-right: 6px;"></i>
+                    <i class="fa-solid fa-key" style="color: #0f766e; margin-right: 6px;"></i>
                     Test Public Key (ALEXPAY_TEST_PUBLIC_KEY)
                 </label>
                 <div style="position: relative;">
-                    <input type="text" name="alexpay_test_public_key" value="{{ old('alexpay_test_public_key', $alexpay_test_public_key) }}" placeholder="Your Alexpay test public key" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); font-size: 13.5px; font-family: monospace; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#f59e0b'" onblur="this.style.borderColor='var(--border-color)'">
+                    <input type="text" name="alexpay_test_public_key" value="{{ old('alexpay_test_public_key', $alexpay_test_public_key) }}" placeholder="Your Alexpay test public key" style="width: 100%; padding: 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); font-size: 13.5px; font-family: monospace; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#0f766e'" onblur="this.style.borderColor='var(--border-color)'">
                 </div>
             </div>
 
             <!-- Test Secret Key -->
             <div>
                 <label style="display: block; font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
-                    <i class="fa-solid fa-lock" style="color: #f59e0b; margin-right: 6px;"></i>
+                    <i class="fa-solid fa-lock" style="color: #0f766e; margin-right: 6px;"></i>
                     Test Secret Key (ALEXPAY_TEST_SECRET_KEY)
                 </label>
                 <div style="position: relative;">
-                    <input type="password" id="field_test_secret" name="alexpay_test_secret_key" value="{{ old('alexpay_test_secret_key', $alexpay_test_secret_key) }}" placeholder="Your Alexpay test secret key" style="width: 100%; padding: 12px 48px 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); font-size: 13.5px; font-family: monospace; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#f59e0b'" onblur="this.style.borderColor='var(--border-color)'">
+                    <input type="password" id="field_test_secret" name="alexpay_test_secret_key" value="{{ old('alexpay_test_secret_key', $alexpay_test_secret_key) }}" placeholder="Your Alexpay test secret key" style="width: 100%; padding: 12px 48px 12px 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); font-size: 13.5px; font-family: monospace; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#0f766e'" onblur="this.style.borderColor='var(--border-color)'">
                     <button type="button" onclick="togglePasswordVisibility('field_test_secret', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; padding: 6px;">
                         <i class="fa-solid fa-eye"></i>
                     </button>
@@ -328,7 +328,7 @@
         const dotLive = document.getElementById('radioDotLive');
 
         if (mode === 'test') {
-            cardTest.style.borderColor = '#f59e0b';
+            cardTest.style.borderColor = '#0f766e';
             cardLive.style.borderColor = 'rgba(255, 255, 255, 0.08)';
             dotTest.style.display = 'block';
             dotLive.style.display = 'none';

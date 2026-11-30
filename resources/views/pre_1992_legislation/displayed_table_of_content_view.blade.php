@@ -179,8 +179,8 @@
             --accent-light: #60a5fa;
             --accent-glow: rgba(59, 130, 246, 0.25);
             --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-            --gold: #f59e0b;
-            --gold-glow: rgba(245, 158, 11, 0.2);
+            --gold: #0f766e;
+            --gold-glow: rgba(15, 118, 110, 0.2);
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;

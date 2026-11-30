@@ -178,9 +178,9 @@
             width: 48px;
             height: 48px;
             border-radius: 12px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #d97706;
+            background: #f0fdfa;
+            border: 1px solid #a7f3d0;
+            color: #0d645d;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -194,9 +194,9 @@
             gap: 7px;
             padding: 6px 14px;
             border-radius: 999px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #b45309;
+            background: #f0fdfa;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
             font-size: 11.5px;
             font-weight: 800;
             letter-spacing: 0.06em;
@@ -398,9 +398,9 @@
             gap: 6px;
             padding: 4px 10px;
             border-radius: 999px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #b45309;
+            background: #f0fdfa;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.04em;
@@ -411,7 +411,7 @@
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #d97706;
+            background: #0d645d;
             display: inline-block;
         }
 

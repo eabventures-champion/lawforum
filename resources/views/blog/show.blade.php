@@ -441,7 +441,7 @@
 
     .ad-banner-secondary {
         background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        border: 1px solid rgba(15, 118, 110, 0.3);
         border-radius: 14px;
         padding: 22px 18px;
         text-align: center;
@@ -453,9 +453,9 @@
         font-weight: 800;
         letter-spacing: 0.8px;
         text-transform: uppercase;
-        color: #fbbf24;
-        background: rgba(245, 158, 11, 0.15);
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        color: #10b981;
+        background: rgba(15, 118, 110, 0.15);
+        border: 1px solid rgba(15, 118, 110, 0.3);
         padding: 2px 8px;
         border-radius: 4px;
         margin-bottom: 12px;
@@ -530,7 +530,7 @@
             @if(isset($related) && $related->count() > 0)
                 <div class="sidebar-widget">
                     <div class="widget-title">
-                        <i class="fa-solid fa-bookmark" style="color: #f59e0b;"></i> Related Blogs
+                        <i class="fa-solid fa-bookmark" style="color: #0f766e;"></i> Related Blogs
                     </div>
                     <div class="sidebar-post-list">
                         @foreach($related as $rel)
@@ -607,7 +607,7 @@
             @if($canManage && $editUrl)
                 <div style="display: flex; gap: 8px; align-items: center;">
                     @if($isPreview)
-                        <span style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
+                        <span style="background: rgba(15, 118, 110, 0.15); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
                             <i class="fa-solid fa-eye"></i> Author Preview (Unpublished)
                         </span>
                     @endif
@@ -650,7 +650,7 @@
 
                 <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                     <span><i class="fa-regular fa-calendar" style="margin-right: 5px; color: #60a5fa;"></i> {{ $post->published_at ? $post->published_at->format('M j, Y') : 'Draft' }}</span>
-                    <span><i class="fa-regular fa-clock" style="margin-right: 5px; color: #f59e0b;"></i> {{ $post->reading_time }} min read</span>
+                    <span><i class="fa-regular fa-clock" style="margin-right: 5px; color: #0f766e;"></i> {{ $post->reading_time }} min read</span>
                     <span><i class="fa-regular fa-eye" style="margin-right: 5px; color: #10b981;"></i> {{ number_format($post->views_count) }} views</span>
                 </div>
             </div>
@@ -764,7 +764,7 @@
                 <button type="button" 
                         onclick="openAdvertiseModal()" 
                         class="btn btn-warning btn-sm btn-block"
-                        style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #000; font-weight: 700; font-size: 12.5px; padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: transform 0.2s;"
+                        style="background: linear-gradient(135deg, #0f766e, #0d645d); border: none; color: #000; font-weight: 700; font-size: 12.5px; padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: transform 0.2s;"
                         onmouseover="this.style.transform='scale(1.02)'"
                         onmouseout="this.style.transform='scale(1)'">
                     <i class="fa-solid fa-rocket mr-1"></i> Advertise With Us

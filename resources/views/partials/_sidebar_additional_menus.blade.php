@@ -95,7 +95,7 @@
                     @if(!$isResearcher && \App\AdditionalMenuSetting::isEnabled('chatroom_lawyer_enabled', true))
                     <li>
                         <a href="{{ $isChatroomLocked ? url('/subscription') : '/chatroom/lawyer' }}" class="sidebar-submenu-link {{ $isLawyerActive ? 'active' : '' }}">
-                            <span class="submenu-icon-wrap" style="color: #f59e0b;">
+                            <span class="submenu-icon-wrap" style="color: #0f766e;">
                                 <i class="fa-solid fa-scale-balanced"></i>
                             </span>
                             <span>Lawyer Room</span>
@@ -140,7 +140,7 @@
         @if($sidebarJobsEnabled)
             <li class="menu-item {{ (request()->is('jobs*') || (is_string($viewParam) && str_starts_with($viewParam, '/jobs'))) ? 'active' : '' }}">
                 <a href="/jobs">
-                    <i class="fa-solid fa-briefcase" style="color: #f59e0b;"></i>
+                    <i class="fa-solid fa-briefcase" style="color: #0f766e;"></i>
                     <span>Jobs</span>
                 </a>
             </li>

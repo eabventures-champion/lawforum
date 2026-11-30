@@ -39,7 +39,7 @@
             --brand-primary-hover: #0d645d;
             --brand-primary-soft: #e6f4f1;
             --brand-emerald: #10b981;
-            --brand-amber: #d97706;
+            --brand-amber: #0d645d;
             --brand-rose: #dc2626;
             --surface-white: #ffffff;
             --surface-muted: #f8fafc;
@@ -51,7 +51,7 @@
             --text-muted: #64748b;
             --accent: #0f766e;
             --accent-light: #0f766e;
-            --gold: #d97706;
+            --gold: #0d645d;
             --emerald: #0f766e;
             --rose: #dc2626;
             --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -398,9 +398,9 @@
             border: 1px solid #99f6e4;
         }
         .sugg-spell {
-            background: #fef3c7;
-            color: #b45309;
-            border: 1px solid #fcd34d;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
         }
         .srp-sugg-highlight {
             color: var(--brand-primary);
@@ -581,7 +581,7 @@
         }
 
         .search-query {
-            color: #fbbf24;
+            color: #10b981;
             font-weight: 700;
         }
 
@@ -2747,7 +2747,7 @@
                 }
 
                 h += '<div class="srp-sh-header" style="margin-top:' + (data && data.length > 0 ? '8px' : '0') + ';">';
-                h += '<span class="srp-sh-header-title"><i class="fa-solid fa-fire" style="color:#d97706;"></i> Popular Suggestions</span></div>';
+                h += '<span class="srp-sh-header-title"><i class="fa-solid fa-fire" style="color:#0d645d;"></i> Popular Suggestions</span></div>';
                 h += '<div style="display:flex; flex-wrap:wrap; gap:6px; padding:6px 4px;">';
                 popularTerms.forEach(t => {
                     const eq = t.replace(/"/g, '&quot;').replace(/</g, '&lt;');

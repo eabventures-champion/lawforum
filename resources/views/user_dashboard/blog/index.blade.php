@@ -111,7 +111,7 @@
     </div>
     <div class="dash-stat-card">
         <div class="dash-stat-label">Drafts</div>
-        <div class="dash-stat-val" style="color: #f59e0b;">{{ $stats['drafts'] }}</div>
+        <div class="dash-stat-val" style="color: #0f766e;">{{ $stats['drafts'] }}</div>
     </div>
     <div class="dash-stat-card">
         <div class="dash-stat-label">Total Reads / Views</div>
@@ -168,7 +168,7 @@
                     </td>
                     <td style="padding: 14px 18px;">
                         @if($post->ads_confirmed_at)
-                            <span style="font-size: 12px; font-weight: 600; color: {{ $post->show_ads ? '#f59e0b' : '#94a3b8' }};">
+                            <span style="font-size: 12px; font-weight: 600; color: {{ $post->show_ads ? '#0f766e' : '#94a3b8' }};">
                                 <i class="fa-solid {{ $post->show_ads ? 'fa-circle-check' : 'fa-ban' }}"></i> {{ $post->show_ads ? 'Ads Enabled' : 'No Ads' }}
                             </span>
                         @else

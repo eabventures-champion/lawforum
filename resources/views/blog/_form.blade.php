@@ -64,7 +64,7 @@
     .bf-editor-card .ql-snow .ql-tooltip input[type=text] { background: rgba(255,255,255,.06); border-color: var(--bf-border); color: #fff; }
     .bf-editor-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--bf-border); font-size: 12px; color: var(--bf-muted); flex-wrap: wrap; }
     .bf-editor-footer span i { margin-right: 4px; }
-    .bf-uploading { color: #fbbf24; display: none; }
+    .bf-uploading { color: #10b981; display: none; }
 
     /* Publish panel */
     .bf-status-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--bf-border); font-size: 13px; }
@@ -114,7 +114,7 @@
 
     .bf-alert { padding: 14px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 13.5px; display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
     .bf-alert-error { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.35); color: #fca5a5; }
-    .bf-alert-warn { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.35); color: #fcd34d; }
+    .bf-alert-warn { background: rgba(15,118,110,.1); border: 1px solid rgba(15,118,110,.35); color: #6ee7b7; }
     .bf-alert ul { margin: 4px 0 0; padding-left: 18px; }
     .bf-inline-error { color: #f87171; font-size: 12.5px; margin-top: 6px; display: none; }
 
@@ -124,7 +124,7 @@
     @keyframes bfFade { from { opacity: 0; } to { opacity: 1; } }
     .bf-modal { background: #0f172a; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; width: 100%; max-width: 560px; padding: 28px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); animation: bfPop .25s ease; max-height: 92vh; overflow-y: auto; }
     @keyframes bfPop { from { transform: translateY(14px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
-    .bf-modal-icon { width: 54px; height: 54px; border-radius: 16px; background: transparent; color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
+    .bf-modal-icon { width: 54px; height: 54px; border-radius: 16px; background: transparent; color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
     .bf-modal h3 { color: #fff; font-size: 21px; font-weight: 800; margin: 0 0 8px; }
     .bf-modal p { color: var(--bf-muted); font-size: 14px; line-height: 1.6; margin: 0 0 18px; }
     .bf-choice { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border: 2px solid rgba(255,255,255,.08); border-radius: 14px; cursor: pointer; margin-bottom: 12px; transition: all .2s; background: rgba(255,255,255,.02); }
@@ -196,7 +196,7 @@
                         <i class="fa-solid fa-link" style="font-size: 11px;"></i>
                         {{ url('/blog') }}/<b id="bfSlugPreview">{{ $post->slug ?: 'your-post-title' }}</b>
                         @if($slugLocked)
-                            <span title="The link stays the same once a post is live so shared links keep working." style="margin-left: 6px; color: #fbbf24;"><i class="fa-solid fa-lock" style="font-size: 10px;"></i> locked</span>
+                            <span title="The link stays the same once a post is live so shared links keep working." style="margin-left: 6px; color: #10b981;"><i class="fa-solid fa-lock" style="font-size: 10px;"></i> locked</span>
                         @endif
                     </div>
                 </div>
@@ -249,14 +249,14 @@
                     <h4 class="bf-card-title"><i class="fa-solid fa-paper-plane"></i> Publish</h4>
                     <div class="bf-status-row">
                         <span>Status</span>
-                        <span class="bf-pill" style="background: {{ $post->exists ? $post->status_color : '#f59e0b' }}22; color: {{ $post->exists ? $post->status_color : '#f59e0b' }}; border: 1px solid {{ $post->exists ? $post->status_color : '#f59e0b' }}55;">
+                        <span class="bf-pill" style="background: {{ $post->exists ? $post->status_color : '#0f766e' }}22; color: {{ $post->exists ? $post->status_color : '#0f766e' }}; border: 1px solid {{ $post->exists ? $post->status_color : '#0f766e' }}55;">
                             {{ $post->exists ? $post->status_label : 'New Draft' }}
                         </span>
                     </div>
                     <div class="bf-status-row">
                         <span>Ads</span>
                         @if($adsPreviouslyConfirmed)
-                            <span class="bf-pill" style="{{ $post->show_ads ? 'background: rgba(245,158,11,.12); color:#fbbf24; border:1px solid rgba(245,158,11,.35);' : 'background: rgba(148,163,184,.12); color:#cbd5e1; border:1px solid rgba(148,163,184,.3);' }}">
+                            <span class="bf-pill" style="{{ $post->show_ads ? 'background: rgba(15,118,110,.12); color:#10b981; border:1px solid rgba(15,118,110,.35);' : 'background: rgba(148,163,184,.12); color:#cbd5e1; border:1px solid rgba(148,163,184,.3);' }}">
                                 <i class="fa-solid {{ $post->show_ads ? 'fa-rectangle-ad' : 'fa-ban' }}"></i> {{ $post->show_ads ? 'Enabled' : 'Ad-free' }}
                             </span>
                         @else
@@ -346,7 +346,7 @@
                 @endif
 
                 <div class="bf-card" style="background: rgba(59,130,246,.05); border-color: rgba(59,130,246,.2);">
-                    <h4 class="bf-card-title"><i class="fa-solid fa-lightbulb" style="color:#fbbf24;"></i> Writing Tips</h4>
+                    <h4 class="bf-card-title"><i class="fa-solid fa-lightbulb" style="color:#10b981;"></i> Writing Tips</h4>
                     <ul style="margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--bf-muted); line-height: 1.7;">
                         <li>Use headings (H2/H3) to structure long analyses.</li>
                         <li>Cite statutes, cases and articles accurately.</li>
@@ -366,7 +366,7 @@
 
                 <label class="bf-choice" data-value="1">
                     <input type="radio" name="bf_ads_choice" value="1">
-                    <span class="ci" style="background: rgba(245,158,11,.15); color: #fbbf24;"><i class="fa-solid fa-circle-check"></i></span>
+                    <span class="ci" style="background: rgba(15,118,110,.15); color: #10b981;"><i class="fa-solid fa-circle-check"></i></span>
                     <span>
                         <strong>Yes, display ads</strong>
                         <small>Relevant ads may appear above, below and beside your post once the ads programme launches.</small>

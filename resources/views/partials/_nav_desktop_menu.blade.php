@@ -140,7 +140,7 @@
             </div>
         </div>
     @elseif($titleLower === 'news' || strpos($titleLower, 'news') !== false)
-        <a href="{{ $isMenuLocked ? url('/subscription') : ((!empty($menuUrl) && $menuUrl !== '#') ? $menuUrl : '/News/Ghana-News/1') }}" class="nav-link-btn nav-link-news {{ $isMenuActive ? 'active' : '' }}" style="color: #f97316 !important; font-weight: 700; text-decoration: none !important;" @if($isMenuLocked) data-locked="true" title="Subscribe to unlock News & Articles" @endif>
+        <a href="{{ $isMenuLocked ? url('/subscription') : ((!empty($menuUrl) && $menuUrl !== '#') ? $menuUrl : '/News/Ghana-News/1') }}" class="nav-link-btn nav-link-news {{ $isMenuActive ? 'active' : '' }}" style="color: #0f766e !important; font-weight: 700; text-decoration: none !important;" @if($isMenuLocked) data-locked="true" title="Subscribe to unlock News & Articles" @endif>
             {{ $menu->title }}
             @if($isMenuLocked)
                 <i class="fa-solid fa-lock" style="font-size: 10px; margin-left: 4px; color: #f87171;"></i>
@@ -200,7 +200,7 @@
                         @endif
                         @if(\App\AdditionalMenuSetting::isEnabled('chatroom_lawyer_enabled', true))
                             <a href="/chatroom/lawyer" class="{{ ($currentPath === 'chatroom/lawyer' || strpos($currentPath, 'chatroom/lawyer/') === 0) ? 'active' : '' }}">
-                                <i class="fa-solid fa-scale-balanced" style="color: #f59e0b; width: 16px;"></i> Lawyer Room
+                                <i class="fa-solid fa-scale-balanced" style="color: #0f766e; width: 16px;"></i> Lawyer Room
                             </a>
                         @endif
                         @if(\App\AdditionalMenuSetting::isEnabled('chatroom_researcher_enabled', true))

@@ -42,11 +42,11 @@
     </div>
     <div style="background: var(--card-bg, rgba(17, 24, 39, 0.6)); border: 1px solid var(--border-color); padding: 16px 20px; border-radius: 12px;">
         <span style="font-size: 11.5px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Drafts</span>
-        <div style="font-size: 24px; font-weight: 800; color: #f59e0b; margin-top: 4px;">{{ $stats['drafts'] }}</div>
+        <div style="font-size: 24px; font-weight: 800; color: #0f766e; margin-top: 4px;">{{ $stats['drafts'] }}</div>
     </div>
     <div style="background: var(--card-bg, rgba(17, 24, 39, 0.6)); border: 1px solid var(--border-color); padding: 16px 20px; border-radius: 12px;">
         <span style="font-size: 11.5px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Ads Enabled</span>
-        <div style="font-size: 24px; font-weight: 800; color: #fbbf24; margin-top: 4px;">{{ $stats['with_ads'] }}</div>
+        <div style="font-size: 24px; font-weight: 800; color: #10b981; margin-top: 4px;">{{ $stats['with_ads'] }}</div>
     </div>
     <div style="background: var(--card-bg, rgba(17, 24, 39, 0.6)); border: 1px solid var(--border-color); padding: 16px 20px; border-radius: 12px;">
         <span style="font-size: 11.5px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Total Views</span>
@@ -118,7 +118,7 @@
                         <div style="font-weight: 700; color: #fff; font-size: 14.5px;">
                             {{ $post->title }}
                             @if($post->is_featured)
-                                <span style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 10.5px; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">
+                                <span style="background: rgba(15, 118, 110, 0.15); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.3); font-size: 10.5px; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">
                                     <i class="fa-solid fa-star"></i> Featured
                                 </span>
                             @endif
@@ -145,7 +145,7 @@
                     </td>
                     <td>
                         @if($post->ads_confirmed_at)
-                            <span style="font-size: 12px; font-weight: 600; color: {{ $post->show_ads ? '#f59e0b' : '#94a3b8' }};">
+                            <span style="font-size: 12px; font-weight: 600; color: {{ $post->show_ads ? '#0f766e' : '#94a3b8' }};">
                                 <i class="fa-solid {{ $post->show_ads ? 'fa-circle-check' : 'fa-ban' }}"></i> {{ $post->show_ads ? 'Yes' : 'No' }}
                             </span>
                         @else
@@ -160,7 +160,7 @@
                             <!-- Feature Toggle -->
                             <form action="{{ route('admin.blog.toggle-featured', $post->id) }}" method="POST" style="display:inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-secondary btn-action" style="padding: 5px 9px; font-size: 11.5px; color: {{ $post->is_featured ? '#f59e0b' : 'inherit' }};" title="{{ $post->is_featured ? 'Unfeature' : 'Feature on Blog' }}">
+                                <button type="submit" class="btn btn-secondary btn-action" style="padding: 5px 9px; font-size: 11.5px; color: {{ $post->is_featured ? '#0f766e' : 'inherit' }};" title="{{ $post->is_featured ? 'Unfeature' : 'Feature on Blog' }}">
                                     <i class="fa-solid fa-star"></i>
                                 </button>
                             </form>

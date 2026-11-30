@@ -44,8 +44,8 @@
             --accent-light: #60a5fa;
             --accent-glow: rgba(59, 130, 246, 0.25);
             --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-            --gold: #f59e0b;
-            --gold-glow: rgba(245, 158, 11, 0.15);
+            --gold: #0f766e;
+            --gold-glow: rgba(15, 118, 110, 0.15);
             --emerald: #10b981;
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
@@ -277,9 +277,9 @@
         }
 
         .content-badge-category {
-            background: rgba(245, 158, 11, 0.12);
+            background: rgba(15, 118, 110, 0.12);
             color: var(--gold);
-            border: 1px solid rgba(245, 158, 11, 0.25);
+            border: 1px solid rgba(15, 118, 110, 0.25);
         }
 
         .content-badge-year {
@@ -326,17 +326,17 @@
         }
 
         .content-act-bookmark:hover {
-            background: rgba(245, 158, 11, 0.15);
-            border-color: rgba(245, 158, 11, 0.5);
-            color: #f59e0b;
+            background: rgba(15, 118, 110, 0.15);
+            border-color: rgba(15, 118, 110, 0.5);
+            color: #0f766e;
             transform: scale(1.08);
         }
 
         .content-act-bookmark.is-bookmarked {
-            background: rgba(245, 158, 11, 0.18) !important;
-            border-color: #f59e0b !important;
-            color: #f59e0b !important;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.25) !important;
+            background: rgba(15, 118, 110, 0.18) !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+            box-shadow: 0 0 12px rgba(15, 118, 110, 0.25) !important;
         }
 
         .content-act-bookmark i {
@@ -535,17 +535,17 @@
            HIGHLIGHT KEYWORDS
            ============================================ */
         mark.search-highlight {
-            background: rgba(245, 158, 11, 0.18);
-            color: #f59e0b;
+            background: rgba(15, 118, 110, 0.18);
+            color: #0f766e;
             padding: 2px 6px;
             border-radius: 4px;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            border: 1px solid rgba(15, 118, 110, 0.3);
             display: inline-block;
         }
 
         mark.search-highlight.active-highlight {
-            background: rgba(245, 158, 11, 0.3);
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+            background: rgba(15, 118, 110, 0.3);
+            box-shadow: 0 0 12px rgba(15, 118, 110, 0.25);
         }
 
         /* ============================================

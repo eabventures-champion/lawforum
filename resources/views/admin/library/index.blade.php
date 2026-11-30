@@ -55,9 +55,9 @@
         border: 1px solid rgba(16, 185, 129, 0.3);
     }
     .badge-readonly {
-        background: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        background: rgba(15, 118, 110, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(15, 118, 110, 0.3);
     }
     .filter-bar {
         background: rgba(13, 20, 38, 0.6);
@@ -149,7 +149,7 @@
         </div>
     </div>
     <div class="stat-card-lib">
-        <div class="stat-icon-lib" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);">
+        <div class="stat-icon-lib" style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3);">
             <i class="fa-solid fa-cloud-arrow-down"></i>
         </div>
         <div>

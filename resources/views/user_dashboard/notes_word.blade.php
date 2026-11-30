@@ -40,7 +40,7 @@
             padding: 12pt 14pt;
             margin-bottom: 18pt;
         }
-        .note-box.yellow { border-left-color: #f59e0b; }
+        .note-box.yellow { border-left-color: #0f766e; }
         .note-box.blue { border-left-color: #3b82f6; }
         .note-box.green { border-left-color: #10b981; }
         .note-box.pink { border-left-color: #ec4899; }
@@ -65,7 +65,7 @@
         }
         .quote-box {
             background-color: #ffffff;
-            border-left: 3pt solid #f59e0b;
+            border-left: 3pt solid #0f766e;
             padding: 6pt 10pt;
             margin: 6pt 0 10pt 0;
             font-style: italic;

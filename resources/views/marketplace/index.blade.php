@@ -452,9 +452,9 @@
         </div>
 
         <!-- 02 -->
-        <div class="market-card" style="--m-accent: #d97706;">
+        <div class="market-card" style="--m-accent: #0d645d;">
             <div class="market-card-top">
-                <span class="market-icon-wrap" style="background: #fef3c7; color: #b45309;">
+                <span class="market-icon-wrap" style="background: #ecfdf5; color: #065f46;">
                     <i class="fa-solid fa-book-bookmark"></i>
                 </span>
                 <span class="market-card-num">02</span>

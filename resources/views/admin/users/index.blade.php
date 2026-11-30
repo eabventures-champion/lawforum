@@ -306,7 +306,7 @@
                     <span id="tab-count-all" class="tab-badge-count">{{ $totalAll }}</span>
                 </a>
                 <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'account_holders'])) }}" class="filter-tab tab-btn {{ request('filter') === 'account_holders' ? 'active' : '' }}" data-filter="account_holders">
-                    <i class="fa-solid fa-crown" style="font-size: 10px; color: #fbbf24;"></i>
+                    <i class="fa-solid fa-crown" style="font-size: 10px; color: #10b981;"></i>
                     <span>Account Holders</span>
                     <span id="tab-count-account-holders" class="tab-badge-count">{{ $totalAccountHolders }}</span>
                 </a>

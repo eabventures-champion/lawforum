@@ -315,7 +315,7 @@
                                 <i class="fa-regular fa-clock"></i> Target: {{ $formattedCountdownTarget }} ({{ $diffCountdownTarget }})
                             </span>
                         @else
-                            <span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
+                            <span style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-rotate"></i> Default Rolling (+28 Days)
                             </span>
                         @endif
@@ -341,7 +341,7 @@
             <!-- Quick Presets -->
             <div>
                 <span style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">
-                    <i class="fa-solid fa-bolt" style="color: #f59e0b; margin-right: 4px;"></i> Quick Reset Presets:
+                    <i class="fa-solid fa-bolt" style="color: #0f766e; margin-right: 4px;"></i> Quick Reset Presets:
                 </span>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     @foreach([7 => '7 Days', 14 => '14 Days', 21 => '21 Days', 30 => '30 Days', 60 => '60 Days'] as $days => $label)

@@ -48,7 +48,7 @@
                             </table>
 
                             <p style="margin: 0 0 24px 0; font-size: 13px; color: #e5e7eb; text-align: center; font-weight: 500;">
-                                &#9201; This code is strictly valid for <strong style="color: #fbbf24;">10 minutes</strong>.
+                                &#9201; This code is strictly valid for <strong style="color: #10b981;">10 minutes</strong>.
                             </p>
 
                             <!-- Security Request Meta -->

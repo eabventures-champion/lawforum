@@ -111,13 +111,13 @@
                         if ($isConstitution) {
                             if (stripos($childTitle, 'Ghana') !== false) {
                                 $iconClass = 'fa-star';
-                                $iconColor = '#f59e0b';
+                                $iconColor = '#0f766e';
                             } elseif (stripos($childTitle, 'Africa') !== false) {
                                 $iconClass = 'fa-earth-africa';
                                 $iconColor = '#10b981';
                             } elseif (stripos($childTitle, 'Asia') !== false) {
                                 $iconClass = 'fa-earth-asia';
-                                $iconColor = '#f97316';
+                                $iconColor = '#0f766e';
                             } elseif (stripos($childTitle, 'Europe') !== false) {
                                 $iconClass = 'fa-earth-europe';
                                 $iconColor = '#3b82f6';
@@ -131,7 +131,7 @@
                         } else {
                             if (stripos($childTitle, 'Republic') !== false) {
                                 $iconClass = 'fa-landmark';
-                                $iconColor = '#f59e0b';
+                                $iconColor = '#0f766e';
                             } elseif (stripos($childTitle, 'Law') !== false || stripos($childTitle, 'Act') !== false) {
                                 $iconClass = 'fa-scale-balanced';
                                 $iconColor = '#3b82f6';
@@ -170,7 +170,7 @@
         </div>
     @elseif($titleLower === 'news' || strpos($titleLower, 'news') !== false)
         <div class="mobile-nav-group" id="mobileGroup_menu_{{ $menu->id }}">
-            <a href="{{ (!empty($menuUrl) && $menuUrl !== '#') ? $menuUrl : '/News/Ghana-News/1' }}" class="mobile-nav-card-link {{ $isMenuActive ? 'active' : '' }}" style="color: #f97316 !important; font-weight: 700;">
+            <a href="{{ (!empty($menuUrl) && $menuUrl !== '#') ? $menuUrl : '/News/Ghana-News/1' }}" class="mobile-nav-card-link {{ $isMenuActive ? 'active' : '' }}" style="color: #0f766e !important; font-weight: 700;">
                 <span class="mobile-menu-label-wrap">
                     <span>{{ $menu->title }}</span>
                 </span>
@@ -227,7 +227,7 @@
                     @endif
                     @if(\App\AdditionalMenuSetting::isEnabled('chatroom_lawyer_enabled', true))
                         <a href="/chatroom/lawyer" class="mobile-submenu-item {{ ($currentPath === 'chatroom/lawyer' || strpos($currentPath, 'chatroom/lawyer/') === 0) ? 'active' : '' }}">
-                            <i class="fa-solid fa-scale-balanced" style="color: #f59e0b; width: 16px;"></i>
+                            <i class="fa-solid fa-scale-balanced" style="color: #0f766e; width: 16px;"></i>
                             <span>Lawyer</span>
                         </a>
                     @endif
@@ -255,7 +255,7 @@
         @if($jobsEnabledMob)
             <div class="mobile-nav-group" id="mobileGroup_jobs">
                 <a href="/jobs" class="mobile-nav-card-link {{ $isJobsActiveMob ? 'active' : '' }}">
-                    <i class="fa-solid fa-briefcase mobile-menu-icon" style="color: #f59e0b;"></i>
+                    <i class="fa-solid fa-briefcase mobile-menu-icon" style="color: #0f766e;"></i>
                     <span class="mobile-menu-label-wrap">
                         <span>Jobs</span>
                     </span>

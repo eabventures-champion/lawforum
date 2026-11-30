@@ -34,7 +34,7 @@
             --rose: #f43f5e;
             --rose-light: #fb7185;
             --rose-glow: rgba(244, 63, 94, 0.25);
-            --gold: #f59e0b;
+            --gold: #0f766e;
             --emerald: #10b981;
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;

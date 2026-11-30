@@ -33,7 +33,7 @@
                                 {{ $allExecutiveArticle->section }}
                                 @guest
                                     @if($readingLimitEnabled && $loop->iteration > $freePreviewCount)
-                                        <i class="fa-solid fa-lock" style="font-size: 10px; margin-left: 6px; color: #f59e0b;" title="Locked for Guests"></i>
+                                        <i class="fa-solid fa-lock" style="font-size: 10px; margin-left: 6px; color: #0f766e;" title="Locked for Guests"></i>
                                     @endif
                                 @endguest
                                 </a>

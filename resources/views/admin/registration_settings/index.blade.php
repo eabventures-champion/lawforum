@@ -43,8 +43,8 @@
         {{-- Lawyer Registration Toggle --}}
         <div style="margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; max-width: 520px; padding: 20px 24px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 14px;">
             <div style="display: flex; align-items: center; gap: 14px;">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center;">
-                    <i class="fa-solid fa-gavel" style="color: #f59e0b; font-size: 18px;"></i>
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(15, 118, 110, 0.1); display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-gavel" style="color: #0f766e; font-size: 18px;"></i>
                 </div>
                 <div>
                     <div style="font-size: 15px; font-weight: 600; color: var(--text-primary);">Lawyer Registration</div>

@@ -205,29 +205,29 @@
                     @endphp
 
                     @if($canPublishPremium)
-                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 13px 14px; margin-bottom: 14px;">
+                        <div style="background: #f0fdfa; border: 1px solid #a7f3d0; border-radius: 12px; padding: 13px 14px; margin-bottom: 14px;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                                 <div>
-                                    <div style="font-weight: 700; color: #b45309; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                                    <div style="font-weight: 700; color: #065f46; font-size: 13px; display: flex; align-items: center; gap: 6px;">
                                         <i class="fa-solid fa-crown"></i> Publish as Premium Forum Room
                                     </div>
                                     <small style="color: #78350f; font-size: 11.5px;">Features your room with VIP badge, access controls, and highlighted ranking.</small>
                                 </div>
-                                <input type="checkbox" name="is_premium" id="toggleIsPremium" value="1" onchange="togglePremiumSettings(this.checked)" style="width: 18px; height: 18px; cursor: pointer; accent-color: #d97706;">
+                                <input type="checkbox" name="is_premium" id="toggleIsPremium" value="1" onchange="togglePremiumSettings(this.checked)" style="width: 18px; height: 18px; cursor: pointer; accent-color: #0d645d;">
                             </div>
 
                             <!-- Expandable Premium Configuration Settings -->
-                            <div id="premiumSettingsContainer" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #fde68a;">
-                                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">
+                            <div id="premiumSettingsContainer" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #a7f3d0;">
+                                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #065f46; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">
                                     <i class="fa-solid fa-shield-halved"></i> Choose Access Method to Join Thread:
                                 </label>
 
                                 <div class="lf-create-grid-2" style="margin-bottom: 12px;">
-                                    <label style="background: #ffffff; border: 1.5px solid #d97706; border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;">
-                                        <input type="radio" name="access_type" value="security_pass" checked style="accent-color: #d97706; margin-top: 3px;">
+                                    <label style="background: #ffffff; border: 1.5px solid #0d645d; border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;">
+                                        <input type="radio" name="access_type" value="security_pass" checked style="accent-color: #0d645d; margin-top: 3px;">
                                         <div>
                                             <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 5px;">
-                                                <i class="fa-solid fa-key" style="color: #d97706;"></i> Security Pass
+                                                <i class="fa-solid fa-key" style="color: #0d645d;"></i> Security Pass
                                             </div>
                                             <div style="font-size: 11px; color: #64748b; line-height: 1.35; margin-top: 2px;">
                                                 Creator generates a security code. Participants request code to join.
@@ -249,14 +249,14 @@
                                     </label>
                                 </div>
 
-                                <div style="background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; margin-bottom: 12px;">
+                                <div style="background: #ffffff; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px; margin-bottom: 12px;">
                                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                                         <label style="font-size: 12px; font-weight: 700; color: #0f172a;">Discussion Security Code *</label>
-                                        <button type="button" onclick="generateNewSecurityCode()" style="background: #fef3c7; border: 1px solid #fde68a; color: #b45309; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                        <button type="button" onclick="generateNewSecurityCode()" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                                             <i class="fa-solid fa-arrows-rotate"></i> Regenerate
                                         </button>
                                     </div>
-                                    <input type="text" name="security_code" id="inputSecurityCode" value="{{ $initialCode }}" class="lf-create-input" style="font-family: monospace; font-weight: 800; letter-spacing: 1.5px; color: #b45309; border-color: #f59e0b;">
+                                    <input type="text" name="security_code" id="inputSecurityCode" value="{{ $initialCode }}" class="lf-create-input" style="font-family: monospace; font-weight: 800; letter-spacing: 1.5px; color: #065f46; border-color: #0f766e;">
                                     <small style="display: block; color: #64748b; font-size: 11px; margin-top: 4px;">
                                         Share this code with participants who request to join your thread.
                                     </small>
