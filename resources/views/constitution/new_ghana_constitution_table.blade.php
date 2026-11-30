@@ -6589,68 +6589,78 @@
         };
 
         function prepareSentencesForHighlighting() {
-            let container = null;
+            let roots = [];
             if ($('#v-pills-messages-tab').hasClass('active')) {
-                container = document.getElementById('acts_expanded_view');
-            } else if ($('#v-pills-split-tab').hasClass('active')) {
-                const root = document.querySelector('.split-panel.active .split-panel-body');
-                container = root ? root.querySelector('.content') : null;
+                const exp = document.getElementById('acts_expanded_view');
+                if (exp) roots = [exp];
             } else {
-                container = document.getElementById('display_content');
-            }
-            
-            if (!container) return [];
-            
-            // Check if sentences are already prepared
-            if ($(container).find('.tts-sentence').length) {
-                const list = [];
-                $(container).find('.tts-sentence').each(function() {
-                    list.push({
-                        el: this,
-                        text: $(this).text().trim()
-                    });
-                });
-                return list;
-            }
-            
-            const textNodes = [];
-            const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
-            while (walker.nextNode()) {
-                const parent = walker.currentNode.parentNode;
-                if (parent && parent.tagName !== 'SCRIPT' && parent.tagName !== 'STYLE' && !parent.classList.contains('loaded-title') && !parent.classList.contains('panel-badge')) {
-                    textNodes.push(walker.currentNode);
+                const scope = $('#v-pills-split-tab').hasClass('active')
+                    ? document.querySelector('.split-panel.active .split-panel-body')
+                    : document.getElementById('display_content');
+                if (scope) {
+                    const titleEl = scope.querySelector('.content-section-title') || scope.querySelector('.nav-links span');
+                    const contentEl = scope.querySelector('.content');
+                    if (titleEl) roots.push(titleEl);
+                    if (contentEl) roots.push(contentEl);
+                    if (!roots.length) roots.push(scope);
                 }
             }
-            
+
+            if (!roots.length) return [];
+
+            // Check if sentences are already prepared within the active roots
+            const existing = [];
+            roots.forEach(root => {
+                $(root).find('.tts-sentence').each(function() {
+                    const t = $(this).text().trim();
+                    if (t) existing.push({ el: this, text: t });
+                });
+            });
+            if (existing.length) return existing;
+
+            const excludedSelector = 'script, style, button, nav, .btn-bookmark-toggle, .content-nav, .content-breadcrumb, .content-meta-badges, .content-act-title, .back-to-top-btn, .loaded-title, .panel-badge';
             const sentences = [];
             let sentenceIndex = 0;
-            
-            textNodes.forEach(node => {
-                const val = node.nodeValue;
-                if (!val || !val.trim()) return;
-                
-                const parts = val.split(/(?<=[.!?])\s+/);
-                const spanContainer = document.createElement('span');
-                
-                parts.forEach(part => {
-                    if (!part.trim()) return;
-                    const span = document.createElement('span');
-                    span.className = 'tts-sentence';
-                    span.setAttribute('data-index', sentenceIndex++);
-                    span.textContent = part + ' ';
-                    spanContainer.appendChild(span);
-                    
-                    sentences.push({
-                        el: span,
-                        text: part.trim()
-                    });
-                });
-                
-                if (node.parentNode) {
-                    node.parentNode.replaceChild(spanContainer, node);
+
+            roots.forEach(root => {
+                const textNodes = [];
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+                while (walker.nextNode()) {
+                    const parent = walker.currentNode.parentNode;
+                    if (!parent) continue;
+                    if (parent.closest && parent.closest(excludedSelector)) continue;
+                    if (walker.currentNode.nodeValue && walker.currentNode.nodeValue.trim()) {
+                        textNodes.push(walker.currentNode);
+                    }
                 }
+
+                textNodes.forEach(node => {
+                    const val = node.nodeValue;
+                    if (!val || !val.trim()) return;
+
+                    const parts = val.split(/(?<=[.!?])\s+/);
+                    const spanContainer = document.createElement('span');
+
+                    parts.forEach(part => {
+                        if (!part.trim()) return;
+                        const span = document.createElement('span');
+                        span.className = 'tts-sentence';
+                        span.setAttribute('data-index', sentenceIndex++);
+                        span.textContent = part + ' ';
+                        spanContainer.appendChild(span);
+
+                        sentences.push({
+                            el: span,
+                            text: part.trim()
+                        });
+                    });
+
+                    if (spanContainer.childNodes.length > 0 && node.parentNode) {
+                        node.parentNode.replaceChild(spanContainer, node);
+                    }
+                });
             });
-            
+
             return sentences;
         }
 
@@ -6751,7 +6761,7 @@
                         alert("Please select an article from the left panel first.");
                         return;
                     }
-                    titleText = $('#display_content .nav-links').text().trim();
+                    titleText = $('#display_content .content-section-title').text().trim() || $('#display_content .nav-links span').text().trim();
                     articleBody = $('#display_content .content').text().trim();
                 }
                 
