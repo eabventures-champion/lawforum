@@ -2840,8 +2840,29 @@
         }
 
         .right-sidebar {
+            background: #f1f5f9 !important;
             border-right: none !important;
-            border-left: 1px solid #e2e8f0 !important;
+            border-left: 1px solid #cbd5e1 !important;
+        }
+
+        .right-sidebar .sidebar-header {
+            background: #e9eff5 !important;
+            border-bottom: 1px solid #dbe3ec !important;
+        }
+
+        .right-sidebar .sidebar-view-modes,
+        .right-sidebar .guest-notes-teaser-card {
+            background: #ffffff !important;
+            border-color: #dce4ee !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        }
+
+        .right-sidebar .reading-progress-wrap {
+            background: #ffffff !important;
+            border: 1px solid #dce4ee !important;
+            border-radius: 10px !important;
+            padding: 12px 14px !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
         }
 
         .sidebar-header {
