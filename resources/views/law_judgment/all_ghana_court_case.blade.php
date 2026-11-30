@@ -1605,6 +1605,8 @@
         html body .reading-header-premium h2 {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
             color: #0f172a !important;
+            font-size: 1.25rem !important;
+            line-height: 1.35 !important;
             font-weight: 800 !important;
             letter-spacing: -0.02em !important;
             margin-bottom: 10px !important;
