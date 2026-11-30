@@ -1,39 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Create an Account | Legals Forum</title>
-    
-    <!-- Google Fonts -->
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo/favicon/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('logo/favicon/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('logo/favicon/favicon-16x16.png') }}">
+
+    <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         :root {
-            --bg-primary: #040814;
-            --bg-glow: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 60%);
-            --card-bg: rgba(13, 20, 38, 0.75);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --accent-color: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.3);
-            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --danger-color: #ef4444;
-            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --ink-900: #161925;
+            --surface-white: #ffffff;
+            --surface-muted: #f8fafc;
+            --border-light: #e2e8f0;
+            --border-input: #cbd5e1;
+            --brand-primary: #0f766e;
+            --brand-primary-hover: #0d645d;
+            --brand-tint: #f0fdfa;
+            --brand-tint-border: #ccfbf1;
+            --text-dark: #0f172a;
+            --text-body: #475569;
+            --text-muted: #64748b;
+            --danger-color: #dc2626;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         html {
@@ -42,121 +48,181 @@
         }
 
         body {
-            background-color: var(--bg-primary);
-            background-image: var(--bg-glow);
-            color: var(--text-primary);
+            font-family: var(--font-sans);
+            background-color: var(--surface-muted);
+            color: var(--text-dark);
             min-height: 100vh;
-            padding: 60px 20px;
-            position: relative;
+            padding-top: 65px;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Ambient background blobs */
-        .ambient-blob-1 {
-            position: absolute;
-            top: -10%;
-            left: -10%;
-            width: 40vw;
-            height: 40vw;
-            background: rgba(59, 130, 246, 0.08);
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: 0;
-            animation: float 20s ease-in-out infinite alternate;
-            will-change: transform;
-            transform: translate3d(0, 0, 0);
+        a {
+            text-decoration: none;
+            color: inherit;
         }
 
-        .ambient-blob-2 {
-            position: absolute;
-            bottom: -10%;
-            right: -10%;
-            width: 40vw;
-            height: 40vw;
-            background: rgba(236, 72, 153, 0.05);
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: 0;
-            animation: float 25s ease-in-out infinite alternate-reverse;
-            will-change: transform;
-            transform: translate3d(0, 0, 0);
+        /* Solid White Top Header (Fixed) */
+        .top-bar {
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
         }
 
-        @keyframes float {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(50px, 50px, 0) scale(1.1); }
+        .top-bar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        /* Glassmorphism Auth Container */
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .brand-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-white);
+            color: var(--text-dark);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--surface-muted);
+            border-color: var(--border-input);
+        }
+
+        .btn-solid-ink {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 17px;
+            border-radius: 8px;
+            border: 1px solid var(--ink-900);
+            background: var(--ink-900);
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-solid-ink:hover {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+        }
+
+        /* Centered Auth Stage */
+        .auth-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 20px 48px;
+        }
+
         .auth-container {
             width: 100%;
             max-width: 600px;
-            margin: 0 auto;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            padding: 48px 40px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-            z-index: 10;
-            position: relative;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 38px 36px 32px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Logo Area */
+        /* Brand Header */
         .brand-header {
             text-align: center;
-            margin-bottom: 36px;
+            margin-bottom: 28px;
         }
 
         .brand-logo {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 54px;
-            height: 54px;
-            border-radius: 14px;
-            background: var(--accent-gradient);
-            box-shadow: 0 8px 24px var(--accent-glow);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            font-size: 20px;
             margin-bottom: 16px;
-            color: #fff;
-            font-size: 22px;
         }
 
         .brand-name {
-            font-size: 22px;
+            font-family: var(--font-display);
+            font-size: 23px;
             font-weight: 800;
-            letter-spacing: -0.5px;
-            color: #fff;
+            letter-spacing: -0.025em;
+            color: var(--text-dark);
             margin-bottom: 6px;
         }
 
         .brand-tagline {
-            font-size: 14px;
-            color: var(--text-secondary);
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
         }
 
         /* Form Layout Grid */
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 16px 18px;
         }
 
-        @media (max-width: 500px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Form Group Styles */
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 2px;
         }
 
         .form-group.full-width {
@@ -166,307 +232,374 @@
         .form-label {
             display: block;
             font-size: 12px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 7px;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
         }
 
         .input-wrapper {
             position: relative;
+            display: flex;
+            align-items: center;
         }
 
         .input-icon {
             position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-secondary);
-            transition: var(--transition-smooth);
-            font-size: 15px;
+            left: 14px;
+            color: #94a3b8;
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.15s ease;
         }
 
         .form-control {
             width: 100%;
-            padding: 12px 16px 12px 48px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
+            height: 46px;
+            padding: 11px 14px 11px 42px;
+            background: #ffffff;
+            border: 1px solid var(--border-input);
             border-radius: 10px;
-            color: var(--text-primary);
+            color: var(--text-dark);
             font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-sans);
             outline: none;
-            transition: var(--transition-smooth);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-control.has-toggle {
+            padding-right: 44px;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
         }
 
         .form-control:focus {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 4px var(--accent-glow);
-            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
         }
 
-        .form-control:focus + .input-icon {
-            color: var(--accent-color);
+        .form-control:-webkit-autofill,
+        .form-control:-webkit-autofill:hover,
+        .form-control:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--text-dark);
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        .input-wrapper:focus-within .input-icon {
+            color: var(--brand-primary);
         }
 
         select.form-control {
             appearance: none;
             -webkit-appearance: none;
             -moz-appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+            padding-right: 36px;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='%23475569' height='22' viewBox='0 0 24 24' width='22' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
             background-repeat: no-repeat;
-            background-position: right 12px center;
+            background-position: right 10px center;
             cursor: pointer;
         }
 
         select.form-control option {
-            background-color: #0b0f19;
-            color: var(--text-primary);
+            background-color: #ffffff;
+            color: var(--text-dark);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--text-dark);
+            background: var(--surface-muted);
         }
 
         /* Submit Button */
         .btn-submit {
             width: 100%;
-            padding: 14px;
-            background: var(--accent-gradient);
-            border: none;
+            height: 46px;
+            background: var(--ink-900);
+            border: 1px solid var(--ink-900);
             border-radius: 10px;
-            color: #fff;
-            font-size: 15px;
+            color: #ffffff;
+            font-size: 14.5px;
             font-weight: 700;
+            font-family: var(--font-sans);
             cursor: pointer;
-            box-shadow: 0 8px 24px var(--accent-glow);
-            transition: var(--transition-smooth);
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-top: 10px;
+            margin-top: 22px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px var(--accent-glow);
+        .btn-submit:hover:not(:disabled) {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
         }
 
-        /* Footer links */
-        .auth-footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 14px;
-            color: var(--text-secondary);
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
-        .auth-footer a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 600;
-            transition: var(--transition-smooth);
-        }
-
-        .auth-footer a:hover {
-            color: #60a5fa;
-            text-decoration: underline;
-        }
-
-        /* Error States */
-        .error-alert {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 24px;
+        /* Alerts */
+        .status-alert {
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: flex-start;
+            text-align: left;
+            color: var(--brand-primary);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .status-alert i {
+            font-size: 16px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .error-alert {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            text-align: left;
         }
 
         .error-icon {
             color: var(--danger-color);
-            font-size: 18px;
+            font-size: 16px;
             margin-top: 2px;
+            flex-shrink: 0;
         }
 
         .error-message {
             font-size: 13px;
-            color: #fca5a5;
+            color: #b91c1c;
             font-weight: 500;
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
-        /* Back Navigation */
-        .auth-back-nav {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            margin-bottom: 20px;
+        /* Footer */
+        .auth-footer {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 13.5px;
+            color: var(--text-muted);
         }
 
-        .btn-auth-back {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            color: #9ca3af;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-            backdrop-filter: blur(8px);
+        .auth-footer-signin a {
+            color: var(--brand-primary);
+            font-weight: 700;
+            margin-left: 4px;
+            transition: color 0.15s ease;
         }
 
-        .btn-auth-back:hover {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            transform: translateX(-3px);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        .auth-footer-signin a:hover {
+            color: var(--brand-primary-hover);
+            text-decoration: underline;
+        }
+
+        .auth-return-wrap {
+            margin-top: 12px;
         }
 
         .auth-return-link {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: #9ca3af !important;
+            color: var(--text-muted);
             font-size: 13px;
-            text-decoration: none !important;
-            transition: var(--transition-smooth);
-            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.15s ease;
         }
 
         .auth-return-link:hover {
-            color: #ffffff !important;
-            transform: translateX(-3px);
+            color: var(--text-dark);
+        }
+
+        @media (max-width: 560px) {
+            .top-bar-inner {
+                padding: 12px 16px;
+            }
+            .btn-outline span {
+                display: none;
+            }
+            .auth-stage {
+                padding: 24px 16px 36px;
+            }
+            .auth-container {
+                padding: 28px 20px 24px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
         }
     </style>
 </head>
 <body>
-
-    <div style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;">
-        <div class="ambient-blob-1"></div>
-        <div class="ambient-blob-2"></div>
-    </div>
-
-    <div class="auth-container">
-        <!-- Back Navigation -->
-        <div class="auth-back-nav">
-            <a href="javascript:void(0)" onclick="handleGoBack()" class="btn-auth-back" title="Go back to previous page">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Back</span>
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <a href="/" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                <span class="brand-text">Legals Forum</span>
             </a>
-        </div>
-
-        <!-- Logo Area -->
-        <div class="brand-header">
-            <a href="/" style="text-decoration: none; color: inherit; display: inline-block; cursor: pointer;">
-                <div class="brand-logo">
-                    <i class="fa fa-balance-scale"></i>
-                </div>
-            </a>
-            <h1 class="brand-name">
-                @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
-                    Researcher Registration
-                @else
-                    Create an Account
-                @endif
-            </h1>
-            <p class="brand-tagline">
-                @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
-                    Join Legals Forum as a researcher & get 1 month for free
-                @else
-                    Join Legals Forum to download legal books & search case laws
-                @endif
-            </p>
-        </div>
-
-        <!-- Status Alerts -->
-        @if (session('status'))
-            <div style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 14px 18px; margin-bottom: 24px; color: #93c5fd; font-size: 13.5px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-circle-info" style="color: #60a5fa; font-size: 16px; flex-shrink: 0;"></i>
-                <span>{{ session('status') }}</span>
+            <div class="top-bar-actions">
+                <a href="javascript:void(0)" onclick="handleGoBack()" class="btn-outline" title="Go back to previous page">
+                    <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
+                    <span>Back</span>
+                </a>
+                <a href="{{ route('login') }}" class="btn-solid-ink">
+                    Sign In <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                </a>
             </div>
-        @endif
+        </div>
+    </header>
 
-        <!-- Error Alerts -->
-        @if ($errors->any())
-            <div class="error-alert">
-                <i class="fa-solid fa-circle-exclamation error-icon"></i>
-                <div class="error-message">
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
-                </div>
+    <main class="auth-stage">
+        <div class="auth-container">
+            <!-- Brand Header -->
+            <div class="brand-header">
+                <a href="/" style="display: inline-block;">
+                    <div class="brand-logo">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                </a>
+                <h1 class="brand-name">
+                    @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                        Researcher Registration
+                    @else
+                        Create an Account
+                    @endif
+                </h1>
+                <p class="brand-tagline">
+                    @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                        Join Legals Forum as a researcher &amp; get 1 month for free
+                    @else
+                        Join Legals Forum to download legal books &amp; search case laws
+                    @endif
+                </p>
             </div>
-        @endif
 
-        <!-- Registration Form -->
-        <form method="POST" action="{{ route('register') }}">
-            @csrf
-            <input type="hidden" name="user_type" value="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? 'researcher' : request('role', ($role ?? '')) }}">
+            <!-- Status Alerts -->
+            @if (session('status'))
+                <div class="status-alert">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>{{ session('status') }}</span>
+                </div>
+            @endif
 
-            <div class="form-grid">
-                <!-- First Name -->
-                <div class="form-group">
-                    <label for="name" class="form-label">First Name</label>
-                    <div class="input-wrapper">
-                        <input id="name" type="text" class="form-control" name="name" value="{{ old('name') }}" placeholder="John" required autocomplete="name" autofocus>
-                        <i class="fa-solid fa-user input-icon"></i>
+            <!-- Error Alerts -->
+            @if ($errors->any())
+                <div class="error-alert">
+                    <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                    <div class="error-message">
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
                     </div>
                 </div>
+            @endif
 
-                <!-- Last Name -->
-                <div class="form-group">
-                    <label for="lname" class="form-label">Last Name</label>
-                    <div class="input-wrapper">
-                        <input id="lname" type="text" class="form-control" name="lname" value="{{ old('lname') }}" placeholder="Doe" required autocomplete="lname">
-                        <i class="fa-solid fa-user-tag input-icon"></i>
+            <!-- Registration Form -->
+            <form method="POST" action="{{ route('register') }}">
+                @csrf
+                <input type="hidden" name="user_type" value="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? 'researcher' : request('role', ($role ?? '')) }}">
+
+                <div class="form-grid">
+                    <!-- First Name -->
+                    <div class="form-group">
+                        <label for="name" class="form-label">First Name</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user input-icon"></i>
+                            <input id="name" type="text" class="form-control" name="name" value="{{ old('name') }}" placeholder="John" required autocomplete="name" autofocus>
+                        </div>
                     </div>
-                </div>
 
-                @if((function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher'))
-                <!-- I am a... Field -->
-                <div class="form-group full-width">
-                    <label for="researcher_type" class="form-label">I am a...</label>
-                    <div class="input-wrapper">
-                        <select class="form-control" id="researcher_type" name="researcher_type" required>
-                            <option value="" disabled selected>Select your profession</option>
-                            @foreach($researcherTypes as $type)
-                                <option value="{{ $type->name }}" {{ old('researcher_type') == $type->name ? 'selected' : '' }}>{{ $type->name }}</option>
-                            @endforeach
-                            <option value="Other" {{ old('researcher_type') == 'Other' ? 'selected' : '' }}>Other</option>
-                        </select>
-                        <i class="fa-solid fa-briefcase input-icon"></i>
+                    <!-- Last Name -->
+                    <div class="form-group">
+                        <label for="lname" class="form-label">Last Name</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user-tag input-icon"></i>
+                            <input id="lname" type="text" class="form-control" name="lname" value="{{ old('lname') }}" placeholder="Doe" required autocomplete="lname">
+                        </div>
                     </div>
-                </div>
 
-                <!-- Other Type Field (hidden by default) -->
-                <div class="form-group full-width" id="researcher-type-other-wrapper" style="display: none;">
-                    <label for="researcher_type_other" class="form-label">Please specify</label>
-                    <div class="input-wrapper">
-                        <input id="researcher_type_other" type="text" class="form-control" name="researcher_type_other" value="{{ old('researcher_type_other') }}" placeholder="Enter your profession">
-                        <i class="fa-solid fa-pen input-icon"></i>
+                    @if((function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher'))
+                    <!-- I am a... Field -->
+                    <div class="form-group full-width">
+                        <label for="researcher_type" class="form-label">I am a...</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-briefcase input-icon"></i>
+                            <select class="form-control" id="researcher_type" name="researcher_type" required>
+                                <option value="" disabled selected>Select your profession</option>
+                                @foreach($researcherTypes as $type)
+                                    <option value="{{ $type->name }}" {{ old('researcher_type') == $type->name ? 'selected' : '' }}>{{ $type->name }}</option>
+                                @endforeach
+                                <option value="Other" {{ old('researcher_type') == 'Other' ? 'selected' : '' }}>Other</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                @endif
 
-                <!-- Email Address -->
-                <div class="form-group full-width">
-                    <label for="email" class="form-label">E-Mail Address</label>
-                    <div class="input-wrapper">
-                        <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
-                        <i class="fa-solid fa-envelope input-icon"></i>
+                    <!-- Other Type Field (hidden by default) -->
+                    <div class="form-group full-width" id="researcher-type-other-wrapper" style="display: none;">
+                        <label for="researcher_type_other" class="form-label">Please specify</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-pen input-icon"></i>
+                            <input id="researcher_type_other" type="text" class="form-control" name="researcher_type_other" value="{{ old('researcher_type_other') }}" placeholder="Enter your profession">
+                        </div>
                     </div>
-                </div>
+                    @endif
 
-                <!-- Country -->
-                <div class="form-group">
-                    <label for="country" class="form-label">Country</label>
-                    <div class="input-wrapper">
-                        <select class="form-control" id="country" name="country">
+                    <!-- Email Address -->
+                    <div class="form-group full-width">
+                        <label for="email" class="form-label">E-Mail Address</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                            <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <!-- Country -->
+                    <div class="form-group">
+                        <label for="country" class="form-label">Country</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-earth-americas input-icon"></i>
+                            <select class="form-control" id="country" name="country">
                             <option value="Afganistan">Afghanistan</option>
                             <option value="Albania">Albania</option>
                             <option value="Algeria">Algeria</option>
@@ -713,58 +846,64 @@
                             <option value="Zaire">Zaire</option>
                             <option value="Zambia">Zambia</option>
                             <option value="Zimbabwe">Zimbabwe</option>
-                        </select>
-                        <i class="fa-solid fa-earth-americas input-icon"></i>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-phone input-icon"></i>
+                            <input id="phone" type="text" class="form-control" name="phone" value="{{ old('phone') }}" placeholder="+233 24 000 0000" required>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input id="password" type="password" class="form-control has-toggle" name="password" placeholder="Create password" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', this)" aria-label="Toggle password visibility" title="Toggle password visibility">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label for="password-confirm" class="form-label">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-circle-check input-icon"></i>
+                            <input id="password-confirm" type="password" class="form-control has-toggle" name="password_confirmation" placeholder="Confirm password" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password-confirm', this)" aria-label="Toggle password visibility" title="Toggle password visibility">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Phone Number -->
-                <div class="form-group">
-                    <label for="phone" class="form-label">Phone Number</label>
-                    <div class="input-wrapper">
-                        <input id="phone" type="text" class="form-control" name="phone" value="{{ old('phone') }}" placeholder="+233 24 000 0000" required>
-                        <i class="fa-solid fa-phone input-icon"></i>
-                    </div>
+                <!-- Submit Button -->
+                <button type="submit" class="btn-submit">
+                    <span>Create Account</span>
+                    <i class="fa-solid fa-user-plus" style="font-size: 13px;"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <div class="auth-footer-signin">
+                    Already have an account? <a href="{{ route('login') }}">Sign In</a>
                 </div>
-
-                <!-- Password -->
-                <div class="form-group">
-                    <label for="password" class="form-label">Password</label>
-                    <div class="input-wrapper">
-                        <input id="password" type="password" class="form-control" name="password" placeholder="••••••••" required autocomplete="new-password" style="padding-right: 48px;">
-                        <i class="fa-solid fa-lock input-icon"></i>
-                        <i class="fa-solid fa-eye toggle-password" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary); transition: var(--transition-smooth);" onclick="togglePasswordVisibility('password', this)"></i>
-                    </div>
+                <div class="auth-return-wrap">
+                    <a href="javascript:void(0)" onclick="handleGoBack()" class="auth-return-link">
+                        <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
+                        <span>Return to Previous Page</span>
+                    </a>
                 </div>
-
-                <!-- Confirm Password -->
-                <div class="form-group">
-                    <label for="password-confirm" class="form-label">Confirm Password</label>
-                    <div class="input-wrapper">
-                        <input id="password-confirm" type="password" class="form-control" name="password_confirmation" placeholder="••••••••" required autocomplete="new-password" style="padding-right: 48px;">
-                        <i class="fa-solid fa-circle-check input-icon"></i>
-                        <i class="fa-solid fa-eye toggle-password" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary); transition: var(--transition-smooth);" onclick="togglePasswordVisibility('password-confirm', this)"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="btn-submit">
-                <span>Create Account</span>
-                <i class="fa-solid fa-user-plus"></i>
-            </button>
-        </form>
-
-        <div class="auth-footer">
-            <div>Already have an account? <a href="{{ route('login') }}">Sign In</a></div>
-            <div style="margin-top: 14px;">
-                <a href="javascript:void(0)" onclick="handleGoBack()" class="auth-return-link">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <span>Return to Previous Page</span>
-                </a>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
         function handleGoBack() {
@@ -775,8 +914,9 @@
             }
         }
 
-        function togglePasswordVisibility(fieldId, icon) {
+        function togglePasswordVisibility(fieldId, btn) {
             const passwordField = document.getElementById(fieldId);
+            const icon = btn.querySelector('i');
             if (passwordField.type === 'password') {
                 passwordField.type = 'text';
                 icon.classList.remove('fa-eye');
@@ -828,18 +968,18 @@
                 // Clear any existing error first
                 clearInputError(inputElement);
 
-                inputElement.style.borderColor = '#ef4444';
-                inputElement.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.15)';
+                inputElement.style.borderColor = '#dc2626';
+                inputElement.style.boxShadow = '0 0 0 3px rgba(220, 38, 38, 0.14)';
                 
                 const wrapper = inputElement.parentElement;
                 const icon = wrapper.querySelector('.input-icon');
                 if (icon) {
-                    icon.style.color = '#ef4444';
+                    icon.style.color = '#dc2626';
                 }
 
                 const errorDiv = document.createElement('div');
                 errorDiv.className = 'ajax-error-msg';
-                errorDiv.style.color = '#ef4444';
+                errorDiv.style.color = '#dc2626';
                 errorDiv.style.fontSize = '12px';
                 errorDiv.style.marginTop = '6px';
                 errorDiv.style.fontWeight = '500';
