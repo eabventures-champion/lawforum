@@ -4378,6 +4378,69 @@
             display: none !important;
         }
 
+        /* Mobile Responsive Floating Audio Dock (Fits cleanly on 375px+ screens) */
+        @media (max-width: 767px) {
+            html body #audioPlayerBanner:not(.pill-minimized),
+            html body #audioPlayerBanner.audio-floating-pane:not(.pill-minimized) {
+                position: fixed !important;
+                left: 50% !important;
+                right: auto !important;
+                bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+                transform: translateX(-50%) !important;
+                width: auto !important;
+                max-width: calc(100vw - 20px) !important;
+                height: 44px !important;
+                padding: 5px 8px !important;
+                gap: 6px !important;
+                border-radius: 999px !important;
+                justify-content: center !important;
+                z-index: 1040 !important;
+            }
+
+            html body #audioPlayerBanner .audio-divider {
+                display: none !important;
+            }
+
+            html body #audioPlayerBanner .audio-ctrl-group {
+                gap: 4px !important;
+            }
+
+            html body #audioPlayerBanner #audioPlayBtn,
+            html body #audioPlayerBanner #audioPauseBtn {
+                width: 30px !important;
+                height: 30px !important;
+                font-size: 10px !important;
+            }
+
+            html body #audioPlayerBanner #audioStopBtn,
+            html body #audioPlayerBanner #audioSettingsDropdown,
+            html body #audioPlayerBanner .audio-minimize-pill-btn {
+                width: 28px !important;
+                height: 28px !important;
+                font-size: 10px !important;
+            }
+
+            html body #audioPlayerBanner .audio-status-wrap {
+                display: none !important;
+            }
+
+            html body #audioPlayerBanner #audioModeSelectDropdown {
+                min-width: 0 !important;
+                width: 112px !important;
+                height: 28px !important;
+                font-size: 11.5px !important;
+                padding: 0 22px 0 9px !important;
+                background-position: right 4px center !important;
+            }
+
+            html body #audioPlayerBanner.pill-minimized {
+                left: 14px !important;
+                right: auto !important;
+                bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+                transform: none !important;
+            }
+        }
+
         /* Back to Top Button */
         .workspace-back-to-top {
             background: #161925 !important;
