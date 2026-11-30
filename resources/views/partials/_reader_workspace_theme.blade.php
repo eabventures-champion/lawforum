@@ -2343,6 +2343,39 @@
         }
     </style>
 <style id="lf-legislation-reader-extras">
+    /* Strip Bootstrap white .list-group-item boxes inside Dark Left TOC Rail (Amendments / Regulations) */
+    html body #leftSidebar .panel-body a.list-group-item,
+    html body #leftSidebar a.amendments_content_link,
+    html body #leftSidebar a.amended_regulation_content_link {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        border-radius: 8px !important;
+        color: #cbd5e1 !important;
+        padding: 8px 12px !important;
+        margin: 2px 0 !important;
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+        display: block !important;
+        transition: background-color 0.15s ease, color 0.15s ease !important;
+    }
+
+    html body #leftSidebar .panel-body a.list-group-item li,
+    html body #leftSidebar a.amendments_content_link li,
+    html body #leftSidebar a.amended_regulation_content_link li {
+        color: inherit !important;
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    html body #leftSidebar .panel-body a.list-group-item:hover,
+    html body #leftSidebar a.amendments_content_link:hover,
+    html body #leftSidebar a.amended_regulation_content_link:hover {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #ffffff !important;
+    }
+
     /* Active TOC Section Highlight across ALL Legislation Views (Matches Ghana Constitution Teal Pill) */
     html body #leftSidebar .panel-body a.active-article-highlight,
     html body #leftSidebar .panel-body a.pre_content_active,
