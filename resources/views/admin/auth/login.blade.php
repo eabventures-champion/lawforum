@@ -171,7 +171,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 11px;
+            padding: 5px 12px;
             border-radius: 999px;
             background: var(--brand-tint);
             border: 1px solid var(--brand-tint-border);
@@ -180,22 +180,6 @@
             font-weight: 700;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-
-        .brand-name {
-            font-family: var(--font-display);
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            color: var(--text-dark);
-            margin-bottom: 6px;
-        }
-
-        .brand-tagline {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            line-height: 1.5;
         }
 
         /* Form Elements */
@@ -462,8 +446,6 @@
                         Administration Portal
                     </span>
                 </div>
-                <h1 class="brand-name">Admin Sign In</h1>
-                <p class="brand-tagline">Sign in with your administrator credentials to manage Legals Forum.</p>
             </div>
 
             @if (session('status') || session('success'))
