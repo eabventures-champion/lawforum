@@ -2838,6 +2838,56 @@
         .workspace-sidebar {
             background: #ffffff !important;
             border-right: 1px solid #e2e8f0 !important;
+            transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        min-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        flex-basis 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.24s ease,
+                        border-color 0.24s ease !important;
+            will-change: width, opacity;
+        }
+
+        @media (min-width: 992px) {
+            html body .workspace-sidebar {
+                display: flex !important;
+                flex: 0 0 300px;
+                width: 300px;
+                min-width: 300px;
+                max-width: 300px;
+                opacity: 1;
+                overflow: hidden;
+            }
+
+            html body .workspace-sidebar.right-sidebar {
+                flex: 0 0 320px;
+                width: 320px;
+                min-width: 320px;
+                max-width: 320px;
+            }
+
+            html body #leftSidebar > * {
+                min-width: 300px;
+            }
+
+            html body #rightSidebar > * {
+                min-width: 320px;
+            }
+
+            html body .workspace-sidebar.collapsed {
+                display: flex !important;
+                width: 0 !important;
+                min-width: 0 !important;
+                max-width: 0 !important;
+                flex: 0 0 0px !important;
+                opacity: 0 !important;
+                border-color: transparent !important;
+                pointer-events: none !important;
+                overflow: hidden !important;
+            }
+
+            html body .workspace-main {
+                transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
         }
 
         .right-sidebar {
