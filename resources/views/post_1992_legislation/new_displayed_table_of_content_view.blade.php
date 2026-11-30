@@ -2638,6 +2638,7 @@
     gtag('js', new Date());
     gtag('config', 'UA-174662621-1');
     </script>
+    @include('partials._reader_workspace_theme')
 </head>
   <!--Start of Tawk.to Script-->
   <script type="text/javascript">
@@ -2653,12 +2654,12 @@
   </script>
   <!--End of Tawk.to Script-->
 
-  <body style="background-color:#060a13;">
+  <body style="background-color:#f8fafc;">
     <!-- ====== PREMIUM NAVIGATION ====== -->
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
             <a href="/" class="nav-logo">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; margin: 0; line-height: 1;"></i>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
 
@@ -2855,31 +2856,82 @@
                     <div class="tab-pane fade show active" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
                         <div class="reader-container">
                             <div id="display_content">
-                                @if($activeAct['preamble'] != null)
-                                    <div class="preamble-card">
-                                        @if($documentType === 'post_1992_legislation')
-                                            <a class="post_preamble_content_link" sid="preamble" href="/new-laws/preamble/{{ $activeAct['id'] }}">
-                                        @elseif($documentType === 'regulation')
-                                            <a class="regulation_preamble_link" sid="preamble" href="/new-laws/regulation/preamble/{{ $activeAct['id'] }}">
-                                        @elseif($documentType === 'constitutional')
-                                            <a class="preamble_link" sid="preamble" href="/new-laws/constitutional-acts/preamble/{{ $activeAct['id'] }}">
-                                        @elseif($documentType === 'executive')
-                                            <a class="preamble_link" sid="preamble" href="/new-laws/executive-acts/preamble/{{ $activeAct['id'] }}">
-                                        @elseif($documentType === 'amendment_act')
-                                            <a class="preamble_link" sid="preamble" href="/new-laws/amended_preamble/{{ $activeAct['id'] }}">
-                                        @elseif($documentType === 'amendment_regulation')
-                                            <a class="preamble_link" sid="preamble" href="/new-laws/amended_regulation_acts/preamble/{{ $activeAct['id'] }}">
+                                @php
+                                    $readerLabel = 'Legislation Reader';
+                                    if ($documentType === 'regulation' || $documentType === 'amendment_regulation') {
+                                        $readerLabel = 'Legislative Instrument Reader';
+                                    } elseif ($documentType === 'amendment_act') {
+                                        $readerLabel = 'Amendment Act Reader';
+                                    } elseif ($documentType === 'constitutional') {
+                                        $readerLabel = 'Constitutional Instrument Reader';
+                                    } elseif ($documentType === 'executive') {
+                                        $readerLabel = 'Executive Instrument Reader';
+                                    }
+                                @endphp
+                                <div class="toc-welcome">
+                                    <div class="lf-welcome-top-row">
+                                        <span class="lf-welcome-kicker">
+                                            <i class="fa-solid fa-scale-balanced"></i>
+                                            Ghana &middot; {{ $readerLabel }}
+                                        </span>
+                                        <button class="lf-welcome-toc-btn" onclick="openLeftSidebar()" title="Open Table of Contents" type="button">
+                                            <i class="fa-solid fa-arrow-left" style="font-size: 11px;"></i>
+                                            <span>Browse Sections</span>
+                                        </button>
+                                    </div>
+
+                                    <h5 class="lf-welcome-title">{{ $activeAct['title'] }}</h5>
+                                    <p class="lf-welcome-desc">Select any part or section from the Table of Contents on the left to read, highlight, bookmark, or listen hands-free.</p>
+
+                                    <div class="lf-welcome-actions">
+                                        @if($activeAct['preamble'] != null)
+                                            @if($documentType === 'post_1992_legislation')
+                                                <a class="post_preamble_content_link lf-welcome-btn-primary" sid="preamble" href="/new-laws/preamble/{{ $activeAct['id'] }}">
+                                            @elseif($documentType === 'regulation')
+                                                <a class="regulation_preamble_link lf-welcome-btn-primary" sid="preamble" href="/new-laws/regulation/preamble/{{ $activeAct['id'] }}">
+                                            @elseif($documentType === 'constitutional')
+                                                <a class="preamble_link lf-welcome-btn-primary" sid="preamble" href="/new-laws/constitutional-acts/preamble/{{ $activeAct['id'] }}">
+                                            @elseif($documentType === 'executive')
+                                                <a class="preamble_link lf-welcome-btn-primary" sid="preamble" href="/new-laws/executive-acts/preamble/{{ $activeAct['id'] }}">
+                                            @elseif($documentType === 'amendment_act')
+                                                <a class="preamble_link lf-welcome-btn-primary" sid="preamble" href="/new-laws/amended_preamble/{{ $activeAct['id'] }}">
+                                            @elseif($documentType === 'amendment_regulation')
+                                                <a class="preamble_link lf-welcome-btn-primary" sid="preamble" href="/new-laws/amended_regulation_acts/preamble/{{ $activeAct['id'] }}">
+                                            @endif
+                                                <i class="fa-solid fa-scroll"></i>
+                                                <span>Read Act Introductory Text</span>
+                                            </a>
                                         @endif
-                                            <i class="fa-solid fa-scroll mr-2 text-warning"></i> Read Act Introductory Text
+                                        <a href="/new-laws" class="lf-welcome-btn-secondary">
+                                            <i class="fa-solid fa-gavel"></i>
+                                            <span>Browse New Laws</span>
+                                            <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                                         </a>
                                     </div>
-                                @endif
-                                <div class="toc-welcome">
-                                    <button class="toc-welcome-arrow" onclick="openLeftSidebar()" title="Click to open Table of Contents" type="button">
-                                        <i class="fa-solid fa-arrow-left"></i>
-                                    </button>
-                                    <h5>{{ $activeAct['title'] }}</h5>
-                                    <p>Select a section from the collapsible tree on the left panel to browse articles and read the content.</p>
+
+                                    <div class="lf-welcome-features">
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-list-ul"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Section Tree</div>
+                                                <div class="lf-welcome-feature-text">Jump to any section on the left</div>
+                                            </div>
+                                        </div>
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-headphones"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Audio Reader</div>
+                                                <div class="lf-welcome-feature-text">Listen to sections with speech controls</div>
+                                            </div>
+                                        </div>
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-bookmark"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Bookmarks &amp; Notes</div>
+                                                <div class="lf-welcome-feature-text">Save and annotate key provisions</div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div id="display_view_all_section"></div>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="background-color:#060a13;">
+<html lang="en" style="background-color:#f8fafc;">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
@@ -2599,6 +2599,7 @@
         }
     </style>
     @include('partials._nav_subdropdown_styles')
+    @include('partials._reader_workspace_theme')
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-174662621-1"></script>
     <script>
@@ -2622,12 +2623,12 @@
   </script>
   <!--End of Tawk.to Script-->
 
-  <body class="bg-light" style="background-color:#060a13;">
+  <body class="bg-light" style="background-color:#f8fafc;">
     <!-- ====== PREMIUM NAVIGATION ====== -->
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
             <a href="/" class="nav-logo">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; margin: 0; line-height: 1;"></i>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
 
@@ -2814,19 +2815,58 @@
                     <div class="tab-pane fade show active" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
                         <div class="reader-container">
                             <div id="display_content">
-                                @if($allPre1992Act['preamble'] != null)
-                                    <div class="preamble-card">
-                                        <a class="pre_preamble_content_link" sid="preamble" href="/existing-laws/preamble/{{ $allPre1992Act['id'] }}">
-                                            <i class="fa-solid fa-scroll mr-2 text-warning"></i> Read Act Introductory Text
+                                <div class="toc-welcome">
+                                    <div class="lf-welcome-top-row">
+                                        <span class="lf-welcome-kicker">
+                                            <i class="fa-solid fa-landmark"></i>
+                                            Ghana &middot; Existing Laws Reader
+                                        </span>
+                                        <button class="lf-welcome-toc-btn" onclick="openLeftSidebar()" title="Open Table of Contents" type="button">
+                                            <i class="fa-solid fa-arrow-left" style="font-size: 11px;"></i>
+                                            <span>Browse Sections</span>
+                                        </button>
+                                    </div>
+
+                                    <h5 class="lf-welcome-title">{{ $allPre1992Act['title'] }}</h5>
+                                    <p class="lf-welcome-desc">Select any part or section from the Table of Contents on the left to read, highlight, bookmark, or listen hands-free.</p>
+
+                                    <div class="lf-welcome-actions">
+                                        @if($allPre1992Act['preamble'] != null)
+                                            <a class="pre_preamble_content_link lf-welcome-btn-primary" sid="preamble" href="/existing-laws/preamble/{{ $allPre1992Act['id'] }}">
+                                                <i class="fa-solid fa-scroll"></i>
+                                                <span>Read Act Introductory Text</span>
+                                            </a>
+                                        @endif
+                                        <a href="/existing-laws" class="lf-welcome-btn-secondary">
+                                            <i class="fa-solid fa-gavel"></i>
+                                            <span>Browse Existing Laws</span>
+                                            <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                                         </a>
                                     </div>
-                                @endif
-                                <div class="toc-welcome">
-                                    <button class="toc-welcome-arrow" onclick="openLeftSidebar()" title="Click to open Table of Contents" type="button">
-                                        <i class="fa-solid fa-arrow-left"></i>
-                                    </button>
-                                    <h5>{{ $allPre1992Act['title'] }}</h5>
-                                    <p>Select a section from the collapsible tree on the left panel to browse articles and read the content.</p>
+
+                                    <div class="lf-welcome-features">
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-list-ul"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Section Tree</div>
+                                                <div class="lf-welcome-feature-text">Jump to any section on the left</div>
+                                            </div>
+                                        </div>
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-headphones"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Audio Reader</div>
+                                                <div class="lf-welcome-feature-text">Listen to sections with speech controls</div>
+                                            </div>
+                                        </div>
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-bookmark"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Bookmarks &amp; Notes</div>
+                                                <div class="lf-welcome-feature-text">Save and annotate key provisions</div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div id="display_view_all_section"></div>
