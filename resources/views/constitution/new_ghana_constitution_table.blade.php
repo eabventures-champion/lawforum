@@ -3143,6 +3143,21 @@
         /* Reader Body & Redesigned Welcome Card */
         .workspace-body {
             background: #f8fafc !important;
+            padding-bottom: 88px !important;
+        }
+
+        html body .reader-container,
+        html body #v-pills-tabContent,
+        html body #v-pills-profile,
+        html body #display_content {
+            overflow: visible !important;
+        }
+
+        @media (max-width: 991px) {
+            html body .reader-container {
+                overflow-x: clip !important;
+                overflow-y: visible !important;
+            }
         }
 
         html body #display_content .toc-welcome {
@@ -3341,10 +3356,14 @@
             }
         }
 
-        /* AJAX-Loaded Article & Preamble Content Override (Unified Document Sheet + Bookmark Pill) */
+        /* AJAX-Loaded Article & Preamble Content Override (Unified Document Sheet + Sticky Header + Bookmark Pill) */
         html body #display_content .content-header-wrap,
         html body #bodyPanelA .content-header-wrap,
         html body #bodyPanelB .content-header-wrap {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 25 !important;
+            animation: none !important;
             max-width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -3355,9 +3374,9 @@
         html body #bodyPanelB .content-meta-header {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            border-bottom: 1px solid #f1f5f9 !important;
+            border-bottom: 1px solid #e2e8f0 !important;
             border-radius: 16px 16px 0 0 !important;
-            padding: 20px 32px !important;
+            padding: 18px 32px !important;
             margin: 0 !important;
             display: flex !important;
             flex-direction: row !important;
@@ -3365,7 +3384,7 @@
             justify-content: space-between !important;
             gap: 16px !important;
             flex-wrap: wrap !important;
-            box-shadow: none !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
         }
 
         html body #display_content .content-section-title,
@@ -3536,12 +3555,16 @@
         #display_content .nav-links,
         #bodyPanelA .nav-links,
         #bodyPanelB .nav-links {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 25 !important;
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            border-bottom: 1px solid #f1f5f9 !important;
+            border-bottom: 1px solid #e2e8f0 !important;
             border-radius: 16px 16px 0 0 !important;
-            padding: 18px 26px !important;
+            padding: 18px 32px !important;
             margin-bottom: 0 !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
         }
 
         #display_content .nav-links span,
