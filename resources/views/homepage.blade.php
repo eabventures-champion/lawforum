@@ -2349,8 +2349,9 @@
             .hero-search.has-history-open .search-history-dropdown {
                 max-height: calc(100vh - 280px);
             }
+            /* Hide Live Legal Repository card in mobile view */
             .hero-preview-card {
-                padding: 18px;
+                display: none !important;
             }
             .preview-metric-box {
                 padding: 13px;
