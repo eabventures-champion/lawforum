@@ -7,7 +7,7 @@
 
 @once
 <style id="lf-brand-mark-styles">
-    .lf-brand-mark {
+    .lf-brand-mark.is-logo {
         width: 36px !important;
         height: 36px !important;
         min-width: 36px !important;
@@ -25,7 +25,7 @@
         box-sizing: border-box !important;
     }
 
-    .lf-brand-mark i {
+    .lf-brand-mark.is-logo i {
         width: auto !important;
         height: auto !important;
         background: transparent !important;
@@ -38,77 +38,101 @@
         padding: 0 !important;
     }
 
-    .lf-gavel-svg {
-        width: 24px !important;
-        height: 24px !important;
+    .lf-brand-mark.is-gavel {
+        width: 42px !important;
+        height: 38px !important;
+        min-width: 42px !important;
+        min-height: 38px !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        position: relative !important;
+        overflow: visible !important;
+        line-height: 1 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .lf-header-gavel-svg {
+        width: 42px !important;
+        height: 38px !important;
         display: block !important;
         overflow: visible !important;
     }
 
-    .lf-gavel-mallet {
-        transform-origin: 18px 18px;
-        animation: lfGavelStrike 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    .lf-header-gavel-arm {
+        transform-origin: 205px 96px;
+        animation: lfHeaderGavelStrike 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
-    .lf-gavel-impact {
-        transform-origin: 11px 20px;
-        animation: lfGavelRipple 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    .lf-header-gavel-sparks {
+        transform-origin: 158px 112px;
+        animation: lfHeaderGavelImpactPop 2.6s ease-out infinite;
     }
 
-    @keyframes lfGavelStrike {
-        0%, 100% { transform: rotate(0deg); }
-        14%      { transform: rotate(-28deg); }
-        24%      { transform: rotate(10deg); }
-        32%      { transform: rotate(-16deg); }
-        42%      { transform: rotate(10deg); }
-        54%      { transform: rotate(0deg); }
+    @keyframes lfHeaderGavelStrike {
+        0%, 18%  { transform: rotate(22deg); }
+        34%      { transform: rotate(-16deg); }
+        42%      { transform: rotate(-12deg); }
+        50%      { transform: rotate(-16deg); }
+        72%, 100%{ transform: rotate(22deg); }
     }
 
-    @keyframes lfGavelRipple {
-        0%, 20%, 38%, 100% { opacity: 0; transform: scale(0.5); }
-        25%                { opacity: 0.95; transform: scale(1.1); }
-        34%                { opacity: 0; transform: scale(1.45); }
-        43%                { opacity: 0.95; transform: scale(1.1); }
-        54%                { opacity: 0; transform: scale(1.5); }
+    @keyframes lfHeaderGavelImpactPop {
+        0%, 30%  { opacity: 0; transform: scale(0.6); }
+        35%      { opacity: 1; transform: scale(1.08); }
+        46%      { opacity: 0; transform: scale(1.25); }
+        51%      { opacity: 0.9; transform: scale(1.05); }
+        64%, 100%{ opacity: 0; transform: scale(1.25); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .lf-gavel-mallet,
-        .lf-gavel-impact {
+        .lf-header-gavel-arm,
+        .lf-header-gavel-sparks {
             animation: none !important;
         }
-        .lf-gavel-impact {
+        .lf-header-gavel-sparks {
             opacity: 0 !important;
         }
     }
 </style>
 @endonce
 
-<span class="lf-brand-mark {{ $extraClass ?? '' }}" aria-hidden="true">
+<span class="lf-brand-mark {{ $lfBrandStyle === 'logo' ? 'is-logo' : 'is-gavel' }} {{ $extraClass ?? '' }}" aria-hidden="true">
     @if($lfBrandStyle === 'logo')
         <i class="fa-solid fa-scale-balanced"></i>
     @else
-        <svg class="lf-gavel-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Sound Block Base -->
-            <rect x="4" y="21" width="14" height="3.2" rx="1.4" fill="#ffffff" fill-opacity="0.95"/>
-            <rect x="6" y="19.3" width="10" height="2" rx="0.9" fill="#ffffff" fill-opacity="0.72"/>
+        <svg class="lf-header-gavel-svg" viewBox="120 34 114 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sound Block (Wooden Striking Base) -->
+            <ellipse cx="164" cy="134" rx="34" ry="5" fill="#cbd5e1" fill-opacity="0.7"/>
+            <rect x="134" y="121" width="60" height="12" rx="5" fill="#78350f" stroke="#161925" stroke-width="2.6"/>
+            <rect x="142" y="114" width="44" height="8" rx="3" fill="#b45309" stroke="#161925" stroke-width="2.4"/>
 
-            <!-- Impact Spark / Ripple -->
-            <g class="lf-gavel-impact" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round">
-                <line x1="6.5" y1="17.5" x2="4.2" y2="15.8"/>
-                <line x1="11" y1="16.2" x2="11" y2="13.8"/>
-                <line x1="15.2" y1="17.5" x2="17.3" y2="15.8"/>
+            <!-- Impact Sparks -->
+            <g class="lf-header-gavel-sparks">
+                <path d="M135 107 L127 101" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M142 100 L139 91" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M186 105 L194 99" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
             </g>
 
-            <!-- Animated Mallet (Head + Handle) -->
-            <g class="lf-gavel-mallet">
-                <!-- Handle -->
-                <rect x="12.2" y="10.4" width="12.6" height="2.6" rx="1.3" transform="rotate(34 12.2 10.4)" fill="#ffffff"/>
-                <!-- Mallet Head -->
-                <rect x="7.8" y="4.8" width="9.2" height="5.2" rx="1.5" transform="rotate(-56 7.8 4.8)" fill="#ffffff"/>
-                <!-- Mallet Cap Rings -->
-                <rect x="6.6" y="3.5" width="2.2" height="6.2" rx="1" transform="rotate(-56 6.6 3.5)" fill="#ccfbf1"/>
-                <rect x="11.8" y="7" width="2.2" height="6.2" rx="1" transform="rotate(-56 11.8 7)" fill="#ccfbf1"/>
+            <!-- Animated Striking Gavel -->
+            <g class="lf-header-gavel-arm">
+                <!-- Gavel Handle -->
+                <path d="M168 74 L222 104 C226 106, 226 112, 222 114 C219 116, 215 115, 213 113 L161 84 Z" fill="#92400e" stroke="#161925" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- Handle Brass Grip Ring -->
+                <rect x="206" y="99" width="7" height="11" rx="2" transform="rotate(29 206 99)" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+
+                <!-- Gavel Mallet Head -->
+                <g transform="rotate(29 162 78)">
+                    <rect x="148" y="54" width="28" height="48" rx="5" fill="#7c2d12" stroke="#161925" stroke-width="2.6"/>
+                    <rect x="144" y="50" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
+                    <rect x="144" y="97" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
+                    <rect x="148" y="74" width="28" height="8" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+                </g>
             </g>
         </svg>
     @endif
