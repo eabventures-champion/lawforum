@@ -2833,7 +2833,7 @@
             background: #f8fafc !important;
         }
 
-        /* Left & Right Sidebars */
+        /* Left & Right Sidebars (Standard Documentation Tree Layout) */
         .workspace-sidebar {
             background: #ffffff !important;
             border-right: 1px solid #e2e8f0 !important;
@@ -2846,15 +2846,25 @@
 
         .sidebar-header {
             background: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            padding: 14px 18px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            padding: 13px 16px !important;
         }
 
         .sidebar-header h6 {
             color: #0f172a !important;
             font-family: var(--font-display) !important;
-            font-size: 11px !important;
-            letter-spacing: 0.08em !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            text-transform: none !important;
+            letter-spacing: -0.01em !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-header h6 i {
+            color: #0f766e !important;
+            font-size: 13px !important;
         }
 
         .toggle-sidebar-btn {
@@ -2864,50 +2874,66 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 6px !important;
+            border-radius: 7px !important;
+            border: 1px solid transparent !important;
         }
 
         .toggle-sidebar-btn:hover {
             color: #0f172a !important;
             background: #f1f5f9 !important;
+            border-color: #e2e8f0 !important;
         }
 
         .current-doc-title {
-            background: #f0fdfa !important;
-            border-bottom: 1px solid #ccfbf1 !important;
-            padding: 12px 16px !important;
+            background: #f8fafc !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            padding: 11px 16px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
         }
 
-        .current-doc-title > span:first-child {
+        .current-doc-kicker {
+            font-size: 10px !important;
+            font-weight: 700 !important;
             color: #0f766e !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.06em !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
-        .current-doc-title > span:last-child {
+        .current-doc-name {
+            font-family: var(--font-display) !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
             color: #0f172a !important;
-        }
-
-        .current-doc-title i {
-            color: #0f766e !important;
+            line-height: 1.38 !important;
         }
 
         /* TOC Search */
         .sidebar-search {
             background: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            padding: 12px 16px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            padding: 10px 14px !important;
         }
 
         .sidebar-search i {
             color: #94a3b8 !important;
-            left: 28px !important;
+            left: 25px !important;
+            font-size: 12.5px !important;
         }
 
         .sidebar-search input {
+            height: 36px !important;
             background: #f8fafc !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #e2e8f0 !important;
             color: #0f172a !important;
-            border-radius: 8px !important;
-            font-size: 13px !important;
+            border-radius: 9px !important;
+            font-size: 12.5px !important;
+            padding: 0 12px 0 32px !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
         }
 
         .sidebar-search input::placeholder {
@@ -2920,104 +2946,159 @@
             box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
         }
 
-        /* Constitution List Button */
-        .btn-customised,
-        .sidebar-content .btn-outlined {
-            width: 100%;
-            background: #161925 !important;
-            border: 1px solid #161925 !important;
-            color: #ffffff !important;
-            border-radius: 9px !important;
-            padding: 10px 14px !important;
-            font-size: 12px !important;
-            font-weight: 700 !important;
-            letter-spacing: 0.05em !important;
-            text-transform: uppercase;
-            box-shadow: none !important;
-            transition: background-color 0.15s ease, border-color 0.15s ease !important;
+        #leftSidebar .sidebar-content {
+            padding: 10px 10px 14px !important;
+            flex: 1 !important;
+            overflow-y: auto !important;
         }
 
-        .btn-customised:hover,
-        .sidebar-content .btn-outlined:hover {
-            background: #0f766e !important;
-            border-color: #0f766e !important;
-            color: #ffffff !important;
-            transform: none !important;
+        /* Standard Documentation Tree: Chapters & Articles */
+        #leftSidebar .accordion-content .panel,
+        #leftSidebar .accordion-content .panel-default {
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            margin-bottom: 6px !important;
+            overflow: visible !important;
             box-shadow: none !important;
         }
 
-        /* Accordion Chapters & Articles */
-        .accordion-content .panel,
-        .accordion-content .panel-default {
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 10px !important;
-            margin-bottom: 10px !important;
-            overflow: hidden;
-            box-shadow: none !important;
+        #leftSidebar .accordion-content .panel-heading {
+            background: transparent !important;
+            border: none !important;
+            border-radius: 8px !important;
+            padding: 7px 10px !important;
+            transition: background-color 0.15s ease !important;
         }
 
-        .accordion-content .panel-heading {
-            background: #f8fafc !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            padding: 10px 12px !important;
+        #leftSidebar .accordion-content .panel-heading:hover {
+            background: #f1f5f9 !important;
         }
 
-        .accordion-content .panel-heading a {
+        #leftSidebar .accordion-content .panel-heading > span {
+            line-height: 1.35 !important;
+            display: block !important;
+        }
+
+        #leftSidebar .accordion-content .panel-heading a {
             color: #0f172a !important;
-            font-size: 12px !important;
+            font-family: var(--font-display) !important;
+            font-size: 11.5px !important;
             font-weight: 700 !important;
+            letter-spacing: 0.02em !important;
             text-decoration: none !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
         }
 
-        .accordion-content .panel-heading a span {
+        #leftSidebar .accordion-content .panel-heading a span {
             color: #0f172a !important;
+            line-height: 1.35 !important;
         }
 
-        .accordion-content .panel-heading a:hover span {
+        #leftSidebar .accordion-content .panel-heading a:hover span {
             color: #0f766e !important;
         }
 
-        .accordion-content .panel-heading a::after {
-            color: #64748b !important;
+        #leftSidebar .accordion-content .panel-heading a::after {
+            color: #94a3b8 !important;
+            font-size: 10px !important;
         }
 
-        .accordion-content .panel-body {
-            background: #ffffff !important;
-            padding: 6px 0 !important;
+        #leftSidebar .accordion-content .panel-body {
+            background: transparent !important;
+            padding: 2px 0 6px 12px !important;
+            margin-left: 10px !important;
+            border-left: 1.5px solid #e2e8f0 !important;
         }
 
-        .accordion-content ul li a.constitution_content_link {
-            color: #334155 !important;
-            font-size: 13px !important;
+        #leftSidebar .accordion-content .panel-body ul {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        #leftSidebar .accordion-content ul li {
+            margin: 1px 0 !important;
+        }
+
+        #leftSidebar .accordion-content ul li a.constitution_content_link {
+            display: block !important;
+            color: #475569 !important;
+            font-size: 12.8px !important;
             font-weight: 500 !important;
-            border-radius: 6px !important;
-            margin: 2px 8px !important;
-            padding: 7px 10px !important;
+            line-height: 1.42 !important;
+            border-radius: 7px !important;
+            margin: 0 !important;
+            padding: 6px 10px !important;
             border-left: 2px solid transparent !important;
-            transition: background-color 0.15s ease, color 0.15s ease !important;
+            background: transparent !important;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
         }
 
-        .accordion-content ul li a.constitution_content_link:hover {
+        #leftSidebar .accordion-content ul li a.constitution_content_link::before {
+            display: none !important;
+        }
+
+        #leftSidebar .accordion-content ul li a.constitution_content_link:hover {
             background: #f1f5f9 !important;
             color: #0f172a !important;
+            padding-left: 10px !important;
         }
 
-        .accordion-content ul li a.constitution_content_link.active,
-        .accordion-content ul li a.constitution_content_link.active-article {
+        #leftSidebar .accordion-content ul li a.constitution_content_link.active,
+        #leftSidebar .accordion-content ul li a.constitution_content_link.active-article,
+        #leftSidebar .accordion-content ul li a.constitution_content_link.active-article-highlight,
+        #leftSidebar .accordion-content ul li a.constitution_content_link.toc-active {
             background: #f0fdfa !important;
             color: #0f766e !important;
-            font-weight: 700 !important;
-            border-left-color: #0f766e !important;
+            font-weight: 600 !important;
+            border-left: 2.5px solid #0f766e !important;
+            padding-left: 10px !important;
         }
 
-        .accordion-content ul li a.constitution_content_link::before {
-            background: #cbd5e1 !important;
+        /* Pinned Sidebar Footer (Constitution List) */
+        .toc-sidebar-footer {
+            padding: 12px 14px !important;
+            background: #ffffff !important;
+            border-top: 1px solid #e2e8f0 !important;
+            flex-shrink: 0 !important;
         }
 
-        .accordion-content ul li a.constitution_content_link.active::before,
-        .accordion-content ul li a.constitution_content_link:hover::before {
-            background: #0f766e !important;
+        .toc-sidebar-footer .btn-customised {
+            width: 100% !important;
+            margin: 0 !important;
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 9px !important;
+            padding: 9px 12px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+            text-transform: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            box-shadow: none !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        .toc-sidebar-footer .btn-customised i {
+            color: #0f766e !important;
+            transition: color 0.15s ease !important;
+        }
+
+        .toc-sidebar-footer .btn-customised:hover {
+            background: #161925 !important;
+            border-color: #161925 !important;
+            color: #ffffff !important;
+        }
+
+        .toc-sidebar-footer .btn-customised:hover i {
+            color: #ffffff !important;
         }
 
         /* Sidebar Restore Tabs */
@@ -4317,19 +4398,18 @@
         <!-- Left Panel: Table of Contents -->
         <aside class="workspace-sidebar left-sidebar" id="leftSidebar">
             <div class="sidebar-header">
-                <h6>Table of Contents</h6>
+                <h6><i class="fa-solid fa-list-ul"></i> Table of Contents</h6>
                 <button class="toggle-sidebar-btn" onclick="toggleSidebar('left')" title="Collapse TOC">
                     <i class="fa-solid fa-angle-left"></i>
                 </button>
             </div>
 
-            {{-- Active Document Title (Fixed above search box) --}}
-            <div class="current-doc-title" style="padding: 10px 16px; background: rgba(59, 130, 246, 0.04); border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 4px;">
-                <span style="font-size: 9px; font-weight: 800; color: var(--accent-light); text-transform: uppercase; letter-spacing: 0.8px;">Active Document</span>
-                <span style="font-size: 11px; font-weight: 700; color: var(--text-primary); line-height: 1.4; display: flex; align-items: flex-start; gap: 6px;">
-                    <i class="fa-solid fa-book-bookmark" style="margin-top: 2px; color: var(--accent-light); font-size: 12px; flex-shrink: 0;"></i>
-                    <span>{{ strtoupper($ghana_act['title']) }}</span>
+            {{-- Active Document Title --}}
+            <div class="current-doc-title">
+                <span class="current-doc-kicker">
+                    <i class="fa-solid fa-book-bookmark"></i> Active Document
                 </span>
+                <span class="current-doc-name">{{ ucwords(strtolower($ghana_act['title'])) }}</span>
             </div>
 
             <div class="sidebar-search">
@@ -4338,13 +4418,16 @@
             </div>
 
             <div class="sidebar-content">
-                <button type="button" class="btn btn-outlined btn-sm mb-3 btn-customised" data-toggle="modal" data-target="#viewActs">
-                    <i class="fa-solid fa-globe mr-1"></i> Constitution List
-                </button>
-
                 <div class="accordion-content">
                     @include('constitution.new_chapters_articles')
                 </div>
+            </div>
+
+            <div class="toc-sidebar-footer">
+                <button type="button" class="btn btn-outlined btn-sm btn-customised" data-toggle="modal" data-target="#viewActs">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Constitution List</span>
+                </button>
             </div>
         </aside>
 
