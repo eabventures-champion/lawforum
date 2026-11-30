@@ -2722,12 +2722,15 @@
                 <input type="text" id="tocSearch" placeholder="Filter by chapter or section...">
             </div>
             <div class="sidebar-content">
-                <button type="button" class="btn btn-outlined btn-sm mb-3 btn-customised" data-toggle="modal" data-target="#viewActs">
-                    <i class="fa-solid fa-gavel mr-1"></i> Find an Act
-                </button>
                 <div class="accordion-content">
                     @include('pre_1992_legislation.new_pre_displayed_parts_sections')
                 </div>
+            </div>
+            <div class="toc-sidebar-footer">
+                <button type="button" class="btn btn-outlined btn-sm btn-customised" data-toggle="modal" data-target="#viewActs">
+                    <i class="fa-solid fa-gavel"></i>
+                    <span>Find an Act</span>
+                </button>
             </div>
         </aside>
 

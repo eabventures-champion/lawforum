@@ -2753,9 +2753,6 @@
                 <input type="text" id="tocSearch" placeholder="Filter by chapter or section...">
             </div>
             <div class="sidebar-content">
-                <button type="button" class="btn btn-outlined btn-sm mb-3 btn-customised" data-toggle="modal" data-target="#viewActs">
-                    <i class="fa-solid fa-gavel mr-1"></i> Find an Act
-                </button>
                 <div class="accordion-content">
                     @if ($documentType === 'post_1992_legislation')
                         @include('post_1992_legislation.displayed_parts_sections')
@@ -2771,6 +2768,12 @@
                         @include('post_1992_legislation.displayed_amended_regulation_parts_sections')
                     @endif
                 </div>
+            </div>
+            <div class="toc-sidebar-footer">
+                <button type="button" class="btn btn-outlined btn-sm btn-customised" data-toggle="modal" data-target="#viewActs">
+                    <i class="fa-solid fa-gavel"></i>
+                    <span>Find an Act</span>
+                </button>
             </div>
         </aside>
 
