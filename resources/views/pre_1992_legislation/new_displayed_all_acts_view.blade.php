@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="background-color:#070a13;">
+<html lang="en" style="background-color:#f8fafc;">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -584,6 +584,7 @@
     </style>
     @include('partials._nav_subdropdown_styles')
     @include('partials._mobile_sidebar_drawer_styles')
+    @include('partials._legislation_directory_theme')
 </head>
   <body class="has-scrollable-wrapper">
       
@@ -591,7 +592,7 @@
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
             <a href="/" class="nav-logo">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; font-size: 22px; margin: 0; line-height: 1;"></i>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
             <div class="nav-menu-links-premium">

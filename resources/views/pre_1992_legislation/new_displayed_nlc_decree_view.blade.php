@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="background-color:#070a13;">
+<html lang="en" style="background-color:#f8fafc;">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -558,6 +558,7 @@
     </style>
     @include('partials._nav_subdropdown_styles')
     @include('partials._mobile_sidebar_drawer_styles')
+    @include('partials._legislation_directory_theme')
 </head>
   <body class="has-scrollable-wrapper">
       
