@@ -116,6 +116,7 @@
 
     gtag('config', 'UA-174662621-1');
     </script>
+    @include('partials._legislation_directory_theme')
 </head>
   <!--Start of Tawk.to Script-->
   <script type="text/javascript">
