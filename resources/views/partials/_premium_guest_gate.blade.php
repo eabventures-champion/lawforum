@@ -99,11 +99,12 @@
 
     .premium-gate-title {
         font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        font-size: 21px;
-        font-weight: 800;
+        font-size: 16.5px;
+        line-height: 1.35;
+        font-weight: 700;
         color: #0f172a;
         margin-bottom: 8px;
-        letter-spacing: -0.025em;
+        letter-spacing: -0.02em;
     }
 
     .premium-gate-desc {
