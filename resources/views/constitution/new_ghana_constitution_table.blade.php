@@ -3143,7 +3143,7 @@
         /* Reader Body & Redesigned Welcome Card */
         html body .workspace-body {
             background: #f8fafc !important;
-            padding: 12px 18px 88px !important;
+            padding: 0 18px 88px !important;
         }
 
         html body .reader-container,
@@ -3394,7 +3394,8 @@
             animation: none !important;
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 12px 0 0 0 !important;
+            background: #f8fafc !important;
         }
 
         html body #display_content .content-meta-header,
@@ -3603,8 +3604,9 @@
             border-bottom: 1px solid #e2e8f0 !important;
             border-radius: 16px 16px 0 0 !important;
             padding: 18px 32px !important;
+            margin-top: 12px !important;
             margin-bottom: 0 !important;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+            box-shadow: 0 -14px 0 0 #f8fafc, 0 4px 12px rgba(15, 23, 42, 0.04) !important;
         }
 
         #display_content .nav-links span,
