@@ -2833,42 +2833,34 @@
             background: #f8fafc !important;
         }
 
-        /* Left & Right Sidebars (Standard Documentation Tree Layout) */
+        /* Left Sidebar: Signature Dark Admin-Style Navigation Rail (#161925) */
         .workspace-sidebar {
             background: #ffffff !important;
             border-right: 1px solid #e2e8f0 !important;
         }
 
         .right-sidebar {
-            background: #f1f5f9 !important;
+            background: #ffffff !important;
             border-right: none !important;
-            border-left: 1px solid #cbd5e1 !important;
+            border-left: 1px solid #e2e8f0 !important;
         }
 
-        .right-sidebar .sidebar-header {
-            background: #e9eff5 !important;
-            border-bottom: 1px solid #dbe3ec !important;
-        }
-
-        .right-sidebar .sidebar-view-modes,
-        .right-sidebar .guest-notes-teaser-card {
-            background: #ffffff !important;
-            border-color: #dce4ee !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
-        }
-
-        .right-sidebar .reading-progress-wrap {
-            background: #ffffff !important;
-            border: 1px solid #dce4ee !important;
-            border-radius: 10px !important;
-            padding: 12px 14px !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        #leftSidebar.workspace-sidebar {
+            background: #161925 !important;
+            border-right: 1px solid #252b3f !important;
+            color: #e2e8f0 !important;
         }
 
         .sidebar-header {
             background: #ffffff !important;
             border-bottom: 1px solid #f1f5f9 !important;
             padding: 13px 16px !important;
+        }
+
+        #leftSidebar .sidebar-header {
+            background: #121520 !important;
+            border-bottom: 1px solid #252b3f !important;
+            padding: 14px 16px !important;
         }
 
         .sidebar-header h6 {
@@ -2883,9 +2875,17 @@
             gap: 8px;
         }
 
+        #leftSidebar .sidebar-header h6 {
+            color: #ffffff !important;
+        }
+
         .sidebar-header h6 i {
             color: #0f766e !important;
             font-size: 13px !important;
+        }
+
+        #leftSidebar .sidebar-header h6 i {
+            color: #2dd4bf !important;
         }
 
         .toggle-sidebar-btn {
@@ -2905,75 +2905,94 @@
             border-color: #e2e8f0 !important;
         }
 
-        .current-doc-title {
-            background: #f8fafc !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            padding: 11px 16px !important;
+        #leftSidebar .toggle-sidebar-btn {
+            color: #94a3b8 !important;
+        }
+
+        #leftSidebar .toggle-sidebar-btn:hover {
+            color: #ffffff !important;
+            background: #23293d !important;
+            border-color: #323a54 !important;
+        }
+
+        #leftSidebar .current-doc-title {
+            background: #1c2132 !important;
+            border-bottom: 1px solid #252b3f !important;
+            padding: 12px 16px !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 4px !important;
         }
 
-        .current-doc-kicker {
+        #leftSidebar .current-doc-kicker {
             font-size: 10px !important;
             font-weight: 700 !important;
-            color: #0f766e !important;
+            color: #2dd4bf !important;
             text-transform: uppercase !important;
-            letter-spacing: 0.06em !important;
+            letter-spacing: 0.07em !important;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
-        .current-doc-name {
+        #leftSidebar .current-doc-name {
             font-family: var(--font-display) !important;
             font-size: 12.5px !important;
             font-weight: 700 !important;
-            color: #0f172a !important;
-            line-height: 1.38 !important;
+            color: #f8fafc !important;
+            line-height: 1.4 !important;
         }
 
-        /* TOC Search */
-        .sidebar-search {
-            background: #ffffff !important;
-            border-bottom: 1px solid #f1f5f9 !important;
-            padding: 10px 14px !important;
+        /* TOC Search (Dark Admin Rail) */
+        #leftSidebar .sidebar-search {
+            background: #161925 !important;
+            border-bottom: 1px solid #252b3f !important;
+            padding: 11px 14px !important;
         }
 
-        .sidebar-search i {
-            color: #94a3b8 !important;
+        #leftSidebar .sidebar-search i {
+            color: #64748b !important;
             left: 25px !important;
             font-size: 12.5px !important;
         }
 
-        .sidebar-search input {
+        #leftSidebar .sidebar-search input {
             height: 36px !important;
-            background: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
+            background: #1e2334 !important;
+            border: 1px solid #2e364f !important;
+            color: #f8fafc !important;
             border-radius: 9px !important;
             font-size: 12.5px !important;
             padding: 0 12px 0 32px !important;
             transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
         }
 
-        .sidebar-search input::placeholder {
-            color: #94a3b8 !important;
+        #leftSidebar .sidebar-search input::placeholder {
+            color: #64748b !important;
         }
 
-        .sidebar-search input:focus {
-            background: #ffffff !important;
-            border-color: #0f766e !important;
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12) !important;
+        #leftSidebar .sidebar-search input:focus {
+            background: #23293d !important;
+            border-color: #14b8a6 !important;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18) !important;
         }
 
         #leftSidebar .sidebar-content {
             padding: 10px 10px 14px !important;
             flex: 1 !important;
             overflow-y: auto !important;
+            background: #161925 !important;
         }
 
-        /* Standard Documentation Tree: Chapters & Articles */
+        #leftSidebar .sidebar-content::-webkit-scrollbar-thumb {
+            background: #2e364f !important;
+        }
+
+        #leftSidebar .sidebar-content::-webkit-scrollbar-thumb:hover {
+            background: #434e70 !important;
+        }
+
+        /* Admin-Style Tree: Chapters & Articles */
         #leftSidebar .accordion-content .panel,
         #leftSidebar .accordion-content .panel-default {
             background: transparent !important;
@@ -2988,12 +3007,12 @@
             background: transparent !important;
             border: none !important;
             border-radius: 8px !important;
-            padding: 7px 10px !important;
+            padding: 8px 10px !important;
             transition: background-color 0.15s ease !important;
         }
 
         #leftSidebar .accordion-content .panel-heading:hover {
-            background: #f1f5f9 !important;
+            background: #1f2538 !important;
         }
 
         #leftSidebar .accordion-content .panel-heading > span {
@@ -3002,11 +3021,11 @@
         }
 
         #leftSidebar .accordion-content .panel-heading a {
-            color: #0f172a !important;
+            color: #f1f5f9 !important;
             font-family: var(--font-display) !important;
             font-size: 11.5px !important;
             font-weight: 700 !important;
-            letter-spacing: 0.02em !important;
+            letter-spacing: 0.03em !important;
             text-decoration: none !important;
             display: flex !important;
             align-items: center !important;
@@ -3015,24 +3034,24 @@
         }
 
         #leftSidebar .accordion-content .panel-heading a span {
-            color: #0f172a !important;
+            color: #f1f5f9 !important;
             line-height: 1.35 !important;
         }
 
         #leftSidebar .accordion-content .panel-heading a:hover span {
-            color: #0f766e !important;
+            color: #2dd4bf !important;
         }
 
         #leftSidebar .accordion-content .panel-heading a::after {
-            color: #94a3b8 !important;
+            color: #64748b !important;
             font-size: 10px !important;
         }
 
         #leftSidebar .accordion-content .panel-body {
             background: transparent !important;
-            padding: 2px 0 6px 12px !important;
+            padding: 3px 0 6px 12px !important;
             margin-left: 10px !important;
-            border-left: 1.5px solid #e2e8f0 !important;
+            border-left: 1.5px solid #293047 !important;
         }
 
         #leftSidebar .accordion-content .panel-body ul {
@@ -3041,21 +3060,21 @@
         }
 
         #leftSidebar .accordion-content ul li {
-            margin: 1px 0 !important;
+            margin: 2px 0 !important;
         }
 
         #leftSidebar .accordion-content ul li a.constitution_content_link {
             display: block !important;
-            color: #475569 !important;
+            color: #cbd5e1 !important;
             font-size: 12.8px !important;
             font-weight: 500 !important;
             line-height: 1.42 !important;
-            border-radius: 7px !important;
+            border-radius: 8px !important;
             margin: 0 !important;
-            padding: 6px 10px !important;
-            border-left: 2px solid transparent !important;
+            padding: 7px 10px !important;
+            border-left: none !important;
             background: transparent !important;
-            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+            transition: background-color 0.15s ease, color 0.15s ease !important;
         }
 
         #leftSidebar .accordion-content ul li a.constitution_content_link::before {
@@ -3063,8 +3082,8 @@
         }
 
         #leftSidebar .accordion-content ul li a.constitution_content_link:hover {
-            background: #f1f5f9 !important;
-            color: #0f172a !important;
+            background: #1f2538 !important;
+            color: #ffffff !important;
             padding-left: 10px !important;
         }
 
@@ -3072,27 +3091,28 @@
         #leftSidebar .accordion-content ul li a.constitution_content_link.active-article,
         #leftSidebar .accordion-content ul li a.constitution_content_link.active-article-highlight,
         #leftSidebar .accordion-content ul li a.constitution_content_link.toc-active {
-            background: #f0fdfa !important;
-            color: #0f766e !important;
+            background: #0f766e !important;
+            color: #ffffff !important;
             font-weight: 600 !important;
-            border-left: 2.5px solid #0f766e !important;
+            border-left: none !important;
             padding-left: 10px !important;
+            box-shadow: 0 2px 8px rgba(15, 118, 110, 0.35) !important;
         }
 
-        /* Pinned Sidebar Footer (Constitution List) */
+        /* Pinned Dark Sidebar Footer (Constitution List) */
         .toc-sidebar-footer {
             padding: 12px 14px !important;
-            background: #ffffff !important;
-            border-top: 1px solid #e2e8f0 !important;
+            background: #121520 !important;
+            border-top: 1px solid #252b3f !important;
             flex-shrink: 0 !important;
         }
 
         .toc-sidebar-footer .btn-customised {
             width: 100% !important;
             margin: 0 !important;
-            background: #f8fafc !important;
-            border: 1px solid #cbd5e1 !important;
-            color: #0f172a !important;
+            background: #1e2436 !important;
+            border: 1px solid #303954 !important;
+            color: #f8fafc !important;
             border-radius: 9px !important;
             padding: 9px 12px !important;
             font-size: 12.5px !important;
@@ -3108,13 +3128,13 @@
         }
 
         .toc-sidebar-footer .btn-customised i {
-            color: #0f766e !important;
+            color: #2dd4bf !important;
             transition: color 0.15s ease !important;
         }
 
         .toc-sidebar-footer .btn-customised:hover {
-            background: #161925 !important;
-            border-color: #161925 !important;
+            background: #0f766e !important;
+            border-color: #0f766e !important;
             color: #ffffff !important;
         }
 
