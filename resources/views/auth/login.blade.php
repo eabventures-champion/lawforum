@@ -1,621 +1,583 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login | Legals Forum</title>
-    
-    <!-- Google Fonts -->
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo/favicon/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('logo/favicon/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('logo/favicon/favicon-16x16.png') }}">
+
+    <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         :root {
-            --bg-primary: #040814;
-            --bg-glow: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 60%);
-            --card-bg: rgba(13, 20, 38, 0.45);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --accent-color: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.3);
-            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --danger-color: #ef4444;
-            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --ink-900: #161925;
+            --surface-white: #ffffff;
+            --surface-muted: #f8fafc;
+            --border-light: #e2e8f0;
+            --border-input: #cbd5e1;
+            --brand-primary: #0f766e;
+            --brand-primary-hover: #0d645d;
+            --text-dark: #0f172a;
+            --text-body: #475569;
+            --text-muted: #64748b;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        html, body {
-            overflow: hidden;
-            height: 100vh;
         }
 
         body {
-            background-color: var(--bg-primary);
-            background-image: var(--bg-glow);
-            color: var(--text-primary);
+            font-family: var(--font-sans);
+            background-color: var(--surface-muted);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding-top: 65px;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Solid White Top Header (Fixed) */
+        .top-bar {
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .top-bar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .brand-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-white);
+            color: var(--text-dark);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--surface-muted);
+            border-color: var(--border-input);
+        }
+
+        .btn-solid-ink {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 17px;
+            border-radius: 8px;
+            border: 1px solid var(--ink-900);
+            background: var(--ink-900);
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-solid-ink:hover {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+        }
+
+        /* Centered Auth Stage */
+        .auth-stage {
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            position: relative;
+            padding: 40px 20px;
         }
 
-        /* Ambient background blobs */
-        .ambient-blob-1 {
-            position: absolute;
-            top: -10%;
-            left: -10%;
-            width: 40vw;
-            height: 40vw;
-            background: rgba(59, 130, 246, 0.08);
-            border-radius: 50%;
-            filter: blur(100px);
-            z-index: 0;
-            animation: float 20s ease-in-out infinite alternate;
-        }
-
-        .ambient-blob-2 {
-            position: absolute;
-            bottom: -10%;
-            right: -10%;
-            width: 40vw;
-            height: 40vw;
-            background: rgba(236, 72, 153, 0.05);
-            border-radius: 50%;
-            filter: blur(100px);
-            z-index: 0;
-            animation: float 25s ease-in-out infinite alternate-reverse;
-        }
-
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(50px, 50px) scale(1.1); }
-        }
-
-        /* Glassmorphism Auth Container */
         .auth-container {
             width: 100%;
             max-width: 440px;
-            background: var(--card-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            padding: 48px 40px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-            z-index: 10;
-            position: relative;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 38px 34px 32px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
         }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Logo Area */
         .brand-header {
             text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 26px;
         }
 
         .brand-logo {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
-            background: var(--accent-gradient);
-            box-shadow: 0 8px 24px var(--accent-glow);
-            margin-bottom: 20px;
-            color: #fff;
-            font-size: 24px;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            font-size: 20px;
+            margin-bottom: 16px;
         }
 
         .brand-name {
-            font-size: 24px;
+            font-family: var(--font-display);
+            font-size: 23px;
             font-weight: 800;
-            letter-spacing: -0.5px;
-            color: #fff;
+            letter-spacing: -0.025em;
+            color: var(--text-dark);
             margin-bottom: 6px;
         }
 
         .brand-tagline {
-            font-size: 14px;
-            color: var(--text-secondary);
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
         }
 
-        /* Form Group Styles */
+        /* Form Elements */
         .form-group {
-            margin-bottom: 24px;
-            position: relative;
+            margin-bottom: 18px;
         }
 
         .form-label {
             display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 7px;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
         }
 
         .input-wrapper {
             position: relative;
+            display: flex;
+            align-items: center;
         }
 
         .input-icon {
             position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-secondary);
-            transition: var(--transition-smooth);
-            font-size: 16px;
+            left: 14px;
+            color: #94a3b8;
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.15s ease;
         }
 
         .form-control {
             width: 100%;
-            padding: 14px 16px 14px 48px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            color: var(--text-primary);
-            font-size: 15px;
+            height: 46px;
+            padding: 11px 14px 11px 42px;
+            background: #ffffff;
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            color: var(--text-dark);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-sans);
             outline: none;
-            transition: var(--transition-smooth);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-control.has-toggle {
+            padding-right: 44px;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
         }
 
         .form-control:focus {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 4px var(--accent-glow);
-            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
         }
 
-        .form-control:focus + .input-icon {
-            color: var(--accent-color);
+        .form-control:-webkit-autofill,
+        .form-control:-webkit-autofill:hover,
+        .form-control:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--text-dark);
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+            transition: background-color 5000s ease-in-out 0s;
         }
 
-        /* Remember & Forgot Password Link */
+        .input-wrapper:focus-within .input-icon {
+            color: var(--brand-primary);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--text-dark);
+            background: var(--surface-muted);
+        }
+
         .form-options {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 32px;
-            font-size: 14px;
+            gap: 12px;
+            margin-bottom: 22px;
         }
 
         .remember-me {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 8px;
             cursor: pointer;
-            color: var(--text-secondary);
+            color: var(--text-body);
+            font-size: 13.5px;
+            font-weight: 500;
             user-select: none;
         }
 
         .remember-checkbox {
-            width: 18px;
-            height: 18px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: rgba(255, 255, 255, 0.03);
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid var(--border-input);
             cursor: pointer;
-            accent-color: var(--accent-color);
+            accent-color: var(--brand-primary);
         }
 
         .forgot-link {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 500;
-            transition: var(--transition-smooth);
-        }
-
-        /* Footer links */
-        .auth-footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .auth-footer a {
-            color: var(--accent-color);
-            text-decoration: none;
+            color: var(--brand-primary);
+            font-size: 13px;
             font-weight: 600;
-            transition: var(--transition-smooth);
+            transition: color 0.15s ease;
         }
 
-        .auth-footer a:hover {
-            color: #60a5fa;
+        .forgot-link:hover {
+            color: var(--brand-primary-hover);
             text-decoration: underline;
         }
 
-        /* Submit Button */
         .btn-submit {
             width: 100%;
-            padding: 14px;
-            background: var(--accent-gradient);
-            border: none;
-            border-radius: 12px;
-            color: #fff;
-            font-size: 15px;
+            height: 46px;
+            background: var(--ink-900);
+            border: 1px solid var(--ink-900);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14.5px;
             font-weight: 700;
+            font-family: var(--font-sans);
             cursor: pointer;
-            box-shadow: 0 8px 24px var(--accent-glow);
-            transition: var(--transition-smooth);
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px var(--accent-glow);
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
         }
 
-        .btn-submit:active {
-            transform: translateY(0);
-        }
-
-        /* Error States */
+        /* Alerts */
         .error-alert {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 24px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: flex-start;
+            text-align: left;
         }
 
         .error-icon {
-            color: var(--danger-color);
-            font-size: 18px;
+            color: #dc2626;
+            font-size: 16px;
             margin-top: 2px;
+            flex-shrink: 0;
         }
 
         .error-message {
             font-size: 13px;
-            color: #fca5a5;
+            color: #b91c1c;
             font-weight: 500;
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
-        /* Back Navigation */
-        .auth-back-nav {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
+        .success-alert {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 12px 14px;
             margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            text-align: left;
         }
 
-        .btn-auth-back {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            color: #9ca3af;
+        .success-icon {
+            color: #059669;
+            font-size: 16px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .success-message {
             font-size: 13px;
+            color: #065f46;
             font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-            backdrop-filter: blur(8px);
+            line-height: 1.45;
         }
 
-        .btn-auth-back:hover {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            transform: translateX(-3px);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        /* Footer */
+        .auth-footer {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .auth-footer-signup a {
+            color: var(--brand-primary);
+            font-weight: 700;
+            margin-left: 4px;
+            transition: color 0.15s ease;
+        }
+
+        .auth-footer-signup a:hover {
+            color: var(--brand-primary-hover);
+            text-decoration: underline;
+        }
+
+        .auth-return-wrap {
+            margin-top: 12px;
         }
 
         .auth-return-link {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: #9ca3af !important;
+            color: var(--text-muted);
             font-size: 13px;
-            text-decoration: none !important;
-            transition: var(--transition-smooth);
-            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.15s ease;
         }
 
         .auth-return-link:hover {
-            color: #ffffff !important;
-            transform: translateX(-3px);
+            color: var(--text-dark);
         }
 
-        /* Mobile Overrides (max-width: 768px) */
-        @media (max-width: 768px) {
-            html, body {
-                overflow: hidden !important;
-                height: 100% !important;
-                height: 100vh !important;
-                height: 100dvh !important;
-                max-height: 100dvh !important;
-                position: fixed !important;
-                top: 0 !important;
-                left: 0 !important;
-                right: 0 !important;
-                bottom: 0 !important;
-                width: 100% !important;
-                overscroll-behavior: none !important;
-                overscroll-behavior-y: none !important;
-                touch-action: manipulation !important;
+        @media (max-width: 520px) {
+            .top-bar-inner {
+                padding: 12px 16px;
             }
-
-            body {
-                padding: 14px 16px !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                overflow: hidden !important;
+            .btn-outline span {
+                display: none;
             }
-
-            .ambient-blob-1, .ambient-blob-2 {
-                width: 70vw !important;
-                height: 70vw !important;
-                filter: blur(70px) !important;
+            .auth-stage {
+                padding: 28px 16px;
             }
-
             .auth-container {
-                padding: 22px 18px !important;
-                border-radius: 20px !important;
-                max-width: 100% !important;
-                width: 100% !important;
-                margin: 0 !important;
-                overflow: hidden !important;
-                box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
-                background: rgba(13, 20, 38, 0.65) !important;
-                border: 1px solid rgba(255, 255, 255, 0.09) !important;
-            }
-
-            .auth-back-nav {
-                margin-bottom: 10px !important;
-            }
-
-            .btn-auth-back {
-                padding: 5px 12px !important;
-                font-size: 12px !important;
-                border-radius: 8px !important;
-                gap: 6px !important;
-            }
-
-            .brand-header {
-                margin-bottom: 22px !important;
-            }
-
-            .brand-logo {
-                width: 48px !important;
-                height: 48px !important;
-                font-size: 20px !important;
-                border-radius: 14px !important;
-                margin-bottom: 12px !important;
-                box-shadow: 0 6px 18px var(--accent-glow) !important;
-            }
-
-            .brand-name {
-                font-size: 20px !important;
-                letter-spacing: -0.3px !important;
-                margin-bottom: 3px !important;
-            }
-
-            .brand-tagline {
-                font-size: 12.5px !important;
-            }
-
-            .error-alert {
-                padding: 11px 13px !important;
-                margin-bottom: 16px !important;
-                border-radius: 10px !important;
-                gap: 10px !important;
-            }
-
-            .error-icon {
-                font-size: 15px !important;
-            }
-
-            .error-message {
-                font-size: 12px !important;
-            }
-
-            .form-group {
-                margin-bottom: 16px !important;
-            }
-
-            .form-label {
-                font-size: 11px !important;
-                margin-bottom: 6px !important;
-                letter-spacing: 0.4px !important;
-            }
-
-            .form-control {
-                height: 44px !important;
-                padding: 0 14px 0 42px !important;
-                font-size: 13.5px !important;
-                border-radius: 10px !important;
-            }
-
-            .input-icon {
-                left: 14px !important;
-                font-size: 14px !important;
-            }
-
-            .toggle-password {
-                right: 14px !important;
-                font-size: 14px !important;
-            }
-
-            .form-options {
-                margin-bottom: 20px !important;
-                font-size: 12.5px !important;
-            }
-
-            .remember-me {
-                gap: 6px !important;
-                font-size: 12px !important;
-            }
-
-            .remember-checkbox {
-                width: 16px !important;
-                height: 16px !important;
-                border-radius: 5px !important;
-            }
-
-            .forgot-link {
-                font-size: 12px !important;
-            }
-
-            .btn-submit {
-                height: 44px !important;
-                padding: 0 !important;
-                font-size: 14px !important;
-                border-radius: 10px !important;
-                box-shadow: 0 4px 16px var(--accent-glow) !important;
-            }
-
-            .auth-footer {
-                margin-top: 18px !important;
-                font-size: 12.5px !important;
-            }
-
-            .auth-return-wrap {
-                display: none !important;
+                padding: 28px 22px 24px;
             }
         }
     </style>
 </head>
 <body>
-
-    <div class="ambient-blob-1"></div>
-    <div class="ambient-blob-2"></div>
-
-    <div class="auth-container">
-        <!-- Back Navigation -->
-        <div class="auth-back-nav">
-            <a href="javascript:void(0)" onclick="handleGoBack()" class="btn-auth-back" title="Go back to previous page">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Back</span>
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <a href="/" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-scale-balanced"></i></span>
+                <span class="brand-text">Legals Forum</span>
             </a>
-        </div>
-
-        <!-- Logo Area -->
-        <div class="brand-header">
-            <a href="/" style="text-decoration: none; color: inherit; display: inline-block; cursor: pointer;">
-                <div class="brand-logo">
-                    <i class="fa fa-balance-scale"></i>
-                </div>
-                <h1 class="brand-name">Legals Forum</h1>
-            </a>
-            <p class="brand-tagline">Access premium legal directory & forum</p>
-        </div>
-
-        <!-- Error Alerts -->
-        @if (session('error'))
-            <div class="error-alert">
-                <i class="fa-solid fa-clock-rotate-left error-icon"></i>
-                <div class="error-message">
-                    {{ session('error') }}
-                </div>
-            </div>
-        @endif
-
-        @if (session('status'))
-            <div class="error-alert" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
-                <i class="fa-solid fa-circle-check error-icon" style="color: #10b981;"></i>
-                <div class="error-message" style="color: #6ee7b7;">
-                    {{ session('status') }}
-                </div>
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="error-alert">
-                <i class="fa-solid fa-circle-exclamation error-icon"></i>
-                <div class="error-message">
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
-
-        <!-- Login Form -->
-        <form method="POST" action="{{ route('login') }}" id="loginForm">
-            @csrf
-
-            <!-- Email Address -->
-            <div class="form-group">
-                <label for="email" class="form-label">E-Mail Address</label>
-                <div class="input-wrapper">
-                    <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email', Cookie::get('remember_email')))) }}" placeholder="admin@admin.com" required autocomplete="email" autofocus>
-                    <i class="fa-solid fa-envelope input-icon"></i>
-                </div>
-            </div>
-
-            <!-- Password -->
-            <div class="form-group">
-                <label for="password" class="form-label">Password</label>
-                <div class="input-wrapper">
-                    <input id="password" type="password" class="form-control" name="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right: 48px;">
-                    <i class="fa-solid fa-lock input-icon"></i>
-                    <i class="fa-solid fa-eye toggle-password" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary); transition: var(--transition-smooth);" onclick="togglePasswordVisibility('password', this)"></i>
-                </div>
-            </div>
-
-            <!-- Options -->
-            <div class="form-options">
-                <label class="remember-me" for="remember">
-                    <input class="remember-checkbox" type="checkbox" name="remember" id="remember" value="1" {{ old('remember') || Cookie::has('remember_email') ? 'checked' : '' }}>
-                    <span>Remember Me</span>
-                </label>
-                
-                @if (Route::has('password.request'))
-                    <a class="forgot-link" href="{{ route('password.request') }}">
-                        Forgot Password?
+            <div class="top-bar-actions">
+                <a href="javascript:void(0)" onclick="handleGoBack()" class="btn-outline" title="Go back to previous page">
+                    <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
+                    <span>Back</span>
+                </a>
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}" class="btn-solid-ink">
+                        Sign Up <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                     </a>
                 @endif
             </div>
+        </div>
+    </header>
 
-            <!-- Submit Button -->
-            <button type="submit" class="btn-submit">
-                <span>Sign In</span>
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </form>
-
-        <div class="auth-footer">
-            <div>Don't have an account? <a href="{{ route('register') }}">Sign Up</a></div>
-            <div class="auth-return-wrap" style="margin-top: 14px;">
-                <a href="javascript:void(0)" onclick="handleGoBack()" class="auth-return-link">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <span>Return to Previous Page</span>
+    <main class="auth-stage">
+        <div class="auth-container">
+            <div class="brand-header">
+                <a href="/" style="display: inline-block;">
+                    <div class="brand-logo">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
                 </a>
+                <h1 class="brand-name">Welcome Back</h1>
+                <p class="brand-tagline">Sign in to access your Legals Forum account</p>
+            </div>
+
+            <!-- Alerts -->
+            @if (session('error'))
+                <div class="error-alert">
+                    <i class="fa-solid fa-clock-rotate-left error-icon"></i>
+                    <div class="error-message">{{ session('error') }}</div>
+                </div>
+            @endif
+
+            @if (session('status'))
+                <div class="success-alert">
+                    <i class="fa-solid fa-circle-check success-icon"></i>
+                    <div class="success-message">{{ session('status') }}</div>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="error-alert">
+                    <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                    <div class="error-message">
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- Login Form -->
+            <form method="POST" action="{{ route('login') }}" id="loginForm">
+                @csrf
+
+                <div class="form-group">
+                    <label for="email" class="form-label">E-Mail Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email', Cookie::get('remember_email')))) }}" placeholder="name@example.com" required autocomplete="email" autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input id="password" type="password" class="form-control has-toggle" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', this)" aria-label="Toggle password visibility" title="Toggle password visibility">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me" for="remember">
+                        <input class="remember-checkbox" type="checkbox" name="remember" id="remember" value="1" {{ old('remember') || Cookie::has('remember_email') ? 'checked' : '' }}>
+                        <span>Remember Me</span>
+                    </label>
+
+                    @if (Route::has('password.request'))
+                        <a class="forgot-link" href="{{ route('password.request') }}">
+                            Forgot Password?
+                        </a>
+                    @endif
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right" style="font-size: 13px;"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <div class="auth-footer-signup">
+                    Don't have an account? <a href="{{ route('register') }}">Sign Up</a>
+                </div>
+                <div class="auth-return-wrap">
+                    <a href="javascript:void(0)" onclick="handleGoBack()" class="auth-return-link">
+                        <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
+                        <span>Return to Previous Page</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
         function handleGoBack() {
@@ -626,8 +588,9 @@
             }
         }
 
-        function togglePasswordVisibility(fieldId, icon) {
+        function togglePasswordVisibility(fieldId, btn) {
             const passwordField = document.getElementById(fieldId);
+            const icon = btn.querySelector('i');
             if (passwordField.type === 'password') {
                 passwordField.type = 'text';
                 icon.classList.remove('fa-eye');
@@ -666,18 +629,18 @@
         });
     </script>
 
-<!--Start of Tawk.to Script-->
-<script type="text/javascript">
-   var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-   (function(){
-   var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-   s1.async=true;
-   s1.src='https://embed.tawk.to/6a7df4c6bc79881d4b22fbbc/1jvu08a2a';
-   s1.charset='UTF-8';
-   s1.setAttribute('crossorigin','*');
-   s0.parentNode.insertBefore(s1,s0);
-   })();
-</script>
-<!--End of Tawk.to Script-->
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+       var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+       (function(){
+       var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+       s1.async=true;
+       s1.src='https://embed.tawk.to/6a7df4c6bc79881d4b22fbbc/1jvu08a2a';
+       s1.charset='UTF-8';
+       s1.setAttribute('crossorigin','*');
+       s0.parentNode.insertBefore(s1,s0);
+       })();
+    </script>
+    <!--End of Tawk.to Script-->
 </body>
 </html>
