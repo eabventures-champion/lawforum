@@ -4533,69 +4533,270 @@
             border-color: #0f766e !important;
         }
 
-        /* Country Selector Modal (#viewActs) */
-        #viewActs .modal-content {
+        /* Country Selector Modal (#viewActs) — Redesigned Solid-Color UI */
+        html body #viewActs .modal-dialog {
+            max-width: 860px !important;
+        }
+
+        html body #viewActs .modal-content {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             border-radius: 16px !important;
             color: #0f172a !important;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24) !important;
+            overflow: hidden !important;
         }
 
-        #viewActs .modal-header {
-            background: #f8fafc !important;
+        html body #viewActs .modal-header {
+            background: #ffffff !important;
             border-bottom: 1px solid #e2e8f0 !important;
-            border-radius: 16px 16px 0 0 !important;
+            padding: 18px 24px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
         }
 
-        #viewActs .modal-title {
+        html body #viewActs .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        html body #viewActs .modal-title-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            color: #0f766e;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        html body #viewActs .modal-title {
             color: #0f172a !important;
             font-family: var(--font-display) !important;
+            font-size: 17px !important;
             font-weight: 800 !important;
+            letter-spacing: -0.02em !important;
+            margin: 0 !important;
+            line-height: 1.25 !important;
         }
 
-        #viewActs .modal-title i {
-            color: #0f766e !important;
+        html body #viewActs .modal-subtitle {
+            font-size: 12.5px;
+            color: #64748b;
+            margin: 2px 0 0 0;
+            font-weight: 500;
         }
 
-        #viewActs .close span {
-            color: #475569 !important;
-        }
-
-        #viewActs .table {
-            color: #0f172a !important;
-        }
-
-        #viewActs .table thead th {
+        html body #viewActs .close {
+            width: 34px !important;
+            height: 34px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 8px !important;
             background: #f8fafc !important;
-            color: #334155 !important;
-            border-bottom: 1px solid #e2e8f0 !important;
+            border: 1px solid #e2e8f0 !important;
+            opacity: 1 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-shadow: none !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
         }
 
-        #viewActs .table tbody td {
-            border-top: 1px solid #f1f5f9 !important;
-            color: #334155 !important;
+        html body #viewActs .close span {
+            color: #475569 !important;
+            font-size: 20px !important;
+            line-height: 1 !important;
         }
 
-        #viewActs .table tbody a {
-            color: #0f766e !important;
-            font-weight: 600 !important;
+        html body #viewActs .close:hover {
+            background: #fef2f2 !important;
+            border-color: #fecaca !important;
         }
 
-        #viewActs .dataTables_wrapper .dataTables_filter input,
-        #viewActs .dataTables_wrapper .dataTables_length select {
+        html body #viewActs .close:hover span {
+            color: #dc2626 !important;
+        }
+
+        html body #viewActs .modal-body {
             background: #ffffff !important;
+            padding: 20px 24px 24px !important;
+            color: #0f172a !important;
+            max-height: 75vh !important;
+            overflow-y: auto !important;
+        }
+
+        html body #viewActs .dataTables_wrapper {
+            color: #334155 !important;
+            font-family: var(--font) !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_length,
+        html body #viewActs .dataTables_wrapper .dataTables_filter {
+            margin-bottom: 16px !important;
+            font-size: 13px !important;
+            color: #475569 !important;
+            font-weight: 500 !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_length select {
+            background: #f8fafc !important;
             border: 1px solid #cbd5e1 !important;
             color: #0f172a !important;
             border-radius: 8px !important;
             padding: 5px 10px !important;
+            margin: 0 6px !important;
+            font-weight: 600 !important;
+            outline: none !important;
         }
 
-        #viewActs .dataTables_wrapper .dataTables_info,
-        #viewActs .dataTables_wrapper .dataTables_length,
-        #viewActs .dataTables_wrapper .dataTables_filter,
-        #viewActs .dataTables_wrapper .dataTables_paginate .paginate_button {
+        html body #viewActs .dataTables_wrapper .dataTables_filter input {
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 9px !important;
+            padding: 7px 12px !important;
+            margin-left: 8px !important;
+            min-width: 220px !important;
+            font-size: 13px !important;
+            outline: none !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_filter input:focus,
+        html body #viewActs .dataTables_wrapper .dataTables_length select:focus {
+            background: #ffffff !important;
+            border-color: #0f766e !important;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+        }
+
+        html body #viewActs table.dataTable,
+        html body #viewActs .table {
+            width: 100% !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            overflow: hidden !important;
+            margin-bottom: 16px !important;
+        }
+
+        html body #viewActs table.dataTable thead th {
+            background: #f8fafc !important;
             color: #475569 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.05em !important;
+            text-transform: uppercase !important;
+            padding: 12px 16px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-top: none !important;
+        }
+
+        html body #viewActs table.dataTable tbody tr,
+        html body #viewActs table.dataTable tbody tr.odd,
+        html body #viewActs table.dataTable tbody tr.even {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            transition: background-color 0.12s ease !important;
+        }
+
+        html body #viewActs table.dataTable tbody tr.even {
+            background-color: #fafcff !important;
+        }
+
+        html body #viewActs table.dataTable tbody tr:hover {
+            background-color: #f0fdfa !important;
+        }
+
+        html body #viewActs table.dataTable tbody td {
+            background: transparent !important;
+            border-top: 1px solid #f1f5f9 !important;
+            border-bottom: none !important;
+            padding: 12px 16px !important;
+            color: #334155 !important;
+            font-size: 13.5px !important;
+            vertical-align: middle !important;
+        }
+
+        html body #viewActs table.dataTable tbody td:first-child {
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            white-space: nowrap !important;
+        }
+
+        html body #viewActs table.dataTable tbody td:last-child {
+            font-weight: 600 !important;
+            color: #64748b !important;
+            font-variant-numeric: tabular-nums !important;
+            white-space: nowrap !important;
+        }
+
+        html body #viewActs table.dataTable tbody a {
+            color: #0f766e !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            text-decoration: none !important;
+            line-height: 1.45 !important;
+        }
+
+        html body #viewActs table.dataTable tbody a:hover {
+            color: #0d645d !important;
+            text-decoration: underline !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_info {
+            font-size: 12.5px !important;
+            color: #64748b !important;
+            padding-top: 10px !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_paginate {
+            padding-top: 8px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            flex-wrap: wrap !important;
+            justify-content: flex-end !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_paginate .paginate_button {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #334155 !important;
+            border-radius: 7px !important;
+            padding: 5px 11px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            margin: 0 !important;
+            cursor: pointer !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+            background: #f0fdfa !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        html body #viewActs .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: #161925 !important;
+            border-color: #161925 !important;
+            color: #ffffff !important;
+        }
+
+        html body #viewActs .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+            opacity: 0.45 !important;
+            cursor: not-allowed !important;
         }
 
         /* Subtle Light Scrollbars */
@@ -5196,9 +5397,15 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel"><i class="fa-solid fa-globe mr-2"></i> Select Constitution</h5>
+                    <div class="modal-title-wrap">
+                        <span class="modal-title-icon"><i class="fa-solid fa-globe"></i></span>
+                        <div>
+                            <h5 class="modal-title" id="exampleModalLabel">Select Constitution</h5>
+                            <p class="modal-subtitle">Browse and switch to another country's constitution</p>
+                        </div>
+                    </div>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true" style="color:#fff;">&times;</span>
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
