@@ -2343,6 +2343,38 @@
         }
     </style>
 <style id="lf-legislation-reader-extras">
+    /* Active TOC Section Highlight across ALL Legislation Views (Matches Ghana Constitution Teal Pill) */
+    html body #leftSidebar .panel-body a.active-article-highlight,
+    html body #leftSidebar a.pre_content_link.active-article-highlight,
+    html body #leftSidebar a.post_content_link.active-article-highlight,
+    html body #leftSidebar a.regulation_content_link.active-article-highlight,
+    html body #leftSidebar a.constitutional_content_link.active-article-highlight,
+    html body #leftSidebar a.executive_content_link.active-article-highlight,
+    html body #leftSidebar a.amended_content_link.active-article-highlight,
+    html body #leftSidebar a.amended_regulation_content_link.active-article-highlight,
+    html body #leftSidebar a.content_link.active-article-highlight,
+    html body #leftSidebar .panel-body a.active-article-highlight.inactive-window {
+        background: #0f766e !important;
+        background-color: #0f766e !important;
+        color: #ffffff !important;
+        border: 1px solid #0f766e !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        box-shadow: 0 2px 8px rgba(15, 118, 110, 0.35) !important;
+    }
+
+    html body #leftSidebar .panel-body a.active-article-highlight span,
+    html body #leftSidebar .panel-body a.active-article-highlight i,
+    html body #leftSidebar a.pre_content_link.active-article-highlight span,
+    html body #leftSidebar a.post_content_link.active-article-highlight span,
+    html body #leftSidebar .panel-body a.active-article-highlight.inactive-window span {
+        color: #ffffff !important;
+    }
+
+    html body #leftSidebar .panel-body a.active-article-highlight::before {
+        background: #ffffff !important;
+    }
+
     /* Legislation Find An Act Button in Dark Left TOC Rail */
     html body #leftSidebar .btn-customised,
     html body .toc-sidebar .btn-find-act,
