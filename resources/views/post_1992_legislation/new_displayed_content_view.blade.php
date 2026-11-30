@@ -590,7 +590,7 @@
     <nav class="content-nav">
         <div class="content-nav-inner">
             <a href="/" class="content-nav-logo">
-                <img src="{{ asset('logo/favicon/favicon-32x32.png') }}" alt="Legals Forum">
+                @include('partials._header_brand_mark')
                 <span class="content-nav-logo-text">Legals Forum</span>
             </a>
 
@@ -778,6 +778,7 @@
     </script>
 
     @include('partials._content_search_system')
+    @include('partials._standalone_content_theme')
 
 @include('partials._premium_guest_gate')
 
