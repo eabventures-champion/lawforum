@@ -955,3 +955,10 @@ Route::get('/ads/pricing', 'AdCampaignController@getPricing')->name('ads.pricing
 Route::post('/ads/submit', 'AdCampaignController@submit')->name('ads.submit');
 Route::post('/ads/verify-payment/{id}', 'AdCampaignController@verifyPayment')->name('ads.verify-payment');
 Route::get('/ads/click/{id}', 'AdCampaignController@trackClick')->name('ads.click');
+
+// ============================================
+// HERO SLIDE IMAGES (fallback when webroot is separate from public/, e.g. Hostinger public_html)
+// ============================================
+Route::get('/images/hero/{filename}', 'Admin\HomepageSettingController@serveHeroImage')
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('hero.image');
