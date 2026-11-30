@@ -3428,9 +3428,9 @@
             padding: 0 !important;
             text-align: left !important;
             font-family: var(--font-display) !important;
-            font-size: 19px !important;
-            font-weight: 800 !important;
-            letter-spacing: -0.02em !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.015em !important;
             color: #0f172a !important;
             line-height: 1.35 !important;
         }
@@ -3612,8 +3612,8 @@
         #bodyPanelB .nav-links span {
             color: #0f172a !important;
             font-family: var(--font-display) !important;
-            font-size: 18px !important;
-            font-weight: 800 !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
         }
 
         #display_content .nav-links span i,
