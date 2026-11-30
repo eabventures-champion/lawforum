@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="background-color:#070a13;">
+<html lang="en" style="background-color:#f8fafc;">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
@@ -1424,6 +1424,404 @@
         }
     </style>
     @include('partials._nav_subdropdown_styles')
+    @include('partials._constitution_directory_theme')
+    <style id="lf-case-law-reader-theme">
+        html body.has-scrollable-wrapper,
+        html body .main-wrapper-scrollable {
+            background: #f8fafc !important;
+            color: #0f172a !important;
+        }
+
+        /* Left Sidebar: Reading Progress & Notes */
+        html body .notes-card-sidebar {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05) !important;
+            color: #0f172a !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        html body .reading-progress-label {
+            color: #475569 !important;
+            font-weight: 700 !important;
+        }
+
+        html body .reading-progress-label span {
+            color: #0f766e !important;
+        }
+
+        html body .reading-progress-track {
+            background: #e2e8f0 !important;
+        }
+
+        html body .reading-progress-fill {
+            background: #0f766e !important;
+        }
+
+        html body .sidebar-divider {
+            background: #e2e8f0 !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        html body .guest-notes-teaser-card {
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+            border-radius: 14px !important;
+        }
+
+        html body .guest-notes-teaser-card h5 {
+            color: #0f172a !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            font-weight: 800 !important;
+        }
+
+        html body .guest-notes-teaser-card p {
+            color: #475569 !important;
+        }
+
+        html body .guest-notes-teaser-card button {
+            background: #161925 !important;
+            color: #ffffff !important;
+            border-radius: 9px !important;
+            padding: 10px 14px !important;
+            font-weight: 700 !important;
+            transition: background-color 0.15s ease !important;
+        }
+
+        html body .guest-notes-teaser-card button:hover {
+            background: #0f766e !important;
+        }
+
+        html body .notes-section-header {
+            color: #0f172a !important;
+        }
+
+        html body .notes-section-header i {
+            color: #0f766e !important;
+        }
+
+        html body .notes-count-badge {
+            background: #f0fdfa !important;
+            color: #0f766e !important;
+            border: 1px solid #ccfbf1 !important;
+        }
+
+        html body .note-textarea,
+        html body .notes-search-sidebar {
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 9px !important;
+        }
+
+        html body .note-textarea:focus,
+        html body .notes-search-sidebar:focus {
+            background: #ffffff !important;
+            border-color: #0f766e !important;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+        }
+
+        html body .btn-save-note {
+            background: #161925 !important;
+            color: #ffffff !important;
+            border-radius: 9px !important;
+        }
+
+        html body .btn-save-note:hover {
+            background: #0f766e !important;
+        }
+
+        html body .btn-clear-note,
+        html body .notes-filter-tag {
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+        }
+
+        html body .notes-filter-tag.active {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+
+        html body .notes-list-header {
+            color: #475569 !important;
+        }
+
+        html body .note-item-card,
+        html body .saved-note-item {
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+
+        /* Court Tabs Bar */
+        html body #middle-content-col .nav-underline-premium {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 6px !important;
+            padding: 6px !important;
+            overflow-x: auto !important;
+            scrollbar-width: none !important;
+        }
+
+        html body #middle-content-col .nav-underline-premium::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        html body #middle-content-col .nav-underline-premium .nav-link-premium {
+            padding: 8px 13px !important;
+            font-size: 13px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* Main Case Reading Card */
+        html body #middle-content-col .premium-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-top: 3px solid #0f766e !important;
+            border-radius: 16px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05) !important;
+        }
+
+        html body .reading-header-premium .continent-badge {
+            display: inline-block !important;
+            background: #f0fdfa !important;
+            border: 1px solid #ccfbf1 !important;
+            color: #0f766e !important;
+            padding: 3px 10px !important;
+            border-radius: 999px !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            margin-bottom: 8px !important;
+        }
+
+        html body .reading-header-premium h2 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            color: #0f172a !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.02em !important;
+            margin-bottom: 10px !important;
+        }
+
+        html body .reading-header-premium .year-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            font-weight: 600 !important;
+            font-size: 12px !important;
+            padding: 4px 11px !important;
+            border-radius: 999px !important;
+        }
+
+        html body .btn-custom-outline,
+        html body .btn-bookmark-toggle {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 9px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            padding: 8px 14px !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        html body .btn-custom-outline:hover,
+        html body .btn-bookmark-toggle:hover,
+        html body .btn-bookmark-toggle.is-bookmarked {
+            background: #f0fdfa !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+        }
+
+        /* Judgment Body Typography */
+        html body .judgement_display,
+        html body #constitution-reading-content,
+        html body #constitution-reading-content p,
+        html body #constitution-reading-content li,
+        html body #constitution-reading-content div,
+        html body #constitution-reading-content span {
+            color: #1e293b !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            line-height: 1.8 !important;
+        }
+
+        html body #constitution-reading-content h1,
+        html body #constitution-reading-content h2,
+        html body #constitution-reading-content h3,
+        html body #constitution-reading-content h4,
+        html body #constitution-reading-content h5,
+        html body #constitution-reading-content h6,
+        html body #constitution-reading-content strong,
+        html body #constitution-reading-content b {
+            color: #0f172a !important;
+        }
+
+        html body #constitution-reading-content label {
+            color: #0f766e !important;
+            font-weight: 800 !important;
+        }
+
+        html body #constitution-reading-content a {
+            color: #0f766e !important;
+        }
+
+        html body #constitution-reading-content mark,
+        html body #constitution-reading-content .search-highlight,
+        html body #constitution-reading-content .word-highlight {
+            background: #0f766e !important;
+            color: #ffffff !important;
+            border-radius: 4px !important;
+            padding: 1px 5px !important;
+            font-weight: 700 !important;
+        }
+
+        html body #constitution-reading-content .word-highlight.active,
+        html body #constitution-reading-content mark.active {
+            background: #161925 !important;
+            color: #ffffff !important;
+        }
+
+        /* Floating Word Finder Panel & Trigger Pill */
+        html body #word-search-card .premium-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+            backdrop-filter: none !important;
+        }
+
+        html body #word-search-card .card-header-styled {
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+
+        html body #word-search-card h5 {
+            color: #0f172a !important;
+        }
+
+        html body #word-search-card h5 i {
+            color: #0f766e !important;
+        }
+
+        html body #document-search-input,
+        html body #document-search-count,
+        html body #search-clear-btn,
+        html body #search-prev-btn,
+        html body #search-next-btn {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        html body .floating-word-finder-pill {
+            background: #161925 !important;
+            border: 1px solid #161925 !important;
+            color: #ffffff !important;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22) !important;
+        }
+
+        html body .floating-word-finder-pill:hover {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+        }
+
+        /* View Cases Modal (#viewCases) */
+        html body #viewCases .modal-content {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+            overflow: hidden !important;
+        }
+
+        html body #viewCases .modal-header {
+            background: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            padding: 18px 22px !important;
+        }
+
+        html body #viewCases .modal-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            color: #0f172a !important;
+            font-weight: 800 !important;
+            font-size: 17px !important;
+        }
+
+        html body #viewCases .modal-title i {
+            color: #0f766e !important;
+        }
+
+        html body #viewCases .modal-header .close span {
+            color: #475569 !important;
+        }
+
+        html body #viewCases .modal-body {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            padding: 18px 22px 22px !important;
+        }
+
+        html body #viewCases table#datatable tbody td:first-child {
+            white-space: normal !important;
+            line-height: 1.45 !important;
+        }
+
+        /* Right Sidebar Ad Card Wrapper */
+        html body #right-sidebar-col .premium-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05) !important;
+            padding: 14px !important;
+            overflow: visible !important;
+        }
+
+        html body #right-sidebar-col .premium-placeholder-ad {
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+            border-radius: 12px !important;
+            padding: 20px 16px !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+        }
+
+        @media (max-width: 991px) {
+            html body #right-sidebar-col {
+                background: #f8fafc !important;
+                border-left: 1px solid #e2e8f0 !important;
+            }
+            html body .mobile-drawer-header span {
+                color: #0f172a !important;
+            }
+            html body .mobile-drawer-header button {
+                background: #ffffff !important;
+                border: 1px solid #e2e8f0 !important;
+                color: #0f172a !important;
+            }
+        }
+
+        /* Back to Top */
+        html body a.back-to-top {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1) !important;
+        }
+
+        html body a.back-to-top:hover {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+    </style>
 </head>
   <body class="has-scrollable-wrapper">
 
@@ -1431,7 +1829,7 @@
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
             <a href="/" class="nav-logo">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; font-size: 22px; margin: 0; line-height: 1;"></i>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
 
