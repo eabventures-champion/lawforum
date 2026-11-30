@@ -87,14 +87,14 @@
 
         a { text-decoration: none; color: inherit; }
 
-        /* Highlight keywords in crisp amber capsule */
+        /* Highlight keywords in content with solid teal background and white text */
         mark.search-highlight {
-            background: #fef3c7;
-            color: #92400e;
-            padding: 1px 5px;
+            background: #0f766e;
+            color: #ffffff;
+            padding: 1px 6px;
             border-radius: 4px;
-            font-weight: 600;
-            border: 1px solid #fcd34d;
+            font-weight: 700;
+            border: 1px solid #0f766e;
         }
 
         /* Highlight keywords in act titles in crisp emerald capsule */
