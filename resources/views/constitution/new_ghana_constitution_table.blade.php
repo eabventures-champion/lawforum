@@ -3140,92 +3140,205 @@
             color: #0f172a !important;
         }
 
-        /* Reader Body & Welcome Screen */
+        /* Reader Body & Redesigned Welcome Card */
         .workspace-body {
             background: #f8fafc !important;
         }
 
-        .preamble-card {
+        html body #display_content .toc-welcome {
+            max-width: 680px !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 28px auto 32px !important;
+            padding: 36px 36px 28px !important;
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
-            border-radius: 12px !important;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
-            transition: border-color 0.15s ease, background-color 0.15s ease !important;
-        }
-
-        .preamble-card:hover {
-            border-color: #0f766e !important;
-            background: #f0fdfa !important;
-        }
-
-        .preamble-card a {
-            color: #0f172a !important;
-            font-weight: 700 !important;
-            font-size: 14px !important;
-        }
-
-        .preamble-card a i {
-            color: #0f766e !important;
-        }
-
-        .toc-welcome {
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
+            border-top: 3px solid #0f766e !important;
             border-radius: 16px !important;
-            padding: 48px 32px !important;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
-            margin-top: 24px !important;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05) !important;
+            text-align: left !important;
+            display: block !important;
         }
 
-        .toc-welcome-arrow {
-            width: 48px !important;
-            height: 48px !important;
-            border-radius: 12px !important;
-            background: #f0fdfa !important;
-            border: 1px solid #ccfbf1 !important;
-            color: #0f766e !important;
-            box-shadow: none !important;
+        .lf-welcome-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
         }
 
-        .toc-welcome-arrow:hover {
-            background: #0f766e !important;
-            border-color: #0f766e !important;
-            color: #ffffff !important;
+        .lf-welcome-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            color: #0f766e;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
         }
 
-        .toc-welcome h5 {
+        .lf-welcome-toc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .lf-welcome-toc-btn:hover {
+            background: #f0fdfa;
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+
+        html body #display_content .toc-welcome h5.lf-welcome-title {
             font-family: var(--font-display) !important;
-            color: #0f172a !important;
+            font-size: 24px !important;
             font-weight: 800 !important;
-            letter-spacing: -0.02em !important;
-            margin-top: 18px !important;
+            letter-spacing: -0.025em !important;
+            line-height: 1.28 !important;
+            color: #0f172a !important;
+            margin: 0 0 10px 0 !important;
+            text-align: left !important;
         }
 
-        .toc-welcome p {
+        html body #display_content .toc-welcome p.lf-welcome-desc {
             color: #475569 !important;
-            font-size: 14px !important;
-            max-width: 460px;
-            margin: 10px auto 22px !important;
+            font-size: 14.5px !important;
+            line-height: 1.65 !important;
+            margin: 0 0 24px 0 !important;
+            max-width: 100% !important;
+            text-align: left !important;
         }
 
-        .btn-all-countries {
+        .lf-welcome-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        html body #display_content a.lf-welcome-btn-primary {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 11px 20px !important;
+            border-radius: 10px !important;
             background: #161925 !important;
             border: 1px solid #161925 !important;
             color: #ffffff !important;
-            border-radius: 10px !important;
-            padding: 11px 22px !important;
             font-size: 13.5px !important;
             font-weight: 700 !important;
+            text-decoration: none !important;
             box-shadow: none !important;
             transition: background-color 0.15s ease, border-color 0.15s ease !important;
         }
 
-        .btn-all-countries:hover {
+        html body #display_content a.lf-welcome-btn-primary:hover {
             background: #0f766e !important;
             border-color: #0f766e !important;
             color: #ffffff !important;
-            transform: none !important;
+        }
+
+        html body #display_content a.lf-welcome-btn-secondary {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 11px 18px !important;
+            border-radius: 10px !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
             box-shadow: none !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        html body #display_content a.lf-welcome-btn-secondary:hover {
+            background: #f0fdfa !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+        }
+
+        .lf-welcome-features {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            padding-top: 22px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .lf-welcome-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+        }
+
+        .lf-welcome-feature-icon {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            border-radius: 8px;
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            color: #0f766e;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+        }
+
+        .lf-welcome-feature-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+
+        .lf-welcome-feature-text {
+            font-size: 11.5px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 640px) {
+            html body #display_content .toc-welcome {
+                margin: 12px auto 20px !important;
+                padding: 24px 20px 22px !important;
+            }
+            html body #display_content .toc-welcome h5.lf-welcome-title {
+                font-size: 20px !important;
+            }
+            .lf-welcome-features {
+                grid-template-columns: 1fr;
+            }
+            .lf-welcome-actions a {
+                width: 100%;
+                justify-content: center;
+            }
         }
 
         /* AJAX-Loaded Article & Preamble Content Override (Unified Document Sheet + Bookmark Pill) */
@@ -4253,22 +4366,55 @@
                     <div class="tab-pane fade show active" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
                         <div class="reader-container">
                             <div id="display_content">
-                                <div class="preamble-card">
-                                    <a class="constitution_preamble_link" sid="preamble" href="/constitution/Republic/constitution_preamble/{{ $ghana_act['id'] }}">
-                                        <i class="fa-solid fa-scroll mr-2 text-warning"></i> Read Introductory Text
-                                    </a>
-                                </div>
                                 <div class="toc-welcome">
-                                    <button class="toc-welcome-arrow" onclick="openLeftSidebar()" title="Click to open Table of Contents" type="button">
-                                        <i class="fa-solid fa-arrow-left"></i>
-                                    </button>
-                                    <h5>{{ $ghana_act['title'] }}</h5>
-                                    <p>Select a chapter from the collapsible tree on the left panel to browse articles and read the content.</p>
-                                    <div class="btn-all-countries-wrapper">
-                                        <a href="/constitution/all_countries" class="btn btn-all-countries" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
-                                            <i class="fa-solid fa-globe"></i> Explore Other Countries
-                                            <i class="fa-solid fa-arrow-right ml-1" style="font-size: 11px;"></i>
+                                    <div class="lf-welcome-top-row">
+                                        <span class="lf-welcome-kicker">
+                                            <i class="fa-solid fa-landmark-dome"></i>
+                                            Ghana &middot; Constitutional Reader
+                                        </span>
+                                        <button class="lf-welcome-toc-btn" onclick="openLeftSidebar()" title="Open Table of Contents" type="button">
+                                            <i class="fa-solid fa-arrow-left" style="font-size: 11px;"></i>
+                                            <span>Browse Chapters</span>
+                                        </button>
+                                    </div>
+
+                                    <h5 class="lf-welcome-title">{{ $ghana_act['title'] }}</h5>
+                                    <p class="lf-welcome-desc">Select any chapter or article from the Table of Contents on the left to read, highlight, bookmark, or listen hands-free.</p>
+
+                                    <div class="lf-welcome-actions">
+                                        <a class="constitution_preamble_link lf-welcome-btn-primary" sid="preamble" href="/constitution/Republic/constitution_preamble/{{ $ghana_act['id'] }}">
+                                            <i class="fa-solid fa-scroll"></i>
+                                            <span>Read Introductory Text</span>
                                         </a>
+                                        <a href="/constitution/all_countries" class="lf-welcome-btn-secondary">
+                                            <i class="fa-solid fa-globe"></i>
+                                            <span>Explore Other Countries</span>
+                                            <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                                        </a>
+                                    </div>
+
+                                    <div class="lf-welcome-features">
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-list-ul"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Chapter Tree</div>
+                                                <div class="lf-welcome-feature-text">Jump to any article on the left</div>
+                                            </div>
+                                        </div>
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-headphones"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Audio Reader</div>
+                                                <div class="lf-welcome-feature-text">Listen to articles with speech controls</div>
+                                            </div>
+                                        </div>
+                                        <div class="lf-welcome-feature">
+                                            <span class="lf-welcome-feature-icon"><i class="fa-solid fa-bookmark"></i></span>
+                                            <div>
+                                                <div class="lf-welcome-feature-title">Bookmarks &amp; Notes</div>
+                                                <div class="lf-welcome-feature-text">Save and annotate key clauses</div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
