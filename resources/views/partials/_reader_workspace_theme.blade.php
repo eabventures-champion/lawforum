@@ -2345,13 +2345,20 @@
 <style id="lf-legislation-reader-extras">
     /* Active TOC Section Highlight across ALL Legislation Views (Matches Ghana Constitution Teal Pill) */
     html body #leftSidebar .panel-body a.active-article-highlight,
+    html body #leftSidebar .panel-body a.pre_content_active,
+    html body #leftSidebar .panel-body a.toc-active,
     html body #leftSidebar a.pre_content_link.active-article-highlight,
     html body #leftSidebar a.post_content_link.active-article-highlight,
     html body #leftSidebar a.regulation_content_link.active-article-highlight,
+    html body #leftSidebar a.regulation_content_link.pre_content_active,
+    html body #leftSidebar a.regulation_content_link.toc-active,
     html body #leftSidebar a.constitutional_content_link.active-article-highlight,
     html body #leftSidebar a.executive_content_link.active-article-highlight,
     html body #leftSidebar a.amended_content_link.active-article-highlight,
+    html body #leftSidebar a.amendments_content_link.active-article-highlight,
     html body #leftSidebar a.amended_regulation_content_link.active-article-highlight,
+    html body #leftSidebar a.amended_regulation_content_link.pre_content_active,
+    html body #leftSidebar a.amended_regulation_content_link.toc-active,
     html body #leftSidebar a.content_link.active-article-highlight,
     html body #leftSidebar .panel-body a.active-article-highlight.inactive-window {
         background: #0f766e !important;
@@ -2364,14 +2371,20 @@
     }
 
     html body #leftSidebar .panel-body a.active-article-highlight span,
+    html body #leftSidebar .panel-body a.pre_content_active span,
+    html body #leftSidebar .panel-body a.toc-active span,
     html body #leftSidebar .panel-body a.active-article-highlight i,
     html body #leftSidebar a.pre_content_link.active-article-highlight span,
     html body #leftSidebar a.post_content_link.active-article-highlight span,
+    html body #leftSidebar a.regulation_content_link.active-article-highlight span,
+    html body #leftSidebar a.regulation_content_link.toc-active span,
     html body #leftSidebar .panel-body a.active-article-highlight.inactive-window span {
         color: #ffffff !important;
     }
 
-    html body #leftSidebar .panel-body a.active-article-highlight::before {
+    html body #leftSidebar .panel-body a.active-article-highlight::before,
+    html body #leftSidebar .panel-body a.pre_content_active::before,
+    html body #leftSidebar .panel-body a.toc-active::before {
         background: #ffffff !important;
     }
 
