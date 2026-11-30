@@ -2305,6 +2305,7 @@
                 line-height: 1.2;
                 letter-spacing: -0.03em;
                 white-space: nowrap;
+                margin-top: 24px;
                 margin-bottom: 12px;
             }
             .hero-subtitle {
