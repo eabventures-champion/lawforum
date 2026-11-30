@@ -4134,6 +4134,73 @@
             background: #0f766e !important;
         }
 
+        /* Right Sidebar Advertisement Card (.premium-placeholder-ad & .lf-live-ad-card) */
+        #rightSidebar .premium-ad-card {
+            margin-top: 4px !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad {
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+            border-radius: 14px !important;
+            padding: 20px 16px !important;
+            box-shadow: none !important;
+            text-align: center !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad .placeholder-icon {
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 12px !important;
+            background: #f0fdfa !important;
+            border: 1px solid #ccfbf1 !important;
+            margin: 0 auto 12px !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad .placeholder-icon i {
+            color: #0f766e !important;
+            font-size: 18px !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad h5 {
+            color: #0f172a !important;
+            font-family: var(--font-display) !important;
+            font-size: 13.5px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.02em !important;
+            margin-bottom: 6px !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad p {
+            color: #475569 !important;
+            font-size: 12px !important;
+            line-height: 1.55 !important;
+            margin-bottom: 14px !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad .btn-advertise-with-us {
+            background: #ffffff !important;
+            border: 1px solid #0f766e !important;
+            color: #0f766e !important;
+            border-radius: 8px !important;
+            padding: 9px 12px !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            transition: background-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        #rightSidebar .premium-placeholder-ad .btn-advertise-with-us:hover {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+
+        #rightSidebar .lf-live-ad-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+        }
+
         .note-textarea,
         .notes-search-sidebar {
             background: #ffffff !important;
