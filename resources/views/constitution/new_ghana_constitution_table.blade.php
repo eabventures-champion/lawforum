@@ -3141,9 +3141,15 @@
         }
 
         /* Reader Body & Redesigned Welcome Card */
-        .workspace-body {
+        html body .workspace-body {
             background: #f8fafc !important;
-            padding-bottom: 88px !important;
+            padding: 12px 18px 88px !important;
+        }
+
+        html body .reader-container,
+        html body .expanded-container {
+            max-width: 100% !important;
+            width: 100% !important;
         }
 
         html body .reader-container,
