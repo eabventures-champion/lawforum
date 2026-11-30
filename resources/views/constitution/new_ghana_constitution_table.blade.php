@@ -3374,6 +3374,20 @@
             box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.25) !important;
         }
 
+        /* High-Contrast Speech Reader Active Sentence Highlight */
+        html body .tts-sentence.active-sentence,
+        html body #display_content .tts-sentence.active-sentence,
+        html body #acts_expanded_view .tts-sentence.active-sentence,
+        html body .split-panel-body .tts-sentence.active-sentence {
+            background-color: #161925 !important;
+            color: #ffffff !important;
+            border-radius: 4px !important;
+            padding: 1px 4px !important;
+            box-shadow: none !important;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+
         .font-adjuster {
             background: #f8fafc !important;
             border: 1px solid #e2e8f0 !important;
