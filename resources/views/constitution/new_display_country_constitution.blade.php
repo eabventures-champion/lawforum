@@ -1525,6 +1525,36 @@
             color: #0f172a !important;
         }
 
+        /* Keep all 6 continent tabs neatly on one row */
+        html body #middle-content-col .nav-underline-premium {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 4px !important;
+            padding: 6px !important;
+            overflow-x: auto !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+        html body #middle-content-col .nav-underline-premium::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        html body #middle-content-col .nav-underline-premium .nav-link-premium {
+            padding: 7px 10px !important;
+            font-size: 12px !important;
+            white-space: nowrap !important;
+            gap: 5px !important;
+            flex-shrink: 0 !important;
+        }
+
+        html body #middle-content-col .nav-underline-premium .nav-link-premium i {
+            margin-right: 4px !important;
+            font-size: 11.5px !important;
+        }
+
         /* Main Constitution Reading Card */
         html body #middle-content-col .premium-card {
             background: #ffffff !important;
@@ -1711,10 +1741,21 @@
 
         /* Right Sidebar Ad Card Wrapper */
         html body #right-sidebar-col .premium-card {
-            background: transparent !important;
-            border: none !important;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05) !important;
+            padding: 14px !important;
+            overflow: visible !important;
+        }
+
+        html body #right-sidebar-col .premium-placeholder-ad {
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+            border-radius: 12px !important;
+            padding: 20px 16px !important;
             box-shadow: none !important;
-            padding: 0 !important;
+            margin: 0 !important;
         }
 
         /* Mobile Right Drawer */
