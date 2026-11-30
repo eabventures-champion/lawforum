@@ -21,7 +21,7 @@
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
@@ -3545,11 +3545,24 @@
             border: none !important;
             border-radius: 0 !important;
             box-shadow: none !important;
-            padding: 24px 32px 36px !important;
+            padding: 26px 32px 38px !important;
             margin: 0 !important;
             color: #1e293b !important;
-            font-size: 16px !important;
-            line-height: 1.85 !important;
+            font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif !important;
+            font-size: 17px !important;
+            font-weight: 400 !important;
+            line-height: 1.9 !important;
+            letter-spacing: 0.005em !important;
+            font-optical-sizing: auto;
+        }
+
+        html body #display_content .premium-article-container .content *,
+        html body #bodyPanelA .premium-article-container .content *,
+        html body #bodyPanelB .premium-article-container .content *,
+        html body #display_content > .content *,
+        html body #bodyPanelA > .content *,
+        html body #bodyPanelB > .content * {
+            font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif !important;
         }
 
         #display_content .nav-links,
@@ -3589,10 +3602,12 @@
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             border-radius: 0 0 16px 16px !important;
-            padding: 28px 32px 36px !important;
+            padding: 26px 32px 38px !important;
             color: #1e293b !important;
-            font-size: 16px !important;
-            line-height: 1.85 !important;
+            font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif !important;
+            font-size: 17px !important;
+            line-height: 1.9 !important;
+            letter-spacing: 0.005em !important;
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
         }
 
