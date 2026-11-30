@@ -309,22 +309,36 @@
         box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
     }
 
+    html body .table-responsive {
+        border: none !important;
+        margin: 0 !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
     html body table.dataTable,
+    html body table#datatable,
     html body #datatable.table {
         width: 100% !important;
         background: #ffffff !important;
+        background-color: #ffffff !important;
         color: #0f172a !important;
         border: 1px solid #e2e8f0 !important;
         border-radius: 12px !important;
         border-collapse: separate !important;
         border-spacing: 0 !important;
         overflow: hidden !important;
-        margin-bottom: 16px !important;
+        margin: 0 0 16px 0 !important;
+        box-sizing: border-box !important;
     }
 
-    html body table.dataTable thead th {
+    html body table.dataTable thead th,
+    html body table#datatable thead th,
+    html body table#datatable th {
         background: #f8fafc !important;
+        background-color: #f8fafc !important;
         color: #475569 !important;
+        font-family: var(--font) !important;
         font-size: 11px !important;
         font-weight: 700 !important;
         letter-spacing: 0.05em !important;
@@ -336,53 +350,91 @@
 
     html body table.dataTable tbody tr,
     html body table.dataTable tbody tr.odd,
-    html body table.dataTable tbody tr.even {
+    html body table.dataTable tbody tr.even,
+    html body table#datatable tbody tr,
+    html body table#datatable tbody tr.odd,
+    html body table#datatable tbody tr.even {
         background: #ffffff !important;
         background-color: #ffffff !important;
+        color: #334155 !important;
         transition: background-color 0.12s ease !important;
     }
 
-    html body table.dataTable tbody tr.even {
-        background-color: #fafcff !important;
+    html body table.dataTable tbody tr.even,
+    html body table#datatable tbody tr.even {
+        background: #f8fafc !important;
+        background-color: #f8fafc !important;
     }
 
-    html body table.dataTable tbody tr:hover {
-        background-color: #f0fdfa !important;
-    }
-
-    html body table.dataTable tbody td {
+    html body table.dataTable tbody td,
+    html body table#datatable tbody td,
+    html body table#datatable td,
+    html body table#datatable tbody tr.odd td,
+    html body table#datatable tbody tr.even td {
         background: transparent !important;
+        background-color: transparent !important;
         border-top: 1px solid #f1f5f9 !important;
         border-bottom: none !important;
         padding: 13px 16px !important;
         color: #334155 !important;
+        font-family: var(--font) !important;
         font-size: 13.5px !important;
         vertical-align: middle !important;
     }
 
-    html body table.dataTable tbody td:first-child {
+    html body table.dataTable tbody tr:hover,
+    html body table.dataTable tbody tr:hover td,
+    html body table#datatable tbody tr:hover,
+    html body table#datatable tbody tr:hover td,
+    html body table#datatable.table-hover tbody tr:hover,
+    html body table#datatable.table-hover tbody tr:hover td {
+        background: #f0fdfa !important;
+        background-color: #f0fdfa !important;
+        color: #0f172a !important;
+    }
+
+    html body table.dataTable tbody td:first-child,
+    html body table#datatable tbody td:first-child,
+    html body table#datatable tbody tr:hover td:first-child {
         font-weight: 600 !important;
         color: #0f172a !important;
         white-space: nowrap !important;
     }
 
-    html body table.dataTable tbody td:last-child {
+    html body table.dataTable tbody td:last-child,
+    html body table#datatable tbody td:last-child,
+    html body table#datatable tbody tr:hover td:last-child {
         font-weight: 600 !important;
         color: #64748b !important;
         font-variant-numeric: tabular-nums !important;
         white-space: nowrap !important;
     }
 
-    html body table.dataTable tbody a {
+    html body table.dataTable tbody a,
+    html body table#datatable tbody a,
+    html body table#datatable td a {
         color: #0f766e !important;
         font-weight: 600 !important;
         font-size: 13.5px !important;
         text-decoration: none !important;
     }
 
-    html body table.dataTable tbody a:hover {
+    html body table.dataTable tbody a:hover,
+    html body table#datatable tbody a:hover,
+    html body table#datatable td a:hover {
         color: #0d645d !important;
         text-decoration: underline !important;
+    }
+
+    /* Light-mode scrollbars */
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9 !important;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1 !important;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8 !important;
     }
 
     html body .dataTables_wrapper .dataTables_info {
