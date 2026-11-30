@@ -3154,9 +3154,31 @@
         }
 
         @media (max-width: 991px) {
+            html body .workspace-body {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
             html body .reader-container {
                 overflow-x: clip !important;
                 overflow-y: visible !important;
+            }
+            html body #display_content .content-meta-header {
+                padding: 16px 18px !important;
+            }
+            html body #display_content .premium-article-container .content,
+            html body #display_content > .content {
+                padding: 20px 18px 32px !important;
+                font-size: 16px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html body .workspace-body {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+            html body #display_content .toc-welcome {
+                padding: 22px 16px 20px !important;
             }
         }
 
