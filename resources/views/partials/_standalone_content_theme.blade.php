@@ -703,7 +703,7 @@
         }
 
         html body.standalone-view {
-            padding-top: 53px !important;
+            padding-top: 101px !important;
         }
 
         html body.standalone-view nav.content-nav {
@@ -726,11 +726,22 @@
         }
 
         html body.standalone-view .lf-standalone-topbar {
+            position: fixed !important;
+            top: 53px !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 990 !important;
+            background: #f8fafc !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+            padding: 8px 12px !important;
+            margin-bottom: 0 !important;
             flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: space-between !important;
             gap: 8px !important;
-            margin-bottom: 10px !important;
+            box-sizing: border-box !important;
         }
 
         html body.standalone-view .lf-label-desktop {
