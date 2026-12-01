@@ -4152,6 +4152,10 @@
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
         }
+        .split-article-select option {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
 
         /* Right Sidebar Modules & Notes */
         .sidebar-view-modes {
@@ -5267,7 +5271,7 @@
                                     </div>
                                     <div class="d-flex align-items-center" style="gap: 8px;">
                                         <div style="width: 160px;">
-                                            <select class="form-control text-white bg-dark border-secondary split-article-select" data-panel="A" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 6px; background-color: rgba(17, 24, 39, 0.8) !important;">
+                                            <select class="form-control split-article-select" data-panel="A" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 7px; background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;">
                                                 <option value="">-- Load Article --</option>
                                                 <option value="/constitution/Republic/constitution_preamble/{{ $ghana_act['id'] }}">Introductory Text (Preamble)</option>
                                                 @foreach($constitutionContents as $art)
@@ -5302,7 +5306,7 @@
                                     </div>
                                     <div class="d-flex align-items-center" style="gap: 8px;">
                                         <div style="width: 160px;">
-                                            <select class="form-control text-white bg-dark border-secondary split-article-select" data-panel="B" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 6px; background-color: rgba(17, 24, 39, 0.8) !important;">
+                                            <select class="form-control split-article-select" data-panel="B" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 7px; background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;">
                                                 <option value="">-- Load Article --</option>
                                                 <option value="/constitution/Republic/constitution_preamble/{{ $ghana_act['id'] }}">Introductory Text (Preamble)</option>
                                                 @foreach($constitutionContents as $art)

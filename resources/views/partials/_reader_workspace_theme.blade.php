@@ -1554,6 +1554,10 @@
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
         }
+        .split-article-select option {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
 
         /* Right Sidebar Modules & Notes */
         .sidebar-view-modes {

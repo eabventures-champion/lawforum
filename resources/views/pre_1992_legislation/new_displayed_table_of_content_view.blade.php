@@ -2915,7 +2915,7 @@
                                         <span class="loaded-title" id="titlePanelA" style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No Section Loaded</span>
                                     </div>
                                     <div style="width: 200px;">
-                                        <select class="form-control text-white bg-dark border-secondary split-article-select" data-panel="A" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 6px; background-color: rgba(17, 24, 39, 0.8) !important;">
+                                        <select class="form-control split-article-select" data-panel="A" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 7px; background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;">
                                             <option value="">-- Load Section --</option>
                                             @if($allPre1992Act['preamble'] != null)
                                                 <option value="/existing-laws/preamble/{{ $allPre1992Act['id'] }}">Introductory Text</option>
@@ -2950,7 +2950,7 @@
                                         <span class="loaded-title" id="titlePanelB" style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No Section Loaded</span>
                                     </div>
                                     <div style="width: 200px;">
-                                        <select class="form-control text-white bg-dark border-secondary split-article-select" data-panel="B" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 6px; background-color: rgba(17, 24, 39, 0.8) !important;">
+                                        <select class="form-control split-article-select" data-panel="B" style="height: 32px; font-size: 12px; padding: 2px 8px; border-radius: 7px; background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;">
                                             <option value="">-- Load Section --</option>
                                             @if($allPre1992Act['preamble'] != null)
                                                 <option value="/existing-laws/preamble/{{ $allPre1992Act['id'] }}">Introductory Text</option>
