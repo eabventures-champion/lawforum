@@ -350,4 +350,64 @@
         border-color: #0f766e !important;
         color: #ffffff !important;
     }
+
+    /* Mobile Metadata Card & Header Polish */
+    @media (max-width: 768px) {
+        html body.standalone-view .content-meta-header {
+            padding: 16px 15px !important;
+            border-radius: 14px !important;
+        }
+
+        html body.standalone-view .content-meta-badges {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 6px !important;
+            margin-bottom: 10px !important;
+        }
+
+        html body.standalone-view .content-act-header {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 10px !important;
+            margin-bottom: 0 !important;
+        }
+
+        html body.standalone-view .content-act-title {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            font-size: 15.5px !important;
+            line-height: 1.35 !important;
+            margin: 0 !important;
+        }
+
+        html body.standalone-view .content-act-bookmark {
+            flex-shrink: 0 !important;
+            width: 34px !important;
+            height: 34px !important;
+            margin: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        html body.standalone-view .content-section-title {
+            margin-top: 11px !important;
+            padding-top: 10px !important;
+            border-top: 1px solid #f1f5f9 !important;
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 7px !important;
+        }
+
+        html body.standalone-view .content-section-title i {
+            margin-top: 2px !important;
+            flex-shrink: 0 !important;
+        }
+    }
 </style>
