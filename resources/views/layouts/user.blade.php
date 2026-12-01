@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" style="background-color:#f8fafc;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
@@ -1776,6 +1776,7 @@
     </style>
 
     @yield('styles')
+    @include('partials._dashboard_theme')
 </head>
 <body>
     @include('partials._impersonation_banner')
@@ -1788,9 +1789,7 @@
         <aside class="sidebar" id="dashboardSidebar">
             <div class="sidebar-header">
                 <a href="/" class="sidebar-brand-link">
-                    <div class="sidebar-logo-icon" title="Legals Forum">
-                        <i class="fa fa-balance-scale"></i>
-                    </div>
+                    @include('partials._header_brand_mark')
                     <span class="sidebar-logo-text">Legals Forum</span>
                 </a>
                 <button class="sidebar-toggle" id="toggleSidebar" title="Collapse / Expand Sidebar" type="button">
@@ -2037,10 +2036,8 @@
             <div class="top-header">
                 <div class="top-header-left">
                     <a href="/home" class="mobile-brand-header">
-                        <div class="sidebar-logo-icon" style="width: 38px; height: 38px; font-size: 17px;">
-                            <i class="fa fa-balance-scale"></i>
-                        </div>
-                        <span style="font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px;">Legals Forum</span>
+                        @include('partials._header_brand_mark')
+                        <span style="font-size: 17px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">Legals Forum</span>
                     </a>
 
                     <!-- Navigation Menus in Dashboard Header -->

@@ -654,6 +654,246 @@
         color: var(--lf-text) !important;
     }
 
+    /* ============================================
+       SHARED USER PORTAL CONTENT CARDS & BOOKMARKS
+       ============================================ */
+    html body .content-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-top: 3px solid var(--lf-teal) !important;
+        border-radius: 16px !important;
+        padding: 26px 28px !important;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .content-card .card-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 21px !important;
+        font-weight: 800 !important;
+        color: var(--lf-text) !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    html body .content-card .card-subtitle {
+        color: var(--lf-muted) !important;
+        font-size: 13.5px !important;
+    }
+
+    /* View Switcher (Cards / Linear) */
+    html body .view-switcher-group {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 10px !important;
+        padding: 4px !important;
+    }
+
+    html body .view-toggle-btn {
+        background: transparent !important;
+        color: var(--lf-muted) !important;
+        border: none !important;
+        border-radius: 7px !important;
+        font-weight: 600 !important;
+    }
+
+    html body .view-toggle-btn:hover {
+        color: var(--lf-text) !important;
+        background: rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html body .view-toggle-btn.active {
+        background: var(--lf-teal) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22) !important;
+    }
+
+    /* Bookmarks Search & Filter Controls */
+    html body .bookmarks-search-input {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+        border-radius: 10px !important;
+        height: 42px !important;
+    }
+
+    html body .bookmarks-search-input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    html body .bookmarks-search-input:focus {
+        background: var(--lf-white) !important;
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+    }
+
+    html body .custom-filter-trigger {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+        border-radius: 10px !important;
+        height: 42px !important;
+        font-weight: 600 !important;
+    }
+
+    html body .custom-filter-trigger:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .custom-filter-menu {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12) !important;
+    }
+
+    html body .custom-filter-option {
+        color: var(--lf-body) !important;
+    }
+
+    html body .custom-filter-option:hover {
+        background: var(--lf-teal-tint) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .custom-filter-option.active {
+        background: var(--lf-teal-tint) !important;
+        color: var(--lf-teal) !important;
+        font-weight: 700 !important;
+    }
+
+    /* Bookmark Cards & List Rows */
+    html body #bookmarksListDashboard .bookmark-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+    }
+
+    html body #bookmarksListDashboard .bookmark-card:hover {
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 8px 22px rgba(15, 118, 110, 0.08) !important;
+    }
+
+    html body #bookmarksListDashboard .bookmark-section-title {
+        color: var(--lf-text) !important;
+        font-weight: 700 !important;
+    }
+
+    html body #bookmarksListDashboard .bookmark-section-title:hover {
+        color: var(--lf-teal) !important;
+    }
+
+    html body #bookmarksListDashboard .bookmark-doc-source,
+    html body #bookmarksListDashboard .bookmark-date,
+    html body #bookmarksListDashboard .bookmark-linear-date {
+        color: var(--lf-muted) !important;
+    }
+
+    html body #bookmarksListDashboard .bookmark-type-badge {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body #bookmarksListDashboard .bookmark-card-footer {
+        border-top-color: #f1f5f9 !important;
+    }
+
+    html body .btn-view-bookmark {
+        background: var(--lf-ink) !important;
+        border: 1px solid var(--lf-ink) !important;
+        color: #ffffff !important;
+        border-radius: 9px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    html body .btn-view-bookmark:hover {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+    }
+
+    html body .btn-delete-bookmark {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-muted) !important;
+        border-radius: 8px !important;
+    }
+
+    html body .btn-delete-bookmark:hover {
+        background: #fef2f2 !important;
+        border-color: #fecaca !important;
+        color: #dc2626 !important;
+    }
+
+    /* Empty States (Initial & Filtered) */
+    html body #noBookmarksInitial,
+    html body #filterEmptyState {
+        background: var(--lf-surface) !important;
+        border: 1px dashed var(--lf-border-mid) !important;
+        color: var(--lf-muted) !important;
+    }
+
+    html body #noBookmarksInitial h3,
+    html body #filterEmptyState h4 {
+        color: var(--lf-text) !important;
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+    }
+
+    html body #noBookmarksInitial p,
+    html body #filterEmptyState p {
+        color: var(--lf-muted) !important;
+    }
+
+    /* Bookmark Preview Modal (Solid White Light Mode) */
+    html body .bm-modal-backdrop {
+        background: rgba(15, 23, 42, 0.5) !important;
+    }
+
+    html body .bm-modal-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-top: 3px solid var(--lf-teal) !important;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important;
+    }
+
+    html body .bm-modal-header {
+        background: var(--lf-surface) !important;
+        border-bottom: 1px solid var(--lf-border) !important;
+    }
+
+    html body #bmModalSectionTitle {
+        color: var(--lf-text) !important;
+    }
+
+    html body #bmModalDocTitleText {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .bm-modal-close {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .bm-modal-close:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .bm-modal-body {
+        background: var(--lf-white) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .bm-modal-footer {
+        background: var(--lf-surface) !important;
+        border-top: 1px solid var(--lf-border) !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;
