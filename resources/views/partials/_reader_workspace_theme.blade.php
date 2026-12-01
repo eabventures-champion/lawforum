@@ -2534,3 +2534,4 @@
 </style>
 
 @include('partials._global_dark_theme_sync')
+@include('partials._reader_quick_jump')
