@@ -406,6 +406,81 @@
             justify-content: center;
         }
     }
+    /* ====== COMPACT EMBEDDED DASHBOARD LAYOUT (/home?view=/marketplace) ====== */
+    body.is-embedded {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+
+    body.is-embedded .content-body {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+
+    body.is-embedded .market-banner {
+        margin: 20px 24px 0 !important;
+        padding: 22px 28px !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        border: 1px solid #23283b !important;
+        border-top: 3px solid #0f766e !important;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    body.is-embedded .market-banner-inner {
+        text-align: left !important;
+        max-width: 100% !important;
+    }
+
+    body.is-embedded .market-banner-title {
+        font-size: 24px !important;
+        margin-bottom: 6px !important;
+    }
+
+    body.is-embedded .market-banner-desc {
+        font-size: 13.5px !important;
+        margin: 0 !important;
+        max-width: 680px !important;
+        line-height: 1.5 !important;
+    }
+
+    body.is-embedded .market-container {
+        max-width: 100% !important;
+        padding: 18px 24px 36px !important;
+    }
+
+    body.is-embedded .market-section-meta {
+        margin-bottom: 14px !important;
+    }
+
+    body.is-embedded .market-section-heading {
+        font-size: 17px !important;
+    }
+
+    body.is-embedded .market-grid {
+        gap: 14px !important;
+        margin-bottom: 24px !important;
+    }
+
+    body.is-embedded .market-card {
+        padding: 18px 16px 16px !important;
+    }
+
+    body.is-embedded .market-card-top {
+        margin-bottom: 12px !important;
+    }
+
+    @media (max-width: 768px) {
+        body.is-embedded .market-banner {
+            margin: 14px 14px 0 !important;
+            padding: 18px 18px !important;
+        }
+        body.is-embedded .market-container {
+            padding: 14px 14px 28px !important;
+        }
+    }
 </style>
 @endpush
 
