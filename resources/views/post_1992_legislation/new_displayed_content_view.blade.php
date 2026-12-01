@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" style="background-color:#f8fafc;">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -583,6 +583,7 @@
         }
     </style>
     @include('partials._nav_subdropdown_styles')
+    @include('partials._standalone_content_theme')
 </head>
 
 <body class="standalone-view">
@@ -778,7 +779,6 @@
     </script>
 
     @include('partials._content_search_system')
-    @include('partials._standalone_content_theme')
 
 @include('partials._premium_guest_gate')
 
