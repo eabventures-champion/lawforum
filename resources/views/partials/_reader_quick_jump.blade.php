@@ -24,19 +24,19 @@
     .lf-quick-jump-btn {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 7px !important;
+        justify-content: center !important;
+        width: 36px !important;
         height: 36px !important;
-        padding: 0 13px !important;
+        padding: 0 !important;
         border-radius: 999px !important;
         background: #f8fafc !important;
         border: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
+        color: #0f766e !important;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        font-size: 13px !important;
-        font-weight: 600 !important;
+        font-size: 14px !important;
         cursor: pointer !important;
-        white-space: nowrap !important;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+        flex-shrink: 0 !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
     }
 
     .lf-split-select-trigger {
@@ -340,12 +340,9 @@
 
     @media (max-width: 640px) {
         .lf-quick-jump-btn {
+            width: 32px !important;
             height: 32px !important;
-            padding: 0 10px !important;
-            font-size: 12px !important;
-        }
-        .lf-quick-jump-btn .qj-label {
-            display: none !important;
+            font-size: 13px !important;
         }
         .lf-quick-jump-menu {
             width: min(340px, calc(100vw - 24px)) !important;
@@ -487,10 +484,8 @@
             var btnLabel = isConstitution ? 'Browse Articles' : 'Browse Sections';
 
             wrap.innerHTML =
-                '<button type="button" class="lf-quick-jump-btn" title="Quickly browse & jump to any article or section">' +
-                    '<i class="fa-solid fa-compass qj-icon"></i>' +
-                    '<span class="qj-label">' + btnLabel + '</span>' +
-                    '<i class="fa-solid fa-chevron-down qj-chevron"></i>' +
+                '<button type="button" class="lf-quick-jump-btn" title="' + btnLabel + '" aria-label="' + btnLabel + '">' +
+                    '<i class="fa-solid fa-list-ul qj-icon"></i>' +
                 '</button>';
 
             // Remove any stale portal menu from previous article render
