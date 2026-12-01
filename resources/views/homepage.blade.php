@@ -381,21 +381,64 @@
         .nav-user-btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border-light);
-            background: var(--surface-white);
-            color: var(--text-dark);
+            gap: 9px;
+            padding: 5px 12px 5px 6px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13.5px;
-            font-weight: 600;
+            font-weight: 700;
+            line-height: 1;
             cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
         }
 
-        .nav-user-btn:hover {
-            background: var(--surface-muted);
-            border-color: var(--border-light-hover);
+        .nav-user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #0f766e;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            flex-shrink: 0;
+        }
+
+        .nav-user-name {
+            color: #0f172a;
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-user-chevron {
+            font-size: 10px;
+            color: #64748b;
+            transition: transform 0.2s ease, color 0.16s ease;
+        }
+
+        .nav-user-btn:hover,
+        .nav-user-dropdown.active .nav-user-btn {
+            background: #f0fdfa;
+            border-color: #0f766e;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+        }
+
+        .nav-user-btn:hover .nav-user-chevron,
+        .nav-user-dropdown.active .nav-user-chevron {
+            color: #0f766e;
+        }
+
+        .nav-user-dropdown.active .nav-user-chevron {
+            transform: rotate(180deg);
         }
 
         .nav-user-dropdown .nav-dropdown-menu {
@@ -2658,14 +2701,11 @@
                         </a>
                     @endif
                 @else
-                    <a href="/home" class="btn-nav-solid">
-                        Dashboard <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
-                    </a>
                     <div class="nav-user-dropdown" id="userDropdown">
                         <button type="button" class="nav-user-btn" onclick="document.getElementById('userDropdown').classList.toggle('active')">
-                            <i class="fa-solid fa-circle-user" style="color: var(--brand-primary);"></i>
-                            {{ Auth::user()->name }}
-                            <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
+                            <span class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>
+                            <span class="nav-user-name">{{ Auth::user()->name }}</span>
+                            <i class="fa-solid fa-chevron-down nav-user-chevron"></i>
                         </button>
                         <div class="nav-dropdown-menu">
                             <a href="/home"><i class="fa-solid fa-house"></i> Dashboard</a>
