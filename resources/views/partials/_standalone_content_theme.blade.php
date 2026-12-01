@@ -226,6 +226,10 @@
         margin-bottom: 14px !important;
     }
 
+    html body.standalone-view .lf-label-mobile {
+        display: none !important;
+    }
+
     html body.standalone-view .content-back-search {
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
@@ -722,12 +726,27 @@
         }
 
         html body.standalone-view .lf-standalone-topbar {
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
             margin-bottom: 10px !important;
         }
 
+        html body.standalone-view .lf-label-desktop {
+            display: none !important;
+        }
+
+        html body.standalone-view .lf-label-mobile {
+            display: inline !important;
+        }
+
+        html body.standalone-view .content-back-search,
         html body.standalone-view .lf-topbar-open-act {
             font-size: 12px !important;
-            padding: 6px 10px !important;
+            padding: 6px 11px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
         }
 
         html body.standalone-view .lf-doc-sheet {

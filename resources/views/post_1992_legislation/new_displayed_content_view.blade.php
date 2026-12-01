@@ -683,13 +683,15 @@
                        class="content-back-search"
                        onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} }">
                         <i class="fa-solid fa-arrow-left"></i>
-                        Back to Search Results
+                        <span class="lf-label-desktop">Back to Search Results</span>
+                        <span class="lf-label-mobile">Back</span>
                     </a>
                 @endif
             </div>
             <a href="{{ $postPageUrl }}" class="lf-topbar-open-act">
                 <i class="fa-solid fa-book-open"></i>
-                Open Full Act Reader
+                <span class="lf-label-desktop">Open Full Act Reader</span>
+                <span class="lf-label-mobile">Open Reader</span>
             </a>
         </div>
 
