@@ -7,43 +7,115 @@
     .team-container {
         max-width: 1200px;
         margin: 0 auto;
-        padding: 10px 0 40px;
+        padding: 0 0 24px;
     }
 
     .team-hero-header {
-        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
     }
 
     .team-pill-badge {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 6px 16px;
+        gap: 7px;
+        padding: 4px 12px;
         border-radius: 100px;
         background: rgba(59, 130, 246, 0.12);
         border: 1px solid rgba(59, 130, 246, 0.3);
         color: #60a5fa;
-        font-size: 12.5px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        margin-bottom: 14px;
+        margin-bottom: 6px;
     }
 
     .team-title {
-        font-size: 30px;
+        font-size: 22px;
         font-weight: 800;
         color: #fff;
-        margin-bottom: 8px;
-        letter-spacing: -0.5px;
+        margin-bottom: 3px;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
     }
 
     .team-subtitle {
-        font-size: 14.5px;
+        font-size: 13.5px;
         color: #94a3b8;
-        max-width: 650px;
-        line-height: 1.6;
+        max-width: 620px;
+        line-height: 1.45;
         margin: 0;
+    }
+
+    .team-upgrade-split {
+        display: grid;
+        grid-template-columns: minmax(250px, 0.92fr) minmax(0, 1.38fr);
+        gap: 24px;
+        align-items: stretch;
+    }
+
+    .team-plans-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+    }
+
+    .team-plan-tile {
+        display: flex;
+        flex-direction: column;
+        border-radius: 14px;
+        padding: 20px;
+        text-align: left;
+    }
+
+    .team-benefits-list {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .team-benefits-list li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13px;
+        color: #334155;
+        font-weight: 500;
+    }
+
+    .team-benefits-list li i {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #f0fdfa;
+        border: 1px solid #ccfbf1;
+        color: #0f766e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 980px) {
+        .team-upgrade-split {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .team-plans-pair {
+            grid-template-columns: 1fr;
+        }
     }
 
     /* Cards */
@@ -250,60 +322,76 @@
 
     <!-- Hero Header -->
     <div class="team-hero-header">
-        <div class="team-pill-badge">
-            <i class="fa-solid fa-users"></i> Team Research Collaboration
+        <div>
+            <div class="team-pill-badge">
+                <i class="fa-solid fa-users"></i> Team Research Collaboration
+            </div>
+            <h1 class="team-title">Collaborative Workspace</h1>
+            <p class="team-subtitle">
+                Share legal research, bookmark acts and case laws, and collaborate on annotated document notes in real time with your team.
+            </p>
         </div>
-        <h1 class="team-title">Collaborative Workspace</h1>
-        <p class="team-subtitle">
-            Share legal research, bookmark acts and case laws, and collaborate on annotated document notes in real time with your team.
-        </p>
+        @if(!$hasTeam)
+            <a href="/subscription" style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,0.04);">
+                <span>Compare All Plans</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #0f766e;"></i>
+            </a>
+        @endif
     </div>
 
     @if(!$hasTeam)
-        <!-- No Multi-Seat Team Active - Upgrade / Feature Showcase -->
-        <div class="team-card" style="text-align: center; padding: 38px 28px;">
-            <div style="width: 64px; height: 64px; border-radius: 16px; background: #f0fdfa; border: 1px solid #ccfbf1; display: flex; align-items: center; justify-content: center; color: #0f766e; font-size: 28px; margin: 0 auto 18px;">
-                <i class="fa-solid fa-people-group"></i>
-            </div>
-            <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 10px; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">
-                Unlock Multi-User Team Collaboration
-            </h2>
-            <p style="font-size: 14px; color: #64748b; max-width: 600px; margin: 0 auto 28px; line-height: 1.6;">
-                Your current account is configured for solo access. Upgrade to <strong style="color: #0f172a;">Essential (3 Users)</strong> or <strong style="color: #0f172a;">Premium (5 Users)</strong> to invite researchers to share your subscription, collaborate on law bookmarks, and share document notes.
-            </p>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; max-width: 740px; margin: 0 auto 26px; text-align: left;">
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                        <span style="font-size: 17px; font-weight: 800; color: #0f172a; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">Essential Plan</span>
-                        <span style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;">3 Users</span>
+        <!-- No Multi-Seat Team Active - Compact 2-Column Upgrade Showcase -->
+        <div class="team-card" style="padding: 26px 28px; margin-bottom: 0;">
+            <div class="team-upgrade-split">
+                <!-- Left: Overview & Benefits -->
+                <div style="display: flex; flex-direction: column; justify-content: center; padding-right: 8px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #f0fdfa; border: 1px solid #ccfbf1; display: flex; align-items: center; justify-content: center; color: #0f766e; font-size: 20px; flex-shrink: 0;">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.25; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">
+                            Unlock Multi-User Team Collaboration
+                        </h2>
                     </div>
-                    <p style="font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.5;">
-                        Share your account with 2 other researchers. Unified library for team bookmarks and annotated document notes.
+                    <p style="font-size: 13.5px; color: #64748b; margin: 0; line-height: 1.6;">
+                        Your current account is configured for solo access. Upgrade to <strong style="color: #0f172a;">Essential (3 Users)</strong> or <strong style="color: #0f172a;">Premium (5 Users)</strong> to invite researchers to share your subscription, bookmarks, and notes.
                     </p>
-                    <a href="/subscription" class="btn-team-action btn-team-secondary" style="width: 100%; justify-content: center;">
-                        View Essential Plan
-                    </a>
+                    <ul class="team-benefits-list">
+                        <li><i class="fa-solid fa-check"></i><span>Shared bookmarks across acts, laws &amp; judgments</span></li>
+                        <li><i class="fa-solid fa-check"></i><span>Collaborative annotated document notes</span></li>
+                        <li><i class="fa-solid fa-check"></i><span>Centralized team seat &amp; billing control</span></li>
+                    </ul>
                 </div>
 
-                <div style="background: #ffffff; border: 2px solid #0f766e; border-radius: 14px; padding: 20px; box-shadow: 0 8px 22px rgba(15, 118, 110, 0.08);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                        <span style="font-size: 17px; font-weight: 800; color: #0f172a; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">Premium Plan</span>
-                        <span style="background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;">5 Users</span>
+                <!-- Right: Side-by-Side Plan Tiles -->
+                <div class="team-plans-pair">
+                    <div class="team-plan-tile" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                            <span style="font-size: 16.5px; font-weight: 800; color: #0f172a; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">Essential Plan</span>
+                            <span style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;">3 Users</span>
+                        </div>
+                        <p style="font-size: 13px; color: #64748b; margin: 0 0 18px 0; line-height: 1.55; flex: 1;">
+                            Share your account with 2 other researchers. Unified library for team bookmarks and annotated document notes.
+                        </p>
+                        <a href="/subscription" class="btn-team-action btn-team-secondary" style="width: 100%; justify-content: center; padding: 10px 14px;">
+                            View Essential Plan
+                        </a>
                     </div>
-                    <p style="font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.5;">
-                        Up to 5 simultaneous researchers. Full collaborative suite, team document downloads, and priority support.
-                    </p>
-                    <a href="/subscription" class="btn-team-action" style="width: 100%; justify-content: center; background: #161925; color: #ffffff;">
-                        View Premium Plan
-                    </a>
+
+                    <div class="team-plan-tile" style="background: #ffffff; border: 2px solid #0f766e; box-shadow: 0 8px 22px rgba(15, 118, 110, 0.08);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                            <span style="font-size: 16.5px; font-weight: 800; color: #0f172a; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">Premium Plan</span>
+                            <span style="background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;">5 Users</span>
+                        </div>
+                        <p style="font-size: 13px; color: #64748b; margin: 0 0 18px 0; line-height: 1.55; flex: 1;">
+                            Up to 5 simultaneous researchers. Full collaborative suite, team document downloads, and priority support.
+                        </p>
+                        <a href="/subscription" class="btn-team-action" style="width: 100%; justify-content: center; padding: 10px 14px; background: #161925; color: #ffffff;">
+                            View Premium Plan
+                        </a>
+                    </div>
                 </div>
             </div>
-
-            <a href="/subscription" style="display: inline-flex; align-items: center; gap: 8px; color: #0f766e; font-size: 14px; font-weight: 700; text-decoration: none;">
-                <span>Explore all subscription tiers</span>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
         </div>
 
     @else
