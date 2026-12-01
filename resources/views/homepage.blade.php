@@ -2819,6 +2819,49 @@
     </div>
 
     <style>
+        /* High-specificity overrides placed AFTER _nav_mobile_menu / _nav_master_styles */
+        html body #userDropdown .nav-user-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 9px !important;
+            padding: 5px 13px 5px 6px !important;
+            border-radius: 999px !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+            transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+        }
+
+        html body #userDropdown .nav-user-btn:hover,
+        html body #userDropdown.active .nav-user-btn {
+            background: #f0fdfa !important;
+            background-color: #f0fdfa !important;
+            border-color: #0f766e !important;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14) !important;
+        }
+
+        html body #userDropdown .nav-user-btn i.nav-user-chevron {
+            font-size: 10px !important;
+            color: #64748b !important;
+            transition: transform 0.2s ease, color 0.16s ease !important;
+        }
+
+        html body #userDropdown .nav-user-btn:hover i.nav-user-chevron,
+        html body #userDropdown.active .nav-user-btn i.nav-user-chevron {
+            color: #0f766e !important;
+        }
+
+        html body #userDropdown.active .nav-user-btn i.nav-user-chevron {
+            transform: rotate(180deg) !important;
+        }
+
         /* High-specificity overrides placed AFTER _nav_mobile_menu to guarantee crisp full-width solid white drawer */
         #mobileNav.mobile-nav-panel {
             position: fixed !important;
