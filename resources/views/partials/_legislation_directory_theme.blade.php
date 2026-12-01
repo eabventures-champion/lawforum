@@ -292,6 +292,70 @@
             gap: 5px !important;
         }
     }
+    /* Dark Theme Overrides for Legislation Directories (New Laws, Existing Laws, Case Laws) */
+    html[data-theme="dark"] body.has-scrollable-wrapper,
+    html[data-theme="dark"] body .main-wrapper-scrollable {
+        background: #0b0f1a !important;
+        background-color: #0b0f1a !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .premium-sidebar-card {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .premium-sidebar-card h5 {
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol #sidebarNav.vertical-nav-group {
+        background: #131926 !important;
+        border-color: #232b3e !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .vertical-nav-link,
+    html[data-theme="dark"] body #leftSidebarCol .sidebar-group-header {
+        background: transparent !important;
+        color: #cbd5e1 !important;
+        border-color: transparent !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .vertical-nav-link i,
+    html[data-theme="dark"] body #leftSidebarCol .sidebar-group-header i {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .vertical-nav-link:hover,
+    html[data-theme="dark"] body #leftSidebarCol .sidebar-group-header:hover,
+    html[data-theme="dark"] body #leftSidebarCol .sidebar-decree-group.expanded .sidebar-group-header {
+        background: rgba(20, 184, 166, 0.14) !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .vertical-nav-link:hover i,
+    html[data-theme="dark"] body #leftSidebarCol .sidebar-group-header:hover i,
+    html[data-theme="dark"] body #leftSidebarCol .sidebar-decree-group.expanded .sidebar-group-header i {
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .vertical-nav-link.active {
+        background: #0f766e !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .vertical-nav-link.active i {
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body #leftSidebarCol .decree-sub-links {
+        background: #131926 !important;
+        border-color: #232b3e !important;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5) !important;
+    }
 </style>
 <script>
     document.addEventListener('click', function(e) {
