@@ -197,12 +197,19 @@
         color: #f8fafc !important;
     }
 
+    /* Spacing between Reader dropdown and Find in document search box (Light & Dark) */
+    html body .reading-toolbar {
+        gap: 12px !important;
+    }
+
+    html body .reading-toolbar .toolbar-center {
+        margin-left: 8px !important;
+    }
+
     /* Toolbar Inputs, Buttons, Font Adjuster & Bookmark */
+    html[data-theme="dark"] body .content-search-box,
     html[data-theme="dark"] body .search-in-doc,
-    html[data-theme="dark"] body .search-in-doc input,
     html[data-theme="dark"] body .toolbar-search-box,
-    html[data-theme="dark"] body .toolbar-search-box input,
-    html[data-theme="dark"] body #docSearchInput,
     html[data-theme="dark"] body .content-nav-search-input,
     html[data-theme="dark"] body .split-article-select,
     html[data-theme="dark"] body .split-article-select option,
@@ -220,16 +227,37 @@
         color: #f8fafc !important;
     }
 
+    html[data-theme="dark"] body .content-search-box input,
+    html[data-theme="dark"] body #keywordSearch,
+    html[data-theme="dark"] body .search-in-doc input,
+    html[data-theme="dark"] body .toolbar-search-box input,
+    html[data-theme="dark"] body #docSearchInput {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .content-search-box i {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] body .content-search-box:focus-within {
+        border-color: #14b8a6 !important;
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18) !important;
+    }
+
+    html[data-theme="dark"] body .content-search-box input::placeholder,
+    html[data-theme="dark"] body #keywordSearch::placeholder,
+    html[data-theme="dark"] body .search-in-doc input::placeholder,
+    html[data-theme="dark"] body #docSearchInput::placeholder {
+        color: #94a3b8 !important;
+    }
+
     html[data-theme="dark"] body .font-adjuster button,
     html[data-theme="dark"] body .font-adjuster span,
     html[data-theme="dark"] body .toolbar-icon-btn i,
     html[data-theme="dark"] body #display_content .btn-bookmark-toggle i {
         color: #e2e8f0 !important;
-    }
-
-    html[data-theme="dark"] body .search-in-doc input::placeholder,
-    html[data-theme="dark"] body #docSearchInput::placeholder {
-        color: #94a3b8 !important;
     }
 
     /* Floating Audio Dock */
@@ -250,9 +278,13 @@
 
     html[data-theme="dark"] body #audioPlayerBanner .audio-player-btn:not(#audioPlayBtn),
     html[data-theme="dark"] body #audioPlayerBanner .audio-select-dropdown,
+    html[data-theme="dark"] body #audioPlayerBanner #audioModeSelectDropdown,
+    html[data-theme="dark"] body #audioPlayerBanner #audioModeSelectDropdown option,
     html[data-theme="dark"] body #audioPlayerBanner .audio-minimize-pill-btn,
-    html[data-theme="dark"] body #audioPlayerBanner .audio-settings-btn {
+    html[data-theme="dark"] body #audioPlayerBanner .audio-settings-btn,
+    html[data-theme="dark"] body #audioPlayerBanner button:not(#audioPlayBtn) {
         background: #1a2234 !important;
+        background-color: #1a2234 !important;
         border-color: #2b364f !important;
         color: #e2e8f0 !important;
     }
@@ -268,6 +300,8 @@
 
     /* Right Reader Tools Sidebar (#rightSidebar) */
     html[data-theme="dark"] body #rightSidebar,
+    html[data-theme="dark"] body #rightSidebar .sidebar-header,
+    html[data-theme="dark"] body #rightRestoreBtn,
     html[data-theme="dark"] body .tools-drawer,
     html[data-theme="dark"] body .right-sidebar-header,
     html[data-theme="dark"] body .tools-header {
@@ -275,6 +309,19 @@
         background-color: #131926 !important;
         border-color: #232b3e !important;
         color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body #rightSidebar .sidebar-header h6,
+    html[data-theme="dark"] body #rightSidebar .toggle-sidebar-btn,
+    html[data-theme="dark"] body #rightSidebar .toggle-sidebar-btn i,
+    html[data-theme="dark"] body #rightRestoreBtn i,
+    html[data-theme="dark"] body #rightRestoreBtn span {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body #rightSidebar .toggle-sidebar-btn {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
     }
 
     html[data-theme="dark"] body #rightSidebar .sidebar-view-modes,
