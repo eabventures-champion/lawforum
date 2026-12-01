@@ -675,15 +675,13 @@
     <main class="lf-standalone-shell">
         <div class="lf-standalone-topbar">
             <div>
-                @if(!empty($searchText))
-                    <a href="{{ url('main_home_search') }}?search_text={{ urlencode($searchText) }}"
-                       class="content-back-search"
-                       onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} }">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span class="lf-label-desktop">Back to Search Results</span>
-                        <span class="lf-label-mobile">Back</span>
-                    </a>
-                @endif
+                <a href="{{ !empty($searchText) ? url('main_home_search') . '?search_text=' . urlencode($searchText) : url('main_home_search') }}"
+                   class="content-back-search"
+                   onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} } if (document.referrer && document.referrer.indexOf('main_home_search') !== -1) { history.back(); return false; }">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="lf-label-desktop">Back to Search Results</span>
+                    <span class="lf-label-mobile">Back</span>
+                </a>
             </div>
             <div class="lf-mobile-search-slot" id="lfMobileSearchSlot"></div>
             <div class="lf-topbar-right">

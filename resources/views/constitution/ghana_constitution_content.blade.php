@@ -658,14 +658,12 @@
     <!-- ====== BREADCRUMB & METADATA HEADER ====== -->
     <div class="content-header-wrap" style="animation: fadeInUp 0.5s ease both;">
         <!-- Back to search link -->
-        @if(!empty($searchText))
-            <a href="{{ url('main_home_search') }}?search_text={{ urlencode($searchText) }}"
-               class="content-back-search"
-               onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} }">
-                <i class="fa-solid fa-arrow-left"></i>
-                Back to Search Results
-            </a>
-        @endif
+        <a href="{{ !empty($searchText) ? url('main_home_search') . '?search_text=' . urlencode($searchText) : url('main_home_search') }}"
+           class="content-back-search"
+           onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} } if (document.referrer && document.referrer.indexOf('main_home_search') !== -1) { history.back(); return false; }">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Search Results
+        </a>
 
         <!-- Breadcrumb -->
         <nav class="content-breadcrumb">
