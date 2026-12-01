@@ -588,6 +588,31 @@
         color: #b91c1c !important;
     }
 
+    html[data-theme="dark"] body .welcome-meta-item .countdown-ring .ring-bg {
+        stroke: #232b3e !important;
+    }
+
+    html[data-theme="dark"] body .welcome-meta-item .type-badge.trial-badge .demo-status-badge.active,
+    html[data-theme="dark"] body .demo-status-badge.active {
+        background: rgba(16, 185, 129, 0.18) !important;
+        border: 1px solid rgba(52, 211, 153, 0.35) !important;
+        color: #34d399 !important;
+    }
+
+    html[data-theme="dark"] body .welcome-meta-item .type-badge.trial-badge .demo-status-badge.extension,
+    html[data-theme="dark"] body .demo-status-badge.extension {
+        background: rgba(245, 158, 11, 0.18) !important;
+        border: 1px solid rgba(251, 191, 36, 0.35) !important;
+        color: #fbbf24 !important;
+    }
+
+    html[data-theme="dark"] body .welcome-meta-item .type-badge.trial-badge .demo-status-badge.expired,
+    html[data-theme="dark"] body .demo-status-badge.expired {
+        background: rgba(239, 68, 68, 0.18) !important;
+        border: 1px solid rgba(248, 113, 113, 0.35) !important;
+        color: #f87171 !important;
+    }
+
     /* Community Chatrooms Card */
     html body .dashboard-chatroom-card {
         background: var(--lf-white) !important;
