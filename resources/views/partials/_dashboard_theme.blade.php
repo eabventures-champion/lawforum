@@ -1174,6 +1174,7 @@
         background: var(--lf-white) !important;
         border: 1px solid var(--lf-border) !important;
         border-radius: 14px !important;
+        padding: 18px 20px 16px !important;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
     }
 
@@ -1183,6 +1184,10 @@
     }
 
     html body .pdf-icon-badge {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 10px !important;
+        font-size: 18px !important;
         background: #fef2f2 !important;
         border: 1px solid #fecaca !important;
         color: #dc2626 !important;
@@ -1196,12 +1201,15 @@
 
     html body .pdf-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 15px !important;
         color: var(--lf-text) !important;
         font-weight: 800 !important;
     }
 
     html body .pdf-desc {
         color: var(--lf-muted) !important;
+        font-size: 12.5px !important;
+        margin-bottom: 12px !important;
     }
 
     html body .pdf-meta-row {

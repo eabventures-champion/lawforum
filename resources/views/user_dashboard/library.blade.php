@@ -373,48 +373,47 @@
 @section('content')
 <div class="library-container">
     
-    <!-- Top Header -->
-    <div class="library-header">
-        <div>
-            <h1 class="library-title">
-                <i class="fa-solid fa-book-open"></i>
-                Document & Publication Library
-            </h1>
-            <p class="library-subtitle">
-                Access curated legal materials, statutes, court rulings, practice notes, and reference PDFs published by administrators.
-            </p>
-        </div>
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #0f172a;">
-                <i class="fa-solid fa-file-pdf" style="color: #dc2626; margin-right: 6px;"></i> {{ $totalAvailable }} {{ Str::plural('Document', $totalAvailable) }} Available
+    <!-- Unified Compact Header + Search & Category Controls Card -->
+    <div class="lib-controls-card" style="padding: 20px 24px; margin-bottom: 18px;">
+        <div class="library-header" style="margin-bottom: 14px; align-items: center;">
+            <div>
+                <h1 class="library-title" style="font-size: 21px; margin-bottom: 3px;">
+                    <i class="fa-solid fa-book-open"></i>
+                    Document &amp; Publication Library
+                </h1>
+                <p class="library-subtitle" style="margin: 0; font-size: 13px;">
+                    Access curated legal materials, statutes, court rulings, practice notes, and reference PDFs.
+                </p>
             </div>
-            <div style="background: #f0fdfa; border: 1px solid #ccfbf1; padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #0f766e;">
-                <i class="fa-solid fa-download" style="margin-right: 6px;"></i> {{ $totalDownloadable }} Downloadable
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #0f172a; white-space: nowrap;">
+                    <i class="fa-solid fa-file-pdf" style="color: #dc2626; margin-right: 5px;"></i> {{ $totalAvailable }} {{ Str::plural('Document', $totalAvailable) }}
+                </div>
+                <div style="background: #f0fdfa; border: 1px solid #ccfbf1; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #0f766e; white-space: nowrap;">
+                    <i class="fa-solid fa-download" style="margin-right: 5px;"></i> {{ $totalDownloadable }} Downloadable
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Search & Category Filter Controls -->
-    <div class="lib-controls-card">
         <form method="GET" action="{{ route('accounts.library') }}" id="searchForm">
-            <div class="lib-search-row">
-                <div class="lib-search-box">
+            <div class="lib-search-row" style="gap: 10px;">
+                <div class="lib-search-box" style="flex: 1 1 auto; min-width: 220px;">
                     <i class="fa-solid fa-magnifying-glass lib-search-icon"></i>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by title, keywords, or description..." class="lib-search-input">
                 </div>
 
-                <select name="filter" class="lib-search-input" style="width: auto; cursor: pointer;" onchange="document.getElementById('searchForm').submit()">
+                <select name="filter" class="lib-search-input" style="width: 175px; flex: 0 0 auto; cursor: pointer; padding-left: 12px;" onchange="document.getElementById('searchForm').submit()">
                     <option value="">All Documents</option>
                     <option value="downloadable" {{ request('filter') === 'downloadable' ? 'selected' : '' }}>Downloadable Only</option>
                     <option value="viewonly" {{ request('filter') === 'viewonly' ? 'selected' : '' }}>Online Reading Only</option>
                 </select>
 
-                <button type="submit" class="btn-read-pdf" style="padding: 10px 18px; width: auto;">
-                    <i class="fa-solid fa-search"></i> Search
+                <button type="submit" class="btn-read-pdf" style="flex: 0 0 auto; width: auto; height: 40px; padding: 0 20px; white-space: nowrap;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
                 </button>
 
                 @if(request()->anyFilled(['search', 'category', 'filter']))
-                    <a href="{{ route('accounts.library') }}" class="modal-btn-icon" title="Reset Filters" style="width: 40px; height: 40px;">
+                    <a href="{{ route('accounts.library') }}" class="modal-btn-icon" title="Reset Filters" style="width: 40px; height: 40px; flex: 0 0 auto;">
                         <i class="fa-solid fa-xmark"></i>
                     </a>
                 @endif
