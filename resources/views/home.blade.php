@@ -3462,8 +3462,30 @@
         const reloadViewerBtn = document.getElementById('reloadViewerBtn');
         const openNewTabBtn = document.getElementById('openNewTabBtn');
 
+        function normalizeInternalViewUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+            const trimmed = rawUrl.trim();
+            if (/^https?:\/\//i.test(trimmed)) {
+                try {
+                    const parsed = new URL(trimmed);
+                    const host = (parsed.hostname || '').toLowerCase();
+                    if (
+                        host === window.location.hostname.toLowerCase() ||
+                        host === 'legalsforum.com' ||
+                        host === 'www.legalsforum.com' ||
+                        host === 'lawsghana.com' ||
+                        host === 'www.lawsghana.com'
+                    ) {
+                        return (parsed.pathname || '/') + (parsed.search || '') + (parsed.hash || '');
+                    }
+                } catch (e) {}
+            }
+            return trimmed;
+        }
+
         function openInDashboard(url, title) {
             if (!url || url === '#' || url.startsWith('javascript:')) return;
+            url = normalizeInternalViewUrl(url);
 
             // Automatically collapse sidebar on desktop/tablet viewports (769px - 1199px) to accommodate full page
             if (window.innerWidth > 768 && window.innerWidth < 1200 && sidebar && !sidebar.classList.contains('collapsed')) {

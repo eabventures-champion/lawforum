@@ -2324,9 +2324,26 @@
                 if (!href || href === '#' || href.startsWith('javascript:')) return;
                 if (this.classList.contains('nav-sub-dropdown-trigger') || this.classList.contains('sidebar-submenu-toggle')) return;
 
+                let targetHref = href;
+                if (/^https?:\/\//i.test(targetHref)) {
+                    try {
+                        const parsed = new URL(targetHref);
+                        const host = (parsed.hostname || '').toLowerCase();
+                        if (
+                            host === window.location.hostname.toLowerCase() ||
+                            host === 'legalsforum.com' ||
+                            host === 'www.legalsforum.com' ||
+                            host === 'lawsghana.com' ||
+                            host === 'www.lawsghana.com'
+                        ) {
+                            targetHref = (parsed.pathname || '/') + (parsed.search || '') + (parsed.hash || '');
+                        }
+                    } catch (err) {}
+                }
+
                 e.preventDefault();
                 localStorage.setItem('dashboard_sidebar_collapsed', 'true');
-                window.location.href = '/home?view=' + encodeURIComponent(href);
+                window.location.href = '/home?view=' + encodeURIComponent(targetHref);
             });
         });
     </script>

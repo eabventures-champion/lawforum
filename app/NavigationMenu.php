@@ -42,6 +42,48 @@ class NavigationMenu extends Model
     ];
 
     /**
+     * Normalize absolute internal/legacy domain URLs (e.g. https://legalsforum.com/judgement/Ghana)
+     * to relative paths so navigation always stays on the current host and preserves the user session.
+     */
+    public function getUrlAttribute($value)
+    {
+        if (empty($value) || !is_string($value)) {
+            return $value;
+        }
+
+        $trimmed = trim($value);
+        if (preg_match('/^https?:\/\//i', $trimmed)) {
+            $parsed = parse_url($trimmed);
+            $host = strtolower($parsed['host'] ?? '');
+            $internalHosts = [
+                'legalsforum.com',
+                'www.legalsforum.com',
+                'lawsghana.com',
+                'www.lawsghana.com',
+                'localhost',
+                '127.0.0.1',
+            ];
+
+            $appHost = strtolower(parse_url(config('app.url', ''), PHP_URL_HOST) ?? '');
+            if ($appHost !== '') {
+                $internalHosts[] = $appHost;
+            }
+
+            if (in_array($host, $internalHosts, true)) {
+                $path = $parsed['path'] ?? '/';
+                if ($path === '') {
+                    $path = '/';
+                }
+                $query = isset($parsed['query']) ? '?' . $parsed['query'] : '';
+                $fragment = isset($parsed['fragment']) ? '#' . $parsed['fragment'] : '';
+                return $path . $query . $fragment;
+            }
+        }
+
+        return $value;
+    }
+
+    /**
      * Get the parent menu item.
      */
     public function parent()
