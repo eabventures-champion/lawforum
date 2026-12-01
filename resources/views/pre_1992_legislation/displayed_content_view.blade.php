@@ -669,19 +669,6 @@
             </a>
         @endif
 
-        <!-- Breadcrumb -->
-        <nav class="content-breadcrumb">
-            <a href="/"><i class="fa-solid fa-house" style="font-size: 12px;"></i> Home</a>
-            <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
-            @if(!empty($searchText))
-                <a href="{{ url('main_home_search') }}?search_text={{ urlencode($searchText) }}">Search Results</a>
-                <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
-            @endif
-            <a href="javascript:void(0)">Existing Laws</a>
-            <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
-            <span class="breadcrumb-current" title="{{ $actTitle }}">{{ Str::limit($actTitle, 60) }}</span>
-        </nav>
-
         <!-- Metadata Card -->
         <div class="content-meta-header">
             <div class="content-meta-badges">
