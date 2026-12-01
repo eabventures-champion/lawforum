@@ -414,7 +414,7 @@
     html body table#datatable tbody tr:hover td:first-child {
         font-weight: 600 !important;
         color: #0f172a !important;
-        white-space: nowrap !important;
+        white-space: normal !important;
     }
 
     html body table.dataTable tbody td:last-child,

@@ -247,10 +247,13 @@
         justify-content: flex-start !important;
     }
 
-    /* Allow long Act / Case titles in Column 1 to wrap cleanly */
+    /* Allow long Act / Case titles in Column 1 to wrap cleanly (including on hover) */
     html body table#datatable tbody td:first-child,
-    html body table.dataTable tbody td:first-child {
+    html body table#datatable tbody tr:hover td:first-child,
+    html body table.dataTable tbody td:first-child,
+    html body table.dataTable tbody tr:hover td:first-child {
         white-space: normal !important;
+        word-break: break-word !important;
         line-height: 1.5 !important;
     }
 
