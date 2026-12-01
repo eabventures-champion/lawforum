@@ -1593,20 +1593,40 @@
     /* ============================================
        SUBSCRIPTION PLANS (/subscription)
        ============================================ */
+    html body .subscription-container {
+        padding: 0 0 24px !important;
+    }
+
     html body .sub-header-hero {
-        margin-bottom: 32px !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 14px !important;
+        text-align: left !important;
+        margin-bottom: 22px !important;
+    }
+
+    html body .sub-hero-left {
+        max-width: 640px !important;
     }
 
     html body .sub-pill-badge {
         background: var(--lf-teal-tint) !important;
         border: 1px solid var(--lf-teal-border) !important;
         color: var(--lf-teal) !important;
+        padding: 4px 12px !important;
+        font-size: 11px !important;
+        margin-bottom: 8px !important;
     }
 
     html body .sub-hero-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 24px !important;
         color: var(--lf-text) !important;
         font-weight: 800 !important;
+        margin-bottom: 4px !important;
+        line-height: 1.25 !important;
     }
 
     html body .sub-hero-title span {
@@ -1617,6 +1637,39 @@
 
     html body .sub-hero-desc {
         color: var(--lf-muted) !important;
+        font-size: 13.5px !important;
+        margin: 0 !important;
+        line-height: 1.5 !important;
+    }
+
+    html body .sub-hero-payments {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    html body .sub-pay-chip {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 6px 11px !important;
+        border-radius: 8px !important;
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+    }
+
+    html body .sub-pay-chip i {
+        color: var(--lf-teal) !important;
+        font-size: 12px !important;
+    }
+
+    html body .pricing-grid {
+        gap: 18px !important;
+        margin-bottom: 24px !important;
     }
 
     html body .current-plan-card,
@@ -1625,6 +1678,8 @@
         border: 1px solid var(--lf-border) !important;
         border-left: 4px solid var(--lf-teal) !important;
         box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+        padding: 16px 20px !important;
+        margin-bottom: 20px !important;
     }
 
     html body .current-plan-icon,
@@ -1648,6 +1703,7 @@
         background: var(--lf-white) !important;
         border: 1px solid var(--lf-border) !important;
         border-radius: 16px !important;
+        padding: 22px 20px 20px !important;
         box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -1656,12 +1712,18 @@
     html body .pricing-card:hover {
         border-color: var(--lf-teal) !important;
         box-shadow: 0 14px 32px rgba(15, 118, 110, 0.1) !important;
+        transform: translateY(-2px) !important;
     }
 
     html body .pricing-card.is-popular {
         background: var(--lf-white) !important;
         border: 2px solid var(--lf-teal) !important;
-        box-shadow: 0 14px 34px rgba(15, 118, 110, 0.12) !important;
+        box-shadow: 0 12px 28px rgba(15, 118, 110, 0.1) !important;
+        transform: none !important;
+    }
+
+    html body .pricing-card.is-popular:hover {
+        transform: translateY(-2px) !important;
     }
 
     html body .pricing-card.is-current {
@@ -1679,6 +1741,39 @@
 
     html body .pricing-header {
         border-bottom: 1px solid #f1f5f9 !important;
+        margin-bottom: 14px !important;
+        padding-bottom: 14px !important;
+    }
+
+    html body .plan-head-top-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+    }
+
+    html body .plan-seat-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        padding: 3px 9px !important;
+        border-radius: 999px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+    }
+
+    html body .plan-seat-pill.is-solo {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .plan-seat-pill.is-team {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
     }
 
     html body .plan-tag-custom {
@@ -1689,33 +1784,56 @@
 
     html body .plan-name {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 18px !important;
         color: var(--lf-text) !important;
+        margin-bottom: 0 !important;
+    }
+
+    html body .plan-price-wrap {
+        display: flex !important;
+        align-items: baseline !important;
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+        margin-bottom: 0 !important;
     }
 
     html body .plan-currency {
         color: var(--lf-teal) !important;
+        font-size: 15px !important;
     }
 
     html body .plan-amount {
         color: var(--lf-text) !important;
+        font-size: 30px !important;
     }
 
     html body .plan-duration {
         color: var(--lf-muted) !important;
+        font-size: 12px !important;
     }
 
     html body .feature-highlight-box {
         background: var(--lf-teal-tint) !important;
         border: 1px solid var(--lf-teal-border) !important;
         color: var(--lf-teal) !important;
+        padding: 8px 12px !important;
+        margin-bottom: 14px !important;
+        font-size: 12px !important;
     }
 
     html body .feature-highlight-box i {
         color: var(--lf-teal) !important;
     }
 
+    html body .plan-features {
+        gap: 9px !important;
+        margin-bottom: 20px !important;
+    }
+
     html body .plan-features li {
         color: var(--lf-body) !important;
+        font-size: 13px !important;
+        gap: 9px !important;
     }
 
     html body .plan-features li strong {
@@ -1724,6 +1842,7 @@
 
     html body .plan-features li i.icon-check {
         color: var(--lf-teal) !important;
+        font-size: 13.5px !important;
     }
 
     html body .btn-purchase {
@@ -1731,6 +1850,9 @@
         border: 1px solid var(--lf-ink) !important;
         color: #ffffff !important;
         border-radius: 10px !important;
+        height: 42px !important;
+        padding: 0 16px !important;
+        font-size: 13.5px !important;
         box-shadow: none !important;
     }
 
@@ -1775,10 +1897,15 @@
         background: var(--lf-white) !important;
         border: 1px solid var(--lf-border) !important;
         border-radius: 14px !important;
+        padding: 16px 20px !important;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
     }
 
     html body .trust-icon {
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 9px !important;
+        font-size: 15px !important;
         background: var(--lf-teal-tint) !important;
         border: 1px solid var(--lf-teal-border) !important;
         color: var(--lf-teal) !important;
@@ -1786,10 +1913,12 @@
 
     html body .trust-title {
         color: var(--lf-text) !important;
+        font-size: 13px !important;
     }
 
     html body .trust-sub {
         color: var(--lf-muted) !important;
+        font-size: 11.5px !important;
     }
 
     /* ============================================

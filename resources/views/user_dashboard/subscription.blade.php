@@ -811,15 +811,22 @@
     @endif
 
     <div class="sub-header-hero">
-        <div class="sub-pill-badge">
-            <i class="fa-solid fa-gem"></i> Premium Access Plans
+        <div class="sub-hero-left">
+            <div class="sub-pill-badge">
+                <i class="fa-solid fa-gem"></i> Premium Access Plans
+            </div>
+            <h1 class="sub-hero-title">
+                Unlock Full <span>Legal Research</span> Power
+            </h1>
+            <p class="sub-hero-desc">
+                Immediate access to 4th Republic Laws, Supreme Court judgments, official preambles, and PDF downloads.
+            </p>
         </div>
-        <h1 class="sub-hero-title">
-            Unlock Full <span>Legal Research</span> Power
-        </h1>
-        <p class="sub-hero-desc">
-            Gain immediate, complete access to our extensive database of 4th Republic Laws, Supreme Court judgments, official preambles, and PDF downloads.
-        </p>
+        <div class="sub-hero-payments">
+            <span class="sub-pay-chip"><i class="fa-solid fa-shield-halved"></i> SSL Secured</span>
+            <span class="sub-pay-chip"><i class="fa-solid fa-mobile-screen"></i> MoMo &amp; Telecel</span>
+            <span class="sub-pay-chip"><i class="fa-regular fa-credit-card"></i> Visa / Mastercard</span>
+        </div>
     </div>
 
     <!-- Active Subscription Alert (If User Is Already Subscribed) -->
@@ -989,24 +996,24 @@
                 @endif
 
                 <div class="pricing-header">
-                    <div class="plan-name">{{ $subscription->type }}</div>
-                    <div style="margin-top: 6px; margin-bottom: 6px;">
+                    <div class="plan-head-top-row">
+                        <div class="plan-name">{{ $subscription->type }}</div>
                         @if((int)($subscription->max_users ?: 1) === 1)
-                            <span style="display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 600;">
-                                <i class="fa-solid fa-user" style="font-size: 10px; color: #64748b;"></i> Strictly 1 User Account
+                            <span class="plan-seat-pill is-solo">
+                                <i class="fa-solid fa-user"></i> 1 User
                             </span>
                         @else
-                            <span style="display: inline-flex; align-items: center; gap: 5px; background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
-                                <i class="fa-solid fa-users" style="font-size: 10px; color: #0f766e;"></i> {{ $subscription->max_users }} Team Users & Collaboration
+                            <span class="plan-seat-pill is-team">
+                                <i class="fa-solid fa-users"></i> {{ $subscription->max_users }} Team Users
                             </span>
                         @endif
                     </div>
-                    
+
                     <div class="plan-price-wrap">
                         <span class="plan-currency">{{ $currency }}</span>
                         <span class="plan-amount">{{ number_format($subscription->price, 0) }}</span>
+                        <span class="plan-duration">/ {{ $durationLabel }}</span>
                     </div>
-                    <span class="plan-duration">{{ $durationLabel }}</span>
                 </div>
 
                 <!-- Highlight Box -->
