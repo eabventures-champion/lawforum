@@ -789,21 +789,21 @@
     @endphp
 
     @if($subCanSwitchToDemo)
-        <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(29, 78, 216, 0.08)); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 16px; padding: 18px 24px; margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 4px 20px rgba(37, 99, 235, 0.15);">
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #0f766e; border-radius: 14px; padding: 16px 22px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);">
             <div style="display: flex; align-items: center; gap: 14px;">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); display: flex; align-items: center; justify-content: center; color: #60a5fa; font-size: 19px; flex-shrink: 0;">
+                <div style="width: 42px; height: 42px; border-radius: 10px; background: #f0fdfa; border: 1px solid #ccfbf1; display: flex; align-items: center; justify-content: center; color: #0f766e; font-size: 18px; flex-shrink: 0;">
                     <i class="fa-solid fa-rocket"></i>
                 </div>
                 <div>
-                    <h4 style="font-size: 15px; font-weight: 700; color: #ffffff; margin: 0 0 3px;">
+                    <h4 style="font-size: 14.5px; font-weight: 800; color: #0f172a; margin: 0 0 3px;">
                         Not ready to subscribe yet? You have a {{ $subDemoDays }}-Day Free Demo available!
                     </h4>
-                    <p style="font-size: 13px; color: #cbd5e1; margin: 0;">
+                    <p style="font-size: 13px; color: #64748b; margin: 0;">
                         You chose payment earlier, but you can switch your account to the free demo package anytime to enjoy full platform access for {{ $subDemoDays }} days.
                     </p>
                 </div>
             </div>
-            <a href="{{ route('register.choose-plan') }}" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); transition: transform 0.2s ease;">
+            <a href="{{ route('register.choose-plan') }}" style="background: #161925; color: #ffffff; font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;">
                 <i class="fa-solid fa-rocket" style="font-size: 12px;"></i>
                 <span>Switch to Demo Package</span>
             </a>
@@ -992,12 +992,12 @@
                     <div class="plan-name">{{ $subscription->type }}</div>
                     <div style="margin-top: 6px; margin-bottom: 6px;">
                         @if((int)($subscription->max_users ?: 1) === 1)
-                            <span style="display: inline-flex; align-items: center; gap: 5px; background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 600;">
-                                <i class="fa-solid fa-user" style="font-size: 10px;"></i> Strictly 1 User Account
+                            <span style="display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 600;">
+                                <i class="fa-solid fa-user" style="font-size: 10px; color: #64748b;"></i> Strictly 1 User Account
                             </span>
                         @else
-                            <span style="display: inline-flex; align-items: center; gap: 5px; background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
-                                <i class="fa-solid fa-users" style="font-size: 10px; color: #60a5fa;"></i> {{ $subscription->max_users }} Team Users & Collaboration
+                            <span style="display: inline-flex; align-items: center; gap: 5px; background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
+                                <i class="fa-solid fa-users" style="font-size: 10px; color: #0f766e;"></i> {{ $subscription->max_users }} Team Users & Collaboration
                             </span>
                         @endif
                     </div>

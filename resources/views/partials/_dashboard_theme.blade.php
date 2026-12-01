@@ -1580,6 +1580,208 @@
         border-radius: 10px !important;
     }
 
+    /* ============================================
+       SUBSCRIPTION PLANS (/subscription)
+       ============================================ */
+    html body .sub-header-hero {
+        margin-bottom: 32px !important;
+    }
+
+    html body .sub-pill-badge {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .sub-hero-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+        font-weight: 800 !important;
+    }
+
+    html body .sub-hero-title span {
+        background: none !important;
+        -webkit-text-fill-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .sub-hero-desc {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .current-plan-card,
+    html body .collaborator-billing-banner {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-left: 4px solid var(--lf-teal) !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html body .current-plan-icon,
+    html body .collab-banner-icon {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .current-plan-info h4,
+    html body .collab-banner-text h4 {
+        color: var(--lf-text) !important;
+    }
+
+    html body .current-plan-info p,
+    html body .collab-banner-text p {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .pricing-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html body .pricing-card:hover {
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 14px 32px rgba(15, 118, 110, 0.1) !important;
+    }
+
+    html body .pricing-card.is-popular {
+        background: var(--lf-white) !important;
+        border: 2px solid var(--lf-teal) !important;
+        box-shadow: 0 14px 34px rgba(15, 118, 110, 0.12) !important;
+    }
+
+    html body .pricing-card.is-current {
+        background: var(--lf-white) !important;
+        border: 2px solid #10b981 !important;
+        box-shadow: 0 10px 28px rgba(16, 185, 129, 0.12) !important;
+    }
+
+    html body .popular-badge {
+        background: var(--lf-teal) !important;
+        border: 1px solid var(--lf-teal) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28) !important;
+    }
+
+    html body .pricing-header {
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    html body .plan-tag-custom {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .plan-name {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .plan-currency {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .plan-amount {
+        color: var(--lf-text) !important;
+    }
+
+    html body .plan-duration {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .feature-highlight-box {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .feature-highlight-box i {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .plan-features li {
+        color: var(--lf-body) !important;
+    }
+
+    html body .plan-features li strong {
+        color: var(--lf-text) !important;
+    }
+
+    html body .plan-features li i.icon-check {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .btn-purchase {
+        background: var(--lf-ink) !important;
+        border: 1px solid var(--lf-ink) !important;
+        color: #ffffff !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+
+    html body .btn-purchase:hover {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22) !important;
+    }
+
+    html body .pricing-card.is-popular .btn-purchase {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+    }
+
+    html body .pricing-card.is-popular .btn-purchase:hover {
+        background: var(--lf-teal-hover) !important;
+        border-color: var(--lf-teal-hover) !important;
+    }
+
+    html body .btn-purchase.is-current-plan,
+    html body .btn-purchase.is-current-plan:disabled {
+        background: #dcfce7 !important;
+        border-color: #bbf7d0 !important;
+        color: #15803d !important;
+    }
+
+    html body .btn-purchase.btn-downgrade {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .btn-purchase.btn-downgrade:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .sub-trust-bar {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html body .trust-icon {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .trust-title {
+        color: var(--lf-text) !important;
+    }
+
+    html body .trust-sub {
+        color: var(--lf-muted) !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;
