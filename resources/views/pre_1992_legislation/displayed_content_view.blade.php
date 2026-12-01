@@ -635,9 +635,6 @@
 
             <div class="content-nav-actions">
                 @guest
-                    <a href="/" class="content-nav-btn content-nav-btn-outline">
-                        <i class="fa-solid fa-house"></i> Home
-                    </a>
                     @if(request()->cookie('guest_access'))
                         <span class="content-nav-btn content-nav-btn-outline" style="cursor: default;">
                             <i class="fa-solid fa-user-secret"></i> Guest
