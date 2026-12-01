@@ -1029,9 +1029,9 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 14px;">
         <div>
             <h1 class="card-title" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <i class="fa-solid fa-note-sticky" style="color: #3b82f6; font-size: 22px;"></i>
+                <i class="fa-solid fa-note-sticky" style="color: #0f766e; font-size: 22px;"></i>
                 <span>My Notes</span>
-                <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); padding: 2px 9px; border-radius: 12px; font-size: 13px; font-weight: 700;">
+                <span class="badge" style="background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; padding: 2px 9px; border-radius: 12px; font-size: 13px; font-weight: 700;">
                     <span id="notesCountBadge">{{ count($notes) }}</span>
                 </span>
             </h1>
@@ -1342,8 +1342,8 @@
             </div>
         @empty
             <div id="noNotesInitial" style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 60px 20px; background: rgba(255,255,255,0.015); border: 1px dashed var(--border-color); border-radius: 16px;">
-                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                    <i class="fa-solid fa-note-sticky" style="font-size: 24px; color: #3b82f6;"></i>
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #f0fdfa; border: 1px solid #ccfbf1; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <i class="fa-solid fa-note-sticky" style="font-size: 24px; color: #0f766e;"></i>
                 </div>
                 <h3 style="color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 8px;">No Notes Saved Yet</h3>
                 <p style="font-size: 13.5px; color: var(--text-secondary); max-width: 460px; margin: 0 auto 20px;">

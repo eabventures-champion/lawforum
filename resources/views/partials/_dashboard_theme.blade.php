@@ -894,6 +894,200 @@
         border-top: 1px solid var(--lf-border) !important;
     }
 
+    /* ============================================
+       MY NOTES WORKSPACE & MODALS
+       ============================================ */
+    html body .notes-search-input {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+        border-radius: 10px !important;
+        height: 42px !important;
+    }
+
+    html body .notes-search-input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    html body .notes-search-input:focus {
+        background: var(--lf-white) !important;
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+    }
+
+    html body #notesListDashboard .note-dashboard-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+    }
+
+    html body #notesListDashboard .note-dashboard-card:hover {
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 8px 22px rgba(15, 118, 110, 0.08) !important;
+    }
+
+    html body #notesListDashboard .note-section-title {
+        color: var(--lf-text) !important;
+        font-weight: 700 !important;
+    }
+
+    html body #notesListDashboard .note-section-title:hover {
+        color: var(--lf-teal) !important;
+    }
+
+    html body #notesListDashboard .note-doc-subtitle,
+    html body #notesListDashboard .note-doc-source,
+    html body #notesListDashboard .note-date,
+    html body #notesListDashboard .note-linear-date {
+        color: var(--lf-muted) !important;
+    }
+
+    html body #notesListDashboard .note-text-content {
+        color: var(--lf-body) !important;
+    }
+
+    html body #notesListDashboard .note-quote-box {
+        background: var(--lf-surface) !important;
+        border-left: 3px solid var(--lf-teal) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body #notesListDashboard .note-type-badge {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body #notesListDashboard .note-card-footer {
+        border-top-color: #f1f5f9 !important;
+    }
+
+    html body .btn-view-note {
+        background: var(--lf-ink) !important;
+        border: 1px solid var(--lf-ink) !important;
+        color: #ffffff !important;
+        border-radius: 9px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    html body .btn-view-note:hover {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+    }
+
+    html body .btn-action-note {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-body) !important;
+        border-radius: 8px !important;
+    }
+
+    html body .btn-action-note:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .btn-action-note.btn-delete-compact:hover {
+        background: #fef2f2 !important;
+        border-color: #fecaca !important;
+        color: #dc2626 !important;
+    }
+
+    html body .notes-export-menu {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12) !important;
+    }
+
+    html body .notes-export-item {
+        color: var(--lf-body) !important;
+    }
+
+    html body .notes-export-item:hover {
+        background: var(--lf-teal-tint) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .note-quick-edit-textarea {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+    }
+
+    /* Notes Empty States */
+    html body #noNotesInitial,
+    html body #filterEmptyNotesState {
+        background: var(--lf-surface) !important;
+        border: 1px dashed var(--lf-border-mid) !important;
+        color: var(--lf-muted) !important;
+    }
+
+    html body #noNotesInitial h3,
+    html body #filterEmptyNotesState h4 {
+        color: var(--lf-text) !important;
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+    }
+
+    html body #noNotesInitial p,
+    html body #filterEmptyNotesState p {
+        color: var(--lf-muted) !important;
+    }
+
+    /* Note Preview & Edit Modals */
+    html body .note-modal-backdrop {
+        background: rgba(15, 23, 42, 0.5) !important;
+    }
+
+    html body .note-modal-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-top: 3px solid var(--lf-teal) !important;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2) !important;
+    }
+
+    html body .note-modal-header {
+        background: var(--lf-surface) !important;
+        border-bottom: 1px solid var(--lf-border) !important;
+    }
+
+    html body .note-modal-header h2,
+    html body .note-modal-header h3 {
+        color: var(--lf-text) !important;
+    }
+
+    html body .note-modal-close {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .note-modal-close:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .note-modal-body {
+        background: var(--lf-white) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .note-modal-body textarea,
+    html body .note-modal-body input {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .note-modal-footer {
+        background: var(--lf-surface) !important;
+        border-top: 1px solid var(--lf-border) !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;
