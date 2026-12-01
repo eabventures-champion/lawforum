@@ -4984,6 +4984,7 @@
             background: #94a3b8;
         }
     </style>
+    @include('partials._global_dark_theme_sync')
 </head>
   <body class="has-scrollable-wrapper on-welcome-screen">
 

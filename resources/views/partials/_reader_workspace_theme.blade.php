@@ -2532,3 +2532,5 @@
         color: #1e293b !important;
     }
 </style>
+
+@include('partials._global_dark_theme_sync')

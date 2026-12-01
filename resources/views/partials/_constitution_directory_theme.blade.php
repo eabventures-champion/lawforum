@@ -633,3 +633,5 @@
         }
     }
 </style>
+
+@include('partials._global_dark_theme_sync')

@@ -1788,6 +1788,7 @@
             color: #ffffff !important;
         }
     </style>
+    @include('partials._global_dark_theme_sync')
 </head>
   <body class="has-scrollable-wrapper">
 
