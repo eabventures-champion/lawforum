@@ -2837,6 +2837,9 @@
         html body nav#mainNav {
             height: 64px !important;
             min-height: 64px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+            z-index: 1030 !important;
         }
 
         html body nav#mainNav .nav-inner {
