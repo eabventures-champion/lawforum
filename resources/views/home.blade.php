@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background-color:#f8fafc;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -2359,6 +2359,7 @@
             }
         }
     </style>
+    @include('partials._dashboard_theme')
 </head>
 <body>
     @php
@@ -2403,9 +2404,7 @@
         <aside class="sidebar" id="dashboardSidebar">
             <div class="sidebar-header">
                 <a href="/" class="sidebar-brand-link">
-                    <div class="sidebar-logo-icon" title="Legals Forum">
-                        <i class="fa fa-balance-scale"></i>
-                    </div>
+                    @include('partials._header_brand_mark')
                     <span class="sidebar-logo-text">Legals Forum</span>
                 </a>
                 <button class="sidebar-toggle" id="toggleSidebar" title="Collapse / Expand Sidebar" type="button">
@@ -2721,10 +2720,8 @@
             <div class="top-header">
                 <div class="top-header-left">
                     <a href="/home" class="mobile-brand-header">
-                        <div class="sidebar-logo-icon" style="width: 38px; height: 38px; font-size: 17px;">
-                            <i class="fa fa-balance-scale"></i>
-                        </div>
-                        <span style="font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px;">Legals Forum</span>
+                        @include('partials._header_brand_mark')
+                        <span style="font-size: 17px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">Legals Forum</span>
                     </a>
 
                     <!-- Navigation Menus in Dashboard Header -->
@@ -3162,6 +3159,42 @@
                                 </a>
                             @endif
                         </div>
+                    </div>
+
+                    <!-- Quick Legal Research Library Grid -->
+                    <div class="lf-dash-section-head">
+                        <span class="lf-dash-section-title">
+                            <i class="fa-solid fa-layer-group"></i> Quick Legal Research
+                        </span>
+                    </div>
+                    <div class="lf-quick-library-grid">
+                        <a href="/constitution/Republic/Ghana/1" class="lf-quick-lib-card">
+                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-landmark"></i></span>
+                            <div class="lf-quick-lib-title">1992 Constitution</div>
+                            <p class="lf-quick-lib-desc">Read all chapters, articles, and provisions of the Republic of Ghana Constitution.</p>
+                            <span class="lf-quick-lib-cta">Open Reader <i class="fa-solid fa-arrow-right"></i></span>
+                        </a>
+
+                        <a href="{{ $homeUserHasAccess ? '/new-laws' : url('/subscription') }}" class="lf-quick-lib-card">
+                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+                            <div class="lf-quick-lib-title">Acts of Parliament</div>
+                            <p class="lf-quick-lib-desc">Browse post-1992 statutes, regulations, legislative instruments, and amendments.</p>
+                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Browse New Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
+                        </a>
+
+                        <a href="{{ $homeUserHasAccess ? '/existing-laws' : url('/subscription') }}" class="lf-quick-lib-card">
+                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-scroll"></i></span>
+                            <div class="lf-quick-lib-title">Pre-1992 Laws</div>
+                            <p class="lf-quick-lib-desc">Explore First, Second &amp; Third Republic Acts, Decrees, and historical ordinances.</p>
+                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Browse Existing Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
+                        </a>
+
+                        <a href="{{ $homeUserHasAccess ? '/judgement/Ghana' : url('/subscription') }}" class="lf-quick-lib-card">
+                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-gavel"></i></span>
+                            <div class="lf-quick-lib-title">Ghana Case Laws</div>
+                            <p class="lf-quick-lib-desc">Search Supreme Court, Court of Appeal, and High Court judgments and ratios.</p>
+                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Search Case Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
+                        </a>
                     </div>
 
                 </div>
