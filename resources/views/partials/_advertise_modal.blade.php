@@ -524,6 +524,142 @@
     border-color: #0f766e;
     color: #ffffff;
 }
+
+/* Dark Theme Support for Advertise With Us Modal */
+html[data-theme="dark"] #advertiseWithUsModal.lf-ad-modal-backdrop {
+    background: rgba(5, 8, 15, 0.72) !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-content,
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-header,
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-body {
+    background: #131926 !important;
+    border-color: #232b3e !important;
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-content {
+    border-top: 3px solid #14b8a6 !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6) !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-header h4,
+html[data-theme="dark"] #advertiseWithUsModal #adPaymentStep h4,
+html[data-theme="dark"] #advertiseWithUsModal #adSuccessStep h4,
+html[data-theme="dark"] #advertiseWithUsModal #adUploadPlaceholder > div:nth-child(2),
+html[data-theme="dark"] #advertiseWithUsModal #adPayableAmountDisplay,
+html[data-theme="dark"] #advertiseWithUsModal #paymentModalAmount,
+html[data-theme="dark"] #advertiseWithUsModal #successAdvertiserName,
+html[data-theme="dark"] #advertiseWithUsModal #successAdvertiserEmail {
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-header p,
+html[data-theme="dark"] #advertiseWithUsModal #adPaymentStep p,
+html[data-theme="dark"] #advertiseWithUsModal #adSuccessStep p,
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-badge {
+    color: #94a3b8 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-header > div:first-child > div:first-child,
+html[data-theme="dark"] #advertiseWithUsModal #adUploadPlaceholder > div:first-child {
+    background: rgba(20, 184, 166, 0.14) !important;
+    border-color: rgba(20, 184, 166, 0.3) !important;
+    color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-close {
+    background: #1a2234 !important;
+    border-color: #2b364f !important;
+    color: #cbd5e1 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-ad-modal-close:hover {
+    background: rgba(20, 184, 166, 0.16) !important;
+    border-color: #14b8a6 !important;
+    color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-form-label,
+html[data-theme="dark"] #advertiseWithUsModal .lf-advertiser-box label {
+    color: #e2e8f0 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-upload-zone {
+    background: #0f1523 !important;
+    border-color: #2b364f !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-upload-zone:hover {
+    background: rgba(20, 184, 166, 0.08) !important;
+    border-color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-input-icon-wrap input {
+    background: #1a2234 !important;
+    border-color: #2b364f !important;
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-input-icon-wrap input:focus {
+    background: #0f1523 !important;
+    border-color: #14b8a6 !important;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18) !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-advertiser-box {
+    background: #0f1523 !important;
+    border-color: #232b3e !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-card {
+    background: #0f1523 !important;
+    border-color: #232b3e !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-card:hover {
+    background: #1a2234 !important;
+    border-color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-card.selected {
+    background: rgba(20, 184, 166, 0.14) !important;
+    border-color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-title {
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-price,
+html[data-theme="dark"] #advertiseWithUsModal #adSelectedDurationLabel {
+    color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-check {
+    background: #1a2234 !important;
+    border-color: #334155 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-duration-card.selected .lf-duration-check {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-pay-banner {
+    background: #0f1523 !important;
+    border-color: rgba(20, 184, 166, 0.3) !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .lf-pay-banner span:first-child {
+    color: #94a3b8 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .btn-ad-submit {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .btn-ad-submit:hover {
+    background: #14b8a6 !important;
+    border-color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .btn-ad-cancel {
+    background: #1a2234 !important;
+    border-color: #2b364f !important;
+    color: #cbd5e1 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .btn-ad-cancel:hover {
+    background: #232e45 !important;
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal .btn-ad-test-pay {
+    background: rgba(20, 184, 166, 0.14) !important;
+    border-color: rgba(20, 184, 166, 0.32) !important;
+    color: #14b8a6 !important;
+}
+html[data-theme="dark"] #advertiseWithUsModal #adSuccessStep > div:nth-child(4) {
+    background: #0f1523 !important;
+    border-color: #232b3e !important;
+}
 </style>
 
 <!-- Flutterwave v3 Checkout Script -->
