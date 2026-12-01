@@ -243,6 +243,8 @@
 
     html body.standalone-view .content-act-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 17px !important;
+        line-height: 1.35 !important;
         color: #0f172a !important;
         font-weight: 800 !important;
         letter-spacing: -0.02em !important;
