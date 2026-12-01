@@ -342,10 +342,13 @@
         background: #232b3e !important;
     }
 
-    /* Right Reader Tools Sidebar (#rightSidebar) */
+    /* Right Reader Tools Sidebar (#rightSidebar) & Expand/Restore Tabs (#leftRestoreBtn, #rightRestoreBtn) */
     html[data-theme="dark"] body #rightSidebar,
     html[data-theme="dark"] body #rightSidebar .sidebar-header,
+    html[data-theme="dark"] body #leftRestoreBtn,
     html[data-theme="dark"] body #rightRestoreBtn,
+    html[data-theme="dark"] body .sidebar-restore-btn,
+    html[data-theme="dark"] body .floating-expand-btn,
     html[data-theme="dark"] body .tools-drawer,
     html[data-theme="dark"] body .right-sidebar-header,
     html[data-theme="dark"] body .tools-header {
@@ -355,11 +358,24 @@
         color: #f8fafc !important;
     }
 
+    html[data-theme="dark"] body #leftRestoreBtn:hover,
+    html[data-theme="dark"] body #rightRestoreBtn:hover,
+    html[data-theme="dark"] body .sidebar-restore-btn:hover,
+    html[data-theme="dark"] body .floating-expand-btn:hover {
+        background: #1a2234 !important;
+        border-color: #14b8a6 !important;
+        color: #14b8a6 !important;
+    }
+
     html[data-theme="dark"] body #rightSidebar .sidebar-header h6,
     html[data-theme="dark"] body #rightSidebar .toggle-sidebar-btn,
     html[data-theme="dark"] body #rightSidebar .toggle-sidebar-btn i,
+    html[data-theme="dark"] body #leftRestoreBtn i,
+    html[data-theme="dark"] body #leftRestoreBtn span,
     html[data-theme="dark"] body #rightRestoreBtn i,
-    html[data-theme="dark"] body #rightRestoreBtn span {
+    html[data-theme="dark"] body #rightRestoreBtn span,
+    html[data-theme="dark"] body .sidebar-restore-btn i,
+    html[data-theme="dark"] body .floating-expand-btn i {
         color: #f8fafc !important;
     }
 
