@@ -758,7 +758,7 @@
             padding: 8px 12px !important;
             margin-bottom: 0 !important;
             flex-wrap: nowrap !important;
-            align-items: center !important;
+            align-items: flex-start !important;
             justify-content: space-between !important;
             gap: 8px !important;
             box-sizing: border-box !important;
@@ -800,39 +800,52 @@
 
         html body.standalone-view #lfMobileSearchSlot .content-nav-search-icon {
             left: 10px !important;
+            top: 17px !important;
+            transform: translateY(-50%) !important;
             font-size: 12px !important;
         }
 
         html body.standalone-view #lfMobileSearchSlot .content-nav-search-input {
             height: 34px !important;
             padding: 6px 10px 6px 30px !important;
-            font-size: 12.5px !important;
+            font-size: 13px !important;
             border-radius: 9px !important;
             background: #ffffff !important;
         }
 
+        /* Place match count & prev/next/clear neatly underneath the input so typed text is never clipped */
         html body.standalone-view #lfMobileSearchSlot .content-search-tools {
-            right: 4px !important;
-            gap: 1px !important;
-            padding: 2px 4px !important;
-            border-radius: 6px !important;
+            position: static !important;
+            top: auto !important;
+            right: auto !important;
+            transform: none !important;
+            width: 100% !important;
+            margin-top: 6px !important;
+            padding: 3px 6px !important;
+            border-radius: 8px !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 4px !important;
+            box-sizing: border-box !important;
         }
 
         html body.standalone-view #lfMobileSearchSlot .content-search-count {
-            font-size: 10px !important;
-            padding: 0 3px !important;
+            font-size: 11px !important;
+            padding: 0 4px !important;
+            margin-right: auto !important;
             white-space: nowrap !important;
         }
 
         html body.standalone-view #lfMobileSearchSlot .content-search-btn {
-            width: 20px !important;
-            height: 20px !important;
-            font-size: 10px !important;
+            width: 24px !important;
+            height: 24px !important;
+            font-size: 11px !important;
+            border-radius: 6px !important;
         }
 
         html body.standalone-view #lfMobileSearchSlot .content-search-dropdown {
             position: fixed !important;
-            top: 104px !important;
+            top: var(--lf-mobile-dropdown-top, 106px) !important;
             left: 12px !important;
             right: 12px !important;
             width: auto !important;
@@ -1183,6 +1196,20 @@
         var navActions = document.querySelector('.content-nav-actions');
         var mobileSearchSlot = document.getElementById('lfMobileSearchSlot');
 
+        var mobileTopbar = document.querySelector('.lf-standalone-topbar');
+        var searchToolsEl = document.getElementById('contentSearchTools');
+
+        function syncMobileTopOffset() {
+            if (!mobileTopbar) return;
+            if (window.innerWidth <= 768) {
+                var offset = 53 + mobileTopbar.offsetHeight;
+                document.body.style.setProperty('padding-top', offset + 'px', 'important');
+                root.style.setProperty('--lf-mobile-dropdown-top', (offset + 4) + 'px');
+            } else {
+                document.body.style.removeProperty('padding-top');
+            }
+        }
+
         function syncSearchPlacement() {
             if (!searchBox || !navInner || !mobileSearchSlot) return;
             if (window.innerWidth <= 768) {
@@ -1198,8 +1225,16 @@
                     }
                 }
             }
+            syncMobileTopOffset();
         }
         syncSearchPlacement();
         window.addEventListener('resize', syncSearchPlacement);
+
+        if (mobileTopbar && typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(syncMobileTopOffset).observe(mobileTopbar);
+        }
+        if (searchToolsEl && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncMobileTopOffset).observe(searchToolsEl, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
     });
 </script>
