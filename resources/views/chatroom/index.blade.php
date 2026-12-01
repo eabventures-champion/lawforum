@@ -857,6 +857,75 @@
             margin: 0;
         }
     }
+
+    /* ====== COMPACT EMBEDDED DASHBOARD LAYOUT (/home?view=/chatroom) ====== */
+    body.is-embedded {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+
+    body.is-embedded .content-body {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+
+    body.is-embedded .chatroom-hero-banner {
+        margin: 20px 24px 0 !important;
+        padding: 20px 26px !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        border: 1px solid #23283b !important;
+        border-top: 3px solid #0f766e !important;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    body.is-embedded .chatroom-hero-inner {
+        max-width: 100% !important;
+        gap: 18px !important;
+    }
+
+    body.is-embedded .chatroom-hero-title {
+        font-size: 24px !important;
+        margin-bottom: 5px !important;
+    }
+
+    body.is-embedded .chatroom-hero-desc {
+        font-size: 13.5px !important;
+        line-height: 1.5 !important;
+    }
+
+    body.is-embedded .chatroom-desktop-presence-card {
+        padding: 12px 18px !important;
+        border-radius: 12px !important;
+    }
+
+    body.is-embedded .chatroom-body {
+        max-width: 100% !important;
+        padding: 16px 24px 32px !important;
+    }
+
+    body.is-embedded .chatroom-category-nav {
+        margin-bottom: 14px !important;
+        gap: 8px !important;
+    }
+
+    body.is-embedded .chatroom-action-bar {
+        padding: 12px 14px !important;
+        margin-bottom: 16px !important;
+        border-radius: 12px !important;
+    }
+
+    @media (max-width: 768px) {
+        body.is-embedded .chatroom-hero-banner {
+            margin: 14px 14px 0 !important;
+            padding: 16px 18px !important;
+        }
+        body.is-embedded .chatroom-body {
+            padding: 14px 14px 28px !important;
+        }
+    }
 </style>
 @endpush
 
