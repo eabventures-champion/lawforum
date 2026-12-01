@@ -688,11 +688,17 @@
                     </a>
                 @endif
             </div>
-            <a href="{{ $postPageUrl }}" class="lf-topbar-open-act">
-                <i class="fa-solid fa-book-open"></i>
-                <span class="lf-label-desktop">Open Full Act Reader</span>
-                <span class="lf-label-mobile">Open Reader</span>
-            </a>
+            <div class="lf-topbar-right">
+                <a href="{{ $postPageUrl }}" class="lf-topbar-open-act">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="lf-label-desktop">Open Full Act Reader</span>
+                    <span class="lf-label-mobile">Open Reader</span>
+                </a>
+                <button type="button" class="lf-mobile-tools-toggle" id="lfMobileToolsToggle" aria-expanded="false" aria-controls="lfStandaloneSidebar" title="Document Details & Reading Comfort">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Tools</span>
+                </button>
+            </div>
         </div>
 
         <div class="lf-standalone-grid">
@@ -736,8 +742,21 @@
                 </div>
             </section>
 
-            <!-- Right: Sticky Document Details & Reading Controls -->
-            <aside class="lf-standalone-sidebar">
+            <!-- Mobile Drawer Backdrop -->
+            <div class="lf-drawer-backdrop" id="lfDrawerBackdrop" aria-hidden="true"></div>
+
+            <!-- Right: Sticky Document Details & Reading Controls (Slide-over Drawer on Mobile) -->
+            <aside class="lf-standalone-sidebar" id="lfStandaloneSidebar" aria-label="Document Details and Reading Comfort">
+                <div class="lf-drawer-header">
+                    <div class="lf-drawer-header-title">
+                        <span class="lf-drawer-header-icon"><i class="fa-solid fa-sliders"></i></span>
+                        <span>Document Tools</span>
+                    </div>
+                    <button type="button" class="lf-drawer-close" id="lfDrawerClose" aria-label="Close Document Tools">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="lf-drawer-body">
                 <div class="lf-side-card">
                     <h2 class="lf-side-card-title">
                         <i class="fa-solid fa-scale-balanced"></i> Document Details
@@ -793,6 +812,7 @@
                     <p class="lf-side-hint">
                         Use the top search bar to jump between matches with <kbd>Enter</kbd> and <kbd>Shift</kbd>+<kbd>Enter</kbd>.
                     </p>
+                </div>
                 </div>
             </aside>
         </div>

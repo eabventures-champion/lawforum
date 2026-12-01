@@ -5,7 +5,8 @@
 <style id="lf-standalone-content-theme">
     /* Never show standalone-only chrome when this view is injected into the 3-pane Act Reader */
     body:not(.standalone-view) .lf-standalone-topbar,
-    body:not(.standalone-view) .lf-standalone-sidebar {
+    body:not(.standalone-view) .lf-standalone-sidebar,
+    body:not(.standalone-view) .lf-drawer-backdrop {
         display: none !important;
     }
 
@@ -228,6 +229,24 @@
 
     html body.standalone-view .lf-label-mobile {
         display: none !important;
+    }
+
+    html body.standalone-view .lf-topbar-right {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    html body.standalone-view .lf-mobile-tools-toggle,
+    html body.standalone-view .lf-drawer-backdrop,
+    html body.standalone-view .lf-drawer-header {
+        display: none !important;
+    }
+
+    html body.standalone-view .lf-drawer-body {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
     }
 
     html body.standalone-view .content-back-search {
@@ -755,9 +774,154 @@
         html body.standalone-view .content-back-search,
         html body.standalone-view .lf-topbar-open-act {
             font-size: 12px !important;
-            padding: 6px 11px !important;
+            padding: 6px 10px !important;
             white-space: nowrap !important;
             flex-shrink: 0 !important;
+        }
+
+        html body.standalone-view .lf-topbar-right {
+            gap: 6px !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* Premium Mobile Right Toggle Pill */
+        html body.standalone-view .lf-mobile-tools-toggle {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 6px 11px !important;
+            border-radius: 9px !important;
+            background: #161925 !important;
+            border: 1px solid #161925 !important;
+            color: #ffffff !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            font-family: 'Inter', sans-serif !important;
+            white-space: nowrap !important;
+            cursor: pointer !important;
+            box-shadow: 0 2px 6px rgba(22, 25, 37, 0.16) !important;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease !important;
+        }
+
+        html body.standalone-view .lf-mobile-tools-toggle:active {
+            transform: scale(0.97) !important;
+        }
+
+        html body.standalone-view .lf-mobile-tools-toggle[aria-expanded="true"] {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+        }
+
+        /* Slide-Over Backdrop */
+        html body.standalone-view .lf-drawer-backdrop {
+            display: block !important;
+            position: fixed !important;
+            inset: 0 !important;
+            background: rgba(15, 23, 42, 0.48) !important;
+            backdrop-filter: blur(2px) !important;
+            -webkit-backdrop-filter: blur(2px) !important;
+            z-index: 1090 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transition: opacity 0.24s ease, visibility 0.24s ease !important;
+        }
+
+        html body.standalone-view .lf-drawer-backdrop.is-open {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+
+        /* Premium Right Slide-Over Drawer for Document Details & Reading Comfort */
+        html body.standalone-view .lf-standalone-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: min(320px, 86vw) !important;
+            max-width: 100vw !important;
+            z-index: 1100 !important;
+            background: #f8fafc !important;
+            border-left: 1px solid #e2e8f0 !important;
+            box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            padding: 0 !important;
+            transform: translateX(100%) !important;
+            visibility: hidden !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease !important;
+            overflow: hidden !important;
+        }
+
+        html body.standalone-view .lf-standalone-sidebar.is-open {
+            transform: translateX(0) !important;
+            visibility: visible !important;
+        }
+
+        html body.standalone-view .lf-drawer-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 14px 16px !important;
+            background: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        html body.standalone-view .lf-drawer-header-title {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 9px !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            font-size: 14.5px !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        html body.standalone-view .lf-drawer-header-icon {
+            width: 28px !important;
+            height: 28px !important;
+            border-radius: 8px !important;
+            background: #f0fdfa !important;
+            border: 1px solid #ccfbf1 !important;
+            color: #0f766e !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 12.5px !important;
+        }
+
+        html body.standalone-view .lf-drawer-close {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 8px !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 14px !important;
+            cursor: pointer !important;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+        }
+
+        html body.standalone-view .lf-drawer-close:hover {
+            background: #f0fdfa !important;
+            border-color: #0f766e !important;
+            color: #0f766e !important;
+        }
+
+        html body.standalone-view .lf-drawer-body {
+            flex: 1 1 auto !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            padding: 14px !important;
+            gap: 12px !important;
         }
 
         html body.standalone-view .lf-doc-sheet {
@@ -909,6 +1073,44 @@
                     try { document.execCommand('copy'); } catch (e) {}
                     document.body.removeChild(ta);
                     done();
+                }
+            });
+        }
+
+        /* Mobile Document Tools Slide-Over Drawer */
+        var toolsToggle = document.getElementById('lfMobileToolsToggle');
+        var drawer = document.getElementById('lfStandaloneSidebar');
+        var backdrop = document.getElementById('lfDrawerBackdrop');
+        var closeBtn = document.getElementById('lfDrawerClose');
+
+        function setDrawerOpen(open) {
+            if (!drawer || !backdrop || !toolsToggle) return;
+            drawer.classList.toggle('is-open', open);
+            backdrop.classList.toggle('is-open', open);
+            toolsToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+
+        if (toolsToggle && drawer && backdrop) {
+            toolsToggle.addEventListener('click', function () {
+                setDrawerOpen(!drawer.classList.contains('is-open'));
+            });
+            backdrop.addEventListener('click', function () {
+                setDrawerOpen(false);
+            });
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    setDrawerOpen(false);
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+                    setDrawerOpen(false);
+                }
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768 && drawer.classList.contains('is-open')) {
+                    setDrawerOpen(false);
                 }
             });
         }

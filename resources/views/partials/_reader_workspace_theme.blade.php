@@ -827,7 +827,8 @@
 
         /* Hide standalone-only chrome when content views are injected into the 3-pane Act Reader */
         html body #display_content .lf-standalone-topbar,
-        html body #display_content .lf-standalone-sidebar {
+        html body #display_content .lf-standalone-sidebar,
+        html body #display_content .lf-drawer-backdrop {
             display: none !important;
         }
 
