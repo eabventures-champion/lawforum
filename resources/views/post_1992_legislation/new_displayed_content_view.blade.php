@@ -657,83 +657,155 @@
         </div>
     </nav>
 
-    <!-- ====== BREADCRUMB & METADATA HEADER ====== -->
-    <div class="content-header-wrap" style="animation: fadeInUp 0.5s ease both;">
-        <!-- Back to search link -->
-        @if(!empty($searchText))
-            <a href="{{ url('main_home_search') }}?search_text={{ urlencode($searchText) }}"
-               class="content-back-search"
-               onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} }">
-                <i class="fa-solid fa-arrow-left"></i>
-                Back to Search Results
-            </a>
-        @endif
+    @php
+        $isBookmarked = false;
+        $postAct = \App\Post1992Act::where('title', $allPost1992Article['post_act'])->first();
+        $postGroup = ($postAct && !empty($postAct->post_group)) ? $postAct->post_group : ($allPost1992Article['act_group'] ?? 'Acts of Parliament');
+        $postActId = $postAct ? $postAct->id : ($allPost1992Article['act_id'] ?? 1);
+        $postPageUrl = "/new-laws/table-of-content/" . rawurlencode($postGroup) . "/" . rawurlencode($allPost1992Article['post_act']) . "/" . $postActId . "#section-" . $allPost1992Article['id'];
 
-        <!-- Metadata Card -->
-        <div class="content-meta-header">
-            <div class="content-meta-badges">
-                <span class="content-badge content-badge-category">
-                    <i class="fa-solid fa-landmark"></i> Acts of Parliament
-                </span>
-                @if($actYear)
-                    <span class="content-badge content-badge-year">
-                        <i class="fa-regular fa-calendar"></i> {{ $actYear }}
-                    </span>
+        if (auth()->check()) {
+            $isBookmarked = \App\UserBookmark::where('user_id', auth()->id())
+                ->where(function($q) use ($allPost1992Article, $postActId) {
+                    $q->where('section_id', $allPost1992Article['id'])
+                      ->orWhere('user_section', auth()->id() . '_legislation_' . $postActId . '_' . $allPost1992Article['id'])
+                      ->orWhere('user_section', auth()->id() . '_legislation_' . $allPost1992Article['act_id'] . '_' . $allPost1992Article['id']);
+                })->exists();
+        }
+    @endphp
+
+    <!-- ====== 2-COLUMN STANDALONE WORKSPACE ====== -->
+    <main class="lf-standalone-shell">
+        <div class="lf-standalone-topbar">
+            <div>
+                @if(!empty($searchText))
+                    <a href="{{ url('main_home_search') }}?search_text={{ urlencode($searchText) }}"
+                       class="content-back-search"
+                       onclick="if (window.opener && !window.opener.closed) { try { window.opener.focus(); window.close(); return false; } catch(e){} }">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to Search Results
+                    </a>
                 @endif
             </div>
+            <a href="{{ $postPageUrl }}" class="lf-topbar-open-act">
+                <i class="fa-solid fa-book-open"></i>
+                Open Full Act Reader
+            </a>
+        </div>
 
-            @php
-                $isBookmarked = false;
-                $postAct = \App\Post1992Act::where('title', $allPost1992Article['post_act'])->first();
-                $postGroup = ($postAct && !empty($postAct->post_group)) ? $postAct->post_group : ($allPost1992Article['act_group'] ?? 'Acts of Parliament');
-                $postActId = $postAct ? $postAct->id : ($allPost1992Article['act_id'] ?? 1);
-                $postPageUrl = "/new-laws/table-of-content/" . rawurlencode($postGroup) . "/" . rawurlencode($allPost1992Article['post_act']) . "/" . $postActId . "#section-" . $allPost1992Article['id'];
+        <div class="lf-standalone-grid">
+            <!-- Left: Unified Document Sheet -->
+            <section class="lf-doc-sheet">
+                <div class="content-header-wrap">
+                    <div class="content-meta-header">
+                        <div class="content-meta-badges">
+                            <span class="content-badge content-badge-category">
+                                <i class="fa-solid fa-landmark"></i> Acts of Parliament
+                            </span>
+                            @if($actYear)
+                                <span class="content-badge content-badge-year">
+                                    <i class="fa-regular fa-calendar"></i> {{ $actYear }}
+                                </span>
+                            @endif
+                        </div>
 
-                if (auth()->check()) {
-                    $isBookmarked = \App\UserBookmark::where('user_id', auth()->id())
-                        ->where(function($q) use ($allPost1992Article, $postActId) {
-                            $q->where('section_id', $allPost1992Article['id'])
-                              ->orWhere('user_section', auth()->id() . '_legislation_' . $postActId . '_' . $allPost1992Article['id'])
-                              ->orWhere('user_section', auth()->id() . '_legislation_' . $allPost1992Article['act_id'] . '_' . $allPost1992Article['id']);
-                        })->exists();
-                }
-            @endphp
+                        <div class="content-act-header">
+                            <h1 class="content-act-title">{{ $actTitle }}</h1>
+                            <button type="button"
+                                    class="btn-bookmark-toggle content-act-bookmark {{ $isBookmarked ? 'is-bookmarked' : '' }}"
+                                    data-act-title="{{ $allPost1992Article['post_act'] }}"
+                                    data-act-section="{{ $allPost1992Article['section'] }}"
+                                    data-section-id="{{ $allPost1992Article['id'] }}"
+                                    data-act-id="{{ $postActId }}"
+                                    data-act-group="{{ $postGroup }}"
+                                    data-doc-type="legislation"
+                                    data-page-url="{{ $postPageUrl }}"
+                                    title="{{ $isBookmarked ? 'Remove Bookmark' : 'Bookmark this section' }}"
+                                    aria-label="Bookmark"
+                                    onclick="toggleBookmark(this)">
+                                <i class="{{ $isBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
+                            </button>
+                        </div>
 
-            <div class="content-act-header">
-                <h1 class="content-act-title">{{ $actTitle }}</h1>
-                <button type="button"
-                        class="btn-bookmark-toggle content-act-bookmark {{ $isBookmarked ? 'is-bookmarked' : '' }}"
-                        data-act-title="{{ $allPost1992Article['post_act'] }}"
-                        data-act-section="{{ $allPost1992Article['section'] }}"
-                        data-section-id="{{ $allPost1992Article['id'] }}"
-                        data-act-id="{{ $postActId }}"
-                        data-act-group="{{ $postGroup }}"
-                        data-doc-type="legislation"
-                        data-page-url="{{ $postPageUrl }}"
-                        title="{{ $isBookmarked ? 'Remove Bookmark' : 'Bookmark this section' }}"
-                        aria-label="Bookmark"
-                        onclick="toggleBookmark(this)">
-                    <i class="{{ $isBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
-                </button>
-            </div>
-
-            @if($sectionTitle)
-                <div class="content-section-title">
-                    <i class="fa-solid fa-balance-scale"></i>
-                    <span>{{ $sectionTitle }}</span>
+                        @if($sectionTitle)
+                            <div class="content-section-title">
+                                <i class="fa-solid fa-balance-scale"></i>
+                                <span>{{ $sectionTitle }}</span>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-            @endif
-        </div>
-    </div>
 
-    <!-- ====== ARTICLE CONTENT ====== -->
-    <div class="premium-article-container" data-sid="{{ $allPost1992Article['id'] }}" style="animation: fadeInUp 0.5s ease 0.1s both;">
-        <div class="article-card">
-            <div class="content">
-                {!! $allPost1992Article['content'] !!}
-            </div>
+                <div class="premium-article-container" data-sid="{{ $allPost1992Article['id'] }}">
+                    <div class="article-card">
+                        <div class="content">
+                            {!! $allPost1992Article['content'] !!}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Sticky Document Details & Reading Controls -->
+            <aside class="lf-standalone-sidebar">
+                <div class="lf-side-card">
+                    <h2 class="lf-side-card-title">
+                        <i class="fa-solid fa-scale-balanced"></i> Document Details
+                    </h2>
+                    <div class="lf-meta-list">
+                        <div class="lf-meta-item">
+                            <span class="lf-meta-label">Collection</span>
+                            <span class="lf-meta-value">Acts of Parliament</span>
+                        </div>
+                        @if(!empty($postGroup))
+                            <div class="lf-meta-item">
+                                <span class="lf-meta-label">Category</span>
+                                <span class="lf-meta-value">{{ $postGroup }}</span>
+                            </div>
+                        @endif
+                        @if($actYear)
+                            <div class="lf-meta-item">
+                                <span class="lf-meta-label">Year Enacted</span>
+                                <span class="lf-meta-value">{{ $actYear }}</span>
+                            </div>
+                        @endif
+                        @if($sectionTitle)
+                            <div class="lf-meta-item">
+                                <span class="lf-meta-label">Current Provision</span>
+                                <span class="lf-meta-value">{{ $sectionTitle }}</span>
+                            </div>
+                        @endif
+                    </div>
+
+                    <a href="{{ $postPageUrl }}" class="lf-side-btn-primary">
+                        <i class="fa-solid fa-list-ul"></i> Read Full Act &amp; TOC
+                    </a>
+                    <div class="lf-side-actions-row">
+                        <button type="button" class="lf-side-btn-outline" id="lfCopyCitationBtn"
+                                data-citation="{{ $actTitle }}{{ $sectionTitle ? ' — ' . $sectionTitle : '' }}">
+                            <i class="fa-regular fa-copy"></i> <span>Copy Cite</span>
+                        </button>
+                        <button type="button" class="lf-side-btn-outline" onclick="window.print()">
+                            <i class="fa-solid fa-print"></i> <span>Print</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lf-side-card">
+                    <h2 class="lf-side-card-title">
+                        <i class="fa-solid fa-text-height"></i> Reading Comfort
+                    </h2>
+                    <div class="lf-font-controls" role="group" aria-label="Text size controls">
+                        <button type="button" class="lf-font-btn" id="lfFontDecrease" title="Decrease text size">A-</button>
+                        <span class="lf-font-indicator" id="lfFontIndicator">100%</span>
+                        <button type="button" class="lf-font-btn" id="lfFontIncrease" title="Increase text size">A+</button>
+                    </div>
+                    <p class="lf-side-hint">
+                        Use the top search bar to jump between matches with <kbd>Enter</kbd> and <kbd>Shift</kbd>+<kbd>Enter</kbd>.
+                    </p>
+                </div>
+            </aside>
         </div>
-    </div>
+    </main>
 
     <!-- Back to Top -->
     <button class="back-to-top-btn" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
