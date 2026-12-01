@@ -3117,8 +3117,55 @@
                         @endif
                     </div>
 
+                    <!-- Quick Legal Research Library Grid (Primary Workspace Actions) -->
+                    <div class="lf-dash-section-head">
+                        <span class="lf-dash-section-title">
+                            <i class="fa-solid fa-layer-group"></i> Quick Legal Research
+                        </span>
+                        <a href="/?quick_search=1" class="lf-dash-section-link">
+                            Search Entire Repository <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="lf-quick-library-grid">
+                        <a href="/constitution/Republic/Ghana/1" class="lf-quick-lib-card">
+                            <div class="lf-quick-lib-head">
+                                <span class="lf-quick-lib-icon"><i class="fa-solid fa-landmark"></i></span>
+                                <div class="lf-quick-lib-title">1992 Constitution</div>
+                            </div>
+                            <p class="lf-quick-lib-desc">Read all chapters, articles, and provisions of the Republic of Ghana Constitution.</p>
+                            <span class="lf-quick-lib-cta">Open Reader <i class="fa-solid fa-arrow-right"></i></span>
+                        </a>
+
+                        <a href="{{ $homeUserHasAccess ? '/new-laws' : url('/subscription') }}" class="lf-quick-lib-card">
+                            <div class="lf-quick-lib-head">
+                                <span class="lf-quick-lib-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+                                <div class="lf-quick-lib-title">Acts of Parliament</div>
+                            </div>
+                            <p class="lf-quick-lib-desc">Browse post-1992 statutes, regulations, legislative instruments, and amendments.</p>
+                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Browse New Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
+                        </a>
+
+                        <a href="{{ $homeUserHasAccess ? '/existing-laws' : url('/subscription') }}" class="lf-quick-lib-card">
+                            <div class="lf-quick-lib-head">
+                                <span class="lf-quick-lib-icon"><i class="fa-solid fa-scroll"></i></span>
+                                <div class="lf-quick-lib-title">Pre-1992 Laws</div>
+                            </div>
+                            <p class="lf-quick-lib-desc">Explore First, Second &amp; Third Republic Acts, Decrees, and historical ordinances.</p>
+                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Browse Existing Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
+                        </a>
+
+                        <a href="{{ $homeUserHasAccess ? '/judgement/Ghana' : url('/subscription') }}" class="lf-quick-lib-card">
+                            <div class="lf-quick-lib-head">
+                                <span class="lf-quick-lib-icon"><i class="fa-solid fa-gavel"></i></span>
+                                <div class="lf-quick-lib-title">Ghana Case Laws</div>
+                            </div>
+                            <p class="lf-quick-lib-desc">Search Supreme Court, Court of Appeal, and High Court judgments and ratios.</p>
+                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Search Case Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
+                        </a>
+                    </div>
+
                     <!-- Community Chatroom & Discussions Hub Card -->
-                    <div class="dashboard-chatroom-card" @if(!$homeUserHasAccess) style="border-color: rgba(239, 68, 68, 0.25); background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(13, 20, 38, 0.6));" @endif>
+                    <div class="dashboard-chatroom-card" @if(!$homeUserHasAccess) style="border-color: rgba(239, 68, 68, 0.25);" @endif>
                         <div class="dash-chatroom-main">
                             <div class="dash-chatroom-icon" @if(!$homeUserHasAccess) style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #f87171;" @endif>
                                 <i class="fa-solid {{ $homeUserHasAccess ? 'fa-comments' : 'fa-lock' }}"></i>
@@ -3160,42 +3207,6 @@
                                 </a>
                             @endif
                         </div>
-                    </div>
-
-                    <!-- Quick Legal Research Library Grid -->
-                    <div class="lf-dash-section-head">
-                        <span class="lf-dash-section-title">
-                            <i class="fa-solid fa-layer-group"></i> Quick Legal Research
-                        </span>
-                    </div>
-                    <div class="lf-quick-library-grid">
-                        <a href="/constitution/Republic/Ghana/1" class="lf-quick-lib-card">
-                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-landmark"></i></span>
-                            <div class="lf-quick-lib-title">1992 Constitution</div>
-                            <p class="lf-quick-lib-desc">Read all chapters, articles, and provisions of the Republic of Ghana Constitution.</p>
-                            <span class="lf-quick-lib-cta">Open Reader <i class="fa-solid fa-arrow-right"></i></span>
-                        </a>
-
-                        <a href="{{ $homeUserHasAccess ? '/new-laws' : url('/subscription') }}" class="lf-quick-lib-card">
-                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-scale-balanced"></i></span>
-                            <div class="lf-quick-lib-title">Acts of Parliament</div>
-                            <p class="lf-quick-lib-desc">Browse post-1992 statutes, regulations, legislative instruments, and amendments.</p>
-                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Browse New Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
-                        </a>
-
-                        <a href="{{ $homeUserHasAccess ? '/existing-laws' : url('/subscription') }}" class="lf-quick-lib-card">
-                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-scroll"></i></span>
-                            <div class="lf-quick-lib-title">Pre-1992 Laws</div>
-                            <p class="lf-quick-lib-desc">Explore First, Second &amp; Third Republic Acts, Decrees, and historical ordinances.</p>
-                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Browse Existing Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
-                        </a>
-
-                        <a href="{{ $homeUserHasAccess ? '/judgement/Ghana' : url('/subscription') }}" class="lf-quick-lib-card">
-                            <span class="lf-quick-lib-icon"><i class="fa-solid fa-gavel"></i></span>
-                            <div class="lf-quick-lib-title">Ghana Case Laws</div>
-                            <p class="lf-quick-lib-desc">Search Supreme Court, Court of Appeal, and High Court judgments and ratios.</p>
-                            <span class="lf-quick-lib-cta">{{ $homeUserHasAccess ? 'Search Case Laws' : 'Unlock Access' }} <i class="fa-solid {{ $homeUserHasAccess ? 'fa-arrow-right' : 'fa-lock' }}"></i></span>
-                        </a>
                     </div>
 
                 </div>

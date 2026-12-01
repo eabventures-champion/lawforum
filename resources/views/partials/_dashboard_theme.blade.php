@@ -474,9 +474,9 @@
         border: 1px solid var(--lf-border) !important;
         border-top: 3px solid var(--lf-teal) !important;
         border-radius: 16px !important;
-        padding: 22px 26px !important;
+        padding: 18px 24px !important;
         box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
-        margin-bottom: 20px !important;
+        margin-bottom: 18px !important;
     }
 
     html body .welcome-text h2 {
@@ -594,9 +594,10 @@
         border: 1px solid var(--lf-border) !important;
         border-left: 4px solid var(--lf-teal) !important;
         border-radius: 16px !important;
-        padding: 22px 24px !important;
+        padding: 18px 22px !important;
         box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
-        margin-bottom: 22px !important;
+        margin-top: 18px !important;
+        margin-bottom: 0 !important;
     }
 
     html body .dash-chatroom-icon {
@@ -648,17 +649,33 @@
         color: var(--lf-teal) !important;
     }
 
-    /* Quick Legal Library Grid (Added below Chatroom Card) */
+    /* Quick Legal Library Grid */
     .lf-dash-section-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
         margin-bottom: 12px;
+    }
+
+    .lf-dash-section-link {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--lf-teal);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .lf-dash-section-link:hover {
+        text-decoration: underline;
     }
 
     .lf-dash-section-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.07em;
@@ -675,20 +692,27 @@
     .lf-quick-library-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
+        gap: 14px;
     }
 
     .lf-quick-lib-card {
         background: var(--lf-white);
         border: 1px solid var(--lf-border);
+        border-top: 3px solid var(--lf-teal);
         border-radius: 14px;
-        padding: 18px 18px 16px;
+        padding: 16px 16px 14px;
         text-decoration: none;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 9px;
         box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
         transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .lf-quick-lib-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
 
     .lf-quick-lib-card:hover {
@@ -698,24 +722,25 @@
     }
 
     .lf-quick-lib-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
         background: var(--lf-teal-tint);
         border: 1px solid var(--lf-teal-border);
         color: var(--lf-teal);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 15px;
+        flex-shrink: 0;
     }
 
     .lf-quick-lib-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        font-size: 15px;
+        font-size: 14.5px;
         font-weight: 800;
         color: var(--lf-text);
-        line-height: 1.3;
+        line-height: 1.25;
     }
 
     .lf-quick-lib-desc {
