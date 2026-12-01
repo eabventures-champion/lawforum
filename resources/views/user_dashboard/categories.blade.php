@@ -220,49 +220,52 @@
     .cat-card-header {
         display: flex;
         align-items: flex-start;
-        gap: 16px;
-        margin-bottom: 14px;
+        gap: 13px;
+        margin-bottom: 10px;
     }
     .cat-icon-wrap {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
+        font-size: 19px;
         flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
     .cat-card-title {
-        font-size: 17px;
-        font-weight: 700;
+        font-size: 15.5px;
+        font-weight: 800;
         color: #fff;
-        line-height: 1.35;
+        line-height: 1.3;
         margin-bottom: 4px;
     }
     .cat-badge {
         display: inline-block;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
-        padding: 2px 8px;
+        padding: 2px 7px;
         border-radius: 6px;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.2px;
     }
     .cat-card-desc {
         color: var(--text-secondary);
-        font-size: 13px;
-        line-height: 1.55;
-        margin-bottom: 20px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin-bottom: 14px;
         flex-grow: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
     .cat-card-footer {
-        padding-top: 16px;
+        padding-top: 12px;
         border-top: 1px solid rgba(255, 255, 255, 0.05);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
     }
     .cat-count-badge {
         font-size: 12px;
@@ -412,25 +415,28 @@
 
 @section('content')
 <div style="width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden;">
-    <!-- Page Header -->
-    <div class="cat-header">
-        <div>
-            <h1 class="cat-title">
-                <i class="fa-solid fa-layer-group"></i> Legal Document Categories
-            </h1>
-            <p class="cat-subtitle">
-                Explore Ghana's legal repository structured according to the constitutional hierarchy of laws (Article 11 of the 1992 Constitution). Click on any category below or search across all platform documents.
-            </p>
+    <!-- Unified Compact Header + Global Search Card -->
+    <div class="global-search-card" id="global-search-card" style="padding: 20px 24px; margin-bottom: 18px;">
+        <div class="cat-header" style="margin-bottom: 14px; align-items: center;">
+            <div>
+                <h1 class="cat-title" style="font-size: 21px; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Legal Document Categories</span>
+                    <span class="hierarchy-pill" style="font-size: 11px; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;">
+                        <i class="fa-solid fa-shield-halved" style="font-size: 10px;"></i> 6 Primary Divisions
+                    </span>
+                </h1>
+                <p class="cat-subtitle" style="margin: 0; font-size: 13px;">
+                    Structured by Article 11 of the 1992 Constitution. Click any division below or search across all legal documents.
+                </p>
+            </div>
+            <div>
+                <a href="{{ route('library.index') }}" class="btn btn-secondary" style="background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 14px; font-size: 12.5px; font-weight: 600; border-radius: 9px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;">
+                    <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> Browse PDF Library
+                </a>
+            </div>
         </div>
-        <div>
-            <a href="{{ route('library.index') }}" class="btn btn-secondary" style="background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; padding: 9px 16px; font-size: 13px; font-weight: 600; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(15,23,42,0.04);">
-                <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> Browse PDF Library
-            </a>
-        </div>
-    </div>
 
-    <!-- ── General Search Bar Across All Categories ────────── -->
-    <div class="global-search-card" id="global-search-card">
         <form id="global-search-form" action="{{ route('accounts.categories') }}" method="GET" class="global-search-form" onsubmit="event.preventDefault(); triggerGlobalSearch();">
             <input type="hidden" name="category" id="global-category-filter" value="{{ $categoryFilter }}">
 
@@ -563,20 +569,6 @@
 
         @else
             {{-- DEFAULT CATEGORIES OVERVIEW VIEW --}}
-            <div class="hierarchy-banner">
-                <div style="display: flex; align-items: center; gap: 14px;">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #f0fdfa; border: 1px solid #ccfbf1; color: #0f766e; display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                        <i class="fa-solid fa-book-journal-whills"></i>
-                    </div>
-                    <div>
-                        <div style="font-weight: 800; color: #0f172a; font-size: 14.5px;">Hierarchy of Laws in Ghana</div>
-                        <div style="color: #64748b; font-size: 12.5px;">Article 11 of the 1992 Constitution outlines the sources of the laws of Ghana in order of legal primacy.</div>
-                    </div>
-                </div>
-                <div>
-                    <span class="hierarchy-pill"><i class="fa-solid fa-shield-halved"></i> 6 Primary Divisions</span>
-                </div>
-            </div>
 
             <div class="categories-grid">
                 @forelse($categories as $category)
