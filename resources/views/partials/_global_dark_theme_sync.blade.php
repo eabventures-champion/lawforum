@@ -979,6 +979,9 @@
         color: #0b0f1a !important;
     }
 
+    html[data-theme="dark"] body.standalone-view .content-nav-search-input,
+    html[data-theme="dark"] body.standalone-view #lfMobileSearchSlot .content-nav-search-input,
+    html[data-theme="dark"] body.standalone-view .content-back-search,
     html[data-theme="dark"] body.standalone-view .content-nav-btn-outline,
     html[data-theme="dark"] body.standalone-view .content-search-tools,
     html[data-theme="dark"] body.standalone-view .lf-font-btn {
@@ -986,6 +989,32 @@
         background-color: #1a2234 !important;
         border-color: #2b364f !important;
         color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .content-nav-search-input:focus,
+    html[data-theme="dark"] body.standalone-view #lfMobileSearchSlot .content-nav-search-input:focus {
+        background: #0f1523 !important;
+        border-color: #14b8a6 !important;
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2) !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .content-back-search:hover {
+        background: #232e45 !important;
+        border-color: #14b8a6 !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .lf-topbar-open-act {
+        background: rgba(20, 184, 166, 0.14) !important;
+        border-color: rgba(20, 184, 166, 0.35) !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .lf-topbar-open-act:hover {
+        background: #0f766e !important;
+        border-color: #0f766e !important;
+        color: #ffffff !important;
     }
 
     html[data-theme="dark"] body.standalone-view .content-search-tools button,
