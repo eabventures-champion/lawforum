@@ -197,13 +197,57 @@
         color: #f8fafc !important;
     }
 
-    /* Spacing between Reader dropdown and Find in document search box (Light & Dark) */
+    /* Responsive Reading Toolbar Layout (prevents Reader button overlap & keeps Prev/Next visible in narrow 3-pane mode) */
     html body .reading-toolbar {
-        gap: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 8px 10px !important;
+        height: auto !important;
+        min-height: 52px !important;
+        padding: 8px 14px !important;
+    }
+
+    html body .reading-toolbar .toolbar-left {
+        flex-shrink: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
     }
 
     html body .reading-toolbar .toolbar-center {
-        margin-left: 8px !important;
+        flex: 1 1 200px !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+    }
+
+    html body .reading-toolbar .content-search-box {
+        flex: 1 1 120px !important;
+        min-width: 110px !important;
+        max-width: 320px !important;
+        width: auto !important;
+    }
+
+    html body .reading-toolbar .content-search-box input {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    html body .reading-toolbar #readerArticleNav {
+        flex-shrink: 0 !important;
+        gap: 5px !important;
+    }
+
+    html body .reading-toolbar .toolbar-right {
+        flex-shrink: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin-left: auto !important;
     }
 
     /* Toolbar Inputs, Buttons, Font Adjuster & Bookmark */
