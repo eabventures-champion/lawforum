@@ -1088,6 +1088,201 @@
         border-top: 1px solid var(--lf-border) !important;
     }
 
+    /* ============================================
+       DOCUMENT & PUBLICATION LIBRARY (/accounts/library)
+       ============================================ */
+    html body .library-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.025em !important;
+    }
+
+    html body .library-title i {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .library-subtitle {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .lib-controls-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-top: 3px solid var(--lf-teal) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html body .lib-search-icon {
+        color: #64748b !important;
+    }
+
+    html body .lib-search-input {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+        border-radius: 10px !important;
+    }
+
+    html body .lib-search-input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    html body .lib-search-input:focus {
+        background: var(--lf-white) !important;
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+    }
+
+    html body select.lib-search-input option {
+        background: var(--lf-white) !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .category-pill {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+        font-weight: 600 !important;
+    }
+
+    html body .category-pill:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .category-pill.active {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+    }
+
+    html body .pdf-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html body .pdf-card:hover {
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 10px 26px rgba(15, 118, 110, 0.09) !important;
+    }
+
+    html body .pdf-icon-badge {
+        background: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+        color: #dc2626 !important;
+    }
+
+    html body .pdf-category-tag {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .pdf-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+        font-weight: 800 !important;
+    }
+
+    html body .pdf-desc {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .pdf-meta-row {
+        color: var(--lf-muted) !important;
+        border-top-color: #f1f5f9 !important;
+    }
+
+    html body .pdf-meta-row i {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .pdf-permission-badge.perm-downloadable {
+        background: #dcfce7 !important;
+        border: 1px solid #bbf7d0 !important;
+        color: #15803d !important;
+    }
+
+    html body .pdf-permission-badge.perm-readonly {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .btn-read-pdf {
+        background: var(--lf-ink) !important;
+        border: 1px solid var(--lf-ink) !important;
+        color: #ffffff !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+    }
+
+    html body .btn-read-pdf:hover {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+        transform: none !important;
+    }
+
+    html body .btn-download-pdf {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+        border-radius: 10px !important;
+    }
+
+    html body .btn-download-pdf:hover {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+    }
+
+    html body .btn-download-disabled {
+        background: #f1f5f9 !important;
+        border: 1px solid var(--lf-border) !important;
+        color: #94a3b8 !important;
+        border-radius: 10px !important;
+    }
+
+    /* PDF Viewer Modal (Light Top Bar) */
+    html body .pdf-modal-backdrop {
+        background: rgba(15, 23, 42, 0.55) !important;
+    }
+
+    html body .pdf-modal-container {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.25) !important;
+    }
+
+    html body .pdf-modal-header {
+        background: var(--lf-white) !important;
+        border-bottom: 1px solid var(--lf-border) !important;
+    }
+
+    html body #modalPdfTitle {
+        color: var(--lf-text) !important;
+    }
+
+    html body .modal-btn-icon {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .modal-btn-icon:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;

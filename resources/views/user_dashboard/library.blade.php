@@ -384,11 +384,11 @@
                 Access curated legal materials, statutes, court rulings, practice notes, and reference PDFs published by administrators.
             </p>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #93c5fd;">
-                <i class="fa-solid fa-file-pdf" style="color: #f87171; margin-right: 6px;"></i> {{ $totalAvailable }} {{ Str::plural('Document', $totalAvailable) }} Available
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #0f172a;">
+                <i class="fa-solid fa-file-pdf" style="color: #dc2626; margin-right: 6px;"></i> {{ $totalAvailable }} {{ Str::plural('Document', $totalAvailable) }} Available
             </div>
-            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #34d399;">
+            <div style="background: #f0fdfa; border: 1px solid #ccfbf1; padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #0f766e;">
                 <i class="fa-solid fa-download" style="margin-right: 6px;"></i> {{ $totalDownloadable }} Downloadable
             </div>
         </div>
@@ -502,12 +502,12 @@
         @endif
     @else
         <!-- Empty State -->
-        <div style="background: rgba(13, 20, 38, 0.45); border: 1px solid var(--border-color); border-radius: 18px; padding: 60px 20px; text-align: center; max-width: 580px; margin: 40px auto;">
-            <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); display: flex; align-items: center; justify-content: center; color: #60a5fa; font-size: 26px; margin: 0 auto 16px;">
+        <div style="background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 54px 20px; text-align: center; max-width: 580px; margin: 32px auto;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: #f0fdfa; border: 1px solid #ccfbf1; display: flex; align-items: center; justify-content: center; color: #0f766e; font-size: 24px; margin: 0 auto 16px;">
                 <i class="fa-solid fa-book-open"></i>
             </div>
-            <div style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px;">No Documents Found</div>
-            <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; margin-bottom: 20px;">
+            <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">No Documents Found</div>
+            <p style="color: #64748b; font-size: 13.5px; line-height: 1.5; margin-bottom: 20px;">
                 @if(request()->anyFilled(['search', 'category', 'filter']))
                     No publications matched your search criteria. Try clearing your filters.
                 @else
