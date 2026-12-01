@@ -1350,10 +1350,16 @@
             }
 
             .brand-link {
-                flex: 0 0 36px !important;
+                flex: 0 0 42px !important;
+                width: 42px !important;
+                height: 42px !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
+                position: relative !important;
+                z-index: 5 !important;
+                cursor: pointer !important;
+                touch-action: manipulation !important;
             }
 
             .header-search-form {

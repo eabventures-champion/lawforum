@@ -57,6 +57,12 @@
         box-sizing: border-box !important;
     }
 
+    .lf-brand-mark,
+    .lf-brand-mark *,
+    .lf-header-gavel-svg {
+        pointer-events: none !important;
+    }
+
     .lf-header-gavel-svg {
         width: 42px !important;
         height: 38px !important;
