@@ -698,17 +698,6 @@
             <section class="lf-doc-sheet">
                 <div class="content-header-wrap">
                     <div class="content-meta-header">
-                        <div class="content-meta-badges">
-                            <span class="content-badge content-badge-category">
-                                <i class="fa-solid fa-landmark"></i> Existing Laws
-                            </span>
-                            @if($actYear)
-                                <span class="content-badge content-badge-year">
-                                    <i class="fa-regular fa-calendar"></i> {{ $actYear }}
-                                </span>
-                            @endif
-                        </div>
-
                         <div class="content-act-header">
                             <h1 class="content-act-title">{{ $actTitle }}</h1>
                             <button type="button"
