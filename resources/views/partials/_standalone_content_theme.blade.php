@@ -3,6 +3,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style id="lf-standalone-content-theme">
+    /* Never show standalone-only chrome when this view is injected into the 3-pane Act Reader */
+    body:not(.standalone-view) .lf-standalone-topbar,
+    body:not(.standalone-view) .lf-standalone-sidebar {
+        display: none !important;
+    }
+
+    body:not(.standalone-view) .lf-standalone-shell,
+    body:not(.standalone-view) .lf-standalone-grid,
+    body:not(.standalone-view) .lf-doc-sheet {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        max-width: none !important;
+    }
+
     html,
     html body.standalone-view {
         background-color: #f8fafc !important;

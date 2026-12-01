@@ -825,6 +825,25 @@
             overflow: visible !important;
         }
 
+        /* Hide standalone-only chrome when content views are injected into the 3-pane Act Reader */
+        html body #display_content .lf-standalone-topbar,
+        html body #display_content .lf-standalone-sidebar {
+            display: none !important;
+        }
+
+        html body #display_content .lf-standalone-shell,
+        html body #display_content .lf-standalone-grid,
+        html body #display_content .lf-doc-sheet {
+            display: block !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            max-width: none !important;
+        }
+
         @media (max-width: 991px) {
             html body .workspace-body {
                 padding-left: 12px !important;
