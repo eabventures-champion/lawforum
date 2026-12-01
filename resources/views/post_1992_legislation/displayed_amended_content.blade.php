@@ -1,60 +1,52 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="stylesheet" href="{{ asset('css/tooltipster.bundle.min.css') }}" type="text/css">
-    <link rel="stylesheet" href="{{ asset('css/tooltipster-sideTip-borderless.min.css') }}" type="text/css">    
-</head>
+@php
+    $actTitle = $amendedAct['act_title'] ?? $amendedAct['post_act'] ?? 'Amendment Act';
+    $sectionTitle = $amendedAct['section'] ?? '';
+    $actId = $amendedAct['act_id'] ?? $amendedAct['id'];
+    $actGroup = $amendedAct['act_group'] ?? 'Amendments';
 
-<body>
+    $isBookmarked = false;
+    if (auth()->check()) {
+        $isBookmarked = \App\UserBookmark::where('user_id', auth()->id())
+            ->where(function($q) use ($amendedAct, $actId) {
+                $q->where('section_id', $amendedAct['id'])
+                  ->orWhere('user_section', auth()->id() . '_legislation_' . $actId . '_' . $amendedAct['id']);
+            })->exists();
+    }
+@endphp
 
-    {{-- For the bookmark --}}
-    <div class="header_only" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; margin-bottom: 12px;">
-        <span style="font-weight: 700; font-size: 15px; color: #60a5fa;">{{ $amendedAct['section'] }}</span>
-        @php
-            $isBookmarked = false;
-            if (auth()->check()) {
-                $isBookmarked = \App\UserBookmark::where('user_id', auth()->id())
-                    ->where(function($q) use ($amendedAct) {
-                        $q->where('section_id', $amendedAct['id'])
-                          ->orWhere('user_section', auth()->id() . '_legislation_' . $amendedAct['act_id'] . '_' . $amendedAct['id']);
-                    })->exists();
-            }
-        @endphp
-        <button type="button" 
-                class="btn-bookmark-toggle {{ $isBookmarked ? 'is-bookmarked' : '' }}" 
-                data-act-title="{{ $amendedAct['post_act'] }}" 
-                data-act-section="{{ $amendedAct['section'] }}" 
-                data-section-id="{{ $amendedAct['id'] }}" 
-                data-act-id="{{ $amendedAct['act_id'] }}" 
-                data-act-group="{{ $amendedAct['act_group'] ?? 'Acts of Parliament' }}" 
-                data-doc-type="legislation" 
-                data-page-url="/new-laws/amended-acts-table-of-content/{{ $amendedAct['act_group'] }}/{{ $amendedAct['post_act'] }}/{{ $amendedAct['act_id'] }}"
-                title="{{ $isBookmarked ? 'Remove Bookmark' : 'Bookmark this section' }}"
-                onclick="toggleBookmark(this)">
-            <i class="{{ $isBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
-        </button>
-    </div>
-
-    <div style="margin-bottom: 12px;">
-        <div class="menu_options" style="display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
-            @if (Route::has('login'))
-                @auth
-                    <a class="download_link" href="javascript:;" rel="/new-laws/amended_acts/pdf-section-content/{{$amendedAct['post_act']}}/{{ $amendedAct['id'] }}" style="color: #60a5fa; text-decoration: none; font-size: 13px;"><img alt="PDF" src="{{ asset('/logo/pdf.png') }}" style="width:1.3em; vertical-align: middle;">&nbsp;PDF</a>
-                    <a href="/new-laws/amended-acts/print_section_content/{{ $amendedAct['id'] }}" target="_blank" style="color: #60a5fa; text-decoration: none; font-size: 13px;"><i class="fa-solid fa-print"></i>&nbsp;Print</a>
-                @else
-                    <a href="javascript:;" onclick="openLoginModal()" style="color: #60a5fa; text-decoration: none; font-size: 13px;"><img alt="PDF" src="{{ asset('/logo/pdf.png') }}" style="width:1.3em; vertical-align: middle;">&nbsp;PDF</a>
-                    <a href="javascript:;" onclick="openLoginModal()" style="color: #60a5fa; text-decoration: none; font-size: 13px;"><i class="fa-solid fa-print"></i>&nbsp;Print</a>
-                @endauth
-            @endif
+<div class="content-header-wrap">
+    <div class="content-meta-header">
+        <div class="content-section-title">
+            <span>{{ $sectionTitle }}</span>
+        </div>
+        <div class="content-act-header">
+            <button type="button"
+                    class="btn-bookmark-toggle content-act-bookmark {{ $isBookmarked ? 'is-bookmarked' : '' }}"
+                    data-act-title="{{ $actTitle }}"
+                    data-act-section="{{ $sectionTitle }}"
+                    data-section-id="{{ $amendedAct['id'] }}"
+                    data-act-id="{{ $actId }}"
+                    data-act-group="{{ $actGroup }}"
+                    data-doc-type="legislation"
+                    data-page-url="/new-laws/amended_acts_table_of_content/{{ rawurlencode($actGroup) }}/{{ rawurlencode($actTitle) }}/{{ $actId }}"
+                    title="{{ $isBookmarked ? 'Remove Bookmark' : 'Bookmark this section' }}"
+                    aria-label="Bookmark"
+                    onclick="toggleBookmark(this)">
+                <i class="{{ $isBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
+            </button>
         </div>
     </div>
+</div>
 
-    <div class="content">            
-        <p>{!! $amendedAct['content'] !!}</p>
+<div class="premium-article-container" data-sid="{{ $amendedAct['id'] }}">
+    <div class="article-card">
+        <div class="content">
+            {!! $amendedAct['content'] !!}
+        </div>
     </div>
+</div>
 
 @include('partials._bookmark_script')
-@include('partials._premium_guest_gate')
-</body>
-</html>
+@if(!request()->ajax())
+    @include('partials._premium_guest_gate')
+@endif

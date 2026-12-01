@@ -1,25 +1,49 @@
+@php
+    $actTitle = $amendedRegulationArticle['title'] ?? $amendedRegulationArticle['act_title'] ?? 'Amended Regulation';
+    $sectionTitle = $amendedRegulationArticle['section'] ?? '';
+    $actId = $amendedRegulationArticle['act_id'] ?? $amendedRegulationArticle['id'];
+    $actGroup = $amendedRegulationArticle['act_group'] ?? 'Amendments';
 
-<!-- <div style="margin-top: 0.1em;"> -->
-<div>
-    <div class="header_only" style="border: .1px solid #ddd;">
-        <p style="padding-top: 7px; padding-bottom: .1px; padding-left: 16px; padding-right: 16px;"><b>{{ $amendedRegulationArticle['section'] }}</b></p>
-    </div>
+    $isBookmarked = false;
+    if (auth()->check()) {
+        $isBookmarked = \App\UserBookmark::where('user_id', auth()->id())
+            ->where(function($q) use ($amendedRegulationArticle, $actId) {
+                $q->where('section_id', $amendedRegulationArticle['id'])
+                  ->orWhere('user_section', auth()->id() . '_legislation_' . $actId . '_' . $amendedRegulationArticle['id']);
+            })->exists();
+    }
+@endphp
 
-    <div style="margin-bottom: 5px;">
-        <a class="pull-right" id="print_options" href="#">Print Options</a>
-        <div class="menu_options pull-right" style="display: none;">
-            <a href="/new-laws/pdf/regulation_amends_act/content_section/{{$amendedRegulationArticle['title']}}/{{ $amendedRegulationArticle['id'] }}"><img alt="Brand" src="{{ asset('/logo/pdf.png') }}" style="width:1.5em;">&nbsp;PDF</a>&nbsp;&nbsp;||&nbsp;
-            <a href="/new-laws/plain_regulation_amends_act/content_section/{{ $amendedRegulationArticle['id'] }}" target="_blank">Plain View</a>&nbsp;&nbsp;||&nbsp;
-            <a href="/new-laws/print_regulation_amends_act/content_section/{{ $amendedRegulationArticle['id'] }}" target="_blank"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>&nbsp;Print Preview</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<div class="content-header-wrap">
+    <div class="content-meta-header">
+        <div class="content-section-title">
+            <span>{{ $sectionTitle }}</span>
         </div>
-    </div>
-
-    <div class="content">
-        <p>{!! $amendedRegulationArticle['content'] !!}</p>
+        <div class="content-act-header">
+            <button type="button"
+                    class="btn-bookmark-toggle content-act-bookmark {{ $isBookmarked ? 'is-bookmarked' : '' }}"
+                    data-act-title="{{ $actTitle }}"
+                    data-act-section="{{ $sectionTitle }}"
+                    data-section-id="{{ $amendedRegulationArticle['id'] }}"
+                    data-act-id="{{ $actId }}"
+                    data-act-group="{{ $actGroup }}"
+                    data-doc-type="legislation"
+                    data-page-url="{{ url()->current() }}"
+                    title="{{ $isBookmarked ? 'Remove Bookmark' : 'Bookmark this section' }}"
+                    aria-label="Bookmark"
+                    onclick="toggleBookmark(this)">
+                <i class="{{ $isBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
+            </button>
+        </div>
     </div>
 </div>
 
+<div class="premium-article-container" data-sid="{{ $amendedRegulationArticle['id'] }}">
+    <div class="article-card">
+        <div class="content">
+            {!! $amendedRegulationArticle['content'] !!}
+        </div>
+    </div>
+</div>
 
-   
-
-
+@include('partials._bookmark_script')

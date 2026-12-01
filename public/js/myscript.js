@@ -2223,11 +2223,12 @@ $(document).ready(function(){
         xhr.open("GET", link, true);
 
         xhr.onreadystatechange = function receiveUpdate(e) {
-            // $("#display_preamble").html("");
-            $("#display_view_all_section").html("");
-            $("#v-pills-profile-tab").trigger("click");
-            $("#display_content").html(this.responseText);
-            $(".preamble_hide_pre_next").css("display", "block");
+            if (this.readyState === 4 && this.status === 200) {
+                $("#display_view_all_section").html("");
+                $("#v-pills-profile-tab").trigger("click");
+                $("#display_content").html(this.responseText);
+                $(".preamble_hide_pre_next").css("display", "block");
+            }
         }
         xhr.send();
     });
@@ -2246,11 +2247,12 @@ $(document).ready(function(){
         xhr.open("GET", link, true);
 
         xhr.onreadystatechange = function receiveUpdate(e) {
-            // $("#display_preamble").html("");
-            $("#display_view_all_section").html("");
-            $("#v-pills-profile-tab").trigger("click");
-            $("#display_content").html(this.responseText);
-            $(".preamble_hide_pre_next").css("display", "block");
+            if (this.readyState === 4 && this.status === 200) {
+                $("#display_view_all_section").html("");
+                $("#v-pills-profile-tab").trigger("click");
+                $("#display_content").html(this.responseText);
+                $(".preamble_hide_pre_next").css("display", "block");
+            }
         }
         xhr.send();
     });
