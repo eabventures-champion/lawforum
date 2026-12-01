@@ -1653,6 +1653,30 @@
             background: #0f766e !important;
             color: #ffffff !important;
         }
+        html[data-theme="dark"] .did-you-mean-banner {
+            background: #131926 !important;
+            border: 1px solid rgba(20, 184, 166, 0.35) !important;
+            color: #e2e8f0 !important;
+        }
+        html[data-theme="dark"] .did-you-mean-content,
+        html[data-theme="dark"] .did-you-mean-content span {
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="dark"] .did-you-mean-icon,
+        html[data-theme="dark"] .did-you-mean-link {
+            color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] .did-you-mean-link:hover {
+            color: #2dd4bf !important;
+        }
+        html[data-theme="dark"] .srp-search-history .srp-sh-item {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .srp-search-history .srp-sh-item-query {
+            color: #f8fafc !important;
+        }
         html[data-theme="dark"] .result-card:hover {
             border-color: #14b8a6 !important;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
