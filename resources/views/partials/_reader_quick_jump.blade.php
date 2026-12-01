@@ -5,6 +5,8 @@
         align-items: center !important;
         gap: 8px !important;
         flex-shrink: 0 !important;
+        margin-left: auto !important;
+        order: 99 !important;
         position: relative !important;
     }
 
@@ -96,26 +98,25 @@
         color: #0f766e !important;
     }
 
-    /* Searchable Rich Popover Menu */
+    /* Searchable Rich Popover Menu (Fixed & Viewport-Clamped so it never clips behind sidebars) */
     .lf-quick-jump-menu {
-        position: absolute !important;
-        top: calc(100% + 8px) !important;
-        right: 0 !important;
+        position: fixed !important;
+        top: 0;
+        left: 0;
         width: 370px !important;
-        max-width: min(370px, 88vw) !important;
+        max-width: calc(100vw - 24px) !important;
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         border-top: 3px solid #0f766e !important;
         border-radius: 14px !important;
-        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16) !important;
-        z-index: 1400 !important;
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.2) !important;
+        z-index: 99999 !important;
         display: none !important;
         flex-direction: column !important;
         overflow: hidden !important;
     }
 
-    .lf-quick-jump-wrap.is-open .lf-quick-jump-menu,
-    .lf-split-select-wrap.is-open .lf-quick-jump-menu {
+    .lf-quick-jump-menu.is-open {
         display: flex !important;
     }
 
@@ -347,8 +348,7 @@
             display: none !important;
         }
         .lf-quick-jump-menu {
-            right: -42px !important;
-            width: min(310px, 88vw) !important;
+            width: min(340px, calc(100vw - 24px)) !important;
         }
     }
 </style>
@@ -419,6 +419,49 @@
             document.querySelectorAll('.lf-quick-jump-wrap.is-open, .lf-split-select-wrap.is-open').forEach(function (wrap) {
                 wrap.classList.remove('is-open');
             });
+            document.querySelectorAll('.lf-quick-jump-menu.is-open').forEach(function (menu) {
+                menu.classList.remove('is-open');
+            });
+        }
+
+        function positionQuickJumpMenu(triggerBtn, menuEl) {
+            if (!triggerBtn || !menuEl) return;
+            var rect = triggerBtn.getBoundingClientRect();
+            var vw = window.innerWidth || document.documentElement.clientWidth;
+            var vh = window.innerHeight || document.documentElement.clientHeight;
+            var menuWidth = Math.min(370, vw - 24);
+            menuEl.style.width = menuWidth + 'px';
+
+            // Keep clear of the left TOC sidebar if visible
+            var minLeft = 12;
+            var sidebar = document.getElementById('leftSidebar') || document.getElementById('tocSidebar') || document.querySelector('.toc-sidebar');
+            if (sidebar) {
+                var sbRect = sidebar.getBoundingClientRect();
+                if (sbRect.width > 0 && sbRect.right > 0 && sbRect.right < vw - 260) {
+                    minLeft = Math.max(minLeft, Math.round(sbRect.right) + 12);
+                }
+            }
+
+            // Prefer aligning right edge with triggerBtn; clamp cleanly inside [minLeft, vw - menuWidth - 12]
+            var left = rect.right - menuWidth;
+            if (left < minLeft) {
+                left = Math.max(minLeft, rect.left);
+            }
+            if (left + menuWidth > vw - 12) {
+                left = Math.max(12, vw - menuWidth - 12);
+            }
+
+            var top = rect.bottom + 8;
+            var availableHeight = vh - top - 16;
+            var listEl = menuEl.querySelector('.lf-qj-list');
+            if (listEl) {
+                var listMax = Math.max(160, Math.min(320, availableHeight - 102));
+                listEl.style.setProperty('max-height', listMax + 'px', 'important');
+            }
+
+            menuEl.style.left = Math.round(left) + 'px';
+            menuEl.style.top = Math.round(top) + 'px';
+            menuEl.style.right = 'auto';
         }
 
         /* 1. Reader View Header Quick Jump */
@@ -448,29 +491,39 @@
                     '<i class="fa-solid fa-compass qj-icon"></i>' +
                     '<span class="qj-label">' + btnLabel + '</span>' +
                     '<i class="fa-solid fa-chevron-down qj-chevron"></i>' +
-                '</button>' +
-                '<div class="lf-quick-jump-menu" role="dialog" aria-label="Quick Jump Menu">' +
-                    '<div class="lf-qj-search-box">' +
-                        '<i class="fa-solid fa-magnifying-glass"></i>' +
-                        '<input type="text" class="lf-qj-search-input" placeholder="Search ' + (isConstitution ? 'article number or title...' : 'section number or title...') + '" autocomplete="off">' +
-                    '</div>' +
-                    '<div class="lf-qj-count"></div>' +
-                    '<div class="lf-qj-list"></div>' +
-                '</div>';
+                '</button>';
+
+            // Remove any stale portal menu from previous article render
+            var oldPortal = document.getElementById('lfHeaderQuickJumpPortal');
+            if (oldPortal) oldPortal.remove();
+
+            var menuEl = document.createElement('div');
+            menuEl.id = 'lfHeaderQuickJumpPortal';
+            menuEl.className = 'lf-quick-jump-menu';
+            menuEl.setAttribute('role', 'dialog');
+            menuEl.setAttribute('aria-label', 'Quick Jump Menu');
+            menuEl.innerHTML =
+                '<div class="lf-qj-search-box">' +
+                    '<i class="fa-solid fa-magnifying-glass"></i>' +
+                    '<input type="text" class="lf-qj-search-input" placeholder="Search ' + (isConstitution ? 'article number or title...' : 'section number or title...') + '" autocomplete="off">' +
+                '</div>' +
+                '<div class="lf-qj-count"></div>' +
+                '<div class="lf-qj-list"></div>';
+            document.body.appendChild(menuEl);
 
             rightGroup.appendChild(wrap);
 
-            if (bookmarkBtn && bookmarkBtn.parentNode === header) {
-                header.insertBefore(rightGroup, bookmarkBtn);
+            if (bookmarkBtn && bookmarkBtn.parentNode) {
+                bookmarkBtn.parentNode.insertBefore(rightGroup, bookmarkBtn);
                 rightGroup.appendChild(bookmarkBtn);
             } else {
                 header.appendChild(rightGroup);
             }
 
             var triggerBtn = wrap.querySelector('.lf-quick-jump-btn');
-            var searchInput = wrap.querySelector('.lf-qj-search-input');
-            var countEl = wrap.querySelector('.lf-qj-count');
-            var listEl = wrap.querySelector('.lf-qj-list');
+            var searchInput = menuEl.querySelector('.lf-qj-search-input');
+            var countEl = menuEl.querySelector('.lf-qj-count');
+            var listEl = menuEl.querySelector('.lf-qj-list');
 
             function renderList(filterText) {
                 var latest = collectTocItems();
@@ -516,8 +569,10 @@
                 closeAllQuickJumpMenus();
                 if (willOpen) {
                     wrap.classList.add('is-open');
+                    menuEl.classList.add('is-open');
                     searchInput.value = '';
                     renderList('');
+                    positionQuickJumpMenu(triggerBtn, menuEl);
                     setTimeout(function () { searchInput.focus(); }, 30);
                 }
             });
@@ -529,7 +584,7 @@
                     if (firstItem) { e.preventDefault(); firstItem.click(); }
                 }
             });
-            wrap.querySelector('.lf-quick-jump-menu').addEventListener('click', function (e) { e.stopPropagation(); });
+            menuEl.addEventListener('click', function (e) { e.stopPropagation(); });
         }
 
         /* 2. Upgrade Split View Native <select class="split-article-select"> to Rich Searchable Dropdown */
@@ -549,23 +604,28 @@
                         '<i class="fa-solid fa-compass qj-icon"></i>' +
                         '<span class="lf-split-trigger-text">' + defaultLabel + '</span>' +
                         '<i class="fa-solid fa-chevron-down qj-chevron"></i>' +
-                    '</button>' +
-                    '<div class="lf-quick-jump-menu" role="dialog" aria-label="Select Article">' +
-                        '<div class="lf-qj-search-box">' +
-                            '<i class="fa-solid fa-magnifying-glass"></i>' +
-                            '<input type="text" class="lf-qj-search-input" placeholder="Search ' + (isConstitution ? 'article number or title...' : 'section number or title...') + '" autocomplete="off">' +
-                        '</div>' +
-                        '<div class="lf-qj-count"></div>' +
-                        '<div class="lf-qj-list"></div>' +
-                    '</div>';
+                    '</button>';
+
+                var menuEl = document.createElement('div');
+                menuEl.className = 'lf-quick-jump-menu';
+                menuEl.setAttribute('role', 'dialog');
+                menuEl.setAttribute('aria-label', 'Select Article');
+                menuEl.innerHTML =
+                    '<div class="lf-qj-search-box">' +
+                        '<i class="fa-solid fa-magnifying-glass"></i>' +
+                        '<input type="text" class="lf-qj-search-input" placeholder="Search ' + (isConstitution ? 'article number or title...' : 'section number or title...') + '" autocomplete="off">' +
+                    '</div>' +
+                    '<div class="lf-qj-count"></div>' +
+                    '<div class="lf-qj-list"></div>';
+                document.body.appendChild(menuEl);
 
                 selectEl.parentNode.insertBefore(wrap, selectEl.nextSibling);
 
                 var triggerBtn = wrap.querySelector('.lf-split-select-trigger');
                 var triggerText = wrap.querySelector('.lf-split-trigger-text');
-                var searchInput = wrap.querySelector('.lf-qj-search-input');
-                var countEl = wrap.querySelector('.lf-qj-count');
-                var listEl = wrap.querySelector('.lf-qj-list');
+                var searchInput = menuEl.querySelector('.lf-qj-search-input');
+                var countEl = menuEl.querySelector('.lf-qj-count');
+                var listEl = menuEl.querySelector('.lf-qj-list');
 
                 function syncTriggerLabel() {
                     var opt = selectEl.options[selectEl.selectedIndex];
@@ -622,8 +682,10 @@
                     closeAllQuickJumpMenus();
                     if (willOpen) {
                         wrap.classList.add('is-open');
+                        menuEl.classList.add('is-open');
                         searchInput.value = '';
                         renderSplitOptions('');
+                        positionQuickJumpMenu(triggerBtn, menuEl);
                         setTimeout(function () { searchInput.focus(); }, 30);
                     }
                 });
@@ -635,7 +697,7 @@
                         if (firstItem) { e.preventDefault(); firstItem.click(); }
                     }
                 });
-                wrap.querySelector('.lf-quick-jump-menu').addEventListener('click', function (e) { e.stopPropagation(); });
+                menuEl.addEventListener('click', function (e) { e.stopPropagation(); });
 
                 selectEl.addEventListener('change', syncTriggerLabel);
                 // Poll lightly when external scripts update selectEl.value programmatically
@@ -645,6 +707,7 @@
         }
 
         document.addEventListener('click', closeAllQuickJumpMenus);
+        window.addEventListener('resize', closeAllQuickJumpMenus);
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeAllQuickJumpMenus();
         });
