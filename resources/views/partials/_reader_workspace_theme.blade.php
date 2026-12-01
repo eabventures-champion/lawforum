@@ -211,9 +211,21 @@
 
         /* Workspace Layout */
         .workspace-wrapper {
-            top: 63px !important;
-            height: calc(100vh - 63px) !important;
+            top: 64px !important;
+            height: calc(100vh - 64px) !important;
             background: #f8fafc !important;
+        }
+
+        html body nav#mainNav {
+            height: 64px !important;
+            min-height: 64px !important;
+        }
+
+        html body nav#mainNav .nav-inner {
+            height: 64px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            align-items: center !important;
         }
 
         /* Left Sidebar: Signature Dark Admin-Style Navigation Rail (#161925) */
@@ -602,7 +614,12 @@
         .reading-toolbar {
             background: #ffffff !important;
             border-bottom: 1px solid #e2e8f0 !important;
+            height: 58px !important;
+            min-height: 58px !important;
             padding: 10px 24px !important;
+            display: flex !important;
+            align-items: center !important;
+            box-sizing: border-box !important;
         }
 
         .toolbar-icon-btn {
