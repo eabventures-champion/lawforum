@@ -33,6 +33,22 @@
         padding-bottom: 64px !important;
     }
 
+    /* Remove fixed-navbar top offset when embedded inside the Dashboard iframe */
+    html.is-embedded body,
+    body.is-embedded {
+        padding-top: 18px !important;
+    }
+
+    html.is-embedded body > .container,
+    html.is-embedded body > .container-fluid,
+    html.is-embedded body .main-wrapper-scrollable > .container-fluid,
+    body.is-embedded > .container,
+    body.is-embedded > .container-fluid,
+    body.is-embedded .main-wrapper-scrollable > .container-fluid {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+
     /* Solid White Fixed Navbar */
     html body nav#mainNav.nav-wrap {
         background: #ffffff !important;
