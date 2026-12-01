@@ -686,6 +686,8 @@
     /* Case Laws & Judgment Readers (#middle-content-col, #left-sidebar-col, #right-sidebar-col, #constitution-reading-content) */
     html[data-theme="dark"] body #middle-content-col .premium-card,
     html[data-theme="dark"] body #left-sidebar-col .premium-card,
+    html[data-theme="dark"] body #left-sidebar-col .notes-card-sidebar,
+    html[data-theme="dark"] body .notes-card-sidebar,
     html[data-theme="dark"] body #right-sidebar-col .premium-card,
     html[data-theme="dark"] body #word-search-card .premium-card,
     html[data-theme="dark"] body #viewCases .modal-content,
@@ -696,6 +698,24 @@
         border-color: #232b3e !important;
         color: #e2e8f0 !important;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    html[data-theme="dark"] body .notes-card-sidebar .sidebar-collapse-btn,
+    html[data-theme="dark"] body .highlighted-text-preview {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body .notes-card-sidebar .sidebar-collapse-btn:hover {
+        background: #232e45 !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .notes-card-sidebar .color-label-row,
+    html[data-theme="dark"] body .notes-card-sidebar .color-label-row span,
+    html[data-theme="dark"] body .notes-card-sidebar label {
+        color: #94a3b8 !important;
     }
 
     html[data-theme="dark"] body #right-sidebar-col .premium-placeholder-ad {
