@@ -1481,6 +1481,105 @@
         color: var(--lf-teal) !important;
     }
 
+    /* ============================================
+       MY DOWNLOADS & SHARED DASHBOARD TABLES
+       ============================================ */
+    html body .sub-tab-btn {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+        border-radius: 9px !important;
+        font-weight: 600 !important;
+    }
+
+    html body .sub-tab-btn:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .sub-tab-btn.active {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2) !important;
+    }
+
+    html body .sub-tab-btn span[style*="rgba(255,255,255"] {
+        background: rgba(15, 23, 42, 0.08) !important;
+        color: inherit !important;
+    }
+
+    html body .sub-tab-btn.active span[style*="rgba(255,255,255"] {
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+    }
+
+    html body .table-responsive {
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 12px !important;
+        background: var(--lf-white) !important;
+        overflow-x: auto !important;
+    }
+
+    html body .dashboard-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        background: var(--lf-white) !important;
+    }
+
+    html body .dashboard-table thead th {
+        background: var(--lf-surface) !important;
+        color: var(--lf-muted) !important;
+        border-bottom: 1px solid var(--lf-border) !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        padding: 13px 16px !important;
+    }
+
+    html body .dashboard-table tbody td {
+        color: var(--lf-body) !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        padding: 14px 16px !important;
+        background: transparent !important;
+    }
+
+    html body .dashboard-table tbody tr:hover td {
+        background: var(--lf-teal-tint) !important;
+    }
+
+    html body .dashboard-table tbody td a {
+        color: var(--lf-text) !important;
+        font-weight: 600 !important;
+    }
+
+    html body .dashboard-table tbody td a:hover {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .btn-action-danger {
+        background: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+        color: #dc2626 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+
+    html body .btn-action-danger:hover {
+        background: #dc2626 !important;
+        border-color: #dc2626 !important;
+        color: #ffffff !important;
+    }
+
+    html body .alert-banner-success {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+        border-radius: 10px !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;
