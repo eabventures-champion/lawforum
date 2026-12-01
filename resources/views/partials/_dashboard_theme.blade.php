@@ -1782,6 +1782,97 @@
         color: var(--lf-muted) !important;
     }
 
+    /* ============================================
+       TEAM WORKSPACE & COLLABORATION (/team)
+       ============================================ */
+    html body .team-pill-badge {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .team-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+        font-weight: 800 !important;
+    }
+
+    html body .team-subtitle {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .team-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-top: 3px solid var(--lf-teal) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html body .team-card-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .seats-meter-wrap {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+    }
+
+    html body .progress-bar-bg {
+        background: #e2e8f0 !important;
+    }
+
+    html body .progress-bar-fill {
+        background: var(--lf-teal) !important;
+    }
+
+    html body .member-table th {
+        background: var(--lf-surface) !important;
+        color: var(--lf-muted) !important;
+        border-bottom: 1px solid var(--lf-border) !important;
+    }
+
+    html body .member-table td {
+        color: var(--lf-body) !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    html body .btn-team-secondary {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .btn-team-secondary:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .btn-team-danger {
+        background: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+        color: #dc2626 !important;
+    }
+
+    html body .btn-team-danger:hover {
+        background: #dc2626 !important;
+        border-color: #dc2626 !important;
+        color: #ffffff !important;
+    }
+
+    html body .team-card input[type="email"],
+    html body .team-card input[type="text"],
+    html body .team-card select {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+        border-radius: 10px !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;
