@@ -168,13 +168,23 @@
     }
 
     /* ============================================
-       SOLID WHITE TOP HEADER BAR
+       SOLID WHITE FIXED/STICKY TOP HEADER BAR
        ============================================ */
+    html,
+    html body,
+    html body .app-layout,
+    html body .main-content-area {
+        overflow-x: clip !important;
+    }
+
     html body .main-content-area {
         background: var(--lf-surface) !important;
     }
 
     html body .top-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 95 !important;
         background: var(--lf-white) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
