@@ -1524,6 +1524,181 @@
                 display: none !important;
             }
         }
+
+        /* Logged-in Header Dashboard & Admin Buttons */
+        .btn-srp-dash {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none !important;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .btn-srp-dash i {
+            color: #0f766e;
+            font-size: 13px;
+        }
+        .btn-srp-dash:hover {
+            background: #f0fdfa;
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+        .btn-srp-admin {
+            background: #161925;
+            border-color: #161925;
+            color: #ffffff;
+        }
+        .btn-srp-admin i {
+            color: #14b8a6;
+        }
+        .btn-srp-admin:hover {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+        }
+        .btn-srp-admin:hover i {
+            color: #ffffff;
+        }
+        @media (max-width: 767px) {
+            .btn-srp-dash span {
+                display: none;
+            }
+            .btn-srp-dash {
+                padding: 0 11px;
+                height: 36px;
+            }
+        }
+    </style>
+    @include('partials._global_dark_theme_sync')
+    <style id="lf-srp-dark-theme">
+        html[data-theme="dark"] {
+            --surface-white: #131926;
+            --surface-muted: #0b0f1a;
+            --surface-subtle: #1a2234;
+            --border-color: #232b3e;
+            --border-input: #2b364f;
+            --brand-primary: #14b8a6;
+            --brand-primary-hover: #2dd4bf;
+            --brand-tint: rgba(20, 184, 166, 0.14);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+        }
+        html[data-theme="dark"] body {
+            background: #0b0f1a !important;
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .search-header {
+            background: #131926 !important;
+            border-bottom-color: #232b3e !important;
+        }
+        html[data-theme="dark"] .brand-name {
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .search-input-group,
+        html[data-theme="dark"] .search-input-group input,
+        html[data-theme="dark"] .header-search-input,
+        html[data-theme="dark"] .srp-search-history,
+        html[data-theme="dark"] .filter-panel,
+        html[data-theme="dark"] .result-card,
+        html[data-theme="dark"] .page-btn:not(.active),
+        html[data-theme="dark"] .btn-srp-dash:not(.btn-srp-admin),
+        html[data-theme="dark"] .mobile-menu-toggle {
+            background: #131926 !important;
+            border-color: #232b3e !important;
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .search-input-group,
+        html[data-theme="dark"] .header-search-input,
+        html[data-theme="dark"] .btn-srp-dash:not(.btn-srp-admin),
+        html[data-theme="dark"] .page-btn:not(.active) {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+        }
+        html[data-theme="dark"] .btn-srp-dash:not(.btn-srp-admin):hover {
+            background: rgba(20, 184, 166, 0.16) !important;
+            border-color: #14b8a6 !important;
+            color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] .btn-srp-admin {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="dark"] .filter-option {
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="dark"] .filter-option:hover:not(.disabled) {
+            background: #1a2234 !important;
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .filter-option.active {
+            background: rgba(20, 184, 166, 0.16) !important;
+            border-color: rgba(20, 184, 166, 0.35) !important;
+            color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] .filter-count {
+            background: #1a2234 !important;
+            color: #94a3b8 !important;
+        }
+        html[data-theme="dark"] .filter-option.active .filter-count {
+            background: #0f766e !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="dark"] .result-card:hover {
+            border-color: #14b8a6 !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+        }
+        html[data-theme="dark"] .badge-acts,
+        html[data-theme="dark"] .badge-cases,
+        html[data-theme="dark"] .badge-constitution,
+        html[data-theme="dark"] .badge-pre4th,
+        html[data-theme="dark"] .badge-countries {
+            background: rgba(20, 184, 166, 0.14) !important;
+            border-color: rgba(20, 184, 166, 0.3) !important;
+            color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] .result-year-badge {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="dark"] .result-act-title {
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .result-section-title a {
+            color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] .result-content {
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="dark"] .page-btn.active {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="dark"] #mobileNav.mobile-nav-panel,
+        html[data-theme="dark"] #mobileNav .mobile-drawer-header,
+        html[data-theme="dark"] #mobileNav .mobile-drawer-footer {
+            background: #131926 !important;
+            border-color: #232b3e !important;
+        }
+        html[data-theme="dark"] #mobileNav .mobile-nav-close,
+        html[data-theme="dark"] #mobileNav a.mobile-nav-card-link,
+        html[data-theme="dark"] #mobileNav .mobile-drawer-link,
+        html[data-theme="dark"] #mobileNav .mobile-drawer-btn-secondary {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+            color: #f8fafc !important;
+        }
     </style>
 </head>
 <body>
@@ -1563,6 +1738,25 @@
                             <span>Sign Up</span>
                         </a>
                     @endif
+                @else
+                    @php
+                        $srpUser = Auth::user();
+                        $srpIsAdmin = $srpUser && (
+                            (method_exists($srpUser, 'isAdmin') && $srpUser->isAdmin())
+                            || ($srpUser->role_id == 1)
+                            || (strtolower($srpUser->user_type ?? '') === 'admin')
+                        );
+                    @endphp
+                    @if($srpIsAdmin)
+                        <a href="/admin" class="btn-srp-dash btn-srp-admin" title="Go to Admin Panel">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Admin</span>
+                        </a>
+                    @endif
+                    <a href="/home" class="btn-srp-dash" title="Go to Dashboard">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
                 @endguest
 
                 <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="document.getElementById('mobileNav').classList.add('open')" title="Open Navigation Menu" type="button">
