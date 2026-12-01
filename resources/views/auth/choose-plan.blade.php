@@ -1,418 +1,420 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Choose Plan | Legals Forum</title>
-    
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo/favicon/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('logo/favicon/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('logo/favicon/favicon-16x16.png') }}">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6.5.1 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         :root {
-            --bg-obsidian: #030712;
-            --card-glass: rgba(13, 20, 38, 0.82);
-            --card-border: rgba(139, 92, 246, 0.28);
-            --accent-indigo: #6366f1;
-            --accent-violet: #8b5cf6;
-            --accent-blue: #3b82f6;
-            --accent-gold: #0f766e;
-            --text-heading: #ffffff;
-            --text-body: #cbd5e1;
-            --text-muted: #94a3b8;
-            --glow-indigo: rgba(99, 102, 241, 0.35);
+            --ink-900: #161925;
+            --surface-white: #ffffff;
+            --surface-muted: #f8fafc;
+            --border-light: #e2e8f0;
+            --border-mid: #cbd5e1;
+            --brand-primary: #0f766e;
+            --brand-primary-hover: #0d645d;
+            --brand-tint: #f0fdfa;
+            --brand-tint-border: #ccfbf1;
+            --text-dark: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
 
         *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         html {
-            min-height: 100vh;
-            width: 100%;
-            max-width: 100%;
             overflow-x: hidden;
-            -webkit-text-size-adjust: 100%;
+            overflow-y: auto;
+            background-color: var(--surface-muted);
         }
 
         body {
-            background-color: var(--bg-obsidian);
-            background-image: 
-                radial-gradient(circle at 50% -10%, rgba(139, 92, 246, 0.22) 0%, transparent 55%),
-                radial-gradient(circle at 15% 85%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
-                radial-gradient(circle at 85% 85%, rgba(236, 72, 153, 0.1) 0%, transparent 45%),
-                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-            color: var(--text-body);
+            font-family: var(--font-sans);
+            background-color: var(--surface-muted);
+            color: var(--text-dark);
             min-height: 100vh;
+            padding-top: 56px;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Solid White Fixed Top Header */
+        .top-bar {
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
             width: 100%;
-            max-width: 100%;
+            z-index: 1000;
+        }
+
+        .top-bar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 10px 24px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 40px 18px;
-            position: relative;
-            overflow-x: hidden;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        /* Ambient glowing orbs clipped inside fixed container */
-        .ambient-glow-wrapper {
-            position: fixed;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 0;
-            width: 100%;
-            max-width: 100vw;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
         }
 
-        .ambient-glow-1 {
-            position: absolute;
-            top: -120px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 500px;
-            max-width: 90vw;
-            height: 350px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, transparent 70%);
-            filter: blur(80px);
-            pointer-events: none;
+        .brand-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
         }
 
-        .ambient-glow-2 {
-            position: absolute;
-            bottom: -80px;
-            right: 0;
-            width: 400px;
-            max-width: 80vw;
-            height: 300px;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
-            filter: blur(70px);
-            pointer-events: none;
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        /* Main Container */
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: 8px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-light);
+            color: var(--text-body);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-chip i {
+            color: var(--brand-primary);
+            font-size: 12px;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-white);
+            color: var(--text-dark);
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--brand-tint);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        /* Main Stage */
         .page-wrapper {
+            flex: 1;
             width: 100%;
-            max-width: 100%;
-            position: relative;
-            z-index: 10;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 18px 20px 22px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            animation: fadeInPage 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-            box-sizing: border-box;
+            justify-content: center;
+            animation: fadeInPage 0.35s ease;
         }
 
         @keyframes fadeInPage {
-            from { opacity: 0; transform: translateY(24px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Brand & Header Section */
+        /* Compact Header Block */
         .brand-section {
             text-align: center;
-            margin-bottom: 32px;
-            max-width: 650px;
-            width: 100%;
-            padding: 0 4px;
-            box-sizing: border-box;
-        }
-
-        .brand-crest {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 64px;
-            height: 64px;
-            border-radius: 20px;
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(59, 130, 246, 0.25) 100%);
-            border: 1px solid rgba(139, 92, 246, 0.4);
-            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.25);
             margin-bottom: 18px;
-            transition: all 0.3s ease;
-        }
-
-        .brand-crest:hover {
-            transform: scale(1.06) rotate(2deg);
-            box-shadow: 0 14px 38px rgba(139, 92, 246, 0.45);
-        }
-
-        .brand-crest i {
-            font-size: 28px;
-            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            max-width: 620px;
+            width: 100%;
         }
 
         .prestige-pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 5px 14px;
-            border-radius: 30px;
-            background: rgba(139, 92, 246, 0.12);
-            border: 1px solid rgba(139, 92, 246, 0.32);
-            color: #c4b5fd;
-            font-size: 11.5px;
+            gap: 7px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            color: var(--brand-primary);
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.15);
-            max-width: 100%;
-            box-sizing: border-box;
+            margin-bottom: 8px;
         }
 
         .prestige-dot {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: #a78bfa;
-            box-shadow: 0 0 10px #a78bfa;
-            animation: pulseDot 2s infinite ease-in-out;
+            background: var(--brand-primary);
             flex-shrink: 0;
         }
 
-        @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
-        }
-
         .header-title {
-            font-size: 30px;
+            font-family: var(--font-display);
+            font-size: 24px;
             font-weight: 800;
-            letter-spacing: -0.6px;
-            color: #ffffff;
-            margin-bottom: 8px;
+            letter-spacing: -0.025em;
+            color: var(--text-dark);
+            margin-bottom: 4px;
             line-height: 1.25;
-            word-break: break-word;
         }
 
         .header-subtitle {
-            font-size: 15px;
+            font-size: 13.5px;
             color: var(--text-muted);
-            line-height: 1.55;
-            margin: 0 auto;
-            word-break: break-word;
+            line-height: 1.45;
         }
 
-        /* Layout Grid */
+        /* Cards Layout */
         .cards-container {
             width: 100%;
-            max-width: 100%;
             display: flex;
             justify-content: center;
-            box-sizing: border-box;
         }
 
-        /* Single Card (Event Mode Layout) */
         .event-card-layout {
-            max-width: 540px;
+            max-width: 520px;
             width: 100%;
-            box-sizing: border-box;
         }
 
-        /* Dual Card (Standard Mode Layout) */
         .dual-card-layout {
-            max-width: 960px;
+            max-width: 860px;
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 28px;
+            gap: 20px;
             align-items: stretch;
-            box-sizing: border-box;
         }
 
-        @media (max-width: 820px) {
-            .dual-card-layout {
-                grid-template-columns: 1fr;
-                max-width: 520px;
-            }
-        }
-
-        /* Ultra-Premium Showcase Card */
-        .premium-card {
-            background: linear-gradient(160deg, #0e172e 0%, #080d1c 100%);
-            border: 1px solid rgba(139, 92, 246, 0.35);
-            border-radius: 28px;
-            padding: 38px 32px 32px 32px;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 45px rgba(139, 92, 246, 0.16);
-            position: relative;
-            overflow: hidden;
+        /* Plan Cards */
+        .plan-card {
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 22px 24px 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
             display: flex;
             flex-direction: column;
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
+            position: relative;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
 
-        .premium-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(139, 92, 246, 0.55);
-            box-shadow: 0 30px 75px -15px rgba(0, 0, 0, 0.85), 0 0 60px rgba(139, 92, 246, 0.25);
+        .plan-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
         }
 
-        /* Top Radiant Accent Line */
-        .card-top-line {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+        .plan-card.is-featured {
+            border-color: var(--border-mid);
+            border-top: 3px solid var(--brand-primary);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
         }
 
-        /* Event Ribbon Banner */
+        .plan-card.is-featured:hover {
+            border-color: var(--brand-primary);
+        }
+
+        /* Event Ribbon */
         .event-ribbon {
-            background: linear-gradient(90deg, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%);
-            border: 1px solid rgba(139, 92, 246, 0.35);
-            border-radius: 12px;
-            padding: 9px 14px;
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            border-radius: 10px;
+            padding: 7px 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-bottom: 24px;
-            color: #f1f5f9;
-            font-size: 12.5px;
+            margin-bottom: 14px;
+            color: var(--brand-primary);
+            font-size: 12px;
             font-weight: 700;
-            letter-spacing: 0.3px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            max-width: 100%;
-            box-sizing: border-box;
         }
 
-        .event-ribbon span.ribbon-badge {
-            background: #10b981;
-            color: #0f172a;
+        .event-ribbon .ribbon-badge {
+            background: var(--brand-primary);
+            color: #ffffff;
             font-size: 10px;
             font-weight: 800;
             padding: 2px 7px;
-            border-radius: 6px;
+            border-radius: 5px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.04em;
             flex-shrink: 0;
         }
 
-        /* Card Header Area */
+        /* Card Header */
         .card-hero-head {
-            text-align: center;
-            margin-bottom: 24px;
-            position: relative;
-            width: 100%;
-        }
-
-        .vip-icon-emblem {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 72px;
-            height: 72px;
-            border-radius: 22px;
-            background: linear-gradient(135deg, rgba(15, 118, 110, 0.18) 0%, rgba(13, 100, 93, 0.08) 100%);
-            border: 1px solid rgba(15, 118, 110, 0.35);
-            box-shadow: 0 12px 30px rgba(15, 118, 110, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            color: #10b981;
-            font-size: 32px;
-            margin-bottom: 16px;
-            transition: transform 0.3s ease;
-        }
-
-        .premium-card:hover .vip-icon-emblem {
-            transform: scale(1.08) rotate(3deg);
-        }
-
-        .plan-heading-title {
-            font-size: 26px;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: -0.4px;
-            margin-bottom: 6px;
-            word-break: break-word;
-        }
-
-        .plan-heading-subtitle {
-            font-size: 14px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        /* Event Perk Callout Box */
-        .event-perk-callout {
-            background: rgba(139, 92, 246, 0.08);
-            border: 1px solid rgba(139, 92, 246, 0.25);
-            border-radius: 16px;
-            padding: 16px 18px;
-            margin-bottom: 26px;
             display: flex;
             align-items: center;
             gap: 14px;
-            box-sizing: border-box;
-            max-width: 100%;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
         }
 
-        .event-perk-icon-wrap {
-            width: 44px;
-            height: 44px;
+        .card-icon-emblem {
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            font-size: 19px;
             flex-shrink: 0;
         }
 
-        .event-perk-text {
-            flex: 1;
+        .card-icon-emblem.is-demo {
+            background: #f1f5f9;
+            border: 1px solid var(--border-light);
+            color: var(--ink-900);
+        }
+
+        .card-icon-emblem.is-featured {
+            background: var(--brand-primary);
+            border: 1px solid var(--brand-primary);
+            color: #ffffff;
+        }
+
+        .card-head-text {
             min-width: 0;
+            flex: 1;
+        }
+
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+
+        .plan-heading-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+
+        .recommended-badge {
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            color: var(--brand-primary);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .plan-heading-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Event Perk Callout */
+        .event-perk-callout {
+            background: var(--surface-muted);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--brand-primary);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .event-perk-icon-wrap {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
         }
 
         .event-perk-text h4 {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 2px;
-            word-break: break-word;
+            color: var(--text-dark);
+            margin-bottom: 1px;
         }
 
         .event-perk-text p {
-            font-size: 12.5px;
-            color: #94a3b8;
-            line-height: 1.45;
-            margin: 0;
-            word-break: break-word;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.35;
         }
 
-        /* Luxury Feature List */
+        /* Features List */
         .features-wrapper {
-            margin-bottom: 30px;
+            margin-bottom: 18px;
             flex-grow: 1;
-            width: 100%;
-            box-sizing: border-box;
         }
 
         .features-title-label {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
-            color: #94a3b8;
-            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -422,171 +424,129 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: rgba(255, 255, 255, 0.08);
+            background: #f1f5f9;
         }
 
         .feature-item-list {
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 13px;
-            width: 100%;
+            gap: 9px;
         }
 
         .feature-item-row {
             display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            font-size: 14px;
-            color: #e2e8f0;
-            line-height: 1.5;
-            word-break: break-word;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            color: var(--text-body);
+            line-height: 1.4;
         }
 
         .check-badge {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #34d399;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
+            font-size: 10px;
             flex-shrink: 0;
-            margin-top: 1px;
         }
 
-        /* High Impact Action Button */
-        .btn-luxury-action {
+        .check-badge.is-demo {
+            background: #f1f5f9;
+            border: 1px solid var(--border-mid);
+            color: var(--ink-900);
+        }
+
+        .check-badge.is-featured {
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-tint-border);
+            color: var(--brand-primary);
+        }
+
+        /* Action Buttons */
+        .btn-plan-primary {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             width: 100%;
-            padding: 16px 28px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #3b82f6 100%);
-            background-size: 200% 200%;
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 10px;
+            background: var(--ink-900);
+            border: 1px solid var(--ink-900);
             color: #ffffff;
-            font-size: 15.5px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.45);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            box-sizing: border-box;
-        }
-
-        .btn-luxury-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 38px rgba(99, 102, 241, 0.65);
-        }
-
-        .btn-luxury-action::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-            transform: rotate(25deg);
-            animation: buttonShine 4s infinite ease-in-out;
-        }
-
-        @keyframes buttonShine {
-            0% { transform: translate(-100%, -100%) rotate(25deg); }
-            35%, 100% { transform: translate(100%, 100%) rotate(25deg); }
-        }
-
-        /* Standard Demo Card Specifics */
-        .demo-card {
-            background: linear-gradient(160deg, #0b1329 0%, #070d1a 100%);
-            border: 1px solid rgba(59, 130, 246, 0.25);
-            border-radius: 28px;
-            padding: 38px 32px 32px 32px;
-            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s ease;
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        .demo-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(59, 130, 246, 0.45);
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(59, 130, 246, 0.15);
-        }
-
-        .demo-icon-emblem {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 72px;
-            height: 72px;
-            border-radius: 22px;
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
-            color: #60a5fa;
-            font-size: 30px;
-            margin-bottom: 16px;
-        }
-
-        .btn-demo-action {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 100%;
-            padding: 16px 28px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #ffffff;
-            font-size: 15px;
+            font-family: var(--font-sans);
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-sizing: border-box;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .btn-demo-action:hover {
-            background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
-            border-color: rgba(255, 255, 255, 0.25);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        .btn-plan-primary:hover {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: #ffffff;
         }
 
-        /* Trust & Security Guarantee Footer */
+        .btn-plan-secondary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 10px;
+            background: var(--surface-white);
+            border: 1px solid var(--border-mid);
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-plan-secondary:hover {
+            background: var(--brand-tint);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .btn-plan-disabled {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 10px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+
+        /* Compact Trust Strip */
         .trust-strip {
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.07);
-            text-align: center;
+            margin-top: 16px;
             width: 100%;
-            box-sizing: border-box;
-        }
-
-        .trust-badges {
+            max-width: 860px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
             flex-wrap: wrap;
+            gap: 10px 18px;
             font-size: 12px;
             color: var(--text-muted);
-            margin-bottom: 12px;
         }
 
         .trust-item {
@@ -597,267 +557,153 @@
         }
 
         .trust-item i {
-            color: #10b981;
+            color: var(--brand-primary);
             font-size: 12px;
         }
 
-        .payment-pill-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
         .payment-pill {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
             border-radius: 6px;
-            padding: 3px 9px;
+            padding: 3px 8px;
             font-size: 11px;
             font-weight: 600;
-            color: #94a3b8;
+            color: var(--text-body);
             white-space: nowrap;
         }
 
-        /* Return Link */
         .return-link-wrap {
-            margin-top: 32px;
+            margin-top: 14px;
             text-align: center;
         }
 
         .return-link {
             color: var(--text-muted);
-            font-size: 13.5px;
-            text-decoration: none;
+            font-size: 13px;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            transition: color 0.2s;
+            gap: 6px;
+            font-weight: 600;
+            transition: color 0.15s ease;
         }
 
         .return-link:hover {
-            color: #ffffff;
+            color: var(--brand-primary);
         }
 
-        .btn-outline-disabled {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-muted);
-            cursor: not-allowed;
-            position: relative;
-        }
-
-        /* Responsive Mobile Specifics (Eliminates Drift & Horizontal Scroll) */
-        @media (max-width: 640px) {
-            body {
-                padding: 28px 14px;
+        /* Responsive Mobile */
+        @media (max-width: 780px) {
+            .top-bar-inner {
+                padding: 10px 16px;
             }
-
-            .brand-section {
-                margin-bottom: 22px;
-                padding: 0 4px;
+            .page-wrapper {
+                padding: 16px 14px 28px;
+                justify-content: flex-start;
             }
-
-            .brand-crest {
-                width: 56px;
-                height: 56px;
-                border-radius: 16px;
-                margin-bottom: 14px;
+            .dual-card-layout {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+                gap: 14px;
             }
-
-            .brand-crest i {
-                font-size: 24px;
-            }
-
             .header-title {
-                font-size: 23px;
-                line-height: 1.3;
+                font-size: 20px;
             }
-
-            .header-subtitle {
-                font-size: 13px;
-                line-height: 1.5;
+            .plan-card {
+                padding: 18px 18px 16px;
             }
-
-            .prestige-pill {
-                font-size: 10px;
-                padding: 4px 10px;
-                letter-spacing: 0.5px;
-            }
-
-            .premium-card,
-            .demo-card {
-                padding: 26px 18px 22px 18px;
-                border-radius: 20px;
-            }
-
-            .event-ribbon {
-                font-size: 11.5px;
-                padding: 8px 10px;
-                flex-direction: column;
-                gap: 6px;
-                text-align: center;
-            }
-
-            .vip-icon-emblem,
-            .demo-icon-emblem {
-                width: 60px;
-                height: 60px;
-                border-radius: 18px;
-                font-size: 26px;
-                margin-bottom: 12px;
-            }
-
-            .plan-heading-title {
-                font-size: 21px;
-            }
-
-            .plan-heading-subtitle {
-                font-size: 13px;
-            }
-
-            .event-perk-callout {
-                padding: 12px 14px;
-                flex-direction: column;
-                text-align: center;
-                gap: 8px;
-            }
-
-            .event-perk-icon-wrap {
-                margin: 0 auto;
-                width: 38px;
-                height: 38px;
-                font-size: 18px;
-            }
-
-            .event-perk-text h4 {
-                font-size: 13px;
-            }
-
-            .event-perk-text p {
-                font-size: 11.5px;
-            }
-
-            .features-title-label {
-                font-size: 11px;
-                margin-bottom: 12px;
-            }
-
-            .feature-item-list {
-                gap: 11px;
-            }
-
-            .feature-item-row {
-                font-size: 13px;
-            }
-
-            .btn-luxury-action,
-            .btn-demo-action {
-                padding: 14px 20px;
-                font-size: 14.5px;
-            }
-
-            .trust-strip {
-                margin-top: 20px;
-                padding-top: 16px;
-            }
-
-            .trust-badges {
-                flex-direction: column;
-                gap: 6px;
-            }
-
-            .trust-badges span:not(.trust-item) {
-                display: none;
-            }
-
-            .payment-pill-row {
-                gap: 6px;
-            }
-
-            .payment-pill {
-                font-size: 10px;
-                padding: 2px 7px;
+            .user-chip span {
+                max-width: 110px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
     </style>
 </head>
 <body>
+    @php
+        $isEventMode = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+    @endphp
 
-    <!-- Ambient glowing backgrounds strictly contained inside viewport bounds -->
-    <div class="ambient-glow-wrapper">
-        <div class="ambient-glow-1"></div>
-        <div class="ambient-glow-2"></div>
-    </div>
-
-    <div class="page-wrapper">
-        
-        @php
-            $isEventMode = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
-        @endphp
-
-        <!-- Brand & Header -->
-        <div class="brand-section">
-            <a href="/" style="text-decoration: none; display: inline-block;">
-                <div class="brand-crest">
-                    <i class="fa fa-balance-scale"></i>
-                </div>
+    <!-- Fixed Solid-White Top Header -->
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <a href="/" class="brand">
+                @include('partials._header_brand_mark')
+                <span class="brand-text">Legals Forum</span>
             </a>
-
-            <div>
-                <span class="prestige-pill">
-                    <span class="prestige-dot"></span>
-                    @if($isEventMode)
-                        Special Event Invitation • Researcher Tier
-                    @else
-                        Platform Membership • Choose Plan
-                    @endif
-                </span>
+            <div class="top-bar-actions">
+                @if(auth()->check() && auth()->user()->hasVerifiedEmail())
+                    <a href="{{ route('home') }}" class="btn-outline">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+                @endif
+                @auth
+                    <span class="user-chip">
+                        <i class="fa-regular fa-user"></i>
+                        <span>{{ auth()->user()->name }}</span>
+                    </span>
+                @endauth
             </div>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+        <!-- Compact Header -->
+        <div class="brand-section">
+            <span class="prestige-pill">
+                <span class="prestige-dot"></span>
+                @if($isEventMode)
+                    Special Event Invitation • Researcher Tier
+                @else
+                    Platform Membership • Choose Plan
+                @endif
+            </span>
 
             <h1 class="header-title">
                 {{ $headerTitle ?? 'Welcome to Legals Forum!' }}
             </h1>
-            
+
             <p class="header-subtitle">
                 @if($isEventMode)
-                    Unlock full researcher access with verified case laws, interactive chatrooms, jobs & legal marketplace.
+                    Unlock full researcher access with verified case laws, interactive chatrooms, jobs &amp; legal marketplace.
                 @else
-                    {{ $headerSubtitle ?? 'Choose how you\'d like to get started with Ghana\'s premier legal intelligence network' }}
+                    {{ $headerSubtitle ?? "Choose how you'd like to get started" }}
                 @endif
             </p>
         </div>
 
         <!-- Cards Container -->
         <div class="cards-container">
-            
             @if($isEventMode)
-                {{-- Single Executive Showcase Card in Event Mode --}}
+                {{-- Single Executive Card in Event Mode --}}
                 <div class="event-card-layout">
-                    <div class="premium-card">
-                        <div class="card-top-line"></div>
-
-                        <!-- Event Ribbon -->
+                    <div class="plan-card is-featured">
                         <div class="event-ribbon">
                             <span class="ribbon-badge">Event Privilege</span>
-                            <span>🎉 Sign up & get 1 month for free included</span>
+                            <span>Sign up &amp; get 1 month for free included</span>
                         </div>
 
-                        <!-- Card Hero Head -->
                         <div class="card-hero-head">
-                            <div class="vip-icon-emblem">
+                            <div class="card-icon-emblem is-featured">
                                 <i class="{{ $subscribeIcon ?? 'fa-solid fa-crown' }}"></i>
                             </div>
-                            <h2 class="plan-heading-title">{{ $subscribeTitle ?? 'Subscribe Now' }}</h2>
-                            <p class="plan-heading-subtitle">{{ $subscribeSubtitle ?? 'Unlimited premium access & researcher network' }}</p>
+                            <div class="card-head-text">
+                                <div class="card-title-row">
+                                    <h2 class="plan-heading-title">{{ $subscribeTitle ?? 'Subscribe Now' }}</h2>
+                                    <span class="recommended-badge">Researcher</span>
+                                </div>
+                                <p class="plan-heading-subtitle">{{ $subscribeSubtitle ?? 'Unlimited premium access & researcher network' }}</p>
+                            </div>
                         </div>
 
-                        <!-- Event Perk Callout -->
                         <div class="event-perk-callout">
                             <div class="event-perk-icon-wrap">
-                                <span>🎁</span>
+                                <i class="fa-solid fa-gift"></i>
                             </div>
                             <div class="event-perk-text">
                                 <h4>1 Month Complimentary Access</h4>
@@ -865,76 +711,56 @@
                             </div>
                         </div>
 
-                        <!-- Features -->
                         <div class="features-wrapper">
                             <div class="features-title-label">Included Privileges</div>
                             <ul class="feature-item-list">
                                 @if(!empty($subscribeFeatures) && count($subscribeFeatures) > 0)
                                     @foreach($subscribeFeatures as $feature)
                                         <li class="feature-item-row">
-                                            <span class="check-badge"><i class="fa-solid fa-check"></i></span>
+                                            <span class="check-badge is-featured"><i class="fa-solid fa-check"></i></span>
                                             <span>{{ $feature }}</span>
                                         </li>
                                     @endforeach
                                 @else
                                     <li class="feature-item-row">
-                                        <span class="check-badge"><i class="fa-solid fa-check"></i></span>
-                                        <span>Full access to Ghanaian Case Laws, Rulings & Precedents</span>
+                                        <span class="check-badge is-featured"><i class="fa-solid fa-check"></i></span>
+                                        <span>Full access to Ghanaian Case Laws, Rulings &amp; Precedents</span>
                                     </li>
                                     <li class="feature-item-row">
-                                        <span class="check-badge"><i class="fa-solid fa-check"></i></span>
-                                        <span>Legal Researcher Chatrooms, Marketplace & Job Board</span>
+                                        <span class="check-badge is-featured"><i class="fa-solid fa-check"></i></span>
+                                        <span>Legal Researcher Chatrooms, Marketplace &amp; Job Board</span>
                                     </li>
                                     <li class="feature-item-row">
-                                        <span class="check-badge"><i class="fa-solid fa-check"></i></span>
+                                        <span class="check-badge is-featured"><i class="fa-solid fa-check"></i></span>
                                         <span>No time restrictions or expiration limits</span>
                                     </li>
                                     <li class="feature-item-row">
-                                        <span class="check-badge"><i class="fa-solid fa-check"></i></span>
-                                        <span>Priority 24/7 researcher concierge & support</span>
+                                        <span class="check-badge is-featured"><i class="fa-solid fa-check"></i></span>
+                                        <span>Priority 24/7 researcher concierge &amp; support</span>
                                     </li>
                                 @endif
                             </ul>
                         </div>
 
-                        <!-- CTA Action -->
-                        <a href="{{ url('/subscription') }}" class="btn-luxury-action">
+                        <a href="{{ url('/subscription') }}" class="btn-plan-primary">
                             <span>Make Payment</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
-
-                        <!-- Trust Strip -->
-                        <div class="trust-strip">
-                            <div class="trust-badges">
-                                <span class="trust-item"><i class="fa-solid fa-shield-halved"></i> 256-Bit SSL Encrypted</span>
-                                <span>•</span>
-                                <span class="trust-item"><i class="fa-solid fa-bolt"></i> Instant Activation</span>
-                                <span>•</span>
-                                <span class="trust-item"><i class="fa-solid fa-rotate-left"></i> Cancel Anytime</span>
-                            </div>
-                            <div class="payment-pill-row">
-                                <span class="payment-pill"><i class="fa-solid fa-mobile-screen mr-1"></i> MTN MoMo</span>
-                                <span class="payment-pill"><i class="fa-solid fa-mobile-screen mr-1"></i> Telecel Cash</span>
-                                <span class="payment-pill"><i class="fa-brands fa-cc-visa mr-1"></i> Visa</span>
-                                <span class="payment-pill"><i class="fa-brands fa-cc-mastercard mr-1"></i> Mastercard</span>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
-
             @else
-                {{-- Standard Mode: Dual Cards (Demo + Subscribe) --}}
+                {{-- Standard Mode: Side-by-Side Dual Cards --}}
                 <div class="dual-card-layout">
-                    
                     <!-- Free Demo Card -->
-                    <div class="demo-card">
-                        <div class="card-hero-head" style="text-align: left; display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
-                            <div class="demo-icon-emblem" style="margin-bottom: 0;">
+                    <div class="plan-card">
+                        <div class="card-hero-head">
+                            <div class="card-icon-emblem is-demo">
                                 <i class="{{ $demoIcon ?? 'fa-solid fa-rocket' }}"></i>
                             </div>
-                            <div>
-                                <h3 class="plan-heading-title" style="font-size: 22px;">{{ $demoTitle ?? 'Start Free Demo' }}</h3>
+                            <div class="card-head-text">
+                                <div class="card-title-row">
+                                    <h2 class="plan-heading-title">{{ $demoTitle ?? 'Start Free Demo' }}</h2>
+                                </div>
                                 <p class="plan-heading-subtitle">{{ $demoSubtitle ?? 'Trial access with limited duration' }}</p>
                             </div>
                         </div>
@@ -945,7 +771,7 @@
                                 @if(!empty($demoFeatures) && count($demoFeatures) > 0)
                                     @foreach($demoFeatures as $feature)
                                         <li class="feature-item-row">
-                                            <span class="check-badge" style="background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.35); color: #60a5fa;"><i class="fa-solid fa-check"></i></span>
+                                            <span class="check-badge is-demo"><i class="fa-solid fa-check"></i></span>
                                             <span>{{ $feature }}</span>
                                         </li>
                                     @endforeach
@@ -955,7 +781,7 @@
 
                         <form method="POST" action="/register/activate-demo" style="margin-top: auto;">
                             @csrf
-                            <button type="submit" class="btn-demo-action">
+                            <button type="submit" class="btn-plan-secondary">
                                 <span>{{ $demoButtonText ?? 'Continue with Demo' }}</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
@@ -963,17 +789,15 @@
                     </div>
 
                     <!-- Subscribe Card (Featured) -->
-                    <div class="premium-card">
-                        <div class="card-top-line"></div>
-
-                        <div class="card-hero-head" style="text-align: left; display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
-                            <div class="vip-icon-emblem" style="margin-bottom: 0;">
+                    <div class="plan-card is-featured">
+                        <div class="card-hero-head">
+                            <div class="card-icon-emblem is-featured">
                                 <i class="{{ $subscribeIcon ?? 'fa-solid fa-crown' }}"></i>
                             </div>
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <h3 class="plan-heading-title" style="font-size: 22px;">{{ $subscribeTitle ?? 'Subscribe Now' }}</h3>
-                                    <span style="background: rgba(15, 118, 110, 0.15); border: 1px solid rgba(15, 118, 110, 0.35); color: #10b981; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Recommended</span>
+                            <div class="card-head-text">
+                                <div class="card-title-row">
+                                    <h2 class="plan-heading-title">{{ $subscribeTitle ?? 'Subscribe Now' }}</h2>
+                                    <span class="recommended-badge">Recommended</span>
                                 </div>
                                 <p class="plan-heading-subtitle">{{ $subscribeSubtitle ?? 'Unlimited premium access' }}</p>
                             </div>
@@ -985,7 +809,7 @@
                                 @if(!empty($subscribeFeatures) && count($subscribeFeatures) > 0)
                                     @foreach($subscribeFeatures as $feature)
                                         <li class="feature-item-row">
-                                            <span class="check-badge"><i class="fa-solid fa-check"></i></span>
+                                            <span class="check-badge is-featured"><i class="fa-solid fa-check"></i></span>
                                             <span>{{ $feature }}</span>
                                         </li>
                                     @endforeach
@@ -994,21 +818,28 @@
                         </div>
 
                         @if(isset($subscribeButtonAction) && $subscribeButtonAction === 'link' && !empty($subscribeButtonUrl))
-                            <a href="{{ $subscribeButtonUrl }}" class="btn-luxury-action" style="margin-top: auto;">
+                            <a href="{{ $subscribeButtonUrl }}" class="btn-plan-primary" style="margin-top: auto;">
                                 <span>{{ $subscribeButtonText ?? 'Subscribe Now' }}</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </a>
                         @else
-                            <button type="button" class="btn-demo-action btn-outline-disabled" style="margin-top: auto;" title="{{ $subscribeButtonTooltip ?? 'Coming Soon' }}">
+                            <button type="button" class="btn-plan-disabled" style="margin-top: auto;" title="{{ $subscribeButtonTooltip ?? 'Coming Soon' }}">
                                 <span>{{ $subscribeButtonText ?? 'Coming Soon' }}</span>
                             </button>
                         @endif
-
                     </div>
-
                 </div>
             @endif
+        </div>
 
+        <!-- Compact Security & Payment Trust Strip -->
+        <div class="trust-strip">
+            <span class="trust-item"><i class="fa-solid fa-shield-halved"></i> 256-Bit SSL Encrypted</span>
+            <span class="trust-item"><i class="fa-solid fa-bolt"></i> Instant Activation</span>
+            <span class="payment-pill"><i class="fa-solid fa-mobile-screen"></i> MTN MoMo</span>
+            <span class="payment-pill"><i class="fa-solid fa-mobile-screen"></i> Telecel Cash</span>
+            <span class="payment-pill"><i class="fa-brands fa-cc-visa"></i> Visa</span>
+            <span class="payment-pill"><i class="fa-brands fa-cc-mastercard"></i> Mastercard</span>
         </div>
 
         @if(auth()->check() && auth()->user()->hasVerifiedEmail())
@@ -1019,8 +850,7 @@
                 </a>
             </div>
         @endif
-
-    </div>
+    </main>
 
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
