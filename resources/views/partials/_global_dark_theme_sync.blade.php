@@ -935,6 +935,83 @@
         background: rgba(255, 255, 255, 0.18) !important;
     }
 
+    /* Standalone Legislation Content View (/existing-laws/content/* & /new-laws/content/*) */
+    html[data-theme="dark"] body.standalone-view .lf-doc-sheet,
+    html[data-theme="dark"] body.standalone-view .article-card,
+    html[data-theme="dark"] body.standalone-view .lf-side-card,
+    html[data-theme="dark"] body.standalone-view .content-search-dropdown,
+    html[data-theme="dark"] body.standalone-view .lf-mobile-tools-drawer,
+    html[data-theme="dark"] body.standalone-view .lf-mobile-tools-head {
+        background: #131926 !important;
+        background-color: #131926 !important;
+        border-color: #232b3e !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .article-card .content,
+    html[data-theme="dark"] body.standalone-view .article-card .content p,
+    html[data-theme="dark"] body.standalone-view .article-card .content li,
+    html[data-theme="dark"] body.standalone-view .article-card .content div,
+    html[data-theme="dark"] body.standalone-view .article-card .content span {
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .article-card .content h1,
+    html[data-theme="dark"] body.standalone-view .article-card .content h2,
+    html[data-theme="dark"] body.standalone-view .article-card .content h3,
+    html[data-theme="dark"] body.standalone-view .article-card .content h4,
+    html[data-theme="dark"] body.standalone-view .article-card .content strong,
+    html[data-theme="dark"] body.standalone-view .article-card .content b,
+    html[data-theme="dark"] body.standalone-view .content-nav-logo-text {
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .article-card .content a,
+    html[data-theme="dark"] body.standalone-view .content-section-title i {
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view mark.search-highlight.active-highlight,
+    html[data-theme="dark"] body.standalone-view .article-card .content mark.search-highlight.active-highlight {
+        background: #14b8a6 !important;
+        border-color: #14b8a6 !important;
+        color: #0b0f1a !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .content-nav-btn-outline,
+    html[data-theme="dark"] body.standalone-view .content-search-tools,
+    html[data-theme="dark"] body.standalone-view .lf-font-btn {
+        background: #1a2234 !important;
+        background-color: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .content-search-tools button,
+    html[data-theme="dark"] body.standalone-view .content-search-tools span,
+    html[data-theme="dark"] body.standalone-view .content-search-count,
+    html[data-theme="dark"] body.standalone-view .content-nav-btn-outline i {
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view a.content-nav-btn-outline:hover {
+        background: #232e45 !important;
+        border-color: #14b8a6 !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .content-search-dropdown a {
+        background: #131926 !important;
+        border-color: #1e293b !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body.standalone-view .content-search-dropdown a:hover {
+        background: rgba(20, 184, 166, 0.14) !important;
+        color: #14b8a6 !important;
+    }
+
     /* Dark-mode scrollbars */
     html[data-theme="dark"] ::-webkit-scrollbar-track {
         background: #0b0f1a !important;
