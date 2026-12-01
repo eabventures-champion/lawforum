@@ -423,8 +423,8 @@
             </p>
         </div>
         <div>
-            <a href="{{ route('library.index') }}" class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid var(--border-color); padding: 9px 16px; font-size: 13px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-file-pdf" style="color: #f87171;"></i> Browse PDF Library
+            <a href="{{ route('library.index') }}" class="btn btn-secondary" style="background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; padding: 9px 16px; font-size: 13px; font-weight: 600; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(15,23,42,0.04);">
+                <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> Browse PDF Library
             </a>
         </div>
     </div>
@@ -476,16 +476,16 @@
         @if(!empty($search))
             {{-- SEARCH RESULTS VIEW --}}
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
-                <div style="font-size: 15px; font-weight: 700; color: #fff;">
-                    Search Results for "<span style="color: #60a5fa;">{{ $search }}</span>"
+                <div style="font-size: 15px; font-weight: 700; color: #0f172a;">
+                    Search Results for "<span style="color: #0f766e;">{{ $search }}</span>"
                     @if($paginatedSearchResults)
-                        <span style="font-size: 12.5px; font-weight: normal; color: var(--text-secondary); margin-left: 6px;">
+                        <span style="font-size: 12.5px; font-weight: normal; color: #64748b; margin-left: 6px;">
                             ({{ number_format($paginatedSearchResults->total()) }} documents found)
                         </span>
                     @endif
                 </div>
 
-                <button type="button" onclick="clearGlobalSearch()" class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                <button type="button" onclick="clearGlobalSearch()" class="btn btn-secondary" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-solid fa-xmark"></i> Close Search & View Categories
                 </button>
             </div>
@@ -543,13 +543,13 @@
                         </div>
                     </div>
                 @empty
-                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: rgba(13, 20, 38, 0.4); border: 1px dashed var(--border-color); border-radius: 16px;">
-                        <i class="fa-solid fa-folder-open" style="font-size: 42px; color: var(--text-muted); margin-bottom: 14px;"></i>
-                        <h3 style="color: #fff; font-size: 17px; margin-bottom: 6px;">No Documents Found</h3>
-                        <p style="color: var(--text-secondary); font-size: 13px; max-width: 500px; margin: 0 auto 16px auto;">
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 54px 20px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 16px;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 40px; color: #0f766e; margin-bottom: 14px;"></i>
+                        <h3 style="color: #0f172a; font-size: 17px; font-weight: 800; margin-bottom: 6px;">No Documents Found</h3>
+                        <p style="color: #64748b; font-size: 13px; max-width: 500px; margin: 0 auto 16px auto;">
                             No legal documents matched your search query "<strong>{{ $search }}</strong>" across any category.
                         </p>
-                        <button type="button" onclick="clearGlobalSearch()" class="btn btn-primary" style="background: #3b82f6; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; color: #fff; cursor: pointer;">
+                        <button type="button" onclick="clearGlobalSearch()" class="btn btn-primary" style="background: #161925; border: none; padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;">
                             Back to All Categories
                         </button>
                     </div>
@@ -565,12 +565,12 @@
             {{-- DEFAULT CATEGORIES OVERVIEW VIEW --}}
             <div class="hierarchy-banner">
                 <div style="display: flex; align-items: center; gap: 14px;">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #f0fdfa; border: 1px solid #ccfbf1; color: #0f766e; display: flex; align-items: center; justify-content: center; font-size: 20px;">
                         <i class="fa-solid fa-book-journal-whills"></i>
                     </div>
                     <div>
-                        <div style="font-weight: 700; color: #fff; font-size: 14.5px;">Hierarchy of Laws in Ghana</div>
-                        <div style="color: var(--text-secondary); font-size: 12.5px;">Article 11 of the 1992 Constitution outlines the sources of the laws of Ghana in order of legal primacy.</div>
+                        <div style="font-weight: 800; color: #0f172a; font-size: 14.5px;">Hierarchy of Laws in Ghana</div>
+                        <div style="color: #64748b; font-size: 12.5px;">Article 11 of the 1992 Constitution outlines the sources of the laws of Ghana in order of legal primacy.</div>
                     </div>
                 </div>
                 <div>

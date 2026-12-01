@@ -1283,6 +1283,204 @@
         color: var(--lf-teal) !important;
     }
 
+    /* ============================================
+       LEGAL DOCUMENT CATEGORIES (/accounts/categories)
+       ============================================ */
+    html body .cat-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.025em !important;
+    }
+
+    html body .cat-title i {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .cat-subtitle {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .global-search-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-top: 3px solid var(--lf-teal) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    html body .global-search-icon {
+        color: #64748b !important;
+    }
+
+    html body .global-search-input {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-text) !important;
+        border-radius: 10px !important;
+    }
+
+    html body .global-search-input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    html body .global-search-input:focus {
+        background: var(--lf-white) !important;
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+    }
+
+    html body .global-search-btn {
+        background: var(--lf-ink) !important;
+        border: 1px solid var(--lf-ink) !important;
+        color: #ffffff !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+    }
+
+    html body .global-search-btn:hover {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+    }
+
+    html body .breakdown-pill {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .breakdown-pill:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
+    html body .breakdown-pill.active {
+        background: var(--lf-teal) !important;
+        border-color: var(--lf-teal) !important;
+        color: #ffffff !important;
+    }
+
+    html body .breakdown-pill.active i {
+        color: #ffffff !important;
+    }
+
+    html body .hierarchy-banner {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-left: 4px solid var(--lf-teal) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03) !important;
+    }
+
+    html body .hierarchy-pill {
+        background: var(--lf-teal-tint) !important;
+        border: 1px solid var(--lf-teal-border) !important;
+        color: var(--lf-teal) !important;
+        font-weight: 700 !important;
+    }
+
+    html body .cat-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html body .cat-card:hover {
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 12px 28px rgba(15, 118, 110, 0.1) !important;
+    }
+
+    html body .cat-icon-wrap {
+        box-shadow: none !important;
+    }
+
+    html body .cat-card-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+        font-weight: 800 !important;
+    }
+
+    html body .cat-card-desc {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .cat-card-footer {
+        border-top: 1px solid #f1f5f9 !important;
+    }
+
+    html body .cat-count-badge {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .cat-action-btn {
+        background: var(--lf-ink) !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+    }
+
+    html body .cat-card:hover .cat-action-btn {
+        background: var(--lf-teal) !important;
+        filter: none !important;
+    }
+
+    /* Categories Global Search Result Cards */
+    html body .doc-search-card {
+        background: var(--lf-white) !important;
+        border: 1px solid var(--lf-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html body .doc-search-card:hover {
+        border-color: var(--lf-teal) !important;
+        box-shadow: 0 10px 24px rgba(15, 118, 110, 0.09) !important;
+    }
+
+    html body .doc-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: var(--lf-text) !important;
+    }
+
+    html body .doc-citation {
+        color: var(--lf-teal) !important;
+    }
+
+    html body .doc-desc {
+        color: var(--lf-muted) !important;
+    }
+
+    html body .doc-footer {
+        border-top: 1px solid #f1f5f9 !important;
+    }
+
+    html body .doc-btn-primary {
+        background: var(--lf-ink) !important;
+        color: #ffffff !important;
+    }
+
+    html body .doc-btn-primary:hover {
+        background: var(--lf-teal) !important;
+    }
+
+    html body .doc-btn-secondary {
+        background: var(--lf-surface) !important;
+        border: 1px solid var(--lf-border-mid) !important;
+        color: var(--lf-body) !important;
+    }
+
+    html body .doc-btn-secondary:hover {
+        background: var(--lf-teal-tint) !important;
+        border-color: var(--lf-teal) !important;
+        color: var(--lf-teal) !important;
+    }
+
     /* Mobile Header Brand Text */
     html body .mobile-brand-header span {
         color: var(--lf-text) !important;
