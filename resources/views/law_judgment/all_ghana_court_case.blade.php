@@ -1668,6 +1668,20 @@
             color: #0f172a !important;
         }
 
+        html body #constitution-reading-content .lf-case-court-heading,
+        html body #constitution-reading-content .lf-case-court-heading * {
+            font-size: 0.95rem !important;
+            line-height: 1.45 !important;
+            margin-bottom: 4px !important;
+        }
+
+        html body #constitution-reading-content .lf-case-party-heading,
+        html body #constitution-reading-content .lf-case-party-heading * {
+            font-size: 0.9rem !important;
+            line-height: 1.45 !important;
+            margin-bottom: 2px !important;
+        }
+
         html body #constitution-reading-content label {
             color: #0f766e !important;
             font-weight: 800 !important;
@@ -2165,15 +2179,15 @@
                     <div class="judgement_display">
                         <div class="content" id="constitution-reading-content">  
                             <!-- Court Name -->
-                            <center class="mb-4">
-                                <h5 style="color: var(--text-primary); font-weight: 800; letter-spacing: 0.5px;"><b>{!! $allGhanaLaw['court_name'] !!}</b></h5>
+                            <center class="mb-3">
+                                <h5 class="lf-case-court-heading" style="color: var(--text-primary); font-size: 0.95rem; line-height: 1.45; font-weight: 700; letter-spacing: 0.3px;"><b>{!! $allGhanaLaw['court_name'] !!}</b></h5>
                             </center>
                             
                             <!-- Case Title Parties -->
-                            <center class="mb-4">
-                                <h6 style="color: var(--accent-light); font-size: 1.1rem; font-weight: 700;"><b>{!! $allGhanaLaw['case_title_1'] !!}</b></h6>
-                                <label style="color: var(--gold); font-weight: 800; margin: 4px 0;">vs.</label>
-                                <h6 style="color: var(--accent-light); font-size: 1.1rem; font-weight: 700;"><b>{!! $allGhanaLaw['case_title_2'] !!}</b></h6>
+                            <center class="mb-3">
+                                <h6 class="lf-case-party-heading" style="color: var(--accent-light); font-size: 0.9rem; line-height: 1.45; font-weight: 700; margin-bottom: 2px;"><b>{!! $allGhanaLaw['case_title_1'] !!}</b></h6>
+                                <label style="color: var(--gold); font-size: 0.85rem; font-weight: 700; margin: 2px 0;">vs.</label>
+                                <h6 class="lf-case-party-heading" style="color: var(--accent-light); font-size: 0.9rem; line-height: 1.45; font-weight: 700; margin-top: 2px;"><b>{!! $allGhanaLaw['case_title_2'] !!}</b></h6>
                             </center>
 
                             <!-- Case Metadata Box -->
