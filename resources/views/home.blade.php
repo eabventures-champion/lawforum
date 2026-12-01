@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="background-color:#f8fafc;">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -16,8 +16,9 @@
     
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
+            document.documentElement.style.backgroundColor = savedTheme === 'dark' ? '#0b0f1a' : '#f8fafc';
         })();
     </script>
     
@@ -3392,13 +3393,34 @@
         }
 
         // Theme Switcher (Dark / Light Mode)
+        function syncIframeTheme(theme) {
+            try {
+                const frame = document.getElementById('dashboardViewerFrame');
+                if (frame && frame.contentDocument && frame.contentDocument.documentElement) {
+                    frame.contentDocument.documentElement.setAttribute('data-theme', theme);
+                    frame.contentDocument.documentElement.style.backgroundColor = theme === 'dark' ? '#0b0f1a' : '#f8fafc';
+                }
+            } catch (e) {}
+        }
+
         function toggleAppTheme() {
-            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
             const next = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
+            document.documentElement.style.backgroundColor = next === 'dark' ? '#0b0f1a' : '#f8fafc';
             localStorage.setItem('theme', next);
             updateThemeIcons(next);
+            syncIframeTheme(next);
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const frame = document.getElementById('dashboardViewerFrame');
+            if (frame) {
+                frame.addEventListener('load', function() {
+                    syncIframeTheme(document.documentElement.getAttribute('data-theme') || 'light');
+                });
+            }
+        });
 
         function updateThemeIcons(theme) {
             document.querySelectorAll('.theme-toggle-icon').forEach(icon => {

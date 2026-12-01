@@ -926,6 +926,39 @@
             padding: 14px 14px 28px !important;
         }
     }
+
+    /* Dark Theme Sync when Embedded inside Dashboard */
+    html[data-theme="dark"],
+    html[data-theme="dark"] body.is-embedded {
+        background: #0b0f1a !important;
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .chatroom-cat-tab:not(.active),
+    html[data-theme="dark"] body.is-embedded .chatroom-action-bar,
+    html[data-theme="dark"] body.is-embedded .chatroom-thread-card,
+    html[data-theme="dark"] body.is-embedded .chatroom-empty-state {
+        background: #131926 !important;
+        border-color: #232b3e !important;
+        color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] body.is-embedded .chatroom-filter-tab:not(.active) {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] body.is-embedded .chatroom-search-input {
+        background: #0b0f1a !important;
+        border-color: #2b364f !important;
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .thread-title,
+    html[data-theme="dark"] body.is-embedded .chatroom-empty-state h3 {
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .thread-preview,
+    html[data-theme="dark"] body.is-embedded .chatroom-empty-state p {
+        color: #94a3b8 !important;
+    }
 </style>
 @endpush
 

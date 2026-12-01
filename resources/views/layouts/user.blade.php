@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="background-color:#f8fafc;">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
@@ -15,8 +15,9 @@
     <!-- Theme Initialization to Prevent Flash of Unstyled Content -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
+            document.documentElement.style.backgroundColor = savedTheme === 'dark' ? '#0b0f1a' : '#f8fafc';
         })();
     </script>
 
@@ -2289,9 +2290,10 @@
 
         // Theme Switcher (Dark / Light Mode)
         function toggleAppTheme() {
-            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
             const next = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
+            document.documentElement.style.backgroundColor = next === 'dark' ? '#0b0f1a' : '#f8fafc';
             localStorage.setItem('theme', next);
             updateThemeIcons(next);
         }

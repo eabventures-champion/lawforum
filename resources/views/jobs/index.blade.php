@@ -546,6 +546,27 @@
         }
     }
 
+    /* Dark Theme Sync when Embedded inside Dashboard */
+    html[data-theme="dark"],
+    html[data-theme="dark"] body.is-embedded {
+        background: #0b0f1a !important;
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .jobs-section-heading,
+    html[data-theme="dark"] body.is-embedded .job-category-card,
+    html[data-theme="dark"] body.is-embedded .job-category-card h3 {
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .job-category-card,
+    html[data-theme="dark"] body.is-embedded .jobs-bottom-bar {
+        background: #131926 !important;
+        border-color: #232b3e !important;
+    }
+    html[data-theme="dark"] body.is-embedded .job-category-card p,
+    html[data-theme="dark"] body.is-embedded .jobs-tagline {
+        color: #94a3b8 !important;
+    }
+
     @media (max-width: 480px) {
         .jobs-categories-grid {
             grid-template-columns: 1fr;

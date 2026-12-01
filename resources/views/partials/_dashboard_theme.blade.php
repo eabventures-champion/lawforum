@@ -21,6 +21,112 @@
         --lf-muted: #64748b;
     }
 
+    /* Solid-Color Dark Theme Palette (toggled via Dark Theme / Light Theme button) */
+    html[data-theme="dark"] {
+        --lf-surface: #0b0f1a;
+        --lf-white: #131926;
+        --lf-border: #232b3e;
+        --lf-border-mid: #313c54;
+        --lf-text: #f8fafc;
+        --lf-body: #cbd5e1;
+        --lf-muted: #94a3b8;
+        --lf-teal: #14b8a6;
+        --lf-teal-hover: #0d9488;
+        --lf-teal-tint: rgba(20, 184, 166, 0.14);
+        --lf-teal-border: rgba(20, 184, 166, 0.32);
+    }
+
+    html[data-theme="dark"] body .top-header {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    html[data-theme="dark"] body .btn-dash-start-discussion,
+    html[data-theme="dark"] body .btn-view-bookmark,
+    html[data-theme="dark"] body .btn-view-note,
+    html[data-theme="dark"] body .btn-read-pdf,
+    html[data-theme="dark"] body .global-search-btn,
+    html[data-theme="dark"] body .cat-action-btn,
+    html[data-theme="dark"] body .doc-btn-primary,
+    html[data-theme="dark"] body .btn-purchase,
+    html[data-theme="dark"] body .btn-dl-cta,
+    html[data-theme="dark"] body .btn-blog-primary {
+        background: #0f766e !important;
+        border-color: #0f766e !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body .btn-dash-start-discussion:hover,
+    html[data-theme="dark"] body .btn-view-bookmark:hover,
+    html[data-theme="dark"] body .btn-view-note:hover,
+    html[data-theme="dark"] body .btn-read-pdf:hover,
+    html[data-theme="dark"] body .global-search-btn:hover,
+    html[data-theme="dark"] body .cat-action-btn:hover,
+    html[data-theme="dark"] body .doc-btn-primary:hover,
+    html[data-theme="dark"] body .btn-purchase:hover,
+    html[data-theme="dark"] body .btn-dl-cta:hover,
+    html[data-theme="dark"] body .btn-blog-primary:hover {
+        background: #14b8a6 !important;
+        border-color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .sub-tabs,
+    html[data-theme="dark"] body .dash-filter-tabs,
+    html[data-theme="dark"] body .dash-stat-card,
+    html[data-theme="dark"] body .downloads-empty-box,
+    html[data-theme="dark"] body .blog-empty-box,
+    html[data-theme="dark"] body .downloads-search-input,
+    html[data-theme="dark"] body .team-plan-tile {
+        background: #0f1523 !important;
+        border-color: #232b3e !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .dash-blog-title,
+    html[data-theme="dark"] body .dash-stat-val,
+    html[data-theme="dark"] body .downloads-empty-box h3,
+    html[data-theme="dark"] body .blog-empty-box h3,
+    html[data-theme="dark"] body .team-card h2,
+    html[data-theme="dark"] body .team-card strong,
+    html[data-theme="dark"] body .team-plan-tile span[style*="color: #0f172a"] {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .dash-blog-subtitle,
+    html[data-theme="dark"] body .dash-stat-label,
+    html[data-theme="dark"] body .downloads-empty-box p,
+    html[data-theme="dark"] body .blog-empty-box p,
+    html[data-theme="dark"] body .team-benefits-list li {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] body .dash-stat-icon,
+    html[data-theme="dark"] body .btn-blog-outline,
+    html[data-theme="dark"] body .blog-row-action {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body .downloads-empty-icon,
+    html[data-theme="dark"] body .blog-empty-icon,
+    html[data-theme="dark"] body .team-benefits-list li i {
+        background: rgba(20, 184, 166, 0.14) !important;
+        border-color: rgba(20, 184, 166, 0.32) !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .dashboard-table tbody td {
+        border-bottom-color: #1e2638 !important;
+    }
+
+    html[data-theme="dark"] body .cat-card-footer,
+    html[data-theme="dark"] body .pricing-header,
+    html[data-theme="dark"] body .pdf-meta-row,
+    html[data-theme="dark"] body .doc-footer,
+    html[data-theme="dark"] body .member-table td {
+        border-color: #1e2638 !important;
+    }
+
     html,
     html[data-theme="dark"],
     html[data-theme="light"],

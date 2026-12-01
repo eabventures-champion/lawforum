@@ -481,6 +481,27 @@
             padding: 14px 14px 28px !important;
         }
     }
+
+    /* Dark Theme Sync when Embedded inside Dashboard */
+    html[data-theme="dark"],
+    html[data-theme="dark"] body.is-embedded {
+        background: #0b0f1a !important;
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .market-section-heading,
+    html[data-theme="dark"] body.is-embedded .market-card,
+    html[data-theme="dark"] body.is-embedded .market-card h3 {
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body.is-embedded .market-card,
+    html[data-theme="dark"] body.is-embedded .market-bottom-bar {
+        background: #131926 !important;
+        border-color: #232b3e !important;
+    }
+    html[data-theme="dark"] body.is-embedded .market-card p,
+    html[data-theme="dark"] body.is-embedded .market-tagline {
+        color: #94a3b8 !important;
+    }
 </style>
 @endpush
 
