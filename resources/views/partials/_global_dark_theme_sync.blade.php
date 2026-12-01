@@ -636,6 +636,178 @@
         border-color: rgba(20, 184, 166, 0.3) !important;
     }
 
+    /* Case Laws & Judgment Readers (#middle-content-col, #left-sidebar-col, #right-sidebar-col, #constitution-reading-content) */
+    html[data-theme="dark"] body #middle-content-col .premium-card,
+    html[data-theme="dark"] body #left-sidebar-col .premium-card,
+    html[data-theme="dark"] body #right-sidebar-col .premium-card,
+    html[data-theme="dark"] body #word-search-card .premium-card,
+    html[data-theme="dark"] body #viewCases .modal-content,
+    html[data-theme="dark"] body #viewCases .modal-header,
+    html[data-theme="dark"] body #viewCases .modal-body {
+        background: #131926 !important;
+        background-color: #131926 !important;
+        border-color: #232b3e !important;
+        color: #e2e8f0 !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    html[data-theme="dark"] body #right-sidebar-col .premium-placeholder-ad {
+        background: #0f1523 !important;
+        border-color: #2b364f !important;
+    }
+
+    html[data-theme="dark"] body .reading-header-premium {
+        background: transparent !important;
+        border-color: #232b3e !important;
+    }
+
+    html[data-theme="dark"] body .reading-header-premium .continent-badge {
+        background: rgba(20, 184, 166, 0.16) !important;
+        border-color: rgba(20, 184, 166, 0.32) !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .reading-header-premium h2 {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .reading-header-premium .year-badge {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #cbd5e1 !important;
+    }
+
+    html[data-theme="dark"] body .btn-custom-outline,
+    html[data-theme="dark"] body .btn-bookmark-toggle,
+    html[data-theme="dark"] body a.back-to-top {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .btn-custom-outline:hover,
+    html[data-theme="dark"] body .btn-bookmark-toggle:hover,
+    html[data-theme="dark"] body .btn-bookmark-toggle.is-bookmarked {
+        background: rgba(20, 184, 166, 0.16) !important;
+        border-color: #14b8a6 !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .judgement_display,
+    html[data-theme="dark"] body #constitution-reading-content,
+    html[data-theme="dark"] body #constitution-reading-content p,
+    html[data-theme="dark"] body #constitution-reading-content li,
+    html[data-theme="dark"] body #constitution-reading-content div,
+    html[data-theme="dark"] body #constitution-reading-content span {
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] body #constitution-reading-content h1,
+    html[data-theme="dark"] body #constitution-reading-content h2,
+    html[data-theme="dark"] body #constitution-reading-content h3,
+    html[data-theme="dark"] body #constitution-reading-content h4,
+    html[data-theme="dark"] body #constitution-reading-content h5,
+    html[data-theme="dark"] body #constitution-reading-content h6,
+    html[data-theme="dark"] body #constitution-reading-content strong,
+    html[data-theme="dark"] body #constitution-reading-content b {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body #constitution-reading-content a,
+    html[data-theme="dark"] body #constitution-reading-content label {
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .notes-section-header,
+    html[data-theme="dark"] body .reading-progress-label,
+    html[data-theme="dark"] body #word-search-card h5,
+    html[data-theme="dark"] body #viewCases .modal-title {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .notes-list-header,
+    html[data-theme="dark"] body .notes-label-row {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] body .notes-count-badge {
+        background: rgba(20, 184, 166, 0.16) !important;
+        border-color: rgba(20, 184, 166, 0.32) !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .note-textarea,
+    html[data-theme="dark"] body .notes-search-sidebar,
+    html[data-theme="dark"] body .btn-clear-note,
+    html[data-theme="dark"] body .notes-filter-tag:not(.active),
+    html[data-theme="dark"] body .note-item-card,
+    html[data-theme="dark"] body .saved-note-item,
+    html[data-theme="dark"] body #document-search-input,
+    html[data-theme="dark"] body #document-search-count,
+    html[data-theme="dark"] body #search-clear-btn,
+    html[data-theme="dark"] body #search-prev-btn,
+    html[data-theme="dark"] body #search-next-btn {
+        background: #1a2234 !important;
+        border-color: #2b364f !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body .note-textarea::placeholder,
+    html[data-theme="dark"] body .notes-search-sidebar::placeholder,
+    html[data-theme="dark"] body #document-search-input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] body .btn-save-note {
+        background: #0f766e !important;
+        border-color: #0f766e !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body .btn-save-note:hover {
+        background: #14b8a6 !important;
+        border-color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body .reading-progress-track {
+        background: #232b3e !important;
+    }
+
+    /* Text Selection Highlight Tooltip (Note | Copy | Cite) */
+    html[data-theme="dark"] body #textSelectTooltip,
+    html[data-theme="dark"] body .text-select-tooltip {
+        background: #161925 !important;
+        border: 1px solid #334155 !important;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    html[data-theme="dark"] body #textSelectTooltip button,
+    html[data-theme="dark"] body .text-select-tooltip button {
+        color: #f8fafc !important;
+        background: transparent !important;
+    }
+
+    html[data-theme="dark"] body #textSelectTooltip button i,
+    html[data-theme="dark"] body .text-select-tooltip button i {
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] body #textSelectTooltip button:hover,
+    html[data-theme="dark"] body .text-select-tooltip button:hover {
+        background: #0f766e !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body #textSelectTooltip button:hover i,
+    html[data-theme="dark"] body .text-select-tooltip button:hover i {
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body #textSelectTooltip .tooltip-divider,
+    html[data-theme="dark"] body .text-select-tooltip .tooltip-divider {
+        background: rgba(255, 255, 255, 0.18) !important;
+    }
+
     /* Dark-mode scrollbars */
     html[data-theme="dark"] ::-webkit-scrollbar-track {
         background: #0b0f1a !important;
