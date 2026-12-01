@@ -355,6 +355,24 @@
 
     /* Mobile Metadata Card & Header Polish */
     @media (max-width: 768px) {
+        html,
+        html body.standalone-view {
+            overflow-x: clip !important;
+        }
+
+        html body.standalone-view {
+            padding-top: 53px !important;
+        }
+
+        html body.standalone-view nav.content-nav {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 1000 !important;
+        }
+
         html body.standalone-view .content-meta-header {
             padding: 16px 15px !important;
             border-radius: 14px !important;
