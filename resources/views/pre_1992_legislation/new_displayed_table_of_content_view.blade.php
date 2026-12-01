@@ -3322,6 +3322,7 @@
             updateMobileAudioBannerClasses();
             
             if (side === 'right') {
+                window._userCollapsedRight = sidebar.classList.contains('collapsed');
                 syncAudioPlayerLayout();
             }
         }
@@ -3479,7 +3480,7 @@
                         $('#readerArticleNav').css('display', 'flex');
                         $('.toc-sidebar-module').hide();
                         $('.content-sidebar-module').show();
-                        if (window.innerWidth > 991) setSidebarState('right', false);
+                        if (window.innerWidth > 991 && !window._userCollapsedRight) setSidebarState('right', false);
                     } else {
                         $('#readerArticleNav').hide();
                     }
@@ -3627,8 +3628,6 @@
             $('.content-sidebar-module').show();
             if (window.innerWidth <= 991) {
                 closeMobileSidebars();
-            } else {
-                setSidebarState('right', false);
             }
             
             const sid = $(this).attr('sid');

@@ -6005,6 +6005,7 @@
             updateMobileAudioBannerClasses();
             
             if (side === 'right') {
+                window._userCollapsedRight = sidebar.classList.contains('collapsed');
                 syncAudioPlayerLayout();
             }
         }
@@ -6193,9 +6194,6 @@
             $('.content-sidebar-module').show();
             if (window.innerWidth <= 991) {
                 closeMobileSidebars();
-            } else {
-                setSidebarState('left', false);
-                setSidebarState('right', false);
             }
         });
 
