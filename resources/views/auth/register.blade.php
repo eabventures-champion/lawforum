@@ -52,7 +52,7 @@
             background-color: var(--surface-muted);
             color: var(--text-dark);
             min-height: 100vh;
-            padding-top: 65px;
+            padding-top: 56px;
             display: flex;
             flex-direction: column;
             -webkit-font-smoothing: antialiased;
@@ -78,7 +78,7 @@
         .top-bar-inner {
             max-width: 1120px;
             margin: 0 auto;
-            padding: 14px 24px;
+            padding: 10px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -162,17 +162,18 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 36px 20px 48px;
+            padding: 14px 20px 18px;
         }
 
         .auth-container {
             width: 100%;
-            max-width: 600px;
+            max-width: 740px;
             background: var(--surface-white);
             border: 1px solid var(--border-light);
+            border-top: 3px solid var(--brand-primary);
             border-radius: 16px;
-            padding: 38px 36px 32px;
-            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+            padding: 22px 28px 18px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
         }
 
         @keyframes slideUp {
@@ -180,49 +181,59 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Brand Header */
+        /* Compact Horizontal Brand Header */
         .brand-header {
-            text-align: center;
-            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-align: left;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .brand-header-text {
+            min-width: 0;
         }
 
         .brand-logo {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             background: var(--brand-primary);
             color: #ffffff;
-            font-size: 20px;
-            margin-bottom: 16px;
+            font-size: 17px;
+            flex-shrink: 0;
         }
 
         .brand-name {
             font-family: var(--font-display);
-            font-size: 23px;
+            font-size: 19px;
             font-weight: 800;
             letter-spacing: -0.025em;
             color: var(--text-dark);
-            margin-bottom: 6px;
+            line-height: 1.25;
+            margin-bottom: 2px;
         }
 
         .brand-tagline {
-            font-size: 13.5px;
+            font-size: 12.5px;
             color: var(--text-muted);
-            line-height: 1.5;
+            line-height: 1.4;
         }
 
         /* Form Layout Grid */
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px 18px;
+            gap: 11px 16px;
         }
 
         .form-group {
-            margin-bottom: 2px;
+            margin-bottom: 0;
         }
 
         .form-group.full-width {
@@ -231,10 +242,10 @@
 
         .form-label {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #334155;
-            margin-bottom: 7px;
+            margin-bottom: 5px;
             letter-spacing: 0.04em;
             text-transform: uppercase;
         }
@@ -247,22 +258,22 @@
 
         .input-icon {
             position: absolute;
-            left: 14px;
+            left: 12px;
             color: #94a3b8;
-            font-size: 14px;
+            font-size: 13px;
             pointer-events: none;
             transition: color 0.15s ease;
         }
 
         .form-control {
             width: 100%;
-            height: 46px;
-            padding: 11px 14px 11px 42px;
+            height: 40px;
+            padding: 8px 12px 8px 36px;
             background: #ffffff;
             border: 1px solid var(--border-input);
-            border-radius: 10px;
+            border-radius: 9px;
             color: var(--text-dark);
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 500;
             font-family: var(--font-sans);
             outline: none;
@@ -335,12 +346,12 @@
         /* Submit Button */
         .btn-submit {
             width: 100%;
-            height: 46px;
+            height: 42px;
             background: var(--ink-900);
             border: 1px solid var(--ink-900);
             border-radius: 10px;
             color: #ffffff;
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 700;
             font-family: var(--font-sans);
             cursor: pointer;
@@ -348,7 +359,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-top: 22px;
+            margin-top: 15px;
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
@@ -413,11 +424,15 @@
 
         /* Footer */
         .auth-footer {
-            text-align: center;
-            margin-top: 22px;
-            padding-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
             border-top: 1px solid #f1f5f9;
-            font-size: 13.5px;
+            font-size: 13px;
             color: var(--text-muted);
         }
 
@@ -434,7 +449,7 @@
         }
 
         .auth-return-wrap {
-            margin-top: 12px;
+            margin-top: 0;
         }
 
         .auth-return-link {
@@ -442,7 +457,7 @@
             align-items: center;
             gap: 6px;
             color: var(--text-muted);
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 500;
             transition: color 0.15s ease;
         }
@@ -451,22 +466,28 @@
             color: var(--text-dark);
         }
 
-        @media (max-width: 560px) {
+        @media (max-width: 600px) {
             .top-bar-inner {
-                padding: 12px 16px;
+                padding: 10px 16px;
             }
             .btn-outline span {
                 display: none;
             }
             .auth-stage {
-                padding: 24px 16px 36px;
+                padding: 18px 14px 32px;
             }
             .auth-container {
-                padding: 28px 20px 24px;
+                padding: 20px 18px 18px;
             }
             .form-grid {
                 grid-template-columns: 1fr;
-                gap: 14px;
+                gap: 12px;
+            }
+            .auth-footer {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                gap: 8px;
             }
         }
     </style>
@@ -494,25 +515,27 @@
         <div class="auth-container">
             <!-- Brand Header -->
             <div class="brand-header">
-                <a href="/" style="display: inline-block;">
+                <a href="/" style="display: inline-flex; flex-shrink: 0;">
                     <div class="brand-logo">
                         <i class="fa-solid fa-scale-balanced"></i>
                     </div>
                 </a>
-                <h1 class="brand-name">
-                    @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
-                        Researcher Registration
-                    @else
-                        Create an Account
-                    @endif
-                </h1>
-                <p class="brand-tagline">
-                    @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
-                        Join Legals Forum as a researcher &amp; get 1 month for free
-                    @else
-                        Join Legals Forum to download legal books &amp; search case laws
-                    @endif
-                </p>
+                <div class="brand-header-text">
+                    <h1 class="brand-name">
+                        @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                            Researcher Registration
+                        @else
+                            Create an Account
+                        @endif
+                    </h1>
+                    <p class="brand-tagline">
+                        @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                            Join Legals Forum as a researcher &amp; get 1 month for free
+                        @else
+                            Join Legals Forum to download legal books &amp; search case laws
+                        @endif
+                    </p>
+                </div>
             </div>
 
             <!-- Status Alerts -->
@@ -559,9 +582,13 @@
                         </div>
                     </div>
 
-                    @if((function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher'))
+                    @php
+                        $showResearcherField = (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher');
+                    @endphp
+
+                    @if($showResearcherField)
                     <!-- I am a... Field -->
-                    <div class="form-group full-width">
+                    <div class="form-group">
                         <label for="researcher_type" class="form-label">I am a...</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-briefcase input-icon"></i>
@@ -574,7 +601,18 @@
                             </select>
                         </div>
                     </div>
+                    @endif
 
+                    <!-- Email Address -->
+                    <div class="form-group {{ $showResearcherField ? '' : 'full-width' }}">
+                        <label for="email" class="form-label">E-Mail Address</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                            <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
+                        </div>
+                    </div>
+
+                    @if($showResearcherField)
                     <!-- Other Type Field (hidden by default) -->
                     <div class="form-group full-width" id="researcher-type-other-wrapper" style="display: none;">
                         <label for="researcher_type_other" class="form-label">Please specify</label>
@@ -584,15 +622,6 @@
                         </div>
                     </div>
                     @endif
-
-                    <!-- Email Address -->
-                    <div class="form-group full-width">
-                        <label for="email" class="form-label">E-Mail Address</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-envelope input-icon"></i>
-                            <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
-                        </div>
-                    </div>
 
                     <!-- Country -->
                     <div class="form-group">
