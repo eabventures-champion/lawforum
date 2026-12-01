@@ -1,4 +1,4 @@
-{{-- Quick Jump Article/Section Browser right beside Bookmark in Reader Header --}}
+{{-- Rich Searchable Article/Section Dropdowns for Reader Header & Split View Panels --}}
 <style id="lf-reader-quick-jump-styles">
     .lf-header-right-actions {
         display: inline-flex !important;
@@ -8,10 +8,15 @@
         position: relative !important;
     }
 
-    .lf-quick-jump-wrap {
+    .lf-quick-jump-wrap,
+    .lf-split-select-wrap {
         position: relative !important;
         display: inline-flex !important;
         align-items: center !important;
+    }
+
+    .lf-split-select-wrap {
+        width: 100% !important;
     }
 
     .lf-quick-jump-btn {
@@ -32,48 +37,85 @@
         transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
     }
 
-    .lf-quick-jump-btn i.qj-icon {
-        color: #0f766e !important;
-        font-size: 13px !important;
+    .lf-split-select-trigger {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        width: 100% !important;
+        min-width: 165px !important;
+        height: 34px !important;
+        padding: 0 11px !important;
+        border-radius: 9px !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        text-align: left !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
     }
 
-    .lf-quick-jump-btn i.qj-chevron {
+    .lf-split-select-trigger .lf-split-trigger-text {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+
+    .lf-quick-jump-btn i.qj-icon,
+    .lf-split-select-trigger i.qj-icon {
+        color: #0f766e !important;
+        font-size: 12.5px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .lf-quick-jump-btn i.qj-chevron,
+    .lf-split-select-trigger i.qj-chevron {
         font-size: 10px !important;
         color: #64748b !important;
+        flex-shrink: 0 !important;
         transition: transform 0.18s ease !important;
     }
 
     .lf-quick-jump-btn:hover,
-    .lf-quick-jump-wrap.is-open .lf-quick-jump-btn {
+    .lf-quick-jump-wrap.is-open .lf-quick-jump-btn,
+    .lf-split-select-trigger:hover,
+    .lf-split-select-wrap.is-open .lf-split-select-trigger {
         background: #f0fdfa !important;
         border-color: #0f766e !important;
         color: #0f766e !important;
     }
 
-    .lf-quick-jump-wrap.is-open .lf-quick-jump-btn i.qj-chevron {
+    .lf-quick-jump-wrap.is-open .lf-quick-jump-btn i.qj-chevron,
+    .lf-split-select-wrap.is-open .lf-split-select-trigger i.qj-chevron {
         transform: rotate(180deg) !important;
         color: #0f766e !important;
     }
 
-    /* Searchable Popover Menu */
+    /* Searchable Rich Popover Menu */
     .lf-quick-jump-menu {
         position: absolute !important;
         top: calc(100% + 8px) !important;
         right: 0 !important;
-        width: 340px !important;
-        max-width: min(340px, 86vw) !important;
+        width: 370px !important;
+        max-width: min(370px, 88vw) !important;
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         border-top: 3px solid #0f766e !important;
         border-radius: 14px !important;
-        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16) !important;
-        z-index: 1200 !important;
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16) !important;
+        z-index: 1400 !important;
         display: none !important;
         flex-direction: column !important;
         overflow: hidden !important;
     }
 
-    .lf-quick-jump-wrap.is-open .lf-quick-jump-menu {
+    .lf-quick-jump-wrap.is-open .lf-quick-jump-menu,
+    .lf-split-select-wrap.is-open .lf-quick-jump-menu {
         display: flex !important;
     }
 
@@ -114,51 +156,99 @@
 
     .lf-qj-count {
         padding: 6px 14px !important;
-        font-size: 11px !important;
+        font-size: 10.5px !important;
         font-weight: 700 !important;
         text-transform: uppercase !important;
-        letter-spacing: 0.05em !important;
+        letter-spacing: 0.06em !important;
         color: #64748b !important;
         background: #ffffff !important;
         border-bottom: 1px solid #f1f5f9 !important;
     }
 
     .lf-qj-list {
-        max-height: 300px !important;
+        max-height: 320px !important;
         overflow-y: auto !important;
         padding: 6px !important;
         display: flex !important;
         flex-direction: column !important;
-        gap: 2px !important;
+        gap: 3px !important;
     }
 
+    /* Rich Article/Section Row Item */
     .lf-qj-item {
         display: flex !important;
-        align-items: center !important;
+        align-items: flex-start !important;
         justify-content: space-between !important;
-        gap: 8px !important;
+        gap: 10px !important;
         width: 100% !important;
-        padding: 8px 10px !important;
-        border: none !important;
-        border-radius: 8px !important;
+        padding: 9px 10px !important;
+        border: 1px solid transparent !important;
+        border-radius: 9px !important;
         background: transparent !important;
-        color: #334155 !important;
+        color: #1e293b !important;
         font-family: 'Inter', sans-serif !important;
         font-size: 13px !important;
         font-weight: 500 !important;
         text-align: left !important;
-        line-height: 1.35 !important;
+        line-height: 1.38 !important;
         cursor: pointer !important;
-        transition: background-color 0.12s ease, color 0.12s ease !important;
+        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+    }
+
+    .lf-qj-item-main {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 9px !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+
+    .lf-qj-badge {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 2px 7px !important;
+        border-radius: 6px !important;
+        background: #f0fdfa !important;
+        border: 1px solid #ccfbf1 !important;
+        color: #0f766e !important;
+        font-size: 10.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.02em !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        margin-top: 1px !important;
+    }
+
+    .lf-qj-title {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+        font-size: 12.8px !important;
+        word-break: break-word !important;
     }
 
     .lf-qj-item:hover {
         background: #f0fdfa !important;
+        border-color: #ccfbf1 !important;
+    }
+
+    .lf-qj-item:hover .lf-qj-title {
         color: #0f766e !important;
     }
 
     .lf-qj-item.is-active {
         background: #0f766e !important;
+        border-color: #0f766e !important;
+        color: #ffffff !important;
+    }
+
+    .lf-qj-item.is-active .lf-qj-badge {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border-color: rgba(255, 255, 255, 0.3) !important;
+        color: #ffffff !important;
+    }
+
+    .lf-qj-item.is-active .lf-qj-title {
         color: #ffffff !important;
         font-weight: 700 !important;
     }
@@ -166,6 +256,7 @@
     .lf-qj-item .qj-check {
         font-size: 11px !important;
         flex-shrink: 0 !important;
+        margin-top: 3px !important;
         opacity: 0 !important;
     }
 
@@ -175,21 +266,24 @@
     }
 
     .lf-qj-empty {
-        padding: 20px 12px !important;
+        padding: 22px 12px !important;
         text-align: center !important;
         color: #64748b !important;
         font-size: 12.5px !important;
     }
 
     /* Dark Theme Support */
-    html[data-theme="dark"] .lf-quick-jump-btn {
+    html[data-theme="dark"] .lf-quick-jump-btn,
+    html[data-theme="dark"] .lf-split-select-trigger {
         background: #1a2234 !important;
         border-color: #2b364f !important;
         color: #f8fafc !important;
     }
 
     html[data-theme="dark"] .lf-quick-jump-btn:hover,
-    html[data-theme="dark"] .lf-quick-jump-wrap.is-open .lf-quick-jump-btn {
+    html[data-theme="dark"] .lf-quick-jump-wrap.is-open .lf-quick-jump-btn,
+    html[data-theme="dark"] .lf-split-select-trigger:hover,
+    html[data-theme="dark"] .lf-split-select-wrap.is-open .lf-split-select-trigger {
         background: rgba(20, 184, 166, 0.16) !important;
         border-color: #14b8a6 !important;
         color: #14b8a6 !important;
@@ -214,17 +308,32 @@
         color: #f8fafc !important;
     }
 
-    html[data-theme="dark"] .lf-qj-item {
-        color: #cbd5e1 !important;
+    html[data-theme="dark"] .lf-qj-badge {
+        background: rgba(20, 184, 166, 0.15) !important;
+        border-color: rgba(20, 184, 166, 0.32) !important;
+        color: #14b8a6 !important;
+    }
+
+    html[data-theme="dark"] .lf-qj-title {
+        color: #e2e8f0 !important;
     }
 
     html[data-theme="dark"] .lf-qj-item:hover {
         background: rgba(20, 184, 166, 0.14) !important;
+        border-color: rgba(20, 184, 166, 0.25) !important;
+    }
+
+    html[data-theme="dark"] .lf-qj-item:hover .lf-qj-title {
         color: #14b8a6 !important;
     }
 
     html[data-theme="dark"] .lf-qj-item.is-active {
         background: #0f766e !important;
+        border-color: #0f766e !important;
+    }
+
+    html[data-theme="dark"] .lf-qj-item.is-active .lf-qj-title,
+    html[data-theme="dark"] .lf-qj-item.is-active .lf-qj-badge {
         color: #ffffff !important;
     }
 
@@ -239,12 +348,39 @@
         }
         .lf-quick-jump-menu {
             right: -42px !important;
-            width: min(300px, 88vw) !important;
+            width: min(310px, 88vw) !important;
         }
     }
 </style>
 <script>
     (function () {
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function formatArticleRowHtml(label) {
+            var clean = (label || '').replace(/\s+/g, ' ').trim();
+            var match = clean.match(/^((?:Article|Section|Regulation|Order|Rule|Schedule|Amendment|Part|Chapter)\s+[0-9A-Za-z.()-]+)\s*[-–—:]\s*(.+)$/i);
+            if (match) {
+                return '<span class="lf-qj-item-main">' +
+                    '<span class="lf-qj-badge">' + escapeHtml(match[1]) + '</span>' +
+                    '<span class="lf-qj-title">' + escapeHtml(match[2]) + '</span>' +
+                '</span><i class="fa-solid fa-check qj-check"></i>';
+            }
+            if (/introductory|preamble/i.test(clean)) {
+                return '<span class="lf-qj-item-main">' +
+                    '<span class="lf-qj-badge">Preamble</span>' +
+                    '<span class="lf-qj-title">' + escapeHtml(clean) + '</span>' +
+                '</span><i class="fa-solid fa-check qj-check"></i>';
+            }
+            return '<span class="lf-qj-item-main">' +
+                '<span class="lf-qj-title">' + escapeHtml(clean) + '</span>' +
+            '</span><i class="fa-solid fa-check qj-check"></i>';
+        }
+
         function collectTocItems() {
             var sidebar = document.getElementById('leftSidebar') ||
                           document.getElementById('tocSidebar') ||
@@ -280,11 +416,12 @@
         }
 
         function closeAllQuickJumpMenus() {
-            document.querySelectorAll('.lf-quick-jump-wrap.is-open').forEach(function (wrap) {
+            document.querySelectorAll('.lf-quick-jump-wrap.is-open, .lf-split-select-wrap.is-open').forEach(function (wrap) {
                 wrap.classList.remove('is-open');
             });
         }
 
+        /* 1. Reader View Header Quick Jump */
         function mountQuickJumpInHeader() {
             var container = document.getElementById('display_content');
             if (!container) return;
@@ -353,18 +490,15 @@
                     var btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'lf-qj-item' + (item.active ? ' is-active' : '');
-                    btn.innerHTML = '<span>' + item.label.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span><i class="fa-solid fa-check qj-check"></i>';
+                    btn.innerHTML = formatArticleRowHtml(item.label);
                     btn.addEventListener('click', function () {
                         closeAllQuickJumpMenus();
-                        // Expand parent chapter collapse if closed
                         var collapseParent = item.el.closest('.collapse');
                         if (collapseParent && !collapseParent.classList.contains('show')) {
                             collapseParent.classList.add('show');
                         }
                         item.el.click();
-                        try {
-                            item.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        } catch (e) {}
+                        try { item.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
                     });
                     frag.appendChild(btn);
                 });
@@ -388,22 +522,125 @@
                 }
             });
 
-            searchInput.addEventListener('input', function () {
-                renderList(searchInput.value);
-            });
-
+            searchInput.addEventListener('input', function () { renderList(searchInput.value); });
             searchInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     var firstItem = listEl.querySelector('.lf-qj-item');
-                    if (firstItem) {
-                        e.preventDefault();
-                        firstItem.click();
-                    }
+                    if (firstItem) { e.preventDefault(); firstItem.click(); }
                 }
             });
+            wrap.querySelector('.lf-quick-jump-menu').addEventListener('click', function (e) { e.stopPropagation(); });
+        }
 
-            wrap.querySelector('.lf-quick-jump-menu').addEventListener('click', function (e) {
-                e.stopPropagation();
+        /* 2. Upgrade Split View Native <select class="split-article-select"> to Rich Searchable Dropdown */
+        function enhanceSplitArticleSelects() {
+            var isConstitution = window.location.pathname.indexOf('/constitution') !== -1;
+            document.querySelectorAll('select.split-article-select').forEach(function (selectEl) {
+                if (selectEl.getAttribute('data-lf-enhanced') === '1') return;
+                selectEl.setAttribute('data-lf-enhanced', '1');
+                selectEl.style.display = 'none';
+
+                var wrap = document.createElement('div');
+                wrap.className = 'lf-split-select-wrap';
+
+                var defaultLabel = isConstitution ? 'Load Article' : 'Load Section';
+                wrap.innerHTML =
+                    '<button type="button" class="lf-split-select-trigger">' +
+                        '<i class="fa-solid fa-compass qj-icon"></i>' +
+                        '<span class="lf-split-trigger-text">' + defaultLabel + '</span>' +
+                        '<i class="fa-solid fa-chevron-down qj-chevron"></i>' +
+                    '</button>' +
+                    '<div class="lf-quick-jump-menu" role="dialog" aria-label="Select Article">' +
+                        '<div class="lf-qj-search-box">' +
+                            '<i class="fa-solid fa-magnifying-glass"></i>' +
+                            '<input type="text" class="lf-qj-search-input" placeholder="Search ' + (isConstitution ? 'article number or title...' : 'section number or title...') + '" autocomplete="off">' +
+                        '</div>' +
+                        '<div class="lf-qj-count"></div>' +
+                        '<div class="lf-qj-list"></div>' +
+                    '</div>';
+
+                selectEl.parentNode.insertBefore(wrap, selectEl.nextSibling);
+
+                var triggerBtn = wrap.querySelector('.lf-split-select-trigger');
+                var triggerText = wrap.querySelector('.lf-split-trigger-text');
+                var searchInput = wrap.querySelector('.lf-qj-search-input');
+                var countEl = wrap.querySelector('.lf-qj-count');
+                var listEl = wrap.querySelector('.lf-qj-list');
+
+                function syncTriggerLabel() {
+                    var opt = selectEl.options[selectEl.selectedIndex];
+                    if (opt && opt.value) {
+                        triggerText.textContent = opt.textContent.trim();
+                    } else {
+                        triggerText.textContent = defaultLabel;
+                    }
+                }
+
+                function renderSplitOptions(filterText) {
+                    var opts = Array.prototype.slice.call(selectEl.options).filter(function (o) { return o.value !== ''; });
+                    var q = (filterText || '').trim().toLowerCase();
+                    var filtered = q ? opts.filter(function (o) { return o.textContent.toLowerCase().indexOf(q) !== -1; }) : opts;
+
+                    countEl.textContent = filtered.length + ' of ' + opts.length + (isConstitution ? ' Articles' : ' Sections');
+                    listEl.innerHTML = '';
+
+                    if (!filtered.length) {
+                        listEl.innerHTML = '<div class="lf-qj-empty">No matching ' + (isConstitution ? 'articles' : 'sections') + ' found.</div>';
+                        return;
+                    }
+
+                    var currentVal = selectEl.value;
+                    var frag = document.createDocumentFragment();
+                    filtered.forEach(function (opt) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'lf-qj-item' + (opt.value === currentVal ? ' is-active' : '');
+                        btn.innerHTML = formatArticleRowHtml(opt.textContent);
+                        btn.addEventListener('click', function () {
+                            selectEl.value = opt.value;
+                            syncTriggerLabel();
+                            closeAllQuickJumpMenus();
+                            if (typeof jQuery !== 'undefined') {
+                                jQuery(selectEl).trigger('change');
+                            } else {
+                                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        });
+                        frag.appendChild(btn);
+                    });
+                    listEl.appendChild(frag);
+
+                    var activeEl = listEl.querySelector('.lf-qj-item.is-active');
+                    if (activeEl && !q) {
+                        try { activeEl.scrollIntoView({ block: 'center' }); } catch (e) {}
+                    }
+                }
+
+                triggerBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var willOpen = !wrap.classList.contains('is-open');
+                    closeAllQuickJumpMenus();
+                    if (willOpen) {
+                        wrap.classList.add('is-open');
+                        searchInput.value = '';
+                        renderSplitOptions('');
+                        setTimeout(function () { searchInput.focus(); }, 30);
+                    }
+                });
+
+                searchInput.addEventListener('input', function () { renderSplitOptions(searchInput.value); });
+                searchInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        var firstItem = listEl.querySelector('.lf-qj-item');
+                        if (firstItem) { e.preventDefault(); firstItem.click(); }
+                    }
+                });
+                wrap.querySelector('.lf-quick-jump-menu').addEventListener('click', function (e) { e.stopPropagation(); });
+
+                selectEl.addEventListener('change', syncTriggerLabel);
+                // Poll lightly when external scripts update selectEl.value programmatically
+                setInterval(syncTriggerLabel, 800);
+                syncTriggerLabel();
             });
         }
 
@@ -414,6 +651,7 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             mountQuickJumpInHeader();
+            enhanceSplitArticleSelects();
             var target = document.getElementById('display_content');
             if (target && typeof MutationObserver !== 'undefined') {
                 new MutationObserver(function () {
