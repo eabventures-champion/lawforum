@@ -685,6 +685,7 @@
                     </a>
                 @endif
             </div>
+            <div class="lf-mobile-search-slot" id="lfMobileSearchSlot"></div>
             <div class="lf-topbar-right">
                 <a href="{{ $prePageUrl }}" class="lf-topbar-open-act">
                     <i class="fa-solid fa-book-open"></i>

@@ -238,6 +238,7 @@
     }
 
     html body.standalone-view .lf-mobile-tools-toggle,
+    html body.standalone-view .lf-mobile-search-slot,
     html body.standalone-view .lf-drawer-backdrop,
     html body.standalone-view .lf-drawer-header {
         display: none !important;
@@ -771,12 +772,72 @@
             display: inline !important;
         }
 
-        html body.standalone-view .content-back-search,
-        html body.standalone-view .lf-topbar-open-act {
+        html body.standalone-view .content-back-search {
             font-size: 12px !important;
-            padding: 6px 10px !important;
+            padding: 6px 9px !important;
             white-space: nowrap !important;
             flex-shrink: 0 !important;
+            height: 34px !important;
+        }
+
+        html body.standalone-view .lf-topbar-open-act {
+            display: none !important;
+        }
+
+        html body.standalone-view .lf-mobile-search-slot {
+            display: block !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-nav-search {
+            display: block !important;
+            width: 100% !important;
+            max-width: none !important;
+            position: relative !important;
+            margin: 0 !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-nav-search-icon {
+            left: 10px !important;
+            font-size: 12px !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-nav-search-input {
+            height: 34px !important;
+            padding: 6px 10px 6px 30px !important;
+            font-size: 12.5px !important;
+            border-radius: 9px !important;
+            background: #ffffff !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-search-tools {
+            right: 4px !important;
+            gap: 1px !important;
+            padding: 2px 4px !important;
+            border-radius: 6px !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-search-count {
+            font-size: 10px !important;
+            padding: 0 3px !important;
+            white-space: nowrap !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-search-btn {
+            width: 20px !important;
+            height: 20px !important;
+            font-size: 10px !important;
+        }
+
+        html body.standalone-view #lfMobileSearchSlot .content-search-dropdown {
+            position: fixed !important;
+            top: 104px !important;
+            left: 12px !important;
+            right: 12px !important;
+            width: auto !important;
+            max-height: 60vh !important;
+            z-index: 1050 !important;
         }
 
         html body.standalone-view .lf-topbar-right {
@@ -789,8 +850,9 @@
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
-            gap: 6px !important;
-            padding: 6px 11px !important;
+            gap: 5px !important;
+            height: 34px !important;
+            padding: 0 10px !important;
             border-radius: 9px !important;
             background: #161925 !important;
             border: 1px solid #161925 !important;
@@ -1114,5 +1176,30 @@
                 }
             });
         }
+
+        /* Relocate live search box into mobile fixed topbar (<= 768px) and back to navbar on desktop */
+        var searchBox = document.querySelector('.content-nav-search');
+        var navInner = document.querySelector('.content-nav-inner');
+        var navActions = document.querySelector('.content-nav-actions');
+        var mobileSearchSlot = document.getElementById('lfMobileSearchSlot');
+
+        function syncSearchPlacement() {
+            if (!searchBox || !navInner || !mobileSearchSlot) return;
+            if (window.innerWidth <= 768) {
+                if (searchBox.parentNode !== mobileSearchSlot) {
+                    mobileSearchSlot.appendChild(searchBox);
+                }
+            } else {
+                if (searchBox.parentNode !== navInner) {
+                    if (navActions && navActions.parentNode === navInner) {
+                        navInner.insertBefore(searchBox, navActions);
+                    } else {
+                        navInner.appendChild(searchBox);
+                    }
+                }
+            }
+        }
+        syncSearchPlacement();
+        window.addEventListener('resize', syncSearchPlacement);
     });
 </script>
