@@ -211,8 +211,8 @@
 
         /* Workspace Layout */
         .workspace-wrapper {
-            top: 64px !important;
-            height: calc(100vh - 64px) !important;
+            top: 68px !important;
+            height: calc(100vh - 68px) !important;
             background: #f8fafc !important;
         }
 

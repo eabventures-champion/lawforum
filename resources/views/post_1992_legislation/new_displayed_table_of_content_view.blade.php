@@ -4622,7 +4622,7 @@
 
         window.navigatePanelSection = navigatePanelSection;
 
-        const tocLinkSelector = 'a.content_link, a.pre_content_link, a.constitutional_content_link, a.executive_content_link, a.sinlge_amended_act_content_link, a.amended_regulation_content_link, a.regulation_content_link';
+        const tocLinkSelector = 'a.content_link, a.pre_content_link, a.constitutional_content_link, a.executive_content_link, a.sinlge_amended_act_content_link, a.amendments_content_link, a.amended_regulation_content_link, a.regulation_content_link';
         const preambleLinkSelector = 'a.post_preamble_content_link, a.regulation_preamble_link, a.preamble_link, a.amendments_preamble_link, a.pre_preamble_content_link';
 
         function updateActiveTOCHighlight(forcedSid) {
