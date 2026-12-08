@@ -1357,6 +1357,268 @@
             text-decoration: underline;
         }
 
+        /* ── Dashboard Plan & Demo Banners (Dark + Light Parity) ── */
+        .lf-plan-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 14px;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: #131926;
+            border: 1px solid #232b3e;
+            border-left: 4px solid #14b8a6;
+            box-sizing: border-box;
+        }
+        .lf-plan-banner--demo {
+            border-left-color: #14b8a6;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        .lf-plan-banner--active {
+            padding: 13px 18px;
+            border-left-color: #10b981;
+        }
+        .lf-plan-banner--locked {
+            border-left-color: #ef4444;
+        }
+
+        .lf-plan-banner-lead {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            flex: 1 1 240px;
+            min-width: 0;
+        }
+        .lf-plan-banner--active .lf-plan-banner-lead {
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lf-plan-banner-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .lf-plan-banner--demo .lf-plan-banner-icon {
+            background: rgba(20, 184, 166, 0.16);
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            color: #2dd4bf;
+        }
+        .lf-plan-banner--locked .lf-plan-banner-icon {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+        }
+        .lf-plan-banner-icon-inline {
+            font-size: 16px;
+            color: #34d399;
+            flex-shrink: 0;
+        }
+
+        .lf-plan-banner-body {
+            min-width: 0;
+        }
+
+        .lf-plan-banner-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .lf-plan-banner-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #f8fafc;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+
+        .lf-plan-banner-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+        .lf-plan-banner--demo .lf-plan-banner-badge {
+            background: rgba(20, 184, 166, 0.16);
+            color: #2dd4bf;
+            border: 1px solid rgba(20, 184, 166, 0.35);
+        }
+        .lf-plan-banner--locked .lf-plan-banner-badge {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .lf-plan-banner-desc {
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+        .lf-plan-banner--active .lf-plan-banner-desc {
+            font-size: 13.5px;
+        }
+        .lf-plan-banner-desc strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .lf-plan-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .lf-plan-banner a.lf-plan-btn-primary,
+        .lf-plan-banner a.lf-plan-btn-secondary,
+        .lf-plan-banner a.lf-plan-btn-danger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            margin-left: 0;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+        .lf-plan-banner a.lf-plan-btn-primary {
+            background: #0f766e;
+            border: 1px solid #0f766e;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28);
+        }
+        .lf-plan-banner a.lf-plan-btn-primary:hover {
+            background: #0d645d;
+            border-color: #0d645d;
+            transform: translateY(-1px);
+        }
+        .lf-plan-banner a.lf-plan-btn-secondary {
+            background: #1a2234;
+            border: 1px solid #334155;
+            color: #f8fafc;
+        }
+        .lf-plan-banner a.lf-plan-btn-secondary i {
+            color: #10b981;
+        }
+        .lf-plan-banner a.lf-plan-btn-secondary:hover {
+            background: #232e44;
+            border-color: #475569;
+        }
+        .lf-plan-banner a.lf-plan-btn-danger {
+            background: #dc2626;
+            border: 1px solid #dc2626;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.26);
+        }
+        .lf-plan-banner a.lf-plan-btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .lf-plan-banner-link {
+            color: #34d399;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: underline;
+            white-space: nowrap;
+        }
+        .lf-plan-banner-link:hover {
+            color: #6ee7b7;
+        }
+
+        [data-theme="light"] .lf-plan-banner--demo {
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-left: 4px solid #0f766e;
+            box-shadow: 0 4px 16px rgba(15, 118, 110, 0.08);
+        }
+        [data-theme="light"] .lf-plan-banner--demo .lf-plan-banner-icon {
+            background: #0f766e;
+            color: #ffffff;
+            border: none;
+        }
+        [data-theme="light"] .lf-plan-banner--demo .lf-plan-banner-badge {
+            background: #ffffff;
+            color: #0f766e;
+            border: 1px solid #99f6e4;
+        }
+        [data-theme="light"] .lf-plan-banner--active {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-left: 4px solid #10b981;
+            box-shadow: none;
+        }
+        [data-theme="light"] .lf-plan-banner-icon-inline {
+            color: #059669;
+        }
+        [data-theme="light"] .lf-plan-banner--locked {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            box-shadow: none;
+        }
+        [data-theme="light"] .lf-plan-banner--locked .lf-plan-banner-icon {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+        }
+        [data-theme="light"] .lf-plan-banner--locked .lf-plan-banner-badge {
+            background: #ffffff;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        [data-theme="light"] .lf-plan-banner-title,
+        [data-theme="light"] .lf-plan-banner-desc strong {
+            color: #0f172a;
+        }
+        [data-theme="light"] .lf-plan-banner-desc {
+            color: #334155;
+        }
+        [data-theme="light"] .lf-plan-banner a.lf-plan-btn-secondary {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #0f172a;
+        }
+        [data-theme="light"] .lf-plan-banner a.lf-plan-btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+        [data-theme="light"] .lf-plan-banner-link {
+            color: #0f766e;
+        }
+        [data-theme="light"] .lf-plan-banner-link:hover {
+            color: #0d645d;
+        }
+        [data-theme="light"] .demo-warning-banner.extension-warn {
+            color: #0f766e;
+            background: #f0fdfa;
+            border-color: #99f6e4;
+        }
+        [data-theme="light"] .demo-warning-banner.expired-warn {
+            color: #b91c1c;
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
         /* ── In-Dashboard Page Viewer ────────────────────── */
         /* ── In-Dashboard Page Viewer Workspace ────────────────────── */
         .dashboard-viewer-container {
@@ -3038,12 +3300,14 @@
 
                         @if($hasSubscription)
                             <div style="width: 100%; margin-top: 14px; display: flex;">
-                                <div class="demo-warning-banner" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: #a7f3d0; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 18px; border-radius: 12px; gap: 12px; flex-wrap: wrap;">
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                        <i class="fa-solid fa-circle-check" style="font-size: 16px; color: #34d399;"></i>
-                                        <span style="font-size: 13.5px; color: #ecfdf5;">Your <strong>{{ $planName }}</strong> subscription is active. Valid until <strong>{{ $subExpiryDate ? $subExpiryDate->format('M j, Y') : '' }}</strong> ({{ $subDaysRemaining }} days remaining).</span>
+                                <div class="lf-plan-banner lf-plan-banner--active">
+                                    <div class="lf-plan-banner-lead">
+                                        <i class="fa-solid fa-circle-check lf-plan-banner-icon-inline"></i>
+                                        <div class="lf-plan-banner-desc">
+                                            Your <strong>{{ $planName }}</strong> subscription is active. Valid until <strong>{{ $subExpiryDate ? $subExpiryDate->format('M j, Y') : '' }}</strong> ({{ $subDaysRemaining }} days remaining).
+                                        </div>
                                     </div>
-                                    <a href="{{ url('/subscription') }}" style="color: #34d399; font-size: 12.5px; font-weight: 700; text-decoration: underline;">Manage Plan</a>
+                                    <a href="{{ url('/subscription') }}" class="lf-plan-banner-link">Manage Plan</a>
                                 </div>
                             </div>
                         @elseif($extensionActive)
@@ -3058,52 +3322,54 @@
                         @elseif(!$user->isAdmin())
                             <div style="width: 100%; margin-top: 14px; display: flex;">
                                 @if($canSwitchToDemo)
-                                    <div class="demo-warning-banner" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(29, 78, 216, 0.08)); border: 1px solid rgba(59, 130, 246, 0.35); color: #bfdbfe; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 20px; border-radius: 12px; gap: 16px; flex-wrap: wrap; box-shadow: 0 4px 20px rgba(37, 99, 235, 0.15);">
-                                        <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
-                                            <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); display: flex; align-items: center; justify-content: center; color: #60a5fa; font-size: 17px; flex-shrink: 0;">
+                                    <div class="lf-plan-banner lf-plan-banner--demo">
+                                        <div class="lf-plan-banner-lead">
+                                            <div class="lf-plan-banner-icon">
                                                 <i class="fa-solid fa-rocket"></i>
                                             </div>
-                                            <div>
-                                                <div style="font-size: 14.5px; font-weight: 700; color: #ffffff; margin-bottom: 3px; display: flex; align-items: center; gap: 8px;">
-                                                    <span>Switch to Free Demo Package or Subscribe</span>
-                                                    <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); text-transform: uppercase;">{{ $demoDays }} Days Free</span>
+                                            <div class="lf-plan-banner-body">
+                                                <div class="lf-plan-banner-title-row">
+                                                    <span class="lf-plan-banner-title">Switch to Free Demo Package or Subscribe</span>
+                                                    <span class="lf-plan-banner-badge">{{ $demoDays }} Days Free</span>
                                                 </div>
-                                                <div style="font-size: 13px; color: #cbd5e1; line-height: 1.45;">
-                                                    You previously selected "Make Payment" without completing payment. You can return to switch your account to the <strong>{{ $demoDays }}-Day Free Demo</strong> to immediately unlock all platform features, or proceed with a subscription.
+                                                <div class="lf-plan-banner-desc">
+                                                    You haven't completed payment yet. Activate your <strong>{{ $demoDays }}-Day Free Demo</strong> to unlock all laws, case judgments, bookmarks, and notes immediately — or complete your subscription now.
                                                 </div>
                                             </div>
                                         </div>
-                                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                            <a href="{{ route('register.choose-plan') }}" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff; font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); transition: transform 0.2s ease;">
+                                        <div class="lf-plan-banner-actions">
+                                            <a href="{{ route('register.choose-plan') }}" class="lf-plan-btn-primary">
                                                 <i class="fa-solid fa-rocket" style="font-size: 12px;"></i>
                                                 <span>Switch to Demo Package</span>
                                             </a>
-                                            <a href="{{ url('/subscription') }}" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;">
-                                                <i class="fa-solid fa-crown" style="font-size: 12px; color: #10b981;"></i>
+                                            <a href="{{ url('/subscription') }}" class="lf-plan-btn-secondary">
+                                                <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
                                                 <span>Make Payment</span>
                                             </a>
                                         </div>
                                     </div>
                                 @else
-                                    <div class="demo-warning-banner" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(185, 28, 28, 0.08)); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 20px; border-radius: 12px; gap: 16px; flex-wrap: wrap; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.15);">
-                                        <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
-                                            <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; color: #f87171; font-size: 17px; flex-shrink: 0;">
+                                    <div class="lf-plan-banner lf-plan-banner--locked">
+                                        <div class="lf-plan-banner-lead">
+                                            <div class="lf-plan-banner-icon">
                                                 <i class="fa-solid fa-lock"></i>
                                             </div>
-                                            <div>
-                                                <div style="font-size: 14.5px; font-weight: 700; color: #ffffff; margin-bottom: 3px; display: flex; align-items: center; gap: 8px;">
-                                                    <span>Subscription Required for Full Platform Access</span>
-                                                    <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); text-transform: uppercase;">Locked</span>
+                                            <div class="lf-plan-banner-body">
+                                                <div class="lf-plan-banner-title-row">
+                                                    <span class="lf-plan-banner-title">Subscription Required for Full Platform Access</span>
+                                                    <span class="lf-plan-banner-badge">Locked</span>
                                                 </div>
-                                                <div style="font-size: 13px; color: #cbd5e1; line-height: 1.45;">
+                                                <div class="lf-plan-banner-desc">
                                                     This account does not have an active subscription. Subscribe now to unlock <strong>Existing Laws</strong>, <strong>New Laws</strong>, <strong>Case Laws</strong>, <strong>News &amp; Articles</strong>, and <strong>Community Chatrooms</strong>. The <strong>Constitution</strong> remains freely accessible.
                                                 </div>
                                             </div>
                                         </div>
-                                        <a href="{{ url('/subscription') }}" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4); transition: transform 0.2s ease, box-shadow 0.2s ease;">
-                                            <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
-                                            <span>Subscribe to Unlock All</span>
-                                        </a>
+                                        <div class="lf-plan-banner-actions">
+                                            <a href="{{ url('/subscription') }}" class="lf-plan-btn-danger">
+                                                <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
+                                                <span>Subscribe to Unlock All</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 @endif
                             </div>
