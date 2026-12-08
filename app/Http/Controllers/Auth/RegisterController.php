@@ -149,6 +149,7 @@ class RegisterController extends Controller
         ]);
 
         $this->notifyAdminsOfNewSignup($user);
+        $this->sendWelcomeEmailToUser($user);
 
         return $user;
     }
@@ -185,6 +186,43 @@ class RegisterController extends Controller
             });
         } catch (\Throwable $e) {
             logger()->error('Failed to send admin new signup email: ' . $e->getMessage(), [
+                'user_id' => $user->id ?? null,
+            ]);
+        }
+    }
+
+    /**
+     * Send a welcome email with platform information to the newly registered user.
+     *
+     * @param  \App\User  $user
+     * @return void
+     */
+    protected function sendWelcomeEmailToUser(User $user): void
+    {
+        try {
+            if (empty($user->email) || !filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
+                return;
+            }
+
+            $firstName = trim((string) ($user->name ?? '')) ?: 'there';
+            $fullName = trim(($user->name ?? '') . ' ' . ($user->lname ?? '')) ?: $user->email;
+            $subject = 'Welcome to ' . config('app.name', 'Legals Forum') . ' — Start Your Legal Research';
+
+            Mail::send('emails.user_welcome', [
+                'user' => $user,
+                'firstName' => $firstName,
+                'fullName' => $fullName,
+                'homeUrl' => url('/'),
+                'dashboardUrl' => url('/home'),
+                'constitutionUrl' => url('/constitution/Republic/Ghana/1'),
+                'newLawsUrl' => url('/new-laws'),
+                'caseLawsUrl' => url('/judgement/Ghana'),
+            ], function ($message) use ($user, $subject) {
+                $message->to($user->email)
+                    ->subject($subject);
+            });
+        } catch (\Throwable $e) {
+            logger()->error('Failed to send welcome email to new user: ' . $e->getMessage(), [
                 'user_id' => $user->id ?? null,
             ]);
         }

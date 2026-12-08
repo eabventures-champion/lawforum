@@ -75,9 +75,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->where(function ($query) {
                     $query->where('role_id', 1)
                         ->orWhereRaw('LOWER(user_type) = ?', ['admin'])
-                        ->orWhere('email', 'admin@admin.com')
-                        ->orWhere('email', 'like', '%@admin.com')
-                        ->orWhere('email', 'like', 'admin@%');
+                        ->orWhere('email', 'admin@admin.com');
                 })
                 ->pluck('email')
                 ->all();
