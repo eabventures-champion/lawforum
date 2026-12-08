@@ -9,7 +9,7 @@
         <!-- Step Indicator Header -->
         <div class="tour-header-bar">
             <div class="tour-badge-pill" id="tourStepBadge">
-                <i class="fa-solid fa-compass" style="color: #60a5fa;"></i>
+                <i class="fa-solid fa-compass"></i>
                 <span id="tourStepCounter">Step 1 of 6</span>
             </div>
             <div class="tour-progress-dots" id="tourProgressDots">
@@ -64,21 +64,36 @@
 <!-- Welcome Prompt for First-Time Users -->
 <div id="firstTimeWelcomeBackdrop" class="tour-modal-backdrop" style="display: none;">
     <div class="tour-modal-card welcome-prompt-card">
-        <div class="tour-icon-halo" style="background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(29, 78, 216, 0.05) 70%); border-color: rgba(59, 130, 246, 0.4);">
-            <i class="fa-solid fa-scale-balanced" style="color: #60a5fa; font-size: 32px;"></i>
+        <button type="button" class="tour-modal-close-btn" onclick="dismissFirstTimePrompt(true)" title="Dismiss">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="welcome-brand-badge" aria-hidden="true">
+            <i class="fa-solid fa-scale-balanced"></i>
         </div>
 
-        <h2 class="tour-title" id="welcomeModalTitle" style="margin-top: 14px;">{{ $tourSettings->welcome_title }}</h2>
-        <p class="tour-description" id="welcomeModalDesc" style="max-width: 420px; margin: 0 auto 20px;">
+        <div class="welcome-kicker">
+            <span class="welcome-kicker-dot"></span>
+            <span>Quick Workspace Tour</span>
+        </div>
+
+        <h2 class="tour-title" id="welcomeModalTitle">{{ $tourSettings->welcome_title }}</h2>
+        <p class="tour-description welcome-desc" id="welcomeModalDesc">
             {!! $welcomePromptDesc !!}
         </p>
 
-        <div style="display: flex; gap: 12px; justify-content: center; width: 100%; flex-wrap: wrap;">
-            <button type="button" class="tour-btn tour-btn-secondary" id="welcomeModalBtnSecondary" onclick="dismissFirstTimePrompt(true)" style="padding: 10px 18px;">
+        <div class="welcome-feature-chips" aria-hidden="true">
+            <span class="welcome-feature-chip"><i class="fa-solid fa-book-open"></i> Statutes &amp; Laws</span>
+            <span class="welcome-feature-chip"><i class="fa-solid fa-bookmark"></i> Bookmarks &amp; Notes</span>
+            <span class="welcome-feature-chip"><i class="fa-solid fa-columns"></i> Split-Screen Reader</span>
+        </div>
+
+        <div class="welcome-actions-row">
+            <button type="button" class="tour-btn tour-btn-secondary" id="welcomeModalBtnSecondary" onclick="dismissFirstTimePrompt(true)">
                 {{ $tourSettings->welcome_btn_secondary }}
             </button>
-            <button type="button" class="tour-btn tour-btn-primary" id="welcomeModalBtnPrimary" onclick="startOnboardingTourFromPrompt()" style="padding: 10px 24px;">
-                <i class="fa-solid fa-compass mr-1"></i>
+            <button type="button" class="tour-btn tour-btn-primary" id="welcomeModalBtnPrimary" onclick="startOnboardingTourFromPrompt()">
+                <i class="fa-solid fa-compass"></i>
                 <span>{{ $tourSettings->welcome_btn_primary }}</span>
             </button>
         </div>
@@ -86,7 +101,7 @@
 </div>
 
 <style>
-/* ── Platform Tour Styles ─────────────────────────────────────────── */
+/* ── Platform Tour Styles (New Legals Forum UI) ───────────────────── */
 .tour-modal-backdrop {
     position: fixed !important;
     top: 0 !important;
@@ -94,9 +109,9 @@
     width: 100vw !important;
     height: 100vh !important;
     z-index: 2147483640 !important;
-    background: rgba(4, 8, 20, 0.88) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background: rgba(15, 23, 42, 0.56) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
     display: none !important;
     align-items: center !important;
     justify-content: center !important;
@@ -106,31 +121,108 @@
 
 .tour-modal-backdrop.show {
     display: flex !important;
-    animation: tourFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: tourFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes tourFadeIn {
-    from { opacity: 0; transform: scale(0.97); }
-    to { opacity: 1; transform: scale(1); }
+    from { opacity: 0; transform: scale(0.97) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .tour-modal-card {
-    background: #0f172a !important;
-    background: linear-gradient(180deg, #111827 0%, #0b0f19 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3.5px solid #0f766e !important;
     border-radius: 20px !important;
-    max-width: 520px !important;
+    max-width: 490px !important;
     width: 100% !important;
-    padding: 28px !important;
-    box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.95), 0 0 40px rgba(59, 130, 246, 0.15) !important;
+    padding: 30px 28px 26px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18) !important;
     position: relative !important;
     box-sizing: border-box !important;
-    color: #f8fafc !important;
+    color: #0f172a !important;
     text-align: center;
 }
 
 .welcome-prompt-card {
-    padding: 34px 28px !important;
+    padding: 34px 28px 28px !important;
+}
+
+.welcome-brand-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: #0f766e;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 14px;
+    box-shadow: 0 10px 24px rgba(15, 118, 110, 0.24);
+}
+
+.welcome-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    color: #0f766e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.welcome-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+}
+
+.welcome-desc {
+    max-width: 420px;
+    margin: 0 auto 18px !important;
+}
+
+.welcome-feature-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.welcome-feature-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.welcome-feature-chip i {
+    color: #0f766e;
+    font-size: 11.5px;
+}
+
+.welcome-actions-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+    flex-wrap: wrap;
 }
 
 .tour-modal-close-btn {
@@ -140,9 +232,9 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #94a3b8;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -151,9 +243,9 @@
     font-size: 13px;
 }
 .tour-modal-close-btn:hover {
-    background: rgba(239, 68, 68, 0.2);
-    color: #f87171;
-    border-color: rgba(239, 68, 68, 0.4);
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
     transform: rotate(90deg);
 }
 
@@ -161,6 +253,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding-right: 38px;
     margin-bottom: 20px;
 }
 
@@ -168,13 +261,18 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: rgba(59, 130, 246, 0.12);
-    border: 1px solid rgba(59, 130, 246, 0.3);
-    padding: 4px 12px;
-    border-radius: 100px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #93c5fd;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0f766e;
+    letter-spacing: 0.02em;
+}
+
+.tour-badge-pill i {
+    color: #0f766e;
 }
 
 .tour-progress-dots {
@@ -187,52 +285,57 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
+    background: #e2e8f0;
     transition: all 0.25s ease;
 }
 
 .tour-dot.active {
-    width: 22px;
+    width: 24px;
     border-radius: 10px;
-    background: linear-gradient(90deg, #3b82f6, #60a5fa);
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    background: #0f766e;
 }
 
 .tour-icon-halo {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
     margin: 0 auto 16px auto;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, rgba(29, 78, 216, 0.03) 70%);
-    border: 1.5px solid rgba(59, 130, 246, 0.35);
+    background: #f0fdfa;
+    border: 1.5px solid #99f6e4;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
-    color: #60a5fa;
-    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
+    font-size: 25px;
+    color: #0f766e;
 }
 
 .tour-title {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 800;
-    color: #fff;
+    color: #0f172a;
     margin-bottom: 8px;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.025em;
+    line-height: 1.28;
 }
 
 .tour-description {
-    font-size: 13.5px;
-    color: #94a3b8;
-    line-height: 1.6;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.65;
     margin-bottom: 20px;
 }
 
+.tour-description strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
 .tour-feature-highlight {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0f766e;
     border-radius: 12px;
-    padding: 12px 16px;
+    padding: 13px 16px;
     text-align: left;
     margin-bottom: 24px;
 }
@@ -242,17 +345,17 @@
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #10b981;
-    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+    color: #0f766e;
+    margin-bottom: 5px;
 }
 
 .tour-highlight-text {
-    font-size: 12.5px;
-    color: #cbd5e1;
-    line-height: 1.5;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.55;
 }
 
 .tour-footer-bar {
@@ -260,7 +363,7 @@
     align-items: center;
     justify-content: space-between;
     padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid #f1f5f9;
 }
 
 .tour-footer-actions {
@@ -273,57 +376,161 @@
 .tour-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 8px 16px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     font-family: inherit;
-    border: none;
+    border: 1px solid transparent;
     box-sizing: border-box;
+    line-height: 1.2;
 }
 
 .tour-btn-skip {
     background: transparent;
     color: #64748b;
-    padding: 8px 10px;
+    padding: 9px 10px;
 }
 .tour-btn-skip:hover {
-    color: #94a3b8;
+    color: #0f172a;
 }
 
 .tour-btn-secondary {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #cbd5e1;
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
 }
 .tour-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
 }
 
 .tour-btn-primary {
-    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.24);
 }
 .tour-btn-primary:hover {
+    background: #0d645d;
+    border-color: #0d645d;
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.45);
+    box-shadow: 0 10px 24px rgba(15, 118, 110, 0.3);
+}
+
+.tour-btn-finish {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+}
+.tour-btn-finish:hover {
+    background: #059669;
+    border-color: #059669;
+    transform: translateY(-1px);
+}
+
+/* ── Dark Mode Parity ────────────────────────────────────────────── */
+html[data-theme="dark"] .tour-modal-backdrop {
+    background: rgba(4, 8, 20, 0.78) !important;
+}
+html[data-theme="dark"] .tour-modal-card {
+    background: #131926 !important;
+    border-color: #232b3e !important;
+    border-top-color: #14b8a6 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+html[data-theme="dark"] .welcome-kicker,
+html[data-theme="dark"] .tour-badge-pill,
+html[data-theme="dark"] .tour-icon-halo {
+    background: rgba(20, 184, 166, 0.14);
+    border-color: rgba(20, 184, 166, 0.32);
+    color: #2dd4bf;
+}
+html[data-theme="dark"] .tour-badge-pill i {
+    color: #2dd4bf;
+}
+html[data-theme="dark"] .tour-title,
+html[data-theme="dark"] .tour-description strong {
+    color: #f8fafc;
+}
+html[data-theme="dark"] .tour-description {
+    color: #94a3b8;
+}
+html[data-theme="dark"] .welcome-feature-chip {
+    background: #1a2234;
+    border-color: #2b364f;
+    color: #cbd5e1;
+}
+html[data-theme="dark"] .welcome-feature-chip i {
+    color: #2dd4bf;
+}
+html[data-theme="dark"] .tour-feature-highlight {
+    background: #1a2234;
+    border-color: #2b364f;
+    border-left-color: #14b8a6;
+}
+html[data-theme="dark"] .tour-highlight-badge {
+    color: #2dd4bf;
+}
+html[data-theme="dark"] .tour-highlight-text {
+    color: #cbd5e1;
+}
+html[data-theme="dark"] .tour-modal-close-btn {
+    background: #1a2234;
+    border-color: #2b364f;
+    color: #94a3b8;
+}
+html[data-theme="dark"] .tour-modal-close-btn:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.38);
+    color: #f87171;
+}
+html[data-theme="dark"] .tour-btn-secondary {
+    background: #1a2234;
+    border-color: #2b364f;
+    color: #e2e8f0;
+}
+html[data-theme="dark"] .tour-btn-secondary:hover {
+    background: #232e44;
+    color: #ffffff;
+}
+html[data-theme="dark"] .tour-btn-skip:hover {
+    color: #e2e8f0;
+}
+html[data-theme="dark"] .tour-footer-bar {
+    border-top-color: #232b3e;
+}
+html[data-theme="dark"] .tour-dot {
+    background: #2b364f;
+}
+html[data-theme="dark"] .tour-dot.active {
+    background: #14b8a6;
 }
 
 @media (max-width: 576px) {
     .tour-modal-card {
-        padding: 22px 18px !important;
+        padding: 24px 18px 20px !important;
         border-radius: 16px !important;
     }
     .tour-title {
-        font-size: 18px !important;
+        font-size: 18.5px !important;
     }
     .tour-description {
-        font-size: 12.5px !important;
+        font-size: 13px !important;
+    }
+    .welcome-actions-row {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+    .welcome-actions-row .tour-btn {
+        width: 100%;
     }
 }
 </style>
@@ -489,10 +696,10 @@
             if (currentTourIndex === total - 1) {
                 nextBtn.innerHTML = '<span>Finish Tour</span> <i class="fa-solid fa-check"></i>';
                 nextBtn.classList.remove('tour-btn-primary');
-                nextBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                nextBtn.classList.add('tour-btn-finish');
             } else {
                 nextBtn.innerHTML = '<span>Next</span> <i class="fa-solid fa-arrow-right"></i>';
-                nextBtn.style.background = '';
+                nextBtn.classList.remove('tour-btn-finish');
                 nextBtn.classList.add('tour-btn-primary');
             }
         }
