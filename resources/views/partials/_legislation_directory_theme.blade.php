@@ -290,9 +290,87 @@
             font-size: 1.55rem !important;
         }
         html body #leftSidebarCol #sidebarNav.vertical-nav-group {
-            flex-wrap: wrap !important;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+            padding: 8px !important;
+        }
+        html body #leftSidebarCol #sidebarNav > .vertical-nav-link,
+        html body #leftSidebarCol #sidebarNav .sidebar-group-header {
+            width: 100% !important;
+            min-height: 40px !important;
+            padding: 9px 11px !important;
+            border-radius: 10px !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
             justify-content: flex-start !important;
-            gap: 5px !important;
+            gap: 8px !important;
+            white-space: normal !important;
+            line-height: 1.25 !important;
+            text-align: left !important;
+        }
+        html body #leftSidebarCol #sidebarNav > .vertical-nav-link i,
+        html body #leftSidebarCol #sidebarNav .sidebar-group-header > i:first-child {
+            width: 15px !important;
+            text-align: center !important;
+            flex-shrink: 0 !important;
+            font-size: 12px !important;
+        }
+        html body #leftSidebarCol #sidebarNav > .vertical-nav-link.active {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+        html body #leftSidebarCol #sidebarNav .sidebar-decree-group {
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        html body #leftSidebarCol #sidebarNav .sidebar-group-header .decree-chevron {
+            margin-left: auto !important;
+            flex-shrink: 0 !important;
+        }
+        html body #leftSidebarCol #sidebarNav .sidebar-decree-group:has(.decree-sub-link.active) .sidebar-group-header {
+            background: #f0fdfa !important;
+            border-color: #99f6e4 !important;
+            color: #0f766e !important;
+        }
+        html body #leftSidebarCol #sidebarNav .decree-sub-links {
+            top: calc(100% + 6px) !important;
+            left: 0 !important;
+            right: auto !important;
+            min-width: 100% !important;
+            width: max-content !important;
+            max-width: calc(100vw - 48px) !important;
+            padding: 6px !important;
+            gap: 4px !important;
+        }
+        html body #leftSidebarCol #sidebarNav .decree-sub-links .decree-sub-link {
+            min-height: 38px !important;
+            padding: 8px 12px !important;
+            border-radius: 8px !important;
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            font-size: 12.5px !important;
+            justify-content: flex-start !important;
+            gap: 8px !important;
+            white-space: nowrap !important;
+        }
+        html body #leftSidebarCol #sidebarNav .decree-sub-links .decree-sub-link.active {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+    }
+
+    @media (max-width: 767px) {
+        html body #leftSidebarCol #sidebarNav.vertical-nav-group {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            padding: 8px !important;
         }
     }
     /* Dark Theme Overrides for Legislation Directories (New Laws, Existing Laws, Case Laws) */
@@ -358,6 +436,30 @@
         background: #131926 !important;
         border-color: #232b3e !important;
         box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    @media (max-width: 991px) {
+        html[data-theme="dark"] body #leftSidebarCol #sidebarNav > .vertical-nav-link:not(.active),
+        html[data-theme="dark"] body #leftSidebarCol #sidebarNav .sidebar-group-header {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="dark"] body #leftSidebarCol #sidebarNav > .vertical-nav-link.active,
+        html[data-theme="dark"] body #leftSidebarCol #sidebarNav .decree-sub-links .decree-sub-link.active {
+            background: #0f766e !important;
+            border-color: #0f766e !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="dark"] body #leftSidebarCol #sidebarNav .sidebar-decree-group:has(.decree-sub-link.active) .sidebar-group-header {
+            background: rgba(20, 184, 166, 0.14) !important;
+            border-color: rgba(20, 184, 166, 0.35) !important;
+            color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] body #leftSidebarCol #sidebarNav .decree-sub-links .decree-sub-link:not(.active) {
+            background: transparent !important;
+            border-color: transparent !important;
+        }
     }
 </style>
 <script>
