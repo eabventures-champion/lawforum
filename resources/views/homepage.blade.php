@@ -841,7 +841,8 @@
             color: #34d399;
         }
 
-        .hero-title.hero-title-typing {
+        .hero-title.hero-title-typing,
+        .students-title.students-title-typing {
             position: relative;
         }
 
@@ -867,6 +868,10 @@
             background: #34d399;
             border-radius: 2px;
             animation: heroCaretBlink 0.85s step-end infinite;
+        }
+
+        .students-typing-caret {
+            background: var(--brand-primary);
         }
 
         @keyframes heroCaretBlink {
@@ -3538,8 +3543,28 @@
                         <i class="fa-solid fa-graduation-cap"></i>
                         {{ homepage_setting('slide_2_badge', 'For Law Students') }}
                     </div>
-                    <h2 class="students-title">
-                        {!! str_replace('Next Generation', '<span class="highlight">Next Generation</span>', e(homepage_setting('slide_2_title', 'Empowering the Next Generation of Legal Minds'))) !!}
+                    @php
+                        $studentsTitleRaw = trim((string) homepage_setting('slide_2_title', 'Empowering the Next Generation of Legal Minds'));
+                        $studentsHighlightNeedle = 'Next Generation';
+                        $studentsHighlightPos = strpos($studentsTitleRaw, $studentsHighlightNeedle);
+                        if ($studentsHighlightPos !== false) {
+                            $studentsPart1 = substr($studentsTitleRaw, 0, $studentsHighlightPos);
+                            $studentsPart2 = $studentsHighlightNeedle;
+                            $studentsPart3 = substr($studentsTitleRaw, $studentsHighlightPos + strlen($studentsHighlightNeedle));
+                        } else {
+                            $studentsPart1 = $studentsTitleRaw;
+                            $studentsPart2 = '';
+                            $studentsPart3 = '';
+                        }
+                    @endphp
+                    <h2 class="students-title students-title-typing"
+                        id="studentsTypingTitle"
+                        aria-label="{{ $studentsTitleRaw }}"
+                        data-part1="{{ $studentsPart1 }}"
+                        data-part2="{{ $studentsPart2 }}"
+                        data-part3="{{ $studentsPart3 }}">
+                        <span class="hero-title-sizer" aria-hidden="true">{{ $studentsPart1 }}@if($studentsPart2 !== '')<span class="highlight">{{ $studentsPart2 }}</span>@endif{{ $studentsPart3 }}</span>
+                        <span class="hero-title-live" aria-hidden="true"><span class="students-typed-part1"></span><span class="highlight students-typed-part2"></span><span class="students-typed-part3"></span><span class="hero-typing-caret students-typing-caret"></span></span>
                     </h2>
                     <p class="students-desc">
                         {{ homepage_setting('slide_2_desc', "Whether you're preparing for exams, writing a thesis, or building practical research skills — Legals Forum gives you the same tools used by practising lawyers, at your fingertips.") }}
@@ -4412,83 +4437,156 @@
 
     <script>
         (function () {
-            const titleEl = document.getElementById('heroTypingTitle');
-            if (!titleEl) return;
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 return;
             }
 
-            const p1El = titleEl.querySelector('.hero-typed-part1');
-            const p2El = titleEl.querySelector('.hero-typed-part2');
-            const p3El = titleEl.querySelector('.hero-typed-part3');
-            if (!p1El || !p2El || !p3El) return;
+            /**
+             * Attach a zero-CLS looping typewriter animation to a 3-segment heading.
+             */
+            function attachLoopingTypewriter(cfg) {
+                const el = document.getElementById(cfg.id);
+                if (!el) return;
 
-            const part1 = (titleEl.getAttribute('data-part1') || '').trim();
-            const part2 = (titleEl.getAttribute('data-part2') || '').trim();
-            const part3 = (titleEl.getAttribute('data-part3') || '').trim();
+                const p1El = el.querySelector(cfg.p1Selector);
+                const p2El = el.querySelector(cfg.p2Selector);
+                const p3El = el.querySelector(cfg.p3Selector);
+                if (!p1El || !p2El || !p3El) return;
 
-            const seg1 = part1 ? (part1 + (part2 ? ' ' : '')) : '';
-            const seg2 = part2;
-            const seg3 = part3 ? ((part1 || part2 ? ' ' : '') + part3) : '';
-            const totalLen = seg1.length + seg2.length + seg3.length;
-            if (totalLen === 0) return;
+                const seg1 = cfg.seg1(el);
+                const seg2 = cfg.seg2(el);
+                const seg3 = cfg.seg3(el);
+                const totalLen = seg1.length + seg2.length + seg3.length;
+                if (totalLen === 0) return;
 
-            let charCount = 0;
-            let direction = 1; // 1 = typing, -1 = erasing
-            let timerId = null;
+                let charCount = 0;
+                let direction = 1; // 1 = typing, -1 = erasing
+                let timerId = null;
+                let inView = !cfg.observeVisibility;
 
-            function render(count) {
-                const c1 = Math.min(count, seg1.length);
-                const rem1 = Math.max(0, count - seg1.length);
-                const c2 = Math.min(rem1, seg2.length);
-                const rem2 = Math.max(0, rem1 - seg2.length);
-                const c3 = Math.min(rem2, seg3.length);
+                function render(count) {
+                    const c1 = Math.min(count, seg1.length);
+                    const rem1 = Math.max(0, count - seg1.length);
+                    const c2 = Math.min(rem1, seg2.length);
+                    const rem2 = Math.max(0, rem1 - seg2.length);
+                    const c3 = Math.min(rem2, seg3.length);
 
-                p1El.textContent = seg1.slice(0, c1);
-                p2El.textContent = seg2.slice(0, c2);
-                p3El.textContent = seg3.slice(0, c3);
-            }
+                    p1El.textContent = seg1.slice(0, c1);
+                    p2El.textContent = seg2.slice(0, c2);
+                    p3El.textContent = seg3.slice(0, c3);
+                }
 
-            function scheduleNext(delay) {
-                if (timerId) window.clearTimeout(timerId);
-                timerId = window.setTimeout(tick, delay);
-            }
+                function clearScheduled() {
+                    if (timerId !== null) {
+                        window.clearTimeout(timerId);
+                        timerId = null;
+                    }
+                }
 
-            function tick() {
-                if (document.hidden) {
+                function scheduleNext(delay) {
+                    clearScheduled();
+                    if (!inView || document.hidden) return;
+                    timerId = window.setTimeout(tick, delay);
+                }
+
+                function tick() {
                     timerId = null;
-                    return;
+                    if (!inView || document.hidden) return;
+
+                    if (direction === 1) {
+                        charCount += 1;
+                        render(charCount);
+                        if (charCount >= totalLen) {
+                            direction = -1;
+                            scheduleNext(cfg.holdMs);
+                        } else {
+                            scheduleNext(cfg.typeMs);
+                        }
+                    } else {
+                        charCount -= 1;
+                        render(charCount);
+                        if (charCount <= 0) {
+                            direction = 1;
+                            scheduleNext(cfg.restartMs);
+                        } else {
+                            scheduleNext(cfg.eraseMs);
+                        }
+                    }
                 }
 
-                if (direction === 1) {
-                    charCount += 1;
-                    render(charCount);
-                    if (charCount >= totalLen) {
-                        direction = -1;
-                        scheduleNext(2800);
-                    } else {
-                        scheduleNext(62);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden && inView && timerId === null) {
+                        scheduleNext(200);
+                    } else if (document.hidden) {
+                        clearScheduled();
                     }
+                });
+
+                render(0);
+
+                if (cfg.observeVisibility && typeof window.IntersectionObserver === 'function') {
+                    const observer = new window.IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.target !== el) return;
+                            inView = entry.isIntersecting;
+                            if (inView) {
+                                if (timerId === null) {
+                                    scheduleNext(charCount === 0 ? cfg.startDelayMs : 200);
+                                }
+                            } else {
+                                clearScheduled();
+                            }
+                        });
+                    }, { threshold: 0.2 });
+                    observer.observe(el);
                 } else {
-                    charCount -= 1;
-                    render(charCount);
-                    if (charCount <= 0) {
-                        direction = 1;
-                        scheduleNext(450);
-                    } else {
-                        scheduleNext(30);
-                    }
+                    inView = true;
+                    scheduleNext(cfg.startDelayMs);
                 }
             }
 
-            document.addEventListener('visibilitychange', function () {
-                if (!document.hidden && timerId === null) {
-                    scheduleNext(200);
-                }
+            attachLoopingTypewriter({
+                id: 'heroTypingTitle',
+                p1Selector: '.hero-typed-part1',
+                p2Selector: '.hero-typed-part2',
+                p3Selector: '.hero-typed-part3',
+                seg1: function (el) {
+                    const p1 = (el.getAttribute('data-part1') || '').trim();
+                    const p2 = (el.getAttribute('data-part2') || '').trim();
+                    return p1 ? (p1 + (p2 ? ' ' : '')) : '';
+                },
+                seg2: function (el) {
+                    return (el.getAttribute('data-part2') || '').trim();
+                },
+                seg3: function (el) {
+                    const p1 = (el.getAttribute('data-part1') || '').trim();
+                    const p2 = (el.getAttribute('data-part2') || '').trim();
+                    const p3 = (el.getAttribute('data-part3') || '').trim();
+                    return p3 ? ((p1 || p2 ? ' ' : '') + p3) : '';
+                },
+                typeMs: 62,
+                holdMs: 2800,
+                eraseMs: 30,
+                restartMs: 450,
+                startDelayMs: 550,
+                observeVisibility: false
             });
 
-            render(0);
-            scheduleNext(550);
+            attachLoopingTypewriter({
+                id: 'studentsTypingTitle',
+                p1Selector: '.students-typed-part1',
+                p2Selector: '.students-typed-part2',
+                p3Selector: '.students-typed-part3',
+                seg1: function (el) { return el.getAttribute('data-part1') || ''; },
+                seg2: function (el) { return el.getAttribute('data-part2') || ''; },
+                seg3: function (el) { return el.getAttribute('data-part3') || ''; },
+                typeMs: 58,
+                holdMs: 2800,
+                eraseMs: 28,
+                restartMs: 450,
+                startDelayMs: 180,
+                observeVisibility: true
+            });
         })();
     </script>
 
