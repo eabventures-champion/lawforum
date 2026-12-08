@@ -62,6 +62,61 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Resolve valid, deduplicated administrator email addresses for admin notifications.
+     *
+     * @return array<int, string>
+     */
+    public static function getAdminEmails(): array
+    {
+        $candidates = [];
+
+        try {
+            $adminEmails = self::query()
+                ->where(function ($query) {
+                    $query->where('role_id', 1)
+                        ->orWhereRaw('LOWER(user_type) = ?', ['admin'])
+                        ->orWhere('email', 'admin@admin.com')
+                        ->orWhere('email', 'like', '%@admin.com')
+                        ->orWhere('email', 'like', 'admin@%');
+                })
+                ->pluck('email')
+                ->all();
+
+            $candidates = array_merge($candidates, $adminEmails);
+        } catch (\Throwable $e) {
+            logger()->warning('Unable to query admin user emails: ' . $e->getMessage());
+        }
+
+        $envAdminEmail = env('ADMIN_EMAIL');
+        if (is_string($envAdminEmail) && trim($envAdminEmail) !== '') {
+            $candidates[] = $envAdminEmail;
+        }
+
+        $uniqueEmails = [];
+        foreach ($candidates as $email) {
+            if (!is_string($email)) {
+                continue;
+            }
+            $trimmed = trim($email);
+            if ($trimmed !== '' && filter_var($trimmed, FILTER_VALIDATE_EMAIL)) {
+                $uniqueEmails[strtolower($trimmed)] = $trimmed;
+            }
+        }
+
+        if (empty($uniqueEmails)) {
+            $fallback = config('mail.from.address');
+            if (is_string($fallback)) {
+                $trimmedFallback = trim($fallback);
+                if ($trimmedFallback !== '' && filter_var($trimmedFallback, FILTER_VALIDATE_EMAIL)) {
+                    $uniqueEmails[strtolower($trimmedFallback)] = $trimmedFallback;
+                }
+            }
+        }
+
+        return array_values($uniqueEmails);
+    }
+
+    /**
      * Check if the user may author blog posts (Admin, Researcher, Lawyer or Student).
      */
     public function canWriteBlog(): bool

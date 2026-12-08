@@ -728,6 +728,7 @@
             background-repeat: no-repeat;
             opacity: 0;
             transform: scale(1.06);
+            filter: brightness(1.06) contrast(1.04) saturate(1.08);
             transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
                         transform 6.5s ease-out;
             will-change: opacity, transform;
@@ -739,11 +740,16 @@
             z-index: 1;
         }
 
-        /* Solid dark scrim (zero gradients) for crisp text legibility */
+        /* Balanced directional dark scrim: keeps hero photography clear while preserving text legibility */
         .hero-bg-scrim {
             position: absolute;
             inset: 0;
-            background: rgba(22, 25, 37, 0.66);
+            background: linear-gradient(
+                90deg,
+                rgba(14, 17, 26, 0.54) 0%,
+                rgba(14, 17, 26, 0.36) 52%,
+                rgba(14, 17, 26, 0.24) 100%
+            );
             z-index: 2;
             pointer-events: none;
         }
@@ -827,6 +833,7 @@
             line-height: 1.12;
             letter-spacing: -0.03em;
             color: #ffffff;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.65);
             margin-bottom: 18px;
         }
 
@@ -837,7 +844,8 @@
         .hero-subtitle {
             font-size: 16px;
             line-height: 1.65;
-            color: var(--text-on-dark-muted);
+            color: #e2e8f0;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.75);
             max-width: 560px;
             margin-bottom: 28px;
         }
@@ -1180,16 +1188,18 @@
             flex-wrap: wrap;
             gap: 8px;
             font-size: 12.5px;
-            color: var(--text-on-dark-subtle);
+            color: #cbd5e1;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
             margin-bottom: 26px;
         }
 
         .search-hint span {
             padding: 4px 10px;
             border-radius: 6px;
-            background: var(--ink-800);
-            border: 1px solid var(--border-dark);
-            color: #cbd5e1;
+            background: rgba(17, 20, 31, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            text-shadow: none;
             font-size: 12px;
             font-weight: 500;
             cursor: pointer;
@@ -2340,6 +2350,14 @@
             .hero-section {
                 padding: 32px 0 88px;
             }
+            .hero-bg-scrim {
+                background: linear-gradient(
+                    180deg,
+                    rgba(14, 17, 26, 0.48) 0%,
+                    rgba(14, 17, 26, 0.34) 55%,
+                    rgba(14, 17, 26, 0.46) 100%
+                );
+            }
             .hero-grid {
                 gap: 28px;
             }
@@ -2373,12 +2391,13 @@
             }
             .hero-actions {
                 width: 100%;
+                justify-content: center;
                 margin-top: 36px;
             }
             .hero-actions .btn-hero-primary {
-                width: 100%;
+                width: auto;
                 justify-content: center;
-                padding: 13px 18px;
+                padding: 12px 22px;
             }
             /* Hide "Sign In to Account" button in mobile hero view */
             .hero-actions .hero-signin-mobile-hide {

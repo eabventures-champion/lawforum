@@ -6,6 +6,7 @@ use App\User;
 use App\ResearcherType;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Auth\RegistersUsers;
 
@@ -147,7 +148,46 @@ class RegisterController extends Controller
             ]
         ]);
 
+        $this->notifyAdminsOfNewSignup($user);
+
         return $user;
+    }
+
+    /**
+     * Send an email notification to administrator email(s) when a new user signs up.
+     *
+     * @param  \App\User  $user
+     * @return void
+     */
+    protected function notifyAdminsOfNewSignup(User $user): void
+    {
+        try {
+            $adminEmails = User::getAdminEmails();
+
+            if (empty($adminEmails)) {
+                logger()->warning('No admin email address configured for new signup notification.', [
+                    'user_id' => $user->id ?? null,
+                ]);
+                return;
+            }
+
+            $fullName = trim(($user->name ?? '') . ' ' . ($user->lname ?? '')) ?: $user->email;
+            $subject = 'New User Signup: ' . $fullName . ' — ' . config('app.name', 'Legals Forum');
+
+            Mail::send('emails.admin_new_signup', [
+                'user' => $user,
+                'fullName' => $fullName,
+                'notificationsUrl' => url('/admin/notifications'),
+                'usersUrl' => url('/admin/users'),
+            ], function ($message) use ($adminEmails, $subject) {
+                $message->to($adminEmails)
+                    ->subject($subject);
+            });
+        } catch (\Throwable $e) {
+            logger()->error('Failed to send admin new signup email: ' . $e->getMessage(), [
+                'user_id' => $user->id ?? null,
+            ]);
+        }
     }
 
     /**
