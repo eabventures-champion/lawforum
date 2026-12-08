@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login | Legals Forum</title>
 
@@ -456,6 +456,16 @@
 
         .auth-return-link:hover {
             color: var(--text-dark);
+        }
+
+        @media (max-width: 767px) {
+            .form-control,
+            input[type="email"],
+            input[type="password"],
+            input[type="text"] {
+                font-size: 16px !important;
+                touch-action: manipulation;
+            }
         }
 
         @media (max-width: 520px) {
