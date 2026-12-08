@@ -502,6 +502,280 @@
                 gap: 8px;
             }
         }
+
+        /* Interactive Account Creation Overlay */
+        #lfAccountCreatingOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.98) 100%);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+
+        #lfAccountCreatingOverlay.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .lf-reg-card {
+            max-width: 410px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 3.5px solid #0f766e;
+            border-radius: 20px;
+            padding: 32px 26px 26px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+            text-align: center;
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #lfAccountCreatingOverlay.is-active .lf-reg-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .lf-reg-stage {
+            position: relative;
+            width: 126px;
+            height: 126px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lf-reg-pulse-ring {
+            position: absolute;
+            width: 122px;
+            height: 122px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(15, 118, 110, 0.25);
+            animation: lfRegPulse 2s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .lf-reg-orbit-svg {
+            position: absolute;
+            width: 112px;
+            height: 112px;
+            animation: lfRegOrbit 1.3s linear infinite;
+            pointer-events: none;
+        }
+
+        .lf-reg-medallion {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .lf-reg-gavel-svg {
+            width: 50px;
+            height: 46px;
+            display: block;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .lf-reg-gavel-arm {
+            transform-origin: 205px 96px;
+            animation: lfRegGavelStrike 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .lf-reg-gavel-sparks {
+            transform-origin: 158px 112px;
+            animation: lfRegGavelImpactPop 1.5s ease-out infinite;
+        }
+
+        .lf-reg-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .lf-reg-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+
+        .lf-reg-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .lf-reg-progress-fill {
+            width: 10%;
+            height: 100%;
+            border-radius: 999px;
+            background: #0f766e;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .lf-reg-steps {
+            list-style: none;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .lf-reg-step {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 9px 12px;
+            border-radius: 11px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        .lf-reg-step.is-active {
+            background: #f0fdfa;
+            border-color: #99f6e4;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .lf-reg-step.is-done {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .lf-reg-step-icon {
+            position: relative;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .lf-reg-step-icon i {
+            font-size: 10px;
+            color: #ffffff;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .lf-reg-step.is-active .lf-reg-step-icon {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+        }
+
+        .lf-reg-step.is-active .lf-reg-step-icon::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0f766e;
+            animation: lfRegStepPulse 1s ease-in-out infinite;
+        }
+
+        .lf-reg-step.is-done .lf-reg-step-icon {
+            background: #10b981;
+            border-color: #10b981;
+            box-shadow: none;
+        }
+
+        .lf-reg-step.is-done .lf-reg-step-icon::after {
+            display: none;
+        }
+
+        .lf-reg-step.is-done .lf-reg-step-icon i {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .lf-reg-note {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        @keyframes lfRegOrbit {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes lfRegPulse {
+            0%   { transform: scale(0.92); opacity: 0.7; }
+            70%  { transform: scale(1.12); opacity: 0; }
+            100% { transform: scale(1.12); opacity: 0; }
+        }
+
+        @keyframes lfRegStepPulse {
+            0%, 100% { transform: scale(0.85); opacity: 0.65; }
+            50%      { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes lfRegGavelStrike {
+            0%, 18%  { transform: rotate(22deg); }
+            34%      { transform: rotate(-16deg); }
+            42%      { transform: rotate(-12deg); }
+            50%      { transform: rotate(-16deg); }
+            72%, 100%{ transform: rotate(22deg); }
+        }
+
+        @keyframes lfRegGavelImpactPop {
+            0%, 30%  { opacity: 0; transform: scale(0.6); }
+            35%      { opacity: 1; transform: scale(1.08); }
+            46%      { opacity: 0; transform: scale(1.25); }
+            51%      { opacity: 0.9; transform: scale(1.05); }
+            64%, 100%{ opacity: 0; transform: scale(1.25); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lf-reg-pulse-ring,
+            .lf-reg-orbit-svg,
+            .lf-reg-gavel-arm,
+            .lf-reg-gavel-sparks,
+            .lf-reg-step.is-active .lf-reg-step-icon::after {
+                animation: none !important;
+            }
+            .lf-reg-gavel-sparks {
+                opacity: 0 !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -946,6 +1220,69 @@
         </div>
     </main>
 
+    <!-- Interactive Account Creation Overlay -->
+    <div id="lfAccountCreatingOverlay" role="status" aria-live="polite" aria-hidden="true">
+        <div class="lf-reg-card">
+            <div class="lf-reg-stage" aria-hidden="true">
+                <div class="lf-reg-pulse-ring"></div>
+
+                <svg class="lf-reg-orbit-svg" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="56" cy="56" r="50" stroke="rgba(15, 118, 110, 0.14)" stroke-width="2.4"/>
+                    <circle cx="56" cy="56" r="50" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="98 216"/>
+                    <circle cx="56" cy="56" r="50" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="54 260" stroke-dashoffset="-172"/>
+                    <circle cx="56" cy="6" r="3.6" fill="#0f766e"/>
+                </svg>
+
+                <div class="lf-reg-medallion">
+                    <svg class="lf-reg-gavel-svg" viewBox="120 34 114 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="164" cy="134" rx="34" ry="5" fill="#cbd5e1" fill-opacity="0.7"/>
+                        <rect x="134" y="121" width="60" height="12" rx="5" fill="#78350f" stroke="#161925" stroke-width="2.6"/>
+                        <rect x="142" y="114" width="44" height="8" rx="3" fill="#b45309" stroke="#161925" stroke-width="2.4"/>
+                        <g class="lf-reg-gavel-sparks">
+                            <path d="M135 107 L127 101" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M142 100 L139 91" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M186 105 L194 99" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
+                        </g>
+                        <g class="lf-reg-gavel-arm">
+                            <path d="M168 74 L222 104 C226 106, 226 112, 222 114 C219 116, 215 115, 213 113 L161 84 Z" fill="#92400e" stroke="#161925" stroke-width="2.6" stroke-linejoin="round"/>
+                            <rect x="206" y="99" width="7" height="11" rx="2" transform="rotate(29 206 99)" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+                            <g transform="rotate(29 162 78)">
+                                <rect x="148" y="54" width="28" height="48" rx="5" fill="#7c2d12" stroke="#161925" stroke-width="2.6"/>
+                                <rect x="144" y="50" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
+                                <rect x="144" y="97" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
+                                <rect x="148" y="74" width="28" height="8" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <h2 class="lf-reg-title" id="lfRegTitle">Creating your account...</h2>
+            <p class="lf-reg-subtitle">Setting up your Legals Forum profile and workspace</p>
+
+            <div class="lf-reg-progress-track">
+                <div class="lf-reg-progress-fill" id="lfRegProgressFill"></div>
+            </div>
+
+            <ul class="lf-reg-steps">
+                <li class="lf-reg-step" data-step="0">
+                    <span class="lf-reg-step-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>Securing your Legals Forum profile</span>
+                </li>
+                <li class="lf-reg-step" data-step="1">
+                    <span class="lf-reg-step-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>Preparing your legal research workspace</span>
+                </li>
+                <li class="lf-reg-step" data-step="2">
+                    <span class="lf-reg-step-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>Sending welcome email &amp; finalizing setup</span>
+                </li>
+            </ul>
+
+            <p class="lf-reg-note">Please wait — you'll be redirected automatically.</p>
+        </div>
+    </div>
+
     <script>
         function handleGoBack() {
             if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
@@ -1386,12 +1723,101 @@
                 });
             }
 
+            let isSubmitting = false;
+            let stepTimers = [];
+            const overlayEl = document.getElementById('lfAccountCreatingOverlay');
+            const overlayTitle = document.getElementById('lfRegTitle');
+            const progressFill = document.getElementById('lfRegProgressFill');
+            const stepItems = overlayEl ? overlayEl.querySelectorAll('.lf-reg-step') : [];
+            const firstNameInput = document.getElementById('name');
+
+            function resetAccountCreatingOverlay() {
+                stepTimers.forEach(function (t) { clearTimeout(t); });
+                stepTimers = [];
+                isSubmitting = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.style.pointerEvents = '';
+                }
+                if (overlayEl) {
+                    overlayEl.classList.remove('is-active');
+                    overlayEl.setAttribute('aria-hidden', 'true');
+                }
+                if (progressFill) {
+                    progressFill.style.width = '10%';
+                }
+                stepItems.forEach(function (item) {
+                    item.classList.remove('is-active', 'is-done');
+                });
+            }
+
+            function setOverlayStepState(activeIdx) {
+                stepItems.forEach(function (item, idx) {
+                    item.classList.remove('is-active', 'is-done');
+                    if (idx < activeIdx) {
+                        item.classList.add('is-done');
+                    } else if (idx === activeIdx) {
+                        item.classList.add('is-active');
+                    }
+                });
+            }
+
+            function showAccountCreatingOverlay() {
+                if (!overlayEl) return;
+                stepTimers.forEach(function (t) { clearTimeout(t); });
+                stepTimers = [];
+
+                const firstName = firstNameInput ? firstNameInput.value.trim() : '';
+                if (overlayTitle) {
+                    overlayTitle.textContent = firstName
+                        ? `Creating your account, ${firstName}...`
+                        : 'Creating your account...';
+                }
+
+                overlayEl.classList.add('is-active');
+                overlayEl.setAttribute('aria-hidden', 'false');
+
+                stepTimers.push(setTimeout(function () {
+                    setOverlayStepState(0);
+                    if (progressFill) progressFill.style.width = '28%';
+                }, 60));
+
+                stepTimers.push(setTimeout(function () {
+                    setOverlayStepState(1);
+                    if (progressFill) progressFill.style.width = '64%';
+                }, 750));
+
+                stepTimers.push(setTimeout(function () {
+                    setOverlayStepState(2);
+                    if (progressFill) progressFill.style.width = '90%';
+                }, 1650));
+            }
+
+            window.addEventListener('pageshow', function (event) {
+                if (event && event.persisted) {
+                    resetAccountCreatingOverlay();
+                }
+            });
+
             if (registerForm) {
                 registerForm.addEventListener('submit', function(e) {
                     if (!emailValid || !phoneValid) {
                         e.preventDefault();
                         alert('Please correct the duplicate registration errors before submitting.');
+                        return;
                     }
+                    if (isSubmitting) {
+                        e.preventDefault();
+                        return;
+                    }
+                    isSubmitting = true;
+                    if (submitBtn) {
+                        submitBtn.style.pointerEvents = 'none';
+                        setTimeout(function () {
+                            submitBtn.disabled = true;
+                        }, 0);
+                    }
+                    showAccountCreatingOverlay();
                 });
             }
         });
