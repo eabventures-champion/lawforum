@@ -1733,10 +1733,18 @@
             background: var(--surface-muted);
             border: 1px solid var(--border-light);
             border-radius: var(--radius-lg);
-            padding: 28px;
+            padding: 26px 24px;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            column-gap: 14px;
+            row-gap: 12px;
+            align-items: center;
         }
 
         .feature-icon {
+            grid-column: 1;
+            grid-row: 1;
             width: 44px;
             height: 44px;
             border-radius: 10px;
@@ -1746,21 +1754,28 @@
             align-items: center;
             justify-content: center;
             font-size: 18px;
-            margin-bottom: 18px;
+            margin-bottom: 0;
         }
 
         .feature-title {
+            grid-column: 2;
+            grid-row: 1;
             font-family: var(--font-display);
             font-size: 17.5px;
             font-weight: 700;
             color: var(--text-dark);
-            margin-bottom: 9px;
+            line-height: 1.3;
+            margin-bottom: 0;
         }
 
         .feature-desc {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            align-self: start;
             font-size: 14px;
             color: var(--text-body);
             line-height: 1.65;
+            margin-bottom: 0;
         }
 
         #section-why {
@@ -2629,7 +2644,15 @@
                 gap: 14px;
             }
             .feature-card {
-                padding: 22px 18px;
+                grid-template-columns: 40px minmax(0, 1fr);
+                column-gap: 12px;
+                row-gap: 10px;
+                padding: 18px 16px;
+            }
+            .feature-card .feature-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
             }
             .student-benefit {
                 padding: 14px;
