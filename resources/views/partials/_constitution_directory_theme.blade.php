@@ -866,6 +866,184 @@
             background: transparent !important;
             color: #f8fafc !important;
         }
+
+        /* Stacked Mobile Cards for Constitutions Directory (Countries | Constitution Title | Year) */
+        html body:not(.has-scrollable-wrapper) .premium-card .table-responsive {
+            overflow-x: visible !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable.dataTable {
+            display: block !important;
+            width: 100% !important;
+            border: none !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            overflow: visible !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable thead {
+            display: none !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr.odd,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr.even {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            row-gap: 10px !important;
+            column-gap: 10px !important;
+            align-items: center !important;
+            width: 100% !important;
+            padding: 14px 14px 12px !important;
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-left: 3.5px solid #0f766e !important;
+            border-radius: 12px !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable.table-hover tbody tr:hover {
+            background: #f0fdfa !important;
+            background-color: #f0fdfa !important;
+            border-color: #99f6e4 !important;
+            border-left-color: #0f766e !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover td,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr.odd td,
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr.even td {
+            display: block !important;
+            border: none !important;
+            padding: 0 !important;
+            background: transparent !important;
+            background-color: transparent !important;
+        }
+        /* Row 1: Full-width Constitution Title (Col 2) */
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(2):not(.dataTables_empty),
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover td:nth-child(2):not(.dataTables_empty) {
+            grid-row: 1 !important;
+            grid-column: 1 / -1 !important;
+            padding-bottom: 10px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            text-align: left !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(2) a {
+            display: block !important;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            line-height: 1.48 !important;
+            color: #0f766e !important;
+            text-decoration: none !important;
+        }
+        /* Row 2 Left: Country (Col 1) with inline label badge */
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(1):not(.dataTables_empty),
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover td:nth-child(1):not(.dataTables_empty) {
+            grid-row: 2 !important;
+            grid-column: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 6px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+            text-align: left !important;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(1):not(.dataTables_empty)::before {
+            content: "Country:";
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 2px 6px;
+            flex-shrink: 0;
+        }
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(1):empty::after {
+            content: "—";
+            color: #94a3b8;
+        }
+        /* Row 2 Right: Year pill badge (Col 3) */
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(3):not(.dataTables_empty),
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover td:nth-child(3):not(.dataTables_empty) {
+            grid-row: 2 !important;
+            grid-column: 2 !important;
+            justify-self: end !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 3px 10px !important;
+            border-radius: 999px !important;
+            background: #f0fdfa !important;
+            background-color: #f0fdfa !important;
+            border: 1px solid #ccfbf1 !important;
+            color: #0f766e !important;
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            white-space: nowrap !important;
+            text-align: center !important;
+        }
+        /* Empty search results row */
+        html body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td.dataTables_empty {
+            grid-column: 1 / -1 !important;
+            text-align: center !important;
+            padding: 20px 12px !important;
+            color: #64748b !important;
+            font-size: 13px !important;
+        }
+
+        /* Dark Theme Parity for Mobile Constitution Cards */
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr,
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr.odd,
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr.even {
+            background: #131926 !important;
+            background-color: #131926 !important;
+            border-color: #232b3e !important;
+            border-left-color: #14b8a6 !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+        }
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover,
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable.table-hover tbody tr:hover {
+            background: #1a2234 !important;
+            background-color: #1a2234 !important;
+            border-color: #2b364f !important;
+            border-left-color: #14b8a6 !important;
+        }
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(2):not(.dataTables_empty) {
+            border-bottom-color: #1f293d !important;
+        }
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(2) a {
+            color: #2dd4bf !important;
+        }
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(1):not(.dataTables_empty),
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover td:nth-child(1):not(.dataTables_empty) {
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(1):not(.dataTables_empty)::before {
+            background: #1a2234;
+            border-color: #2b364f;
+            color: #94a3b8;
+        }
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr td:nth-child(3):not(.dataTables_empty),
+        html[data-theme="dark"] body:not(.has-scrollable-wrapper) .premium-card table#datatable tbody tr:hover td:nth-child(3):not(.dataTables_empty) {
+            background: rgba(20, 184, 166, 0.14) !important;
+            background-color: rgba(20, 184, 166, 0.14) !important;
+            border-color: rgba(20, 184, 166, 0.35) !important;
+            color: #2dd4bf !important;
+        }
     }
 </style>
 <script>
