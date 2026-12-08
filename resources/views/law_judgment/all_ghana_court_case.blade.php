@@ -1642,7 +1642,7 @@
             font-weight: 800 !important;
             letter-spacing: 0.06em !important;
             text-transform: uppercase !important;
-            margin-bottom: 8px !important;
+            margin-bottom: 0 !important;
         }
 
         html body .reading-header-premium h2 {
@@ -2175,47 +2175,47 @@
 
                 <div class="premium-card">
                     <!-- Action Headers -->
-                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                        <div class="reading-header-premium">
+                    <div class="reading-header-premium mb-4">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px; margin-bottom: 12px;">
                             <span class="continent-badge">{{ str_replace('-', ' ', strtoupper($allGhanaLaw['gh_law_judgment_group_name'])) }}</span>
-                            <h2>{{ $allGhanaLaw['case_title'] }}</h2>
-                            @if(!empty($allGhanaLaw['date']))
-                                <span class="year-badge"><i class="fa-regular fa-calendar-check mr-1"></i> {{ $allGhanaLaw['date'] }}</span>
-                            @endif
+
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                                <button type="button" class="btn btn-custom-outline" data-toggle="modal" data-target="#viewCases">
+                                    <i class="fa-solid fa-scale-balanced mr-1"></i> View {{ $allGhanaLaw['gh_law_judgment_group_name'] }} Cases
+                                </button>
+                                @php
+                                    $isCaseBookmarked = false;
+                                    if (auth()->check()) {
+                                        $isCaseBookmarked = \App\UserBookmark::where('user_id', auth()->id())
+                                            ->where(function($q) use ($allGhanaLaw) {
+                                                $q->where('section_id', $allGhanaLaw['id'])
+                                                  ->orWhere('user_section', auth()->id() . '_case_law_' . $allGhanaLaw['id'] . '_' . $allGhanaLaw['id']);
+                                            })->exists();
+                                    }
+                                @endphp
+                                <button type="button" 
+                                        class="btn-bookmark-toggle {{ $isCaseBookmarked ? 'is-bookmarked' : '' }}" 
+                                        data-act-title="{{ $allGhanaLaw['case_title'] }}" 
+                                        data-act-section="Full Judgment" 
+                                        data-section-id="{{ $allGhanaLaw['id'] }}" 
+                                        data-act-id="{{ $allGhanaLaw['id'] }}" 
+                                        data-act-group="Case Law" 
+                                        data-doc-type="case_law" 
+                                        data-page-url="/all_court_cases/{{ $allGhanaLaw['gh_law_judgment_group_name'] }}/{{ $allGhanaLaw['id'] }}"
+                                        title="{{ $isCaseBookmarked ? 'Remove Bookmark' : 'Bookmark this case' }}"
+                                        onclick="toggleBookmark(this)">
+                                    <i class="{{ $isCaseBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
+                                </button>
+                                <button type="button" class="btn btn-custom-outline" id="btnMaximizeWorkspace" onclick="toggleMaximizeWorkspace()" title="Maximize View (Toggle Header)">
+                                    <i class="fa-solid fa-expand" id="maximizeIcon"></i>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="d-flex align-items-center">
-                            <button type="button" class="btn btn-custom-outline" data-toggle="modal" data-target="#viewCases">
-                                <i class="fa-solid fa-scale-balanced mr-1"></i> View {{ $allGhanaLaw['gh_law_judgment_group_name'] }} Cases
-                            </button>
-                            @php
-                                $isCaseBookmarked = false;
-                                if (auth()->check()) {
-                                    $isCaseBookmarked = \App\UserBookmark::where('user_id', auth()->id())
-                                        ->where(function($q) use ($allGhanaLaw) {
-                                            $q->where('section_id', $allGhanaLaw['id'])
-                                              ->orWhere('user_section', auth()->id() . '_case_law_' . $allGhanaLaw['id'] . '_' . $allGhanaLaw['id']);
-                                        })->exists();
-                                }
-                            @endphp
-                            <button type="button" 
-                                    class="btn-bookmark-toggle ml-2 {{ $isCaseBookmarked ? 'is-bookmarked' : '' }}" 
-                                    data-act-title="{{ $allGhanaLaw['case_title'] }}" 
-                                    data-act-section="Full Judgment" 
-                                    data-section-id="{{ $allGhanaLaw['id'] }}" 
-                                    data-act-id="{{ $allGhanaLaw['id'] }}" 
-                                    data-act-group="Case Law" 
-                                    data-doc-type="case_law" 
-                                    data-page-url="/all_court_cases/{{ $allGhanaLaw['gh_law_judgment_group_name'] }}/{{ $allGhanaLaw['id'] }}"
-                                    title="{{ $isCaseBookmarked ? 'Remove Bookmark' : 'Bookmark this case' }}"
-                                    onclick="toggleBookmark(this)"
-                                    style="margin-left: 10px;">
-                                <i class="{{ $isCaseBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
-                            </button>
-                            <button type="button" class="btn btn-custom-outline ml-2" id="btnMaximizeWorkspace" onclick="toggleMaximizeWorkspace()" title="Maximize View (Toggle Header)" style="margin-left: 10px;">
-                                <i class="fa-solid fa-expand" id="maximizeIcon"></i>
-                            </button>
-                        </div>
+                        <h2>{{ $allGhanaLaw['case_title'] }}</h2>
+                        @if(!empty($allGhanaLaw['date']))
+                            <span class="year-badge"><i class="fa-regular fa-calendar-check mr-1"></i> {{ $allGhanaLaw['date'] }}</span>
+                        @endif
                     </div>
 
                     <!-- Preamble & Document Text Body -->
