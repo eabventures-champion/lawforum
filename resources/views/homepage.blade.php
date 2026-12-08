@@ -841,6 +841,48 @@
             color: #34d399;
         }
 
+        .hero-title.hero-title-typing {
+            position: relative;
+        }
+
+        .hero-title-sizer {
+            display: block;
+            visibility: hidden;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .hero-title-live {
+            position: absolute;
+            inset: 0;
+            display: block;
+        }
+
+        .hero-typing-caret {
+            display: inline-block;
+            width: 3px;
+            height: 0.88em;
+            margin-left: 3px;
+            vertical-align: -0.08em;
+            background: #34d399;
+            border-radius: 2px;
+            animation: heroCaretBlink 0.85s step-end infinite;
+        }
+
+        @keyframes heroCaretBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-title-sizer {
+                visibility: visible;
+            }
+            .hero-title-live {
+                display: none;
+            }
+        }
+
         .hero-subtitle {
             font-size: 16px;
             line-height: 1.65;
@@ -3196,10 +3238,20 @@
             <div class="hero-grid">
                 <!-- Left Column: Headline, Description, Live Search, CTAs -->
                 <div class="hero-content">
-                    <h1 class="hero-title">
-                        {{ homepage_setting('slide_0_title_part1', "Ghana's Premier") }}
-                        <span class="hero-title-accent">{{ homepage_setting('slide_0_title_part2', 'Legal Research') }}</span>
-                        {{ homepage_setting('slide_0_title_part3', 'Platform') }}
+                    @php
+                        $heroPart1 = trim((string) homepage_setting('slide_0_title_part1', "Ghana's Premier"));
+                        $heroPart2 = trim((string) homepage_setting('slide_0_title_part2', 'Legal Research'));
+                        $heroPart3 = trim((string) homepage_setting('slide_0_title_part3', 'Platform'));
+                        $heroFullTitle = trim(preg_replace('/\s+/', ' ', $heroPart1 . ' ' . $heroPart2 . ' ' . $heroPart3));
+                    @endphp
+                    <h1 class="hero-title hero-title-typing"
+                        id="heroTypingTitle"
+                        aria-label="{{ $heroFullTitle }}"
+                        data-part1="{{ $heroPart1 }}"
+                        data-part2="{{ $heroPart2 }}"
+                        data-part3="{{ $heroPart3 }}">
+                        <span class="hero-title-sizer" aria-hidden="true">{{ $heroPart1 }}@if($heroPart1 !== '' && $heroPart2 !== '') @endif<span class="hero-title-accent">{{ $heroPart2 }}</span>@if($heroPart3 !== '' && ($heroPart1 !== '' || $heroPart2 !== '')) @endif{{ $heroPart3 }}</span>
+                        <span class="hero-title-live" aria-hidden="true"><span class="hero-typed-part1"></span><span class="hero-title-accent hero-typed-part2"></span><span class="hero-typed-part3"></span><span class="hero-typing-caret"></span></span>
                     </h1>
 
                     <p class="hero-subtitle">
@@ -4355,6 +4407,88 @@
             });
 
             startHeroBgAutoplay();
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const titleEl = document.getElementById('heroTypingTitle');
+            if (!titleEl) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+
+            const p1El = titleEl.querySelector('.hero-typed-part1');
+            const p2El = titleEl.querySelector('.hero-typed-part2');
+            const p3El = titleEl.querySelector('.hero-typed-part3');
+            if (!p1El || !p2El || !p3El) return;
+
+            const part1 = (titleEl.getAttribute('data-part1') || '').trim();
+            const part2 = (titleEl.getAttribute('data-part2') || '').trim();
+            const part3 = (titleEl.getAttribute('data-part3') || '').trim();
+
+            const seg1 = part1 ? (part1 + (part2 ? ' ' : '')) : '';
+            const seg2 = part2;
+            const seg3 = part3 ? ((part1 || part2 ? ' ' : '') + part3) : '';
+            const totalLen = seg1.length + seg2.length + seg3.length;
+            if (totalLen === 0) return;
+
+            let charCount = 0;
+            let direction = 1; // 1 = typing, -1 = erasing
+            let timerId = null;
+
+            function render(count) {
+                const c1 = Math.min(count, seg1.length);
+                const rem1 = Math.max(0, count - seg1.length);
+                const c2 = Math.min(rem1, seg2.length);
+                const rem2 = Math.max(0, rem1 - seg2.length);
+                const c3 = Math.min(rem2, seg3.length);
+
+                p1El.textContent = seg1.slice(0, c1);
+                p2El.textContent = seg2.slice(0, c2);
+                p3El.textContent = seg3.slice(0, c3);
+            }
+
+            function scheduleNext(delay) {
+                if (timerId) window.clearTimeout(timerId);
+                timerId = window.setTimeout(tick, delay);
+            }
+
+            function tick() {
+                if (document.hidden) {
+                    timerId = null;
+                    return;
+                }
+
+                if (direction === 1) {
+                    charCount += 1;
+                    render(charCount);
+                    if (charCount >= totalLen) {
+                        direction = -1;
+                        scheduleNext(2800);
+                    } else {
+                        scheduleNext(62);
+                    }
+                } else {
+                    charCount -= 1;
+                    render(charCount);
+                    if (charCount <= 0) {
+                        direction = 1;
+                        scheduleNext(450);
+                    } else {
+                        scheduleNext(30);
+                    }
+                }
+            }
+
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden && timerId === null) {
+                    scheduleNext(200);
+                }
+            });
+
+            render(0);
+            scheduleNext(550);
         })();
     </script>
 
