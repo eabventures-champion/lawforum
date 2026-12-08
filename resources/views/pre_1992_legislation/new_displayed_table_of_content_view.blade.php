@@ -3275,8 +3275,17 @@
 
         function openLeftSidebar() {
             if (window.innerWidth > 991) {
+                // Desktop: Open both sidebars & load first section
                 setSidebarState('left', false);
                 setSidebarState('right', false);
+                const firstSection = $('#leftSidebar .panel-body a.pre_content_link').first();
+                if (firstSection.length) {
+                    const collapseParent = firstSection.closest('.collapse');
+                    if (collapseParent.length && !collapseParent.hasClass('show')) {
+                        collapseParent.addClass('show');
+                    }
+                    firstSection[0].click();
+                }
             } else {
                 setSidebarState('left', false);
                 $('#leftSidebar .collapse').addClass('show');

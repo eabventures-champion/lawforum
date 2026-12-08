@@ -3440,8 +3440,17 @@
 
         function openLeftSidebar() {
             if (window.innerWidth > 991) {
+                // Desktop: Open both sidebars & load first section
                 setSidebarState('left', false);
                 setSidebarState('right', false);
+                const firstSection = $('#leftSidebar .panel-body a.content_link, #leftSidebar .panel-body a.regulation_content_link, #leftSidebar .panel-body a.constitutional_content_link, #leftSidebar .panel-body a.executive_content_link, #leftSidebar .panel-body a.amendments_content_link, #leftSidebar .panel-body a.amended_regulation_content_link').first();
+                if (firstSection.length) {
+                    const collapseParent = firstSection.closest('.collapse');
+                    if (collapseParent.length && !collapseParent.hasClass('show')) {
+                        collapseParent.addClass('show');
+                    }
+                    firstSection[0].click();
+                }
             } else {
                 setSidebarState('left', false);
                 $('#leftSidebar .collapse').addClass('show');
