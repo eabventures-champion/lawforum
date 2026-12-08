@@ -38,6 +38,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\MaintenanceMode::class,
             \App\Http\Middleware\GuestAccessMiddleware::class,
             \App\Http\Middleware\CheckDemoExpiry::class,
+            \App\Http\Middleware\InjectPagePreloader::class,
         ],
 
         'api' => [
