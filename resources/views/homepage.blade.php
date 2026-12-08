@@ -1794,6 +1794,9 @@
         }
 
         .feature-card {
+            position: relative;
+            overflow: hidden;
+            cursor: default;
             background: var(--surface-muted);
             border: 1px solid var(--border-light);
             border-radius: var(--radius-lg);
@@ -1804,6 +1807,20 @@
             column-gap: 14px;
             row-gap: 12px;
             align-items: center;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3.5px;
+            background: var(--brand-primary);
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .feature-icon {
@@ -1819,6 +1836,7 @@
             justify-content: center;
             font-size: 18px;
             margin-bottom: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .feature-title {
@@ -1830,6 +1848,7 @@
             color: var(--text-dark);
             line-height: 1.3;
             margin-bottom: 0;
+            transition: color 0.22s ease;
         }
 
         .feature-desc {
@@ -1840,6 +1859,41 @@
             color: var(--text-body);
             line-height: 1.65;
             margin-bottom: 0;
+        }
+
+        .feature-card:hover,
+        #section-why .feature-card:hover {
+            transform: translateY(-7px);
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 22px 44px rgba(15, 23, 42, 0.24);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--brand-primary);
+            transform: scale(1.08) rotate(-5deg);
+            box-shadow: 0 8px 18px rgba(15, 118, 110, 0.32);
+        }
+
+        .feature-card:hover .feature-title {
+            color: var(--brand-primary);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .feature-card,
+            .feature-card::before,
+            .feature-icon,
+            .feature-title {
+                transition: none;
+            }
+            .feature-card:hover,
+            #section-why .feature-card:hover,
+            .feature-card:hover .feature-icon {
+                transform: none;
+            }
         }
 
         #section-why {
