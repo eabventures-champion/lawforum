@@ -747,9 +747,10 @@
             background: #f8fafc !important;
             border: 1px solid #cbd5e1 !important;
             color: #0f172a !important;
-            font-size: 13.5px !important;
+            font-size: 16px !important;
             font-weight: 500 !important;
             box-sizing: border-box !important;
+            touch-action: manipulation !important;
         }
         html body .dataTables_wrapper .dataTables_filter input::placeholder {
             color: #94a3b8 !important;
@@ -799,11 +800,12 @@
             border: none !important;
             background: transparent !important;
             color: #0f172a !important;
-            font-size: 13px !important;
+            font-size: 16px !important;
             font-weight: 700 !important;
             box-shadow: none !important;
             outline: none !important;
             cursor: pointer !important;
+            touch-action: manipulation !important;
         }
         html body .dataTables_wrapper table.dataTable,
         html body .dataTables_wrapper table#datatable,
@@ -1058,9 +1060,14 @@
                 }
             });
         }
-        document.addEventListener('DOMContentLoaded', syncDataTableSearchPlaceholders);
-        if (typeof jQuery !== 'undefined') {
-            jQuery(document).on('init.dt draw.dt', syncDataTableSearchPlaceholders);
+        function bindDataTablePlaceholderHooks() {
+            syncDataTableSearchPlaceholders();
+            setTimeout(syncDataTableSearchPlaceholders, 150);
+            if (typeof jQuery !== 'undefined') {
+                jQuery(document).on('init.dt draw.dt', syncDataTableSearchPlaceholders);
+            }
         }
+        document.addEventListener('DOMContentLoaded', bindDataTablePlaceholderHooks);
+        window.addEventListener('load', syncDataTableSearchPlaceholders);
     })();
 </script>

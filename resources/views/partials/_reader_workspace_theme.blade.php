@@ -2413,8 +2413,9 @@
                 margin: 0 !important;
                 padding: 0 12px 0 34px !important;
                 border-radius: 10px !important;
-                font-size: 13.5px !important;
+                font-size: 16px !important;
                 box-sizing: border-box !important;
+                touch-action: manipulation !important;
             }
             html body #viewActs .dataTables_wrapper .dataTables_length {
                 order: 2 !important;
@@ -2459,10 +2460,11 @@
                 border: none !important;
                 background: transparent !important;
                 color: #0f172a !important;
-                font-size: 13px !important;
+                font-size: 16px !important;
                 font-weight: 700 !important;
                 box-shadow: none !important;
                 outline: none !important;
+                touch-action: manipulation !important;
             }
             html body #viewActs .dataTables_wrapper table.dataTable,
             html body #viewActs .dataTables_wrapper .table-responsive {
@@ -2500,6 +2502,13 @@
             }
             html[data-theme="dark"] body #viewActs .dataTables_wrapper .dataTables_length select {
                 color: #f8fafc !important;
+            }
+            html body #tocSearch,
+            html body #docSearchInput,
+            html body .toolbar-search input,
+            html body .sidebar-search input {
+                font-size: 16px !important;
+                touch-action: manipulation !important;
             }
         }
 

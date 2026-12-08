@@ -348,6 +348,10 @@
             width: min(340px, calc(100vw - 24px)) !important;
             max-width: calc(100vw - 24px) !important;
         }
+        .lf-qj-search-input {
+            font-size: 16px !important;
+            touch-action: manipulation !important;
+        }
     }
 </style>
 <script>

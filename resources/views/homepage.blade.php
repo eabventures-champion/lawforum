@@ -2378,8 +2378,9 @@
                 padding: 4px 4px 4px 12px;
             }
             #hero-search-input {
-                font-size: 13.5px;
+                font-size: 16px;
                 padding: 9px 4px;
+                touch-action: manipulation;
             }
             .search-btn {
                 padding: 10px 15px;
