@@ -39,12 +39,17 @@
             box-sizing: border-box;
         }
 
+        html {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
         body {
             font-family: var(--font-sans);
             background-color: var(--surface-muted);
             color: var(--text-dark);
             min-height: 100vh;
-            padding-top: 65px;
+            padding-top: 56px;
             display: flex;
             flex-direction: column;
             -webkit-font-smoothing: antialiased;
@@ -70,7 +75,7 @@
         .top-bar-inner {
             max-width: 1120px;
             margin: 0 auto;
-            padding: 14px 24px;
+            padding: 10px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -154,7 +159,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 40px 20px;
+            padding: 14px 20px 18px;
         }
 
         .auth-container {
@@ -162,55 +167,56 @@
             max-width: 440px;
             background: var(--surface-white);
             border: 1px solid var(--border-light);
+            border-top: 3px solid var(--brand-primary);
             border-radius: 16px;
-            padding: 38px 34px 32px;
-            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+            padding: 24px 28px 20px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
         }
 
         .brand-header {
             text-align: center;
-            margin-bottom: 26px;
+            margin-bottom: 18px;
         }
 
         .brand-logo {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
             background: var(--brand-primary);
             color: #ffffff;
-            font-size: 20px;
-            margin-bottom: 16px;
+            font-size: 18px;
+            margin-bottom: 10px;
         }
 
         .brand-name {
             font-family: var(--font-display);
-            font-size: 23px;
+            font-size: 21px;
             font-weight: 800;
             letter-spacing: -0.025em;
             color: var(--text-dark);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .brand-tagline {
-            font-size: 13.5px;
+            font-size: 13px;
             color: var(--text-muted);
-            line-height: 1.5;
+            line-height: 1.4;
         }
 
         /* Form Elements */
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
 
         .form-label {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #334155;
-            margin-bottom: 7px;
+            margin-bottom: 5px;
             letter-spacing: 0.04em;
             text-transform: uppercase;
         }
@@ -232,8 +238,8 @@
 
         .form-control {
             width: 100%;
-            height: 46px;
-            padding: 11px 14px 11px 42px;
+            height: 42px;
+            padding: 9px 14px 9px 40px;
             background: #ffffff;
             border: 1px solid var(--border-input);
             border-radius: 10px;
@@ -297,7 +303,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-bottom: 22px;
+            margin-bottom: 16px;
         }
 
         .remember-me {
@@ -334,7 +340,7 @@
 
         .btn-submit {
             width: 100%;
-            height: 46px;
+            height: 42px;
             background: var(--ink-900);
             border: 1px solid var(--ink-900);
             border-radius: 10px;
@@ -360,8 +366,8 @@
             background: #fef2f2;
             border: 1px solid #fecaca;
             border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 20px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
             display: flex;
             gap: 10px;
             align-items: flex-start;
@@ -386,8 +392,8 @@
             background: #ecfdf5;
             border: 1px solid #a7f3d0;
             border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 20px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
             display: flex;
             gap: 10px;
             align-items: flex-start;
@@ -410,11 +416,15 @@
 
         /* Footer */
         .auth-footer {
-            text-align: center;
-            margin-top: 22px;
-            padding-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 14px;
             border-top: 1px solid #f1f5f9;
-            font-size: 13.5px;
+            font-size: 13px;
             color: var(--text-muted);
         }
 
@@ -431,7 +441,7 @@
         }
 
         .auth-return-wrap {
-            margin-top: 12px;
+            margin-top: 0;
         }
 
         .auth-return-link {
@@ -439,7 +449,7 @@
             align-items: center;
             gap: 6px;
             color: var(--text-muted);
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 500;
             transition: color 0.15s ease;
         }
@@ -450,16 +460,20 @@
 
         @media (max-width: 520px) {
             .top-bar-inner {
-                padding: 12px 16px;
+                padding: 10px 16px;
             }
             .btn-outline span {
                 display: none;
             }
             .auth-stage {
-                padding: 28px 16px;
+                padding: 18px 14px;
             }
             .auth-container {
-                padding: 28px 22px 24px;
+                padding: 22px 18px 18px;
+            }
+            .auth-footer {
+                justify-content: center;
+                text-align: center;
             }
         }
     </style>
