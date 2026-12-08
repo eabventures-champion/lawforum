@@ -1579,6 +1579,49 @@
             flex-shrink: 0 !important;
         }
 
+        @media (max-width: 767px) {
+            html body #middle-content-col .nav-underline-premium {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                padding: 8px !important;
+                overflow: visible !important;
+            }
+            html body #middle-content-col .nav-underline-premium .nav-link-premium {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                width: 100% !important;
+                min-height: 40px !important;
+                padding: 9px 11px !important;
+                border-radius: 10px !important;
+                background: #f8fafc !important;
+                border: 1px solid #e2e8f0 !important;
+                font-size: 12.5px !important;
+                font-weight: 600 !important;
+                gap: 8px !important;
+                white-space: normal !important;
+                line-height: 1.25 !important;
+                text-align: left !important;
+            }
+            html body #middle-content-col .nav-underline-premium .nav-link-premium i {
+                margin-right: 0 !important;
+                width: 15px !important;
+                text-align: center !important;
+                flex-shrink: 0 !important;
+                font-size: 12px !important;
+            }
+            html body #middle-content-col .nav-underline-premium .nav-link-premium.active {
+                background: #0f766e !important;
+                border-color: #0f766e !important;
+                color: #ffffff !important;
+            }
+            html body #middle-content-col .nav-underline-premium .nav-link-premium.active i {
+                color: #ffffff !important;
+            }
+        }
+
         /* Main Case Reading Card */
         html body #middle-content-col .premium-card {
             background: #ffffff !important;
