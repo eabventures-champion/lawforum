@@ -2661,6 +2661,14 @@
                 width: 100%;
                 justify-content: center;
             }
+            #section-students .btn-solid-teal {
+                display: flex;
+                width: fit-content;
+                max-width: 100%;
+                margin: 0 auto;
+                padding: 11px 22px;
+                justify-content: center;
+            }
             .student-quote-card {
                 padding: 22px 18px;
             }
