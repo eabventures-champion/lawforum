@@ -1558,9 +1558,13 @@
             border: 1px solid var(--border-light);
             border-top: 3px solid var(--card-accent, var(--brand-primary));
             border-radius: 14px;
-            padding: 20px 16px 18px;
-            display: flex;
-            flex-direction: column;
+            padding: 18px 15px 16px;
+            display: grid;
+            grid-template-columns: 36px minmax(0, 1fr) auto;
+            grid-template-rows: auto 1fr auto;
+            column-gap: 10px;
+            row-gap: 12px;
+            align-items: center;
             transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
             position: relative;
             min-width: 0;
@@ -1585,14 +1589,12 @@
         }
 
         .resource-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-            gap: 8px;
+            display: contents;
         }
 
         .num-badge {
+            grid-column: 1;
+            grid-row: 1;
             width: 36px;
             height: 36px;
             border-radius: 9px;
@@ -1604,6 +1606,9 @@
         }
 
         .resource-index {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
             font-family: var(--font-display);
             font-size: 11.5px;
             font-weight: 800;
@@ -1619,6 +1624,9 @@
         .num-slate   { background: #f1f5f9; color: #334155; }
 
         .card-status-tag {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
             font-size: 10px;
             font-weight: 700;
             text-transform: uppercase;
@@ -1631,21 +1639,27 @@
         }
 
         .resource-card-title {
+            grid-column: 2;
+            grid-row: 1;
+            min-width: 0;
             font-family: var(--font-display);
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 800;
             color: var(--text-dark);
             letter-spacing: -0.015em;
-            line-height: 1.3;
-            margin-bottom: 8px;
+            line-height: 1.25;
+            margin-bottom: 0;
         }
 
         .resource-card-desc {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            align-self: start;
             font-size: 12.5px;
             color: var(--text-body);
             line-height: 1.55;
             min-height: 39px;
-            margin-bottom: 16px;
+            margin-bottom: 4px;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             line-clamp: 2;
@@ -1654,7 +1668,10 @@
         }
 
         .resource-card-link {
-            margin-top: auto;
+            grid-column: 1 / -1;
+            grid-row: 3;
+            align-self: end;
+            margin-top: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
