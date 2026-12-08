@@ -345,7 +345,8 @@
             font-size: 13px !important;
         }
         .lf-quick-jump-menu {
-            width: min(340px, calc(100vw - 24px)) !important;
+            width: min(300px, calc(100vw - 56px)) !important;
+            max-width: calc(100vw - 56px) !important;
         }
     }
 </style>
@@ -426,26 +427,32 @@
             var rect = triggerBtn.getBoundingClientRect();
             var vw = window.innerWidth || document.documentElement.clientWidth;
             var vh = window.innerHeight || document.documentElement.clientHeight;
-            var menuWidth = Math.min(370, vw - 24);
-            menuEl.style.width = menuWidth + 'px';
+            var isMobile = vw <= 640;
+            var menuWidth = isMobile ? Math.min(300, vw - 56) : Math.min(370, vw - 24);
+            menuEl.style.setProperty('width', menuWidth + 'px', 'important');
 
-            // Keep clear of the left TOC sidebar if visible
-            var minLeft = 12;
-            var sidebar = document.getElementById('leftSidebar') || document.getElementById('tocSidebar') || document.querySelector('.toc-sidebar');
-            if (sidebar) {
-                var sbRect = sidebar.getBoundingClientRect();
-                if (sbRect.width > 0 && sbRect.right > 0 && sbRect.right < vw - 260) {
-                    minLeft = Math.max(minLeft, Math.round(sbRect.right) + 12);
+            var left;
+            if (isMobile) {
+                left = Math.max(28, Math.round((vw - menuWidth) / 2));
+            } else {
+                // Keep clear of the left TOC sidebar if visible
+                var minLeft = 12;
+                var sidebar = document.getElementById('leftSidebar') || document.getElementById('tocSidebar') || document.querySelector('.toc-sidebar');
+                if (sidebar) {
+                    var sbRect = sidebar.getBoundingClientRect();
+                    if (sbRect.width > 0 && sbRect.right > 0 && sbRect.right < vw - 260) {
+                        minLeft = Math.max(minLeft, Math.round(sbRect.right) + 12);
+                    }
                 }
-            }
 
-            // Prefer aligning right edge with triggerBtn; clamp cleanly inside [minLeft, vw - menuWidth - 12]
-            var left = rect.right - menuWidth;
-            if (left < minLeft) {
-                left = Math.max(minLeft, rect.left);
-            }
-            if (left + menuWidth > vw - 12) {
-                left = Math.max(12, vw - menuWidth - 12);
+                // Prefer aligning right edge with triggerBtn; clamp cleanly inside [minLeft, vw - menuWidth - 12]
+                left = rect.right - menuWidth;
+                if (left < minLeft) {
+                    left = Math.max(minLeft, rect.left);
+                }
+                if (left + menuWidth > vw - 12) {
+                    left = Math.max(12, vw - menuWidth - 12);
+                }
             }
 
             var top = rect.bottom + 8;
