@@ -103,7 +103,7 @@
         position: fixed !important;
         top: 0;
         left: 0;
-        width: 370px !important;
+        width: 520px !important;
         max-width: calc(100vw - 24px) !important;
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
@@ -428,11 +428,11 @@
             var vw = window.innerWidth || document.documentElement.clientWidth;
             var vh = window.innerHeight || document.documentElement.clientHeight;
             var isMobile = vw <= 640;
-            var menuWidth = isMobile ? Math.min(340, vw - 24) : Math.min(370, vw - 24);
-            menuEl.style.setProperty('width', menuWidth + 'px', 'important');
-
+            var menuWidth;
             var left;
             if (isMobile) {
+                menuWidth = Math.min(340, vw - 24);
+                menuEl.style.setProperty('width', menuWidth + 'px', 'important');
                 left = Math.max(12, Math.round((vw - menuWidth) / 2));
             } else {
                 // Keep clear of the left TOC sidebar if visible
@@ -445,13 +445,16 @@
                     }
                 }
 
+                menuWidth = Math.min(520, Math.max(320, vw - minLeft - 12), vw - 24);
+                menuEl.style.setProperty('width', menuWidth + 'px', 'important');
+
                 // Prefer aligning right edge with triggerBtn; clamp cleanly inside [minLeft, vw - menuWidth - 12]
                 left = rect.right - menuWidth;
                 if (left < minLeft) {
                     left = Math.max(minLeft, rect.left);
                 }
                 if (left + menuWidth > vw - 12) {
-                    left = Math.max(12, vw - menuWidth - 12);
+                    left = Math.max(minLeft, vw - menuWidth - 12);
                 }
             }
 
