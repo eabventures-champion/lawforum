@@ -1619,6 +1619,88 @@
             border-color: #fecaca;
         }
 
+        /* ── Dashboard Session Flash Banners (Dark + Light Parity) ── */
+        .lf-flash-banner {
+            border-radius: 12px;
+            padding: 13px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.45;
+            box-sizing: border-box;
+        }
+        .lf-flash-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .lf-flash-banner-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .lf-flash-banner-close {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .lf-flash-banner--success {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-left: 4px solid #10b981;
+            color: #ecfdf5;
+        }
+        .lf-flash-banner--success .lf-flash-banner-icon { color: #34d399; }
+        .lf-flash-banner--success .lf-flash-banner-close { color: #a7f3d0; }
+        .lf-flash-banner--success .lf-flash-banner-close:hover { background: rgba(16, 185, 129, 0.2); }
+
+        .lf-flash-banner--error {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-left: 4px solid #ef4444;
+            color: #fee2e2;
+        }
+        .lf-flash-banner--error .lf-flash-banner-icon { color: #f87171; }
+        .lf-flash-banner--error .lf-flash-banner-close { color: #fca5a5; }
+        .lf-flash-banner--error .lf-flash-banner-close:hover { background: rgba(239, 68, 68, 0.2); }
+
+        [data-theme="light"] .lf-flash-banner--success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-left: 4px solid #059669;
+            color: #065f46;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
+        }
+        [data-theme="light"] .lf-flash-banner--success .lf-flash-banner-icon { color: #059669; }
+        [data-theme="light"] .lf-flash-banner--success .lf-flash-banner-close { color: #065f46; }
+        [data-theme="light"] .lf-flash-banner--success .lf-flash-banner-close:hover { background: rgba(5, 150, 105, 0.12); }
+
+        [data-theme="light"] .lf-flash-banner--error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.08);
+        }
+        [data-theme="light"] .lf-flash-banner--error .lf-flash-banner-icon { color: #dc2626; }
+        [data-theme="light"] .lf-flash-banner--error .lf-flash-banner-close { color: #991b1b; }
+        [data-theme="light"] .lf-flash-banner--error .lf-flash-banner-close:hover { background: rgba(220, 38, 38, 0.12); }
+
         /* ── In-Dashboard Page Viewer ────────────────────── */
         /* ── In-Dashboard Page Viewer Workspace ────────────────────── */
         .dashboard-viewer-container {
@@ -3171,21 +3253,21 @@
                 <!-- Container for Dashboard Cards & Overview -->
                 <div id="dashboardCardsContainer" class="dashboard-cards-container" {!! request('view') ? 'style="display: none;"' : '' !!}>
                     @if(session('success'))
-                        <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #a7f3d0; font-size: 14px; font-weight: 600; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <i class="fa-solid fa-circle-check" style="font-size: 18px; color: #34d399;"></i>
+                        <div class="lf-flash-banner lf-flash-banner--success" role="status">
+                            <div class="lf-flash-banner-content">
+                                <i class="fa-solid fa-circle-check lf-flash-banner-icon" aria-hidden="true"></i>
                                 <span>{{ session('success') }}</span>
                             </div>
-                            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #a7f3d0; cursor: pointer; font-size: 18px; line-height: 1; opacity: 0.8;">&times;</button>
+                            <button type="button" class="lf-flash-banner-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
                         </div>
                     @endif
                     @if(session('error'))
-                        <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fca5a5; font-size: 14px; font-weight: 600; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.15);">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <i class="fa-solid fa-circle-exclamation" style="font-size: 18px; color: #ef4444;"></i>
+                        <div class="lf-flash-banner lf-flash-banner--error" role="alert">
+                            <div class="lf-flash-banner-content">
+                                <i class="fa-solid fa-circle-exclamation lf-flash-banner-icon" aria-hidden="true"></i>
                                 <span>{{ session('error') }}</span>
                             </div>
-                            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #fca5a5; cursor: pointer; font-size: 18px; line-height: 1; opacity: 0.8;">&times;</button>
+                            <button type="button" class="lf-flash-banner-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
                         </div>
                     @endif
                     <!-- Unified Welcome & Account Header (No Card Frame) -->
