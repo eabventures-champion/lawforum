@@ -694,3 +694,195 @@
 </style>
 
 @include('partials._global_dark_theme_sync')
+<style id="lf-datatables-mobile-controls">
+    @media (max-width: 767px) {
+        html body .dataTables_wrapper {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            column-gap: 8px !important;
+            row-gap: 12px !important;
+        }
+        html body .dataTables_wrapper::after {
+            display: none !important;
+            content: none !important;
+        }
+        html body .dataTables_wrapper .dataTables_filter {
+            order: 1 !important;
+            float: none !important;
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            text-align: left !important;
+        }
+        html body .dataTables_wrapper .dataTables_filter label {
+            position: relative !important;
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0 !important;
+            line-height: 1 !important;
+        }
+        html body .dataTables_wrapper .dataTables_filter label::before {
+            content: "" !important;
+            position: absolute !important;
+            left: 11px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 14px !important;
+            height: 14px !important;
+            pointer-events: none !important;
+            background-color: #64748b !important;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat center / contain !important;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat center / contain !important;
+        }
+        html body .dataTables_wrapper .dataTables_filter input {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 40px !important;
+            margin: 0 !important;
+            padding: 0 12px 0 34px !important;
+            border-radius: 10px !important;
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            box-sizing: border-box !important;
+        }
+        html body .dataTables_wrapper .dataTables_filter input::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1 !important;
+        }
+        html body .dataTables_wrapper .dataTables_length {
+            order: 2 !important;
+            float: none !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+            text-align: right !important;
+        }
+        html body .dataTables_wrapper .dataTables_length label {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            height: 40px !important;
+            margin: 0 !important;
+            padding: 0 8px 0 10px !important;
+            border-radius: 10px !important;
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            font-size: 0 !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+        }
+        html body .dataTables_wrapper .dataTables_length label:focus-within {
+            background: #ffffff !important;
+            border-color: #0f766e !important;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+        }
+        html body .dataTables_wrapper .dataTables_length label::before {
+            content: "Show" !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.04em !important;
+            color: #64748b !important;
+            white-space: nowrap !important;
+        }
+        html body .dataTables_wrapper .dataTables_length select {
+            height: 30px !important;
+            min-width: 44px !important;
+            margin: 0 !important;
+            padding: 0 4px !important;
+            border: none !important;
+            background: transparent !important;
+            color: #0f172a !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            cursor: pointer !important;
+        }
+        html body .dataTables_wrapper table.dataTable,
+        html body .dataTables_wrapper table#datatable,
+        html body .dataTables_wrapper .table-responsive {
+            order: 3 !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+        }
+        html body .dataTables_wrapper .dataTables_info {
+            order: 4 !important;
+            float: none !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            padding-top: 4px !important;
+            margin: 0 !important;
+            text-align: center !important;
+        }
+        html body .dataTables_wrapper .dataTables_paginate {
+            order: 5 !important;
+            float: none !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            padding-top: 2px !important;
+            margin: 0 !important;
+            justify-content: center !important;
+        }
+        html body .dataTables_wrapper .dataTables_paginate .paginate_button {
+            min-height: 34px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 5px 11px !important;
+        }
+
+        /* Dark Theme Parity */
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_filter label::before {
+            background-color: #94a3b8 !important;
+        }
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_filter input {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_filter input::placeholder {
+            color: #64748b !important;
+        }
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_length label {
+            background: #1a2234 !important;
+            border-color: #2b364f !important;
+        }
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_length label:focus-within {
+            background: #0f1523 !important;
+            border-color: #14b8a6 !important;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2) !important;
+        }
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_length label::before {
+            color: #94a3b8 !important;
+        }
+        html[data-theme="dark"] body .dataTables_wrapper .dataTables_length select {
+            background: transparent !important;
+            color: #f8fafc !important;
+        }
+    }
+</style>
+<script>
+    (function () {
+        function syncDataTableSearchPlaceholders() {
+            document.querySelectorAll('.dataTables_filter input').forEach(function (input) {
+                if (!input.getAttribute('placeholder')) {
+                    input.setAttribute('placeholder', 'Search...');
+                }
+                if (!input.getAttribute('aria-label')) {
+                    input.setAttribute('aria-label', 'Search table');
+                }
+            });
+        }
+        document.addEventListener('DOMContentLoaded', syncDataTableSearchPlaceholders);
+        if (typeof jQuery !== 'undefined') {
+            jQuery(document).on('init.dt draw.dt', syncDataTableSearchPlaceholders);
+        }
+    })();
+</script>
