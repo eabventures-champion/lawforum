@@ -345,8 +345,8 @@
             font-size: 13px !important;
         }
         .lf-quick-jump-menu {
-            width: min(300px, calc(100vw - 56px)) !important;
-            max-width: calc(100vw - 56px) !important;
+            width: min(340px, calc(100vw - 24px)) !important;
+            max-width: calc(100vw - 24px) !important;
         }
     }
 </style>
@@ -428,12 +428,12 @@
             var vw = window.innerWidth || document.documentElement.clientWidth;
             var vh = window.innerHeight || document.documentElement.clientHeight;
             var isMobile = vw <= 640;
-            var menuWidth = isMobile ? Math.min(300, vw - 56) : Math.min(370, vw - 24);
+            var menuWidth = isMobile ? Math.min(340, vw - 24) : Math.min(370, vw - 24);
             menuEl.style.setProperty('width', menuWidth + 'px', 'important');
 
             var left;
             if (isMobile) {
-                left = Math.max(28, Math.round((vw - menuWidth) / 2));
+                left = Math.max(12, Math.round((vw - menuWidth) / 2));
             } else {
                 // Keep clear of the left TOC sidebar if visible
                 var minLeft = 12;
