@@ -1763,6 +1763,37 @@
             line-height: 1.65;
         }
 
+        #section-why {
+            background: var(--brand-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        #section-why .section-kicker {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+        }
+
+        #section-why .section-title {
+            color: #ffffff;
+        }
+
+        #section-why .section-subtitle {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        #section-why .stats-strip {
+            background: var(--surface-white);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+        }
+
+        #section-why .feature-card {
+            background: var(--surface-white);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+        }
+
         /* ============================================
            STUDENTS SECTION
            ============================================ */
