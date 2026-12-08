@@ -621,6 +621,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('users/export', 'Admin\UserController@export')->name('admin.users.export');
     Route::delete('users/bulk-destroy', 'Admin\UserController@bulkDestroy')->name('admin.users.bulk-destroy');
     Route::post('users/{id}/impersonate', 'Admin\UserController@impersonate')->name('admin.users.impersonate');
+    Route::post('users/{id}/resend-verification', 'Admin\UserController@resendVerification')->name('admin.users.resend-verification');
     Route::resource('users', 'Admin\UserController', ['as' => 'admin']);
     Route::delete('news/destroy-all', 'Admin\NewsController@destroyAll')->name('admin.news.destroy-all');
     Route::delete('news/bulk-destroy', 'Admin\NewsController@bulkDestroy')->name('admin.news.bulk-destroy');

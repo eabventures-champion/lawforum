@@ -599,4 +599,30 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')->with('success', 'You have returned to your Admin session.');
     }
+
+    /**
+     * Resend the email verification link to an unconfirmed user.
+     */
+    public function resendVerification($id)
+    {
+        $targetUser = User::findOrFail($id);
+
+        if ($targetUser->hasVerifiedEmail()) {
+            return redirect()->back()->with('success', "{$targetUser->email} is already confirmed.");
+        }
+
+        if (!filter_var((string) $targetUser->email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('error', 'This user does not have a valid email address.');
+        }
+
+        try {
+            $targetUser->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            logger()->warning("Failed to resend verification email to {$targetUser->email}: " . $e->getMessage());
+
+            return redirect()->back()->with('error', "Failed to send confirmation link to {$targetUser->email}: " . $e->getMessage());
+        }
+
+        return redirect()->back()->with('success', "Confirmation link resent to {$targetUser->email}.");
+    }
 }

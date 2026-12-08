@@ -59,7 +59,7 @@
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 10px;
         padding: 6px;
-        min-width: 155px;
+        min-width: 188px;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(59, 130, 246, 0.12);
         z-index: 1000;
         animation: fadeInMenu 0.18s cubic-bezier(0.4, 0, 0.2, 1);
@@ -100,6 +100,13 @@
     .action-dropdown-item.impersonate-item:hover {
         background: rgba(59, 130, 246, 0.15);
         color: #93c5fd;
+    }
+    .action-dropdown-item.verify-item {
+        color: #34d399;
+    }
+    .action-dropdown-item.verify-item:hover {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6ee7b7;
     }
     .action-dropdown-item.edit-item:hover {
         background: rgba(255, 255, 255, 0.08);

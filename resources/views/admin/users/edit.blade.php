@@ -13,6 +13,26 @@
     </a>
 </div>
 
+@if(!$user->hasVerifiedEmail())
+<div class="card-table" style="max-width: 800px; padding: 16px 24px; margin-bottom: 20px; border-left: 4px solid #10b981; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #34d399; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i class="fa-solid fa-envelope-open-text"></i>
+        </span>
+        <div>
+            <div style="font-size: 14px; font-weight: 700; color: #f8fafc;">Unconfirmed Email Address</div>
+            <div style="font-size: 12.5px; color: #94a3b8;">This account ({{ $user->email }}) has not confirmed their verification link yet.</div>
+        </div>
+    </div>
+    <form action="{{ route('admin.users.resend-verification', $user->id) }}" method="POST" style="margin: 0;">
+        @csrf
+        <button type="submit" class="btn btn-primary" style="background: #0f766e; border-color: #0f766e; padding: 9px 16px; font-size: 13px;">
+            <i class="fa-solid fa-paper-plane"></i> Resend Confirmation Link
+        </button>
+    </form>
+</div>
+@endif
+
 <div class="card-table" style="max-width: 800px; padding: 32px;">
     <form action="{{ route('admin.users.update', $user->id) }}" method="POST">
         @csrf

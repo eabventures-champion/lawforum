@@ -220,6 +220,16 @@
                                 </form>
                             @endif
 
+                            @if(!$user->hasVerifiedEmail())
+                                <form action="{{ route('admin.users.resend-verification', $user->id) }}" method="POST" style="margin: 0;">
+                                    @csrf
+                                    <button type="submit" class="action-dropdown-item verify-item">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Resend Confirmation</span>
+                                    </button>
+                                </form>
+                            @endif
+
                             <a href="{{ route('admin.users.edit', $user->id) }}" class="action-dropdown-item edit-item">
                                 <i class="fa-solid fa-pen-to-square"></i>
                                 <span>Edit</span>
