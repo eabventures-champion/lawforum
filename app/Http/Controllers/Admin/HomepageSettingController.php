@@ -42,6 +42,16 @@ class HomepageSettingController extends Controller
      */
     public function index()
     {
+        HomepageSetting::firstOrCreate(
+            ['key' => 'slide_1_news_visible'],
+            [
+                'group' => 'slide_1',
+                'label' => 'Show Legal News Card on Homepage',
+                'type'  => 'boolean',
+                'value' => '0',
+            ]
+        );
+
         $settings = HomepageSetting::whereNotIn('key', ['hero_bg_slides', 'header_logo_style'])
             ->orderBy('id', 'asc')
             ->get()
@@ -63,6 +73,16 @@ class HomepageSettingController extends Controller
             'new_hero_slide_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'header_logo_style'     => 'nullable|in:gavel,logo',
         ]);
+
+        HomepageSetting::firstOrCreate(
+            ['key' => 'slide_1_news_visible'],
+            [
+                'group' => 'slide_1',
+                'label' => 'Show Legal News Card on Homepage',
+                'type'  => 'boolean',
+                'value' => '0',
+            ]
+        );
 
         $allSettings = HomepageSetting::whereNotIn('key', ['hero_bg_slides', 'header_logo_style'])->get();
         $submittedSettings = $request->input('settings', []);

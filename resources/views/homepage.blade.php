@@ -1549,6 +1549,9 @@
             gap: 14px;
             align-items: stretch;
         }
+        .resources-grid.resources-grid--5 {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
 
         .resource-card {
             background: var(--surface-white);
@@ -2299,7 +2302,8 @@
            RESPONSIVE BREAKPOINTS
            ============================================ */
         @media (max-width: 1120px) {
-            .resources-grid {
+            .resources-grid,
+            .resources-grid.resources-grid--5 {
                 grid-template-columns: repeat(3, 1fr);
             }
         }
@@ -3252,7 +3256,10 @@
                 </div>
             </div>
 
-            <div class="resources-grid">
+            @php
+                $showLegalNewsCard = homepage_setting('slide_1_news_visible', '0') == '1';
+            @endphp
+            <div class="resources-grid {{ $showLegalNewsCard ? '' : 'resources-grid--5' }}">
                 <!-- 01: Constitution -->
                 <a href="/constitution/Republic/Ghana/1" class="resource-card accent-emerald">
                     <div class="resource-card-top">
@@ -3297,6 +3304,7 @@
                     <span class="resource-card-link"><span>Explore</span> <i class="fa-solid fa-arrow-right"></i></span>
                 </a>
 
+                @if($showLegalNewsCard)
                 <!-- 05: Legal News -->
                 @if(homepage_setting('slide_1_news_coming_soon', '1') == '1')
                 <div class="resource-card accent-purple card-disabled">
@@ -3319,12 +3327,13 @@
                     <span class="resource-card-link"><span>Read News</span> <i class="fa-solid fa-arrow-right"></i></span>
                 </a>
                 @endif
+                @endif
 
-                <!-- 06: Legal Blog & Commentary -->
+                <!-- Legal Blog & Commentary -->
                 <a href="/blog" class="resource-card accent-slate">
                     <div class="resource-card-top">
                         <span class="num-badge num-slate"><i class="fa-solid fa-feather-pointed"></i></span>
-                        <span class="resource-index">06</span>
+                        <span class="resource-index">{{ $showLegalNewsCard ? '06' : '05' }}</span>
                     </div>
                     <h3 class="resource-card-title">Legal Blog</h3>
                     <p class="resource-card-desc">Read in-depth legal articles, case analyses, and commentary published by lawyers, researchers, and law students across Ghana.</p>

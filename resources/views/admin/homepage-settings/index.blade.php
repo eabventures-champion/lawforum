@@ -167,8 +167,9 @@
             
             @if(isset($settings['slide_1']))
                 @php
-                    $newsKeys = ['slide_1_news_coming_soon', 'slide_1_news_badge', 'slide_1_news_btn_text', 'slide_1_card5_title', 'slide_1_card5_desc'];
+                    $newsKeys = ['slide_1_news_visible', 'slide_1_news_coming_soon', 'slide_1_news_badge', 'slide_1_news_btn_text', 'slide_1_card5_title', 'slide_1_card5_desc'];
                     $newsSettings = $settings['slide_1']->whereIn('key', $newsKeys)->keyBy('key');
+                    $isNewsCardVisible = ($newsSettings['slide_1_news_visible']->value ?? '0') == '1';
                 @endphp
 
                 <!-- Dedicated Legal News Component & Coming Soon Box -->
@@ -183,7 +184,11 @@
                                 <p style="color: var(--text-secondary); margin: 2px 0 0; font-size: 12.5px;">Dynamically configure Legal News status, badges, and card text on Slide 1.</p>
                             </div>
                         </div>
-                        @if(isset($newsSettings['slide_1_news_coming_soon']) && $newsSettings['slide_1_news_coming_soon']->value == '1')
+                        @if(!$isNewsCardVisible)
+                            <span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px;">
+                                ● HIDDEN ON HOMEPAGE
+                            </span>
+                        @elseif(isset($newsSettings['slide_1_news_coming_soon']) && $newsSettings['slide_1_news_coming_soon']->value == '1')
                             <span style="background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px;">
                                 ● COMING SOON ACTIVE
                             </span>
@@ -192,6 +197,18 @@
                                 ● PUBLIC / LIVE
                             </span>
                         @endif
+                    </div>
+
+                    <!-- Homepage Card Visibility Switch -->
+                    <div class="setting-switch-wrapper" style="background: rgba(0, 0, 0, 0.2); border-color: rgba(59, 130, 246, 0.25);">
+                        <label class="switch">
+                            <input type="checkbox" name="settings[slide_1_news_visible]" value="1" {{ $isNewsCardVisible ? 'checked' : '' }}>
+                            <span class="slider"></span>
+                        </label>
+                        <div>
+                            <span class="switch-label">Show Legal News Card under "Browse Legal Resources"</span>
+                            <small class="switch-desc">Turn ON to display the Legal News card on the homepage under Browse Legal Resources. Turn OFF to hide it (the remaining 5 cards automatically expand to fill the row).</small>
+                        </div>
                     </div>
 
                     <!-- Coming Soon Switch -->
