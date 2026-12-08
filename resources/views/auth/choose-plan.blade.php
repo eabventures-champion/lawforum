@@ -655,15 +655,6 @@
     <main class="page-wrapper">
         <!-- Compact Header -->
         <div class="brand-section">
-            <span class="prestige-pill">
-                <span class="prestige-dot"></span>
-                @if($isEventMode)
-                    Special Event Invitation • Researcher Tier
-                @else
-                    Platform Membership • Choose Plan
-                @endif
-            </span>
-
             <h1 class="header-title">
                 {{ $headerTitle ?? 'Welcome to Legals Forum!' }}
             </h1>
