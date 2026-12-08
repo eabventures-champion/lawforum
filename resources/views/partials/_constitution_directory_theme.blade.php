@@ -1114,7 +1114,7 @@
             overflow-y: auto !important;
             overflow-x: hidden !important;
             -webkit-overflow-scrolling: touch !important;
-            z-index: 10050 !important;
+            z-index: 100050 !important;
             transform: translateX(105%) !important;
             visibility: hidden !important;
             pointer-events: none !important;
@@ -1129,6 +1129,9 @@
             transform: translateX(0) !important;
             visibility: visible !important;
             pointer-events: auto !important;
+            opacity: 1 !important;
+            filter: none !important;
+            backdrop-filter: none !important;
         }
         .lf-right-pane-col.lf-rp-lg > .lf-right-pane-drawer-header {
             display: flex !important;
@@ -1173,7 +1176,7 @@
             overflow-y: auto !important;
             overflow-x: hidden !important;
             -webkit-overflow-scrolling: touch !important;
-            z-index: 10050 !important;
+            z-index: 100050 !important;
             transform: translateX(105%) !important;
             visibility: hidden !important;
             pointer-events: none !important;
@@ -1185,6 +1188,9 @@
             transform: translateX(0) !important;
             visibility: visible !important;
             pointer-events: auto !important;
+            opacity: 1 !important;
+            filter: none !important;
+            backdrop-filter: none !important;
         }
         .lf-right-pane-col.lf-rp-md > .lf-right-pane-drawer-header {
             display: flex !important;
@@ -1277,7 +1283,7 @@
     .lf-mobile-right-pane-backdrop {
         position: fixed !important;
         inset: 0 !important;
-        z-index: 10040 !important;
+        z-index: 100040 !important;
         background: rgba(15, 23, 42, 0.48) !important;
         backdrop-filter: blur(2px) !important;
         opacity: 0 !important;
@@ -1425,7 +1431,28 @@
             backdrop.setAttribute('aria-hidden', 'true');
             document.body.appendChild(backdrop);
 
+            var homeAnchor = document.createComment('lf-right-pane-home');
+            if (rightCol.parentNode) {
+                rightCol.parentNode.insertBefore(homeAnchor, rightCol);
+            }
+
+            var maxWidth = mode === 'lg' ? 991 : 767;
+
+            function syncRightPaneMount() {
+                if (window.innerWidth <= maxWidth) {
+                    if (rightCol.parentNode !== document.body) {
+                        document.body.appendChild(rightCol);
+                    }
+                } else {
+                    closePane();
+                    if (homeAnchor.parentNode && rightCol.parentNode !== homeAnchor.parentNode) {
+                        homeAnchor.parentNode.insertBefore(rightCol, homeAnchor.nextSibling);
+                    }
+                }
+            }
+
             function openPane() {
+                syncRightPaneMount();
                 rightCol.classList.add('lf-right-pane-open');
                 backdrop.classList.add('is-visible');
                 handleBtn.setAttribute('aria-expanded', 'true');
@@ -1436,6 +1463,8 @@
                 backdrop.classList.remove('is-visible');
                 handleBtn.setAttribute('aria-expanded', 'false');
             }
+
+            syncRightPaneMount();
 
             handleBtn.addEventListener('click', function () {
                 if (rightCol.classList.contains('lf-right-pane-open')) {
@@ -1462,12 +1491,7 @@
                 }
             });
 
-            var maxWidth = mode === 'lg' ? 991 : 767;
-            window.addEventListener('resize', function () {
-                if (window.innerWidth > maxWidth && rightCol.classList.contains('lf-right-pane-open')) {
-                    closePane();
-                }
-            });
+            window.addEventListener('resize', syncRightPaneMount);
         }
 
         if (document.readyState === 'loading') {
