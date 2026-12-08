@@ -1071,3 +1071,409 @@
         window.addEventListener('load', syncDataTableSearchPlaceholders);
     })();
 </script>
+<style id="lf-mobile-right-ad-pane-styles">
+    .lf-mobile-ad-pane-handle,
+    .lf-right-pane-drawer-header,
+    .lf-mobile-right-pane-backdrop {
+        display: none !important;
+    }
+
+    @media (max-width: 991px) {
+        .lf-mobile-title-row.lf-rp-title-lg {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+        }
+        .lf-mobile-title-row.lf-rp-title-lg h1,
+        .lf-mobile-title-row.lf-rp-title-lg h5,
+        .lf-mobile-title-row.lf-rp-title-lg .page-title {
+            margin-bottom: 0 !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+        .lf-mobile-ad-pane-handle.lf-rp-handle-lg {
+            display: inline-flex !important;
+        }
+        html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > .col-lg-3.lf-right-pane-col.lf-rp-lg,
+        html body .lf-right-pane-col.lf-rp-lg {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: auto !important;
+            width: min(332px, 88vw) !important;
+            max-width: min(332px, 88vw) !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 14px 24px 14px !important;
+            background: #f8fafc !important;
+            border-left: 1px solid #e2e8f0 !important;
+            box-shadow: -12px 0 32px rgba(15, 23, 42, 0.18) !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            z-index: 10050 !important;
+            transform: translateX(105%) !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease !important;
+            display: block !important;
+            flex: none !important;
+            grid-column: auto !important;
+            grid-row: auto !important;
+        }
+        html body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > .col-lg-3.lf-right-pane-col.lf-rp-lg.lf-right-pane-open,
+        html body .lf-right-pane-col.lf-rp-lg.lf-right-pane-open {
+            transform: translateX(0) !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        .lf-right-pane-col.lf-rp-lg > .lf-right-pane-drawer-header {
+            display: flex !important;
+        }
+        .lf-mobile-right-pane-backdrop.lf-rp-backdrop-lg {
+            display: block !important;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .lf-mobile-title-row.lf-rp-title-md {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            margin-bottom: 6px !important;
+        }
+        .lf-mobile-title-row.lf-rp-title-md h1,
+        .lf-mobile-title-row.lf-rp-title-md .page-title {
+            margin-bottom: 0 !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+        .lf-mobile-ad-pane-handle.lf-rp-handle-md {
+            display: inline-flex !important;
+        }
+        html body .lf-right-pane-col.lf-rp-md {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: auto !important;
+            width: min(332px, 88vw) !important;
+            max-width: min(332px, 88vw) !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 14px 24px 14px !important;
+            background: #f8fafc !important;
+            border-left: 1px solid #e2e8f0 !important;
+            box-shadow: -12px 0 32px rgba(15, 23, 42, 0.18) !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            z-index: 10050 !important;
+            transform: translateX(105%) !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease !important;
+            display: block !important;
+            flex: none !important;
+        }
+        html body .lf-right-pane-col.lf-rp-md.lf-right-pane-open {
+            transform: translateX(0) !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        .lf-right-pane-col.lf-rp-md > .lf-right-pane-drawer-header {
+            display: flex !important;
+        }
+        .lf-mobile-right-pane-backdrop.lf-rp-backdrop-md {
+            display: block !important;
+        }
+    }
+
+    .lf-mobile-ad-pane-handle {
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        height: 34px !important;
+        padding: 0 11px !important;
+        flex-shrink: 0 !important;
+        border-radius: 10px !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-right: 3px solid #0f766e !important;
+        color: #0f172a !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+        cursor: pointer !important;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease !important;
+    }
+    .lf-mobile-ad-pane-handle:active {
+        transform: scale(0.97);
+    }
+    .lf-mobile-ad-pane-handle .lf-handle-icon {
+        color: #0f766e !important;
+        font-size: 0.8rem !important;
+    }
+    .lf-mobile-ad-pane-handle .lf-handle-chevron {
+        font-size: 0.68rem !important;
+        color: #64748b !important;
+        transition: transform 0.25s ease !important;
+    }
+    .lf-mobile-ad-pane-handle[aria-expanded="true"] .lf-handle-chevron {
+        transform: rotate(180deg) !important;
+    }
+
+    .lf-right-pane-drawer-header {
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 5 !important;
+        margin: 0 -14px 14px -14px !important;
+        padding: 14px 14px 12px 14px !important;
+        background: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+    .lf-right-pane-drawer-title {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        letter-spacing: -0.01em !important;
+    }
+    .lf-right-pane-drawer-title i {
+        color: #0f766e !important;
+        font-size: 0.9rem !important;
+    }
+    .lf-right-pane-close-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 8px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #f8fafc !important;
+        color: #334155 !important;
+        cursor: pointer !important;
+        font-size: 0.9rem !important;
+        padding: 0 !important;
+    }
+    .lf-right-pane-close-btn:hover {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+
+    .lf-mobile-right-pane-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 10040 !important;
+        background: rgba(15, 23, 42, 0.48) !important;
+        backdrop-filter: blur(2px) !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: opacity 0.25s ease, visibility 0.25s ease !important;
+    }
+    .lf-mobile-right-pane-backdrop.is-visible {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    html[data-theme="dark"] .lf-mobile-ad-pane-handle {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        border-right-color: #14b8a6 !important;
+        color: #f8fafc !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+    }
+    html[data-theme="dark"] .lf-mobile-ad-pane-handle .lf-handle-icon {
+        color: #2dd4bf !important;
+    }
+    html[data-theme="dark"] .lf-mobile-ad-pane-handle .lf-handle-chevron {
+        color: #94a3b8 !important;
+    }
+    @media (max-width: 991px) {
+        html[data-theme="dark"] body .main-wrapper-scrollable > .container-fluid > .row:has(#leftSidebarCol) > .col-lg-3.lf-right-pane-col.lf-rp-lg,
+        html[data-theme="dark"] body .lf-right-pane-col.lf-rp-lg {
+            background: #0f172a !important;
+            border-left-color: #1e293b !important;
+            box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5) !important;
+        }
+    }
+    @media (max-width: 767px) {
+        html[data-theme="dark"] body .lf-right-pane-col.lf-rp-md {
+            background: #0f172a !important;
+            border-left-color: #1e293b !important;
+            box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5) !important;
+        }
+    }
+    html[data-theme="dark"] .lf-right-pane-drawer-header {
+        background: #1e293b !important;
+        border-bottom-color: #334155 !important;
+    }
+    html[data-theme="dark"] .lf-right-pane-drawer-title {
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .lf-right-pane-drawer-title i {
+        color: #2dd4bf !important;
+    }
+    html[data-theme="dark"] .lf-right-pane-close-btn {
+        background: #334155 !important;
+        border-color: #475569 !important;
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .lf-right-pane-close-btn:hover {
+        background: #475569 !important;
+    }
+</style>
+<script id="lf-mobile-right-ad-pane-script">
+    (function () {
+        function initMobileRightAdPane() {
+            var rightCol = null;
+            var titleRow = null;
+            var mode = null;
+
+            // Layout A: Existing Laws / New Laws (#leftSidebarCol + .col-lg-3:last-child)
+            var leftCol = document.getElementById('leftSidebarCol');
+            if (leftCol) {
+                var lgRow = leftCol.closest('.row');
+                if (lgRow) {
+                    var candidateLg = lgRow.querySelector(':scope > .col-lg-3:last-child');
+                    if (candidateLg && candidateLg !== leftCol) {
+                        rightCol = candidateLg;
+                        titleRow = leftCol.querySelector('.premium-sidebar-card > div:first-child');
+                        mode = 'lg';
+                    }
+                }
+            }
+
+            // Layout B: Ghana Case Laws / Constitutions (.col-md-9 with .page-title + .col-md-3)
+            if (!rightCol) {
+                var rows = document.querySelectorAll('.row');
+                for (var i = 0; i < rows.length; i++) {
+                    var row = rows[i];
+                    var mdMain = row.querySelector(':scope > .col-md-9');
+                    var mdSide = row.querySelector(':scope > .col-md-3');
+                    if (mdMain && mdSide && mdSide.querySelector('.premium-placeholder-ad, .lf-live-ad-card, .news-feed-placeholder-ad')) {
+                        var pageTitle = mdMain.querySelector('.page-title');
+                        if (pageTitle && pageTitle.parentNode) {
+                            var wrapper = document.createElement('div');
+                            wrapper.className = 'lf-mobile-title-row lf-rp-title-md';
+                            pageTitle.parentNode.insertBefore(wrapper, pageTitle);
+                            wrapper.appendChild(pageTitle);
+                            rightCol = mdSide;
+                            titleRow = wrapper;
+                            mode = 'md';
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!rightCol || !titleRow || !mode) return;
+            if (!rightCol.querySelector('.premium-placeholder-ad, .lf-live-ad-card, .news-feed-placeholder-ad')) return;
+            if (rightCol.dataset.lfRightPaneReady === '1') return;
+            rightCol.dataset.lfRightPaneReady = '1';
+
+            if (!rightCol.id) {
+                rightCol.id = 'lfMobileRightAdPane';
+            }
+
+            rightCol.classList.add('lf-right-pane-col', 'lf-rp-' + mode);
+            if (mode === 'lg') {
+                titleRow.classList.add('lf-mobile-title-row', 'lf-rp-title-lg');
+            }
+
+            // Build heading-level right-pane handle button
+            var handleBtn = document.createElement('button');
+            handleBtn.type = 'button';
+            handleBtn.className = 'lf-mobile-ad-pane-handle lf-rp-handle-' + mode;
+            handleBtn.setAttribute('aria-expanded', 'false');
+            handleBtn.setAttribute('aria-controls', rightCol.id);
+            handleBtn.setAttribute('aria-label', 'Open Advertise & Sponsored panel');
+            handleBtn.innerHTML =
+                '<i class="fas fa-bullhorn lf-handle-icon" aria-hidden="true"></i>' +
+                '<span>Advertise</span>' +
+                '<i class="fas fa-chevron-left lf-handle-chevron" aria-hidden="true"></i>';
+            titleRow.appendChild(handleBtn);
+
+            // Build sticky drawer header
+            var drawerHeader = document.createElement('div');
+            drawerHeader.className = 'lf-right-pane-drawer-header';
+            drawerHeader.innerHTML =
+                '<span class="lf-right-pane-drawer-title"><i class="fas fa-bullhorn" aria-hidden="true"></i>Sponsored &amp; Feed</span>' +
+                '<button type="button" class="lf-right-pane-close-btn" aria-label="Close sponsored panel"><i class="fas fa-times" aria-hidden="true"></i></button>';
+            rightCol.insertBefore(drawerHeader, rightCol.firstChild);
+
+            var closeBtn = drawerHeader.querySelector('.lf-right-pane-close-btn');
+
+            // Build backdrop
+            var backdrop = document.createElement('div');
+            backdrop.className = 'lf-mobile-right-pane-backdrop lf-rp-backdrop-' + mode;
+            backdrop.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(backdrop);
+
+            function openPane() {
+                rightCol.classList.add('lf-right-pane-open');
+                backdrop.classList.add('is-visible');
+                handleBtn.setAttribute('aria-expanded', 'true');
+            }
+
+            function closePane() {
+                rightCol.classList.remove('lf-right-pane-open');
+                backdrop.classList.remove('is-visible');
+                handleBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            handleBtn.addEventListener('click', function () {
+                if (rightCol.classList.contains('lf-right-pane-open')) {
+                    closePane();
+                } else {
+                    openPane();
+                }
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closePane);
+            }
+            backdrop.addEventListener('click', closePane);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && rightCol.classList.contains('lf-right-pane-open')) {
+                    closePane();
+                }
+            });
+
+            rightCol.addEventListener('click', function (e) {
+                if (e.target.closest('.btn-advertise-with-us, [onclick*="openAdvertiseModal"]')) {
+                    closePane();
+                }
+            });
+
+            var maxWidth = mode === 'lg' ? 991 : 767;
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > maxWidth && rightCol.classList.contains('lf-right-pane-open')) {
+                    closePane();
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMobileRightAdPane);
+        } else {
+            initMobileRightAdPane();
+        }
+    })();
+</script>
