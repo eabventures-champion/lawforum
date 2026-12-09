@@ -2835,7 +2835,17 @@
         }
     </style>
 </head>
-<body>
+@php
+    $isQuickSearch = request()->has('quick_search') && homepage_setting('slide_0_published', '1') == '1';
+    $heroBgSlides = \App\Http\Controllers\Admin\HomepageSettingController::getHeroSlides();
+    $initialTakeoverBg = '';
+    if (!empty($heroBgSlides[0]['image'])) {
+        $firstBgPath = public_path($heroBgSlides[0]['image']);
+        $firstBgVer = file_exists($firstBgPath) ? filemtime($firstBgPath) : 1;
+        $initialTakeoverBg = asset($heroBgSlides[0]['image']) . '?v=' . $firstBgVer;
+    }
+@endphp
+<body{!! $isQuickSearch ? ' class="search-history-open"' : '' !!}>
     @if(request()->has('quick_search'))
         <a href="/home" class="quick-search-back-btn">
             <i class="fa-solid fa-arrow-left"></i>
@@ -2942,7 +2952,7 @@
     </nav>
 
     <!-- Solid Backdrop for Centered Search Focus Takeover -->
-    <div class="search-takeover-backdrop" id="searchTakeoverBackdrop" onclick="hideSearchHistory()"></div>
+    <div class="search-takeover-backdrop" id="searchTakeoverBackdrop" onclick="hideSearchHistory()"{!! ($isQuickSearch && $initialTakeoverBg) ? ' style="background-image: url(\'' . e($initialTakeoverBg) . '\');"' : '' !!}></div>
 
     <!-- Mobile Nav Drawer (Crisp Solid White Sheet) -->
     <div class="mobile-nav-panel" id="mobileNav" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
@@ -3265,7 +3275,7 @@
     <!-- ====== HERO SECTION (FULL-BLEED BG SLIDER + SOLID SCRIM, 2-COLUMN SPLIT) ====== -->
     @if(homepage_setting('slide_0_published', '1') == '1')
     @php
-        $heroBgSlides = \App\Http\Controllers\Admin\HomepageSettingController::getHeroSlides();
+        $heroBgSlides = $heroBgSlides ?? \App\Http\Controllers\Admin\HomepageSettingController::getHeroSlides();
     @endphp
     <section class="hero-section" id="section-hero">
         <!-- Sliding Background Photography + Solid Dark Scrim -->
@@ -3318,7 +3328,7 @@
                     </p>
 
                     <div class="hero-search-slot" id="heroSearchSlot">
-                    <div class="hero-search" id="heroSearchWrapper">
+                    <div class="hero-search{{ $isQuickSearch ? ' has-history-open' : '' }}" id="heroSearchWrapper">
                         <form action="{{ url('main_home_search') }}" method="GET" id="hero-search-form">
                             {{ csrf_field() }}
                             <div class="search-container" id="hero-search-container">
@@ -4410,6 +4420,16 @@
                     }
                 });
 
+                const isQuickSearchMode = @json($isQuickSearch);
+                if (isQuickSearchMode) {
+                    showSearchHistoryIfAppropriate();
+                    try {
+                        heroSearchInput.focus({ preventScroll: true });
+                    } catch (err) {
+                        heroSearchInput.focus();
+                    }
+                }
+
                 heroSearchInput.addEventListener('focus', showSearchHistoryIfAppropriate);
                 heroSearchInput.addEventListener('click', showSearchHistoryIfAppropriate);
             }
@@ -4432,7 +4452,7 @@
             if (isSearchSubmitting) return;
             if (searchHistoryVisible && searchHistoryDropdown) {
                 if (Date.now() - lastHistoryOpenedTime < 250) return;
-                if (!e.target.closest('.hero-search')) {
+                if (!e.target.closest('.hero-search') && !e.target.closest('.quick-search-back-btn')) {
                     hideSearchHistory();
                 }
             }
