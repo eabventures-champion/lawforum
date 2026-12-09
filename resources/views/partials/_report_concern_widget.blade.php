@@ -161,47 +161,54 @@
     }
 
     .lf-rc-modal-header {
-        padding: 18px 22px 15px;
+        padding: 16px 20px 14px;
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
         display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
+        flex-direction: column;
+        gap: 8px;
         flex-shrink: 0;
+    }
+    .lf-rc-header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
     }
     .lf-rc-header-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         min-width: 0;
+        flex: 1 1 auto;
     }
     .lf-rc-header-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
         background: rgba(15, 118, 110, 0.12);
         border: 1px solid rgba(15, 118, 110, 0.24);
         color: #0f766e;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 14px;
         flex-shrink: 0;
     }
     .lf-rc-title {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        font-size: 17px;
+        font-size: 16.5px;
         font-weight: 800;
         color: #0f172a;
-        margin: 0 0 2px;
+        margin: 0;
         line-height: 1.25;
     }
     .lf-rc-subtitle {
         font-size: 12.5px;
         color: #64748b;
         margin: 0;
-        line-height: 1.4;
+        line-height: 1.45;
     }
     .lf-rc-close {
         width: 32px;
@@ -522,12 +529,27 @@
         }
         .lf-rc-modal-header {
             padding: 12px 14px;
+            gap: 6px;
+        }
+        .lf-rc-header-left {
+            gap: 8px;
+        }
+        .lf-rc-header-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 13px;
         }
         .lf-rc-title {
-            font-size: 15.5px;
+            font-size: 15px;
+        }
+        .lf-rc-close {
+            width: 30px;
+            height: 30px;
         }
         .lf-rc-subtitle {
-            font-size: 11.5px;
+            font-size: 12px;
+            line-height: 1.45;
         }
         .lf-rc-modal-body {
             padding: 12px 14px;
@@ -607,18 +629,18 @@
 <div class="lf-rc-modal-backdrop" id="lfReportConcernModal" onclick="if (event.target === this) closeReportConcernModal()">
     <div class="lf-rc-modal-card" role="dialog" aria-modal="true" aria-labelledby="lfRcModalTitle">
         <div class="lf-rc-modal-header">
-            <div class="lf-rc-header-left">
-                <span class="lf-rc-header-icon">
-                    <i class="fa-solid fa-flag"></i>
-                </span>
-                <div>
+            <div class="lf-rc-header-top">
+                <div class="lf-rc-header-left">
+                    <span class="lf-rc-header-icon">
+                        <i class="fa-solid fa-flag"></i>
+                    </span>
                     <h2 class="lf-rc-title" id="lfRcModalTitle">Report a Platform Concern</h2>
-                    <p class="lf-rc-subtitle">Send feedback, technical issues, or content concerns directly to administrators.</p>
                 </div>
+                <button type="button" class="lf-rc-close" onclick="closeReportConcernModal()" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            <button type="button" class="lf-rc-close" onclick="closeReportConcernModal()" aria-label="Close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <p class="lf-rc-subtitle">Send feedback, technical issues, or content concerns directly to administrators.</p>
         </div>
 
         <form id="lfReportConcernForm" onsubmit="submitReportConcern(event)">
