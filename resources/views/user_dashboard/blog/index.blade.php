@@ -246,7 +246,28 @@
 
     @media (max-width: 560px) {
         .dash-stats-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .dash-stat-card {
+            padding: 12px 11px;
+            gap: 8px;
+            min-width: 0;
+        }
+        .dash-stat-card > div {
+            min-width: 0;
+        }
+        .dash-stat-label {
+            font-size: 10px;
+            line-height: 1.3;
+        }
+        .dash-stat-val {
+            font-size: 19px;
+        }
+        .dash-stat-icon {
+            width: 30px;
+            height: 30px;
+            font-size: 12px;
         }
     }
 </style>
