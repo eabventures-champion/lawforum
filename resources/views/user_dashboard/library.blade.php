@@ -13,22 +13,82 @@
         margin-bottom: 24px;
         flex-wrap: wrap;
     }
-    .library-title {
-        font-size: 24px;
-        font-weight: 800;
-        color: #fff;
+    .library-heading-group {
+        flex: 1 1 320px;
+        min-width: 0;
+    }
+    .library-title-row {
         display: flex;
         align-items: center;
-        gap: 12px;
-        letter-spacing: -0.5px;
+        gap: 11px;
+        margin-bottom: 5px;
     }
-    .library-title i {
-        color: #3b82f6;
+    .library-title-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(15, 118, 110, 0.1);
+        border: 1px solid rgba(15, 118, 110, 0.22);
+        color: #0f766e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+    .library-title {
+        font-size: 21px;
+        font-weight: 800;
+        color: #fff;
+        margin: 0;
+        line-height: 1.25;
+        letter-spacing: -0.4px;
     }
     .library-subtitle {
         color: var(--text-secondary);
-        font-size: 13.5px;
-        margin-top: 4px;
+        font-size: 13px;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .library-stats-badges {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+    .library-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+    }
+    .library-stat-pill.is-teal {
+        background: #f0fdfa;
+        border-color: #ccfbf1;
+        color: #0f766e;
+    }
+    html[data-theme="dark"] .library-title-icon {
+        background: rgba(20, 184, 166, 0.16);
+        border-color: rgba(20, 184, 166, 0.35);
+        color: #2dd4bf;
+    }
+    html[data-theme="dark"] .library-stat-pill {
+        background: #1a2234;
+        border-color: #2b364f;
+        color: #f8fafc;
+    }
+    html[data-theme="dark"] .library-stat-pill.is-teal {
+        background: rgba(20, 184, 166, 0.16);
+        border-color: rgba(20, 184, 166, 0.35);
+        color: #2dd4bf;
     }
 
     /* ── Filter / Search Bar ──────────────────────────── */
@@ -367,6 +427,94 @@
         background: rgba(239, 68, 68, 0.25);
         color: #fff;
     }
+
+    @media (max-width: 768px) {
+        html body .lib-controls-card {
+            padding: 16px 14px !important;
+            margin-bottom: 16px !important;
+            gap: 12px !important;
+        }
+        html body .library-header {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 12px !important;
+            margin-bottom: 14px !important;
+        }
+        html body .library-heading-group {
+            flex: none !important;
+            width: 100% !important;
+        }
+        html body .library-title-row {
+            align-items: center !important;
+            gap: 10px !important;
+            margin-bottom: 6px !important;
+        }
+        html body .library-title-icon {
+            width: 34px !important;
+            height: 34px !important;
+            font-size: 14px !important;
+            border-radius: 9px !important;
+        }
+        html body .library-title {
+            font-size: 17px !important;
+            line-height: 1.25 !important;
+            margin: 0 !important;
+        }
+        html body .library-subtitle {
+            font-size: 12.5px !important;
+            line-height: 1.5 !important;
+            margin: 0 !important;
+        }
+        html body .library-stats-badges {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            width: 100% !important;
+        }
+        html body .library-stat-pill {
+            width: 100% !important;
+            justify-content: center !important;
+            padding: 7px 10px !important;
+            font-size: 12px !important;
+            box-sizing: border-box !important;
+        }
+        html body .lib-search-row {
+            gap: 8px !important;
+        }
+        html body .lib-search-box {
+            flex: 1 1 100% !important;
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+        html body .lib-search-input {
+            font-size: 16px !important;
+        }
+        html body select.lib-search-input {
+            flex: 1 1 0 !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
+        html body .lib-search-row .btn-read-pdf {
+            flex: 0 0 auto !important;
+            padding: 0 16px !important;
+            height: 40px !important;
+        }
+        html body .lib-category-pills {
+            flex-wrap: wrap !important;
+            overflow-x: visible !important;
+            gap: 6px !important;
+            padding-bottom: 0 !important;
+            margin-top: 10px !important;
+        }
+        html body .category-pill {
+            padding: 5px 11px !important;
+            font-size: 12px !important;
+        }
+        html body .pdf-grid {
+            grid-template-columns: 1fr !important;
+            gap: 14px !important;
+        }
+    }
 </style>
 @endsection
 
@@ -375,22 +523,26 @@
     
     <!-- Unified Compact Header + Search & Category Controls Card -->
     <div class="lib-controls-card" style="padding: 20px 24px; margin-bottom: 18px;">
-        <div class="library-header" style="margin-bottom: 14px; align-items: center;">
-            <div>
-                <h1 class="library-title" style="font-size: 21px; margin-bottom: 3px;">
-                    <i class="fa-solid fa-book-open"></i>
-                    Document &amp; Publication Library
-                </h1>
-                <p class="library-subtitle" style="margin: 0; font-size: 13px;">
+        <div class="library-header" style="margin-bottom: 14px;">
+            <div class="library-heading-group">
+                <div class="library-title-row">
+                    <span class="library-title-icon">
+                        <i class="fa-solid fa-book-open"></i>
+                    </span>
+                    <h1 class="library-title">Document &amp; Publication Library</h1>
+                </div>
+                <p class="library-subtitle">
                     Access curated legal materials, statutes, court rulings, practice notes, and reference PDFs.
                 </p>
             </div>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #0f172a; white-space: nowrap;">
-                    <i class="fa-solid fa-file-pdf" style="color: #dc2626; margin-right: 5px;"></i> {{ $totalAvailable }} {{ Str::plural('Document', $totalAvailable) }}
+            <div class="library-stats-badges">
+                <div class="library-stat-pill">
+                    <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i>
+                    <span>{{ $totalAvailable }} {{ Str::plural('Document', $totalAvailable) }}</span>
                 </div>
-                <div style="background: #f0fdfa; border: 1px solid #ccfbf1; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #0f766e; white-space: nowrap;">
-                    <i class="fa-solid fa-download" style="margin-right: 5px;"></i> {{ $totalDownloadable }} Downloadable
+                <div class="library-stat-pill is-teal">
+                    <i class="fa-solid fa-download"></i>
+                    <span>{{ $totalDownloadable }} Downloadable</span>
                 </div>
             </div>
         </div>
