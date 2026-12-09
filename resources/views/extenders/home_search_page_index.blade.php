@@ -1131,13 +1131,15 @@
             .filter-sidebar {
                 position: -webkit-sticky !important;
                 position: sticky !important;
-                top: calc(var(--header-height) + 8px) !important;
+                top: var(--header-height) !important;
                 align-self: start !important;
-                max-height: calc(100vh - var(--header-height) - 16px) !important;
+                max-height: calc(100vh - var(--header-height)) !important;
                 overflow-y: visible !important;
-                padding-right: 0 !important;
-                margin-bottom: 14px !important;
-                z-index: 500 !important;
+                background: var(--surface-muted) !important;
+                margin: -8px -16px 12px -16px !important;
+                padding: 10px 16px 8px 16px !important;
+                width: calc(100% + 32px) !important;
+                z-index: 600 !important;
             }
 
             .filter-panel {
@@ -1463,12 +1465,13 @@
             }
 
             .filter-sidebar {
-                top: calc(var(--header-height) + 6px) !important;
-                max-height: calc(100vh - var(--header-height) - 12px) !important;
-                margin-bottom: 12px !important;
-                padding: 0 !important;
-                width: 100% !important;
-                z-index: 500 !important;
+                top: var(--header-height) !important;
+                max-height: calc(100vh - var(--header-height)) !important;
+                background: var(--surface-muted) !important;
+                margin: -6px -12px 10px -12px !important;
+                padding: 8px 12px 8px 12px !important;
+                width: calc(100% + 24px) !important;
+                z-index: 600 !important;
             }
 
             .filter-panel {
