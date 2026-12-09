@@ -684,7 +684,7 @@
                     </div>
 
                     <div class="lf-rc-field">
-                        <label class="lf-rc-label" for="lfRcSubject">Subject</label>
+                        <label class="lf-rc-label" for="lfRcSubject" style="margin-top: 10px;">Subject</label>
                         <input type="text"
                                id="lfRcSubject"
                                name="subject"
@@ -696,7 +696,7 @@
                     </div>
 
                     <div class="lf-rc-field" style="margin-bottom: 0;">
-                        <label class="lf-rc-label" for="lfRcMessage">Describe Your Concern</label>
+                        <label class="lf-rc-label" for="lfRcMessage" style="margin-top: 10px;">Describe Your Concern</label>
                         <textarea id="lfRcMessage"
                                   name="message"
                                   class="lf-rc-control"
