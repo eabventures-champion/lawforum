@@ -39,6 +39,9 @@ class BulkEmailService
 
     protected ?bool $dnsAvailable = null;
 
+    /** @var array<string, string> */
+    protected array $preparedBodyCache = [];
+
     /**
      * Build the User Eloquent query matching the target audience configuration.
      */
@@ -353,8 +356,8 @@ class BulkEmailService
     }
 
     /**
-     * Store an uploaded banner or inline image under public/uploads/bulk-emails
-     * and mirror to DOCUMENT_ROOT if separate (Hostinger public_html).
+     * Store an uploaded banner or inline image under public/uploads/bulk-emails,
+     * downscale/compress it for fast email delivery, and mirror to DOCUMENT_ROOT if separate.
      */
     public function storeImage(UploadedFile $file): string
     {
@@ -369,8 +372,158 @@ class BulkEmailService
         $file->move($absolute, $name);
 
         $savedPath = $absolute . DIRECTORY_SEPARATOR . $name;
+        $name = $this->optimizeImageAtPath($savedPath, $absolute, $name);
+        $savedPath = $absolute . DIRECTORY_SEPARATOR . $name;
         @chmod($savedPath, 0644);
 
+        $this->mirrorImageToDocRoot($savedPath, $name);
+
+        return $dir . '/' . $name;
+    }
+
+    /**
+     * Convert any inline base64 data-URI images in editor HTML into optimized hosted image files.
+     */
+    public function externalizeDataUriImages(string $html): string
+    {
+        if (stripos($html, 'data:image/') === false) {
+            return $html;
+        }
+
+        $dir = BulkEmailCampaign::UPLOAD_DIR;
+        $absolute = public_path($dir);
+        if (!File::isDirectory($absolute)) {
+            File::makeDirectory($absolute, 0755, true);
+        }
+
+        return preg_replace_callback(
+            '/src=(["\'])data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+\/=\r\n]+)\1/i',
+            function ($matches) use ($dir, $absolute) {
+                $quote = $matches[1];
+                $rawExt = strtolower($matches[2]);
+                $ext = $rawExt === 'jpeg' ? 'jpg' : $rawExt;
+                $binary = base64_decode(preg_replace('/\s+/', '', $matches[3]), true);
+                if ($binary === false || strlen($binary) === 0) {
+                    return $matches[0];
+                }
+
+                $name = date('Ymd') . '_' . Str::random(20) . '.' . $ext;
+                $savedPath = $absolute . DIRECTORY_SEPARATOR . $name;
+                if (@file_put_contents($savedPath, $binary) === false) {
+                    return $matches[0];
+                }
+
+                $name = $this->optimizeImageAtPath($savedPath, $absolute, $name);
+                $savedPath = $absolute . DIRECTORY_SEPARATOR . $name;
+                @chmod($savedPath, 0644);
+                $this->mirrorImageToDocRoot($savedPath, $name);
+
+                return 'src=' . $quote . asset($dir . '/' . $name) . $quote;
+            },
+            $html
+        );
+    }
+
+    /**
+     * Downscale wide images (>1200px) and compress for fast email delivery using PHP GD.
+     */
+    protected function optimizeImageAtPath(string $savedPath, string $dir, string $filename): string
+    {
+        if (!extension_loaded('gd') || !is_file($savedPath)) {
+            return $filename;
+        }
+
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return $filename;
+        }
+
+        $info = @getimagesize($savedPath);
+        if (!$info || empty($info[0]) || empty($info[1])) {
+            return $filename;
+        }
+
+        [$origW, $origH] = [$info[0], $info[1]];
+        $maxWidth = 1200;
+        $needsResize = $origW > $maxWidth;
+        $fileSize = @filesize($savedPath) ?: 0;
+
+        if (!$needsResize && $fileSize > 0 && $fileSize <= 220 * 1024) {
+            return $filename;
+        }
+
+        $srcImg = match ($ext) {
+            'jpg', 'jpeg' => @imagecreatefromjpeg($savedPath),
+            'png' => @imagecreatefrompng($savedPath),
+            'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($savedPath) : false,
+            default => false,
+        };
+
+        if (!$srcImg) {
+            return $filename;
+        }
+
+        $targetW = $needsResize ? $maxWidth : $origW;
+        $targetH = $needsResize ? max(1, (int) round($origH * ($maxWidth / $origW))) : $origH;
+
+        $dstImg = imagecreatetruecolor($targetW, $targetH);
+        $hasTransparency = false;
+
+        if ($ext === 'png' || $ext === 'webp') {
+            $hasTransparency = $this->imageHasTransparency($srcImg, $origW, $origH);
+            imagealphablending($dstImg, false);
+            imagesavealpha($dstImg, true);
+            $trans = imagecolorallocatealpha($dstImg, 0, 0, 0, 127);
+            imagefilledrectangle($dstImg, 0, 0, $targetW - 1, $targetH - 1, $trans);
+            imagealphablending($dstImg, true);
+        }
+
+        imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
+
+        // Convert large opaque PNGs to JPEG to cut size dramatically for email delivery
+        if ($ext === 'png' && !$hasTransparency && ($needsResize || $fileSize > 250 * 1024)) {
+            $jpgName = pathinfo($filename, PATHINFO_FILENAME) . '.jpg';
+            $jpgPath = $dir . DIRECTORY_SEPARATOR . $jpgName;
+            if (@imagejpeg($dstImg, $jpgPath, 84)) {
+                @unlink($savedPath);
+                imagedestroy($srcImg);
+                imagedestroy($dstImg);
+                return $jpgName;
+            }
+        }
+
+        if ($ext === 'jpg' || $ext === 'jpeg') {
+            @imagejpeg($dstImg, $savedPath, 82);
+        } elseif ($ext === 'png') {
+            @imagepng($dstImg, $savedPath, 8);
+        } elseif ($ext === 'webp' && function_exists('imagewebp')) {
+            @imagewebp($dstImg, $savedPath, 82);
+        }
+
+        imagedestroy($srcImg);
+        imagedestroy($dstImg);
+
+        return $filename;
+    }
+
+    protected function imageHasTransparency($gdImage, int $w, int $h): bool
+    {
+        $stepX = max(1, (int) floor($w / 40));
+        $stepY = max(1, (int) floor($h / 40));
+        for ($y = 0; $y < $h; $y += $stepY) {
+            for ($x = 0; $x < $w; $x += $stepX) {
+                $rgba = @imagecolorat($gdImage, $x, $y);
+                $alpha = ($rgba & 0x7F000000) >> 24;
+                if ($alpha > 5) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    protected function mirrorImageToDocRoot(string $savedPath, string $filename): void
+    {
         try {
             $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
             $pubRoot = realpath(public_path());
@@ -380,7 +533,7 @@ class BulkEmailService
                     @mkdir($webDir, 0755, true);
                 }
                 if (is_dir($webDir) && is_writable($webDir)) {
-                    $webFile = $webDir . DIRECTORY_SEPARATOR . $name;
+                    $webFile = $webDir . DIRECTORY_SEPARATOR . $filename;
                     if (@copy($savedPath, $webFile)) {
                         @chmod($webFile, 0644);
                     }
@@ -389,17 +542,110 @@ class BulkEmailService
         } catch (\Throwable $e) {
             // Public fallback route /uploads/bulk-emails/{filename} handles serving from public_path()
         }
-
-        return $dir . '/' . $name;
     }
 
     /**
-     * Sanitize, personalize merge variables, and inline-style rich editor HTML for email clients.
+     * Sanitize, inline-style (cached per body template), and personalize merge variables.
      */
     public function prepareEmailBody(string $bodyHtml, array $mergeVars = []): string
     {
-        $clean = BlogHtmlSanitizer::clean($bodyHtml);
-        if ($clean === '') {
+        $cacheKey = hash('sha256', $bodyHtml);
+
+        if (!isset($this->preparedBodyCache[$cacheKey])) {
+            $clean = BlogHtmlSanitizer::clean($bodyHtml);
+            if ($clean === '') {
+                $this->preparedBodyCache[$cacheKey] = '';
+            } else {
+                $doc = new DOMDocument('1.0', 'UTF-8');
+                $previous = libxml_use_internal_errors(true);
+                $doc->loadHTML(
+                    '<?xml encoding="UTF-8"><div id="__bulk_root">' . $clean . '</div>',
+                    LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+                );
+                libxml_clear_errors();
+                libxml_use_internal_errors($previous);
+
+                $xpath = new DOMXPath($doc);
+                $root = $xpath->query('//div[@id="__bulk_root"]')->item(0);
+                if (!$root) {
+                    $this->preparedBodyCache[$cacheKey] = $clean;
+                } else {
+                    foreach (iterator_to_array($xpath->query('.//iframe', $root)) as $iframe) {
+                        if ($iframe->parentNode) {
+                            $iframe->parentNode->removeChild($iframe);
+                        }
+                    }
+
+                    foreach (iterator_to_array($xpath->query('.//*', $root)) as $el) {
+                        if (!$el instanceof DOMElement) {
+                            continue;
+                        }
+                        $tag = strtolower($el->nodeName);
+                        $classes = preg_split('/\s+/', (string) $el->getAttribute('class'));
+                        $existingStyle = trim((string) $el->getAttribute('style'));
+                        $extraStyle = '';
+
+                        foreach ($classes as $cls) {
+                            if ($cls === 'ql-align-center') {
+                                $extraStyle .= 'text-align:center;';
+                            } elseif ($cls === 'ql-align-right') {
+                                $extraStyle .= 'text-align:right;';
+                            } elseif ($cls === 'ql-align-justify') {
+                                $extraStyle .= 'text-align:justify;';
+                            } elseif (preg_match('/^ql-indent-([1-4])$/', $cls, $m)) {
+                                $px = ((int) $m[1]) * 24;
+                                $extraStyle .= "padding-left:{$px}px;";
+                            }
+                        }
+
+                        if ($tag === 'p') {
+                            $extraStyle .= 'margin:0 0 14px 0;line-height:1.65;color:#334155;font-size:15px;';
+                        } elseif (in_array($tag, ['h1', 'h2', 'h3', 'h4'], true)) {
+                            $size = $tag === 'h1' ? '22px' : ($tag === 'h2' ? '19px' : '16.5px');
+                            $extraStyle .= "margin:20px 0 10px 0;font-weight:700;color:#0f172a;font-size:{$size};line-height:1.3;";
+                        } elseif ($tag === 'blockquote') {
+                            $extraStyle .= 'margin:16px 0;padding:12px 16px;border-left:4px solid #0f766e;background:#f8fafc;color:#475569;font-style:italic;border-radius:4px;';
+                        } elseif ($tag === 'ul' || $tag === 'ol') {
+                            $extraStyle .= 'margin:0 0 16px 0;padding-left:22px;color:#334155;font-size:15px;line-height:1.65;';
+                        } elseif ($tag === 'li') {
+                            $extraStyle .= 'margin-bottom:6px;';
+                        } elseif ($tag === 'a') {
+                            $extraStyle .= 'color:#0f766e;text-decoration:underline;font-weight:600;';
+                            if ($el->hasAttribute('href')) {
+                                $href = trim($el->getAttribute('href'));
+                                if (Str::startsWith($href, '/') && !Str::startsWith($href, '//')) {
+                                    $el->setAttribute('href', url($href));
+                                }
+                            }
+                        } elseif ($tag === 'img') {
+                            $extraStyle .= 'max-width:100%;height:auto;display:block;border-radius:8px;margin:14px auto;border:0;';
+                            if ($el->hasAttribute('src')) {
+                                $src = trim($el->getAttribute('src'));
+                                if (Str::startsWith($src, '/') && !Str::startsWith($src, '//')) {
+                                    $el->setAttribute('src', url($src));
+                                }
+                            }
+                        } elseif ($tag === 'pre') {
+                            $extraStyle .= 'background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;font-size:13px;overflow-x:auto;margin:14px 0;';
+                        }
+
+                        if ($extraStyle !== '') {
+                            $combined = $existingStyle !== '' ? rtrim($existingStyle, ';') . ';' . $extraStyle : $extraStyle;
+                            $el->setAttribute('style', $combined);
+                        }
+                    }
+
+                    $out = '';
+                    foreach (iterator_to_array($root->childNodes) as $child) {
+                        $out .= $doc->saveHTML($child);
+                    }
+                    $this->preparedBodyCache[$cacheKey] = trim($out);
+                }
+            }
+        }
+
+        $template = $this->preparedBodyCache[$cacheKey];
+        if ($template === '') {
             return '';
         }
 
@@ -408,7 +654,7 @@ class BulkEmailService
         $email = e($mergeVars['email'] ?? '');
         $country = e($mergeVars['country'] ?? 'Ghana');
 
-        $clean = preg_replace([
+        return preg_replace([
             '/\{\{\s*first_name\s*\}\}/i',
             '/\{\{\s*full_name\s*\}\}/i',
             '/\{\{\s*email\s*\}\}/i',
@@ -418,95 +664,7 @@ class BulkEmailService
             $fullName,
             $email,
             $country,
-        ], $clean);
-
-        $doc = new DOMDocument('1.0', 'UTF-8');
-        $previous = libxml_use_internal_errors(true);
-        $doc->loadHTML(
-            '<?xml encoding="UTF-8"><div id="__bulk_root">' . $clean . '</div>',
-            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
-        );
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        $xpath = new DOMXPath($doc);
-        $root = $xpath->query('//div[@id="__bulk_root"]')->item(0);
-        if (!$root) {
-            return $clean;
-        }
-
-        // Remove any iframe elements for email client safety
-        foreach (iterator_to_array($xpath->query('.//iframe', $root)) as $iframe) {
-            if ($iframe->parentNode) {
-                $iframe->parentNode->removeChild($iframe);
-            }
-        }
-
-        foreach (iterator_to_array($xpath->query('.//*', $root)) as $el) {
-            if (!$el instanceof DOMElement) {
-                continue;
-            }
-            $tag = strtolower($el->nodeName);
-            $classes = preg_split('/\s+/', (string) $el->getAttribute('class'));
-            $existingStyle = trim((string) $el->getAttribute('style'));
-            $extraStyle = '';
-
-            foreach ($classes as $cls) {
-                if ($cls === 'ql-align-center') {
-                    $extraStyle .= 'text-align:center;';
-                } elseif ($cls === 'ql-align-right') {
-                    $extraStyle .= 'text-align:right;';
-                } elseif ($cls === 'ql-align-justify') {
-                    $extraStyle .= 'text-align:justify;';
-                } elseif (preg_match('/^ql-indent-([1-4])$/', $cls, $m)) {
-                    $px = ((int) $m[1]) * 24;
-                    $extraStyle .= "padding-left:{$px}px;";
-                }
-            }
-
-            if ($tag === 'p') {
-                $extraStyle .= 'margin:0 0 14px 0;line-height:1.65;color:#334155;font-size:15px;';
-            } elseif (in_array($tag, ['h1', 'h2', 'h3', 'h4'], true)) {
-                $size = $tag === 'h1' ? '22px' : ($tag === 'h2' ? '19px' : '16.5px');
-                $extraStyle .= "margin:20px 0 10px 0;font-weight:700;color:#0f172a;font-size:{$size};line-height:1.3;";
-            } elseif ($tag === 'blockquote') {
-                $extraStyle .= 'margin:16px 0;padding:12px 16px;border-left:4px solid #0f766e;background:#f8fafc;color:#475569;font-style:italic;border-radius:4px;';
-            } elseif ($tag === 'ul' || $tag === 'ol') {
-                $extraStyle .= 'margin:0 0 16px 0;padding-left:22px;color:#334155;font-size:15px;line-height:1.65;';
-            } elseif ($tag === 'li') {
-                $extraStyle .= 'margin-bottom:6px;';
-            } elseif ($tag === 'a') {
-                $extraStyle .= 'color:#0f766e;text-decoration:underline;font-weight:600;';
-                if ($el->hasAttribute('href')) {
-                    $href = trim($el->getAttribute('href'));
-                    if (Str::startsWith($href, '/') && !Str::startsWith($href, '//')) {
-                        $el->setAttribute('href', url($href));
-                    }
-                }
-            } elseif ($tag === 'img') {
-                $extraStyle .= 'max-width:100%;height:auto;display:block;border-radius:8px;margin:14px auto;border:0;';
-                if ($el->hasAttribute('src')) {
-                    $src = trim($el->getAttribute('src'));
-                    if (Str::startsWith($src, '/') && !Str::startsWith($src, '//')) {
-                        $el->setAttribute('src', url($src));
-                    }
-                }
-            } elseif ($tag === 'pre') {
-                $extraStyle .= 'background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;font-size:13px;overflow-x:auto;margin:14px 0;';
-            }
-
-            if ($extraStyle !== '') {
-                $combined = $existingStyle !== '' ? rtrim($existingStyle, ';') . ';' . $extraStyle : $extraStyle;
-                $el->setAttribute('style', $combined);
-            }
-        }
-
-        $out = '';
-        foreach (iterator_to_array($root->childNodes) as $child) {
-            $out .= $doc->saveHTML($child);
-        }
-
-        return trim($out);
+        ], $template);
     }
 
     /**

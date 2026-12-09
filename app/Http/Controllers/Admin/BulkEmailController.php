@@ -182,6 +182,7 @@ class BulkEmailController extends Controller
             'preview_text' => 'nullable|string|max:255',
             'body_html' => $action === 'send' ? 'required|string|max:2000000' : 'nullable|string|max:2000000',
             'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'uploaded_banner_path' => 'nullable|string|max:500',
             'remove_banner' => 'nullable|boolean',
             'audience_type' => 'required|in:all,selected,segment',
             'embed_images' => 'nullable|boolean',
@@ -193,10 +194,15 @@ class BulkEmailController extends Controller
             'banner_image.max' => 'Banner image may not exceed 4MB.',
         ]);
 
+        $uploadedBannerPath = trim((string) $request->input('uploaded_banner_path', ''));
+        $hasValidPreuploadedBanner = $uploadedBannerPath !== ''
+            && Str::startsWith($uploadedBannerPath, BulkEmailCampaign::UPLOAD_DIR . '/')
+            && !Str::contains($uploadedBannerPath, '..');
+
         if ($action === 'send') {
             $plainText = trim(strip_tags((string) $request->input('body_html', '')));
             $hasImg = preg_match('/<img\b/i', (string) $request->input('body_html', '')) === 1;
-            if ($plainText === '' && !$hasImg && !$request->hasFile('banner_image') && !$campaign->banner_image) {
+            if ($plainText === '' && !$hasImg && !$request->hasFile('banner_image') && !$campaign->banner_image && !$hasValidPreuploadedBanner) {
                 return back()->withInput()->withErrors(['body_html' => 'Please add some text or an image to your email before sending.']);
             }
         }
@@ -206,18 +212,21 @@ class BulkEmailController extends Controller
             $campaign->status = BulkEmailCampaign::STATUS_DRAFT;
         }
 
+        $rawBodyHtml = $this->service->externalizeDataUriImages((string) $request->input('body_html', ''));
+
         $campaign->subject = trim($validated['subject']);
         $campaign->preview_text = $request->filled('preview_text') ? trim((string) $request->input('preview_text')) : null;
-        $campaign->body_html = BlogHtmlSanitizer::clean((string) $request->input('body_html', ''));
+        $campaign->body_html = BlogHtmlSanitizer::clean($rawBodyHtml);
         $campaign->embed_images = $request->boolean('embed_images');
         $campaign->audience_type = $validated['audience_type'];
         $campaign->audience_filters = $this->extractAudienceFilters($request);
 
         if ($request->boolean('remove_banner') && $campaign->banner_image) {
             $campaign->banner_image = null;
-        }
-        if ($request->hasFile('banner_image')) {
+        } elseif ($request->hasFile('banner_image')) {
             $campaign->banner_image = $this->service->storeImage($request->file('banner_image'));
+        } elseif ($hasValidPreuploadedBanner) {
+            $campaign->banner_image = $uploadedBannerPath;
         }
 
         $campaign->save();

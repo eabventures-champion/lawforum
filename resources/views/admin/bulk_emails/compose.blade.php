@@ -339,6 +339,7 @@
     @endif
     <input type="hidden" name="action" id="beActionInput" value="send">
     <input type="hidden" name="audience_type" id="beAudienceTypeInput" value="{{ $audienceType }}">
+    <input type="hidden" name="uploaded_banner_path" id="beUploadedBannerPath" value="{{ old('uploaded_banner_path', $campaign->banner_image) }}">
     <textarea name="body_html" id="beBodyHtmlInput" hidden>{{ old('body_html', $campaign->body_html) }}</textarea>
     <div id="beSelectedIdsContainer">
         @foreach($selectedIds as $sid)
@@ -368,7 +369,12 @@
             </div>
 
             <div class="be-card">
-                <h3 class="be-card-title"><i class="fa-regular fa-image"></i> Header Banner Image <small style="text-transform: none; font-weight: 500;">(Optional)</small></h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 class="be-card-title" style="margin: 0;"><i class="fa-regular fa-image"></i> Header Banner Image <small style="text-transform: none; font-weight: 500;">(Optional)</small></h3>
+                    <span id="beBannerUploadingBadge" style="display: none; font-size: 12px; color: #34d399; font-weight: 600;">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Optimizing &amp; uploading...
+                    </span>
+                </div>
                 <img id="beBannerPreview" class="be-banner-preview"
                      src="{{ $campaign->bannerUrl() }}"
                      alt="Banner preview"
@@ -726,29 +732,81 @@
     quill.on('text-change', updateWordCount);
     updateWordCount();
 
-    function uploadInlineImage(file) {
+    const uploadedBannerInput = document.getElementById('beUploadedBannerPath');
+    const bannerUploadingBadge = document.getElementById('beBannerUploadingBadge');
+    let isBannerUploading = false;
+
+    function compressImageBeforeUpload(file) {
+        return new Promise((resolve) => {
+            if (!file || file.type === 'image/gif' || !file.type.startsWith('image/')) {
+                resolve(file);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onerror = () => resolve(file);
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onerror = () => resolve(file);
+                img.onload = function () {
+                    const maxW = 1200;
+                    if (img.width <= maxW && file.size <= 450 * 1024) {
+                        resolve(file);
+                        return;
+                    }
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    const w = Math.max(1, Math.round(img.width * scale));
+                    const h = Math.max(1, Math.round(img.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) { resolve(file); return; }
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const outType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+                    const outExt = outType === 'image/webp' ? 'webp' : 'jpg';
+                    canvas.toBlob((blob) => {
+                        if (!blob || blob.size >= file.size) {
+                            resolve(file);
+                            return;
+                        }
+                        const baseName = (file.name || 'image').replace(/\.[^.]+$/, '');
+                        resolve(new File([blob], baseName + '.' + outExt, { type: outType }));
+                    }, outType, 0.84);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function uploadInlineImage(file) {
         if (!file || !file.type.startsWith('image/')) return;
         if (file.size > 4 * 1024 * 1024) {
             alert('Images must be smaller than 4MB.');
             return;
         }
-        const fd = new FormData();
-        fd.append('image', file);
         uploadingBadge.style.display = 'inline';
+        try {
+            const prepared = await compressImageBeforeUpload(file);
+            const fd = new FormData();
+            fd.append('image', prepared);
 
-        fetch(uploadUrl, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-            body: fd,
-            credentials: 'same-origin'
-        })
-        .then(r => { if (!r.ok) throw new Error('Upload failed'); return r.json(); })
-        .then(res => {
+            const r = await fetch(uploadUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                body: fd,
+                credentials: 'same-origin'
+            });
+            if (!r.ok) throw new Error('Upload failed');
+            const res = await r.json();
             const range = quill.getSelection(true);
             quill.insertEmbed(range ? range.index : quill.getLength(), 'image', res.url, 'user');
-        })
-        .catch(() => alert('Could not upload image. Please use JPG, PNG, WEBP or GIF under 4MB.'))
-        .finally(() => { uploadingBadge.style.display = 'none'; });
+        } catch (err) {
+            alert('Could not upload image. Please use JPG, PNG, WEBP or GIF under 4MB.');
+        } finally {
+            uploadingBadge.style.display = 'none';
+        }
     }
 
     function toolbarImageHandler() {
@@ -790,10 +848,18 @@
         });
     });
 
-    // 2. Banner Image Preview
+    // 2. Banner Image Instant Pre-Upload + Preview
     const bannerInput = document.getElementById('beBannerInput');
     const bannerPreview = document.getElementById('beBannerPreview');
-    bannerInput.addEventListener('change', function () {
+    const removeBannerCb = document.getElementById('beRemoveBanner');
+    if (removeBannerCb) {
+        removeBannerCb.addEventListener('change', function () {
+            if (this.checked) {
+                uploadedBannerInput.value = '';
+            }
+        });
+    }
+    bannerInput.addEventListener('change', async function () {
         const file = this.files[0];
         if (!file) return;
         if (file.size > 4 * 1024 * 1024) {
@@ -808,8 +874,34 @@
         };
         reader.readAsDataURL(file);
         document.getElementById('beBannerLabel').textContent = file.name;
-        const rm = document.getElementById('beRemoveBanner');
-        if (rm) rm.checked = false;
+        if (removeBannerCb) removeBannerCb.checked = false;
+
+        // Pre-compress and upload immediately so clicking Send/Draft is instant
+        isBannerUploading = true;
+        bannerUploadingBadge.style.display = 'inline';
+        try {
+            const prepared = await compressImageBeforeUpload(file);
+            const fd = new FormData();
+            fd.append('image', prepared);
+            const r = await fetch(uploadUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                body: fd,
+                credentials: 'same-origin'
+            });
+            if (r.ok) {
+                const res = await r.json();
+                uploadedBannerInput.value = res.path || '';
+                if (res.url) bannerPreview.src = res.url;
+                // Clear file input so the form submit doesn't re-upload the image
+                bannerInput.value = '';
+            }
+        } catch (err) {
+            // Keep file in input as fallback if background upload fails
+        } finally {
+            isBannerUploading = false;
+            bannerUploadingBadge.style.display = 'none';
+        }
     });
 
     // 3. Audience Tabs & Live Summary
@@ -852,6 +944,8 @@
         loading.style.display = 'inline';
 
         const fd = new FormData(form);
+        fd.delete('banner_image');
+        fd.delete('body_html');
         fetch(previewAudUrl, {
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
@@ -983,7 +1077,7 @@
         fd.set('subject', subjectInput.value);
         fd.set('preview_text', previewTextInput.value);
         fd.set('body_html', quill.root.innerHTML);
-        fd.set('existing_banner_image', existingBannerPath || '');
+        fd.set('existing_banner_image', uploadedBannerInput.value || existingBannerPath || '');
         fd.set('embed_images', document.getElementById('beEmbedImages').checked ? '1' : '0');
 
         fetch(sendTestUrl, {
@@ -1016,8 +1110,14 @@
     const previewModal = document.getElementById('bePreviewModal');
     const previewFrame = document.getElementById('bePreviewFrame');
     document.getElementById('bePreviewBtn').addEventListener('click', function () {
+        if (isBannerUploading) {
+            alert('Please wait a second for the banner image upload to finish.');
+            return;
+        }
         let bannerUrl = '';
-        if (bannerPreview.style.display !== 'none' && bannerPreview.src && !bannerPreview.src.startsWith('data:')) {
+        if (uploadedBannerInput.value) {
+            bannerUrl = uploadedBannerInput.value;
+        } else if (bannerPreview.style.display !== 'none' && bannerPreview.src && !bannerPreview.src.startsWith('data:')) {
             bannerUrl = bannerPreview.src;
         }
         const fd = new FormData(form);
@@ -1074,6 +1174,10 @@
 
     const sendModal = document.getElementById('beSendModal');
     document.getElementById('beOpenSendModalBtn').addEventListener('click', function () {
+        if (isBannerUploading) {
+            alert('Please wait a moment for the banner image to finish uploading.');
+            return;
+        }
         if (!subjectInput.value.trim()) {
             alert('Please enter an email subject.');
             subjectInput.focus();
