@@ -230,6 +230,11 @@
                                 </form>
                             @endif
 
+                            <a href="{{ route('admin.bulk-emails.create', ['selected_ids' => $user->id]) }}" class="action-dropdown-item verify-item">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>Send Email</span>
+                            </a>
+
                             <a href="{{ route('admin.users.edit', $user->id) }}" class="action-dropdown-item edit-item">
                                 <i class="fa-solid fa-pen-to-square"></i>
                                 <span>Edit</span>

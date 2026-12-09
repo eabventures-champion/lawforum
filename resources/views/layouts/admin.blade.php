@@ -96,6 +96,12 @@
                     <span>Users Management</span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/bulk-emails*') ? 'active' : '' }}">
+                <a href="{{ route('admin.bulk-emails.index') }}">
+                    <i class="fa-solid fa-envelopes-bulk"></i>
+                    <span>Bulk Emails</span>
+                </a>
+            </li>
             <li class="menu-item {{ Request::is('admin/profile*') ? 'active' : '' }}">
                 <a href="{{ route('admin.profile.index') }}">
                     <i class="fa-solid fa-user-shield"></i>

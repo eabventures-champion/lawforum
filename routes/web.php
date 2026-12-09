@@ -634,6 +634,26 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('users/{id}/impersonate', 'Admin\UserController@impersonate')->name('admin.users.impersonate');
     Route::post('users/{id}/resend-verification', 'Admin\UserController@resendVerification')->name('admin.users.resend-verification');
     Route::resource('users', 'Admin\UserController', ['as' => 'admin']);
+
+    // Bulk Email Campaigns & Delivery Reporting
+    Route::get('bulk-emails', 'Admin\BulkEmailController@index')->name('admin.bulk-emails.index');
+    Route::get('bulk-emails/create', 'Admin\BulkEmailController@create')->name('admin.bulk-emails.create');
+    Route::post('bulk-emails', 'Admin\BulkEmailController@store')->name('admin.bulk-emails.store');
+    Route::post('bulk-emails/upload-image', 'Admin\BulkEmailController@uploadImage')->name('admin.bulk-emails.upload-image');
+    Route::post('bulk-emails/preview-audience', 'Admin\BulkEmailController@previewAudience')->name('admin.bulk-emails.preview-audience');
+    Route::get('bulk-emails/search-users', 'Admin\BulkEmailController@searchUsers')->name('admin.bulk-emails.search-users');
+    Route::post('bulk-emails/preview-email', 'Admin\BulkEmailController@previewEmail')->name('admin.bulk-emails.preview-email');
+    Route::post('bulk-emails/send-test', 'Admin\BulkEmailController@sendTest')->name('admin.bulk-emails.send-test');
+    Route::get('bulk-emails/{id}', 'Admin\BulkEmailController@show')->name('admin.bulk-emails.show');
+    Route::get('bulk-emails/{id}/edit', 'Admin\BulkEmailController@edit')->name('admin.bulk-emails.edit');
+    Route::put('bulk-emails/{id}', 'Admin\BulkEmailController@update')->name('admin.bulk-emails.update');
+    Route::delete('bulk-emails/{id}', 'Admin\BulkEmailController@destroy')->name('admin.bulk-emails.destroy');
+    Route::post('bulk-emails/{id}/process-batch', 'Admin\BulkEmailController@processBatch')->name('admin.bulk-emails.process-batch');
+    Route::post('bulk-emails/{id}/pause', 'Admin\BulkEmailController@pause')->name('admin.bulk-emails.pause');
+    Route::post('bulk-emails/{id}/resume', 'Admin\BulkEmailController@resume')->name('admin.bulk-emails.resume');
+    Route::post('bulk-emails/{id}/retry-rejected', 'Admin\BulkEmailController@retryRejected')->name('admin.bulk-emails.retry-rejected');
+    Route::get('bulk-emails/{id}/export', 'Admin\BulkEmailController@exportReport')->name('admin.bulk-emails.export');
+    Route::post('bulk-emails/{id}/duplicate', 'Admin\BulkEmailController@duplicate')->name('admin.bulk-emails.duplicate');
     Route::delete('news/destroy-all', 'Admin\NewsController@destroyAll')->name('admin.news.destroy-all');
     Route::delete('news/bulk-destroy', 'Admin\NewsController@bulkDestroy')->name('admin.news.bulk-destroy');
     Route::delete('news/launch-invitations/{id}', 'Admin\NewsController@destroyLaunchInvitation')->name('admin.news.launch-invitations.destroy');
@@ -974,3 +994,10 @@ Route::get('/ads/click/{id}', 'AdCampaignController@trackClick')->name('ads.clic
 Route::get('/images/hero/{filename}', 'Admin\HomepageSettingController@serveHeroImage')
     ->where('filename', '[A-Za-z0-9._-]+')
     ->name('hero.image');
+
+// ============================================
+// BULK EMAIL CAMPAIGN IMAGES (fallback when webroot is separate from public/)
+// ============================================
+Route::get('/uploads/bulk-emails/{filename}', 'Admin\BulkEmailController@serveImage')
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('bulk-emails.image');

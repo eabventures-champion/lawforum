@@ -240,9 +240,17 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <!-- Bulk Action Button -->
+            <!-- Bulk Action Buttons -->
+            <button type="button" id="bulk-email-btn" class="btn btn-primary btn-action" style="display: none; height: 38px; padding: 0 16px; gap: 6px; border-radius: 8px;" onclick="openBulkEmailSelected()">
+                <i class="fa-solid fa-paper-plane"></i> Email Selected (<span id="selected-email-count">0</span>)
+            </button>
             <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-action" style="display: none; height: 38px; padding: 0 16px; gap: 6px; border-radius: 8px;" onclick="submitBulkDelete()">
                 <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-count">0</span>)
+            </button>
+
+            <!-- Bulk Email Filtered/All Button -->
+            <button type="button" id="bulk-email-filtered-btn" class="btn btn-secondary btn-action" style="height: 38px; padding: 0 16px; gap: 7px; display: inline-flex; align-items: center; font-weight: 500; font-size: 13px; border-radius: 8px; background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); cursor: pointer;" onclick="openBulkEmailFiltered()">
+                <i class="fa-solid fa-envelopes-bulk"></i> Bulk Email
             </button>
 
             <!-- Continents Preview Button -->
@@ -386,15 +394,22 @@
 
         // Checkbox variables (delegated)
         const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+        const bulkEmailBtn = document.getElementById('bulk-email-btn');
         const selectedCountSpan = document.getElementById('selected-count');
+        const selectedEmailCountSpan = document.getElementById('selected-email-count');
 
         function updateBulkDeleteBtnState() {
             const checkedCount = document.querySelectorAll('.user-checkbox:checked').length;
             if (checkedCount > 0) {
                 bulkDeleteBtn.style.display = 'inline-flex';
                 selectedCountSpan.textContent = checkedCount;
+                if (bulkEmailBtn) {
+                    bulkEmailBtn.style.display = 'inline-flex';
+                    if (selectedEmailCountSpan) selectedEmailCountSpan.textContent = checkedCount;
+                }
             } else {
                 bulkDeleteBtn.style.display = 'none';
+                if (bulkEmailBtn) bulkEmailBtn.style.display = 'none';
             }
         }
 
@@ -424,8 +439,9 @@
         let activeAjax = null;
 
         function fetchUsers(url = null) {
-            // Hide bulk delete button on reload
+            // Hide bulk action buttons on reload
             bulkDeleteBtn.style.display = 'none';
+            if (bulkEmailBtn) bulkEmailBtn.style.display = 'none';
 
             // Build request URL
             if (!url) {
@@ -631,6 +647,31 @@
             if (chevron) chevron.style.transform = 'rotate(0deg)';
         }
     };
+
+    function openBulkEmailSelected() {
+        const checkedCheckboxes = document.querySelectorAll('.user-checkbox:checked');
+        const ids = Array.from(checkedCheckboxes).map(cb => cb.value);
+        if (ids.length === 0) return;
+        const baseUrl = "{{ route('admin.bulk-emails.create') }}";
+        window.location.href = `${baseUrl}?selected_ids=${encodeURIComponent(ids.join(','))}`;
+    }
+
+    function openBulkEmailFiltered() {
+        const baseUrl = "{{ route('admin.bulk-emails.create') }}";
+        const params = new URLSearchParams();
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchVal = document.getElementById('search-input')?.value?.trim() || urlParams.get('search') || '';
+        const countryVal = document.getElementById('country-filter')?.value?.trim() || urlParams.get('country') || '';
+        const activeTab = document.querySelector('.filter-tab.active');
+        const filterVal = activeTab ? activeTab.getAttribute('data-filter') : (urlParams.get('filter') || '');
+
+        if (filterVal) params.set('filter', filterVal);
+        if (countryVal) params.set('country', countryVal);
+        if (searchVal) params.set('search', searchVal);
+
+        const qs = params.toString();
+        window.location.href = qs ? `${baseUrl}?${qs}` : baseUrl;
+    }
 
     function submitBulkDelete() {
         const checkedCheckboxes = document.querySelectorAll('.user-checkbox:checked');
