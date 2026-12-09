@@ -13,13 +13,25 @@
         flex-wrap: wrap;
     }
     .cat-title {
-        font-size: 24px;
+        font-size: 20px;
         font-weight: 800;
         color: #fff;
         display: flex;
         align-items: center;
-        gap: 12px;
-        letter-spacing: -0.5px;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 4px;
+        letter-spacing: -0.4px;
+    }
+    .cat-title-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: nowrap;
+        line-height: 1.25;
+    }
+    .cat-title-main i {
+        flex-shrink: 0;
     }
     .cat-title i {
         color: #3b82f6;
@@ -410,6 +422,39 @@
     #categories-live-container {
         transition: opacity 0.2s ease;
     }
+
+    @media (max-width: 768px) {
+        html body .global-search-card {
+            padding: 16px 14px !important;
+            margin-bottom: 16px !important;
+        }
+        html body .cat-header {
+            gap: 12px !important;
+            margin-bottom: 14px !important;
+        }
+        html body .cat-title {
+            font-size: 16.5px !important;
+            gap: 8px !important;
+            margin-bottom: 6px !important;
+        }
+        html body .cat-title-main {
+            gap: 8px !important;
+        }
+        html body .cat-title-main i {
+            font-size: 16px !important;
+        }
+        html body .cat-subtitle {
+            font-size: 12.5px !important;
+            line-height: 1.5 !important;
+        }
+        html body .global-search-input-wrap {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+        html body .global-search-input {
+            font-size: 16px !important;
+        }
+    }
 </style>
 @endsection
 
@@ -419,9 +464,11 @@
     <div class="global-search-card" id="global-search-card" style="padding: 20px 24px; margin-bottom: 18px;">
         <div class="cat-header" style="margin-bottom: 14px; align-items: center;">
             <div>
-                <h1 class="cat-title" style="font-size: 21px; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-                    <i class="fa-solid fa-layer-group"></i>
-                    <span>Legal Document Categories</span>
+                <h1 class="cat-title">
+                    <span class="cat-title-main">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Legal Document Categories</span>
+                    </span>
                     <span class="hierarchy-pill" style="font-size: 11px; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;">
                         <i class="fa-solid fa-shield-halved" style="font-size: 10px;"></i> 6 Primary Divisions
                     </span>
