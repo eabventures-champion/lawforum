@@ -1352,7 +1352,7 @@
             .brand-link {
                 flex: 0 0 42px !important;
                 width: 42px !important;
-                height: 42px !important;
+                height: 38px !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
@@ -1374,8 +1374,8 @@
             }
 
             .search-input-wrap input {
-                height: 40px !important;
-                padding: 8px 12px 8px 36px !important;
+                height: 38px !important;
+                padding: 8px 12px 8px 34px !important;
                 font-size: 16px !important;
                 border-radius: 9px !important;
                 width: 100% !important;
@@ -1387,17 +1387,18 @@
             }
 
             .search-input-wrap .search-icon {
-                left: 12px !important;
+                left: 11px !important;
                 font-size: 13px !important;
             }
 
             .header-actions {
-                flex: 0 0 38px !important;
-                width: 38px !important;
-                min-width: 38px !important;
+                flex: 0 0 auto !important;
+                width: auto !important;
+                min-width: 0 !important;
                 display: flex !important;
                 align-items: center !important;
-                justify-content: center !important;
+                justify-content: flex-end !important;
+                gap: 6px !important;
             }
 
             .btn-guest-user {
@@ -1567,13 +1568,21 @@
         .btn-srp-admin:hover i {
             color: #ffffff;
         }
-        @media (max-width: 767px) {
+        @media (max-width: 768px) {
             .btn-srp-dash span {
-                display: none;
+                display: none !important;
             }
             .btn-srp-dash {
-                padding: 0 11px;
-                height: 36px;
+                width: 38px !important;
+                height: 38px !important;
+                padding: 0 !important;
+                justify-content: center !important;
+                border-radius: 9px !important;
+                flex-shrink: 0 !important;
+            }
+            .btn-srp-dash i {
+                font-size: 15px !important;
+                margin: 0 !important;
             }
         }
     </style>
