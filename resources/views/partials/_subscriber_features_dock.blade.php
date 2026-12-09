@@ -211,6 +211,10 @@
         color: #10b981;
     }
 
+    .sf-dock-reopen-arrow {
+        display: none;
+    }
+
     /* ======================================================
        FEATURE SPOTLIGHT PANEL (INTERACTIVE EXPLORER)
        ====================================================== */
@@ -477,20 +481,21 @@
        ====================================================== */
     @media (max-width: 768px) {
         .sf-dock-shell {
-            left: 10px;
+            left: 0;
             top: 50%;
             bottom: auto;
             right: auto;
             transform: translateY(-50%);
             flex-direction: column;
-            border-radius: 16px;
-            padding: 7px 6px;
+            border-left: none;
+            border-radius: 0 14px 14px 0;
+            padding: 8px 6px;
             gap: 6px;
             max-width: none;
         }
 
         .sf-dock-shell.is-collapsed {
-            transform: translateY(-50%) translateX(-120%);
+            transform: translateY(-50%) translateX(-115%);
         }
 
         .sf-dock-lead {
@@ -503,18 +508,19 @@
 
         .sf-dock-items {
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
 
         .sf-dock-btn {
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 3px;
-            width: 48px;
-            min-height: 42px;
-            padding: 5px 3px;
-            border-radius: 11px;
+            gap: 0;
+            width: 38px;
+            height: 38px;
+            min-height: 38px;
+            padding: 0;
+            border-radius: 10px;
         }
 
         .sf-dock-btn:hover {
@@ -522,36 +528,47 @@
         }
 
         .sf-dock-icon {
-            width: 24px;
-            height: 24px;
-            font-size: 11.5px;
+            width: 28px;
+            height: 28px;
+            font-size: 13px;
         }
 
         .sf-dock-label {
-            font-size: 9px;
-            font-weight: 700;
-            line-height: 1.05;
-            letter-spacing: -0.01em;
+            display: none !important;
         }
 
         .sf-dock-collapse {
-            width: 28px;
-            height: 24px;
+            width: 38px;
+            height: 28px;
             border-radius: 8px;
-            font-size: 11px;
+            font-size: 12px;
         }
 
         .sf-dock-reopen {
             left: 0;
             top: 50%;
             bottom: auto;
+            width: 32px;
+            padding: 12px 0;
             transform: translateY(-50%) translateX(-100%);
             border-radius: 0 12px 12px 0;
             border-left: none;
-            padding: 12px 8px;
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            font-size: 11.5px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            writing-mode: horizontal-tb;
+        }
+
+        .sf-dock-reopen-text {
+            display: none;
+        }
+
+        .sf-dock-reopen-arrow {
+            display: inline-block;
+            font-size: 10px;
+            color: #94a3b8 !important;
         }
 
         .sf-dock-reopen.is-visible {
@@ -620,23 +637,23 @@
     </div>
 
     <div class="sf-dock-items" role="tablist" aria-label="Subscriber features">
-        <button type="button" class="sf-dock-btn" data-feature="bookmarks" aria-expanded="false" title="Bookmarks — Save statutes &amp; cases">
+        <button type="button" class="sf-dock-btn" data-feature="bookmarks" aria-expanded="false" aria-label="Bookmarks" title="Bookmarks — Save statutes &amp; cases">
             <span class="sf-dock-icon"><i class="fa-solid fa-bookmark"></i></span>
             <span class="sf-dock-label">Bookmarks</span>
         </button>
-        <button type="button" class="sf-dock-btn" data-feature="notes" aria-expanded="false" title="Notes — Annotate &amp; export">
+        <button type="button" class="sf-dock-btn" data-feature="notes" aria-expanded="false" aria-label="Notes" title="Notes — Annotate &amp; export">
             <span class="sf-dock-icon"><i class="fa-solid fa-pen-to-square"></i></span>
             <span class="sf-dock-label">Notes</span>
         </button>
-        <button type="button" class="sf-dock-btn" data-feature="library" aria-expanded="false" title="Library — Curated legal PDFs">
+        <button type="button" class="sf-dock-btn" data-feature="library" aria-expanded="false" aria-label="Library" title="Library — Curated legal PDFs">
             <span class="sf-dock-icon"><i class="fa-solid fa-book-open"></i></span>
             <span class="sf-dock-label">Library</span>
         </button>
-        <button type="button" class="sf-dock-btn" data-feature="workspace" aria-expanded="false" title="Workspace — Unified legal tools">
+        <button type="button" class="sf-dock-btn" data-feature="workspace" aria-expanded="false" aria-label="Workspace" title="Workspace — Unified legal tools">
             <span class="sf-dock-icon"><i class="fa-solid fa-table-columns"></i></span>
             <span class="sf-dock-label">Workspace</span>
         </button>
-        <button type="button" class="sf-dock-btn" data-feature="chatroom" aria-expanded="false" title="Chatroom — Live legal discussions">
+        <button type="button" class="sf-dock-btn" data-feature="chatroom" aria-expanded="false" aria-label="Chatroom" title="Chatroom — Live legal discussions">
             <span class="sf-dock-icon"><i class="fa-solid fa-comments"></i></span>
             <span class="sf-dock-label">Chatroom</span>
         </button>
@@ -647,10 +664,11 @@
     </button>
 </aside>
 
-<!-- Slim Reopen Pill -->
-<button type="button" class="sf-dock-reopen" id="sfDockReopenBtn" title="Explore Bookmarks, Notes, Library, Workspace &amp; Chatroom">
+<!-- Slim Reopen Pill / Mobile Left-Edge Pull Tab -->
+<button type="button" class="sf-dock-reopen" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace &amp; Chatroom">
     <i class="fa-solid fa-crown"></i>
-    <span>Subscriber Features</span>
+    <span class="sf-dock-reopen-text">Subscriber Features</span>
+    <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
 </button>
 
 <!-- Interactive Feature Benefits Spotlight Panel -->
@@ -701,7 +719,9 @@
 
 <script>
 (function () {
-    const STORAGE_KEY = 'lf_sf_dock_collapsed_v1';
+    const STORAGE_KEY_DESKTOP = 'lf_sf_dock_collapsed_desktop_v1';
+    const STORAGE_KEY_MOBILE = 'lf_sf_dock_collapsed_mobile_v2';
+    const mobileQuery = window.matchMedia('(max-width: 768px)');
     const order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom'];
 
     const features = {
@@ -836,13 +856,31 @@
         });
     }
 
-    function setCollapsed(collapsed) {
+    function setCollapsed(collapsed, persist = true) {
         dockShell.classList.toggle('is-collapsed', collapsed);
         reopenBtn.classList.toggle('is-visible', collapsed);
         if (collapsed) closeSpotlight();
+        if (persist) {
+            try {
+                const key = mobileQuery.matches ? STORAGE_KEY_MOBILE : STORAGE_KEY_DESKTOP;
+                sessionStorage.setItem(key, collapsed ? '1' : '0');
+            } catch (e) {}
+        }
+    }
+
+    function applyResponsiveDefaultState() {
         try {
-            sessionStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0');
-        } catch (e) {}
+            if (mobileQuery.matches) {
+                // On mobile, collapse to the left-edge tab by default unless explicitly opened
+                const saved = sessionStorage.getItem(STORAGE_KEY_MOBILE);
+                setCollapsed(saved !== '0', false);
+            } else {
+                const saved = sessionStorage.getItem(STORAGE_KEY_DESKTOP);
+                setCollapsed(saved === '1', false);
+            }
+        } catch (e) {
+            setCollapsed(mobileQuery.matches, false);
+        }
     }
 
     dockBtns.forEach(btn => {
@@ -880,8 +918,8 @@
         }
     });
 
-    collapseBtn.addEventListener('click', () => setCollapsed(true));
-    reopenBtn.addEventListener('click', () => setCollapsed(false));
+    collapseBtn.addEventListener('click', () => setCollapsed(true, true));
+    reopenBtn.addEventListener('click', () => setCollapsed(false, true));
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
@@ -889,11 +927,12 @@
         }
     });
 
-    try {
-        if (sessionStorage.getItem(STORAGE_KEY) === '1') {
-            setCollapsed(true);
-        }
-    } catch (e) {}
+    applyResponsiveDefaultState();
+    if (typeof mobileQuery.addEventListener === 'function') {
+        mobileQuery.addEventListener('change', applyResponsiveDefaultState);
+    } else if (typeof mobileQuery.addListener === 'function') {
+        mobileQuery.addListener(applyResponsiveDefaultState);
+    }
 })();
 </script>
 @endonce
