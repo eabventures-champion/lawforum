@@ -9,7 +9,7 @@ use Illuminate\Http\Response;
 class InjectPagePreloader
 {
     /**
-     * Inject the global gavel page refresh preloader into full-page HTML GET responses.
+     * Inject the global mobile input zoom guard and page refresh preloader into full-page HTML GET responses.
      */
     public function handle(Request $request, Closure $next)
     {
@@ -20,10 +20,6 @@ class InjectPagePreloader
         }
 
         if ($request->ajax() || $request->wantsJson() || $request->expectsJson()) {
-            return $response;
-        }
-
-        if (strtolower((string) $request->header('Sec-Fetch-Dest')) === 'iframe') {
             return $response;
         }
 
@@ -50,30 +46,50 @@ class InjectPagePreloader
         }
 
         $content = $response->getContent();
+        if (!is_string($content) || $content === '' || stripos($content, '<html') === false) {
+            return $response;
+        }
+
+        $isIframe = strtolower((string) $request->header('Sec-Fetch-Dest')) === 'iframe';
+        $modified = false;
+
+        // 1. Inject mobile input zoom guard into all 2xx HTML responses (including iframes)
+        if (stripos($content, 'id="lf-global-input-zoom-guard"') === false) {
+            try {
+                $zoomGuardHtml = view('partials._mobile_input_zoom_guard')->render();
+                if (preg_match('/<\/head>/i', $content, $headMatch, PREG_OFFSET_CAPTURE)) {
+                    $content = substr_replace($content, "\n" . $zoomGuardHtml, $headMatch[0][1], 0);
+                    $modified = true;
+                } elseif (preg_match('/<body\b[^>]*>/i', $content, $bodyMatch, PREG_OFFSET_CAPTURE)) {
+                    $insertPos = $bodyMatch[0][1] + strlen($bodyMatch[0][0]);
+                    $content = substr_replace($content, "\n" . $zoomGuardHtml, $insertPos, 0);
+                    $modified = true;
+                }
+            } catch (\Throwable $e) {
+                // Keep response intact on view render failure
+            }
+        }
+
+        // 2. Inject gavel page refresh preloader into top-level HTML responses
         if (
-            !is_string($content)
-            || $content === ''
-            || stripos($content, '<html') === false
-            || stripos($content, 'id="lf-page-preloader"') !== false
+            !$isIframe
+            && stripos($content, 'id="lf-page-preloader"') === false
+            && preg_match('/<body\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE)
         ) {
-            return $response;
+            try {
+                $preloaderHtml = view('partials._page_preloader')->render();
+                $insertPos = $matches[0][1] + strlen($matches[0][0]);
+                $content = substr_replace($content, "\n" . $preloaderHtml, $insertPos, 0);
+                $modified = true;
+            } catch (\Throwable $e) {
+                // Keep response intact on view render failure
+            }
         }
 
-        if (!preg_match('/<body\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE)) {
-            return $response;
+        if ($modified) {
+            $response->setContent($content);
+            $response->headers->remove('Content-Length');
         }
-
-        try {
-            $preloaderHtml = view('partials._page_preloader')->render();
-        } catch (\Throwable $e) {
-            return $response;
-        }
-
-        $insertPos = $matches[0][1] + strlen($matches[0][0]);
-        $updatedContent = substr_replace($content, "\n" . $preloaderHtml, $insertPos, 0);
-
-        $response->setContent($updatedContent);
-        $response->headers->remove('Content-Length');
 
         return $response;
     }
