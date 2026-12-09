@@ -720,7 +720,7 @@
 <script>
 (function () {
     const STORAGE_KEY_DESKTOP = 'lf_sf_dock_collapsed_desktop_v1';
-    const STORAGE_KEY_MOBILE = 'lf_sf_dock_collapsed_mobile_v2';
+    const STORAGE_KEY_MOBILE = 'lf_sf_dock_collapsed_mobile_v3';
     const mobileQuery = window.matchMedia('(max-width: 768px)');
     const order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom'];
 
@@ -871,15 +871,15 @@
     function applyResponsiveDefaultState() {
         try {
             if (mobileQuery.matches) {
-                // On mobile, collapse to the left-edge tab by default unless explicitly opened
+                // On mobile, keep expanded by default unless explicitly collapsed by user
                 const saved = sessionStorage.getItem(STORAGE_KEY_MOBILE);
-                setCollapsed(saved !== '0', false);
+                setCollapsed(saved === '1', false);
             } else {
                 const saved = sessionStorage.getItem(STORAGE_KEY_DESKTOP);
                 setCollapsed(saved === '1', false);
             }
         } catch (e) {
-            setCollapsed(mobileQuery.matches, false);
+            setCollapsed(false, false);
         }
     }
 
