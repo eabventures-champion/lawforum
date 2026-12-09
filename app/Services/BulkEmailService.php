@@ -738,7 +738,7 @@ class BulkEmailService
     }
 
     /**
-     * Replace local /uploads/bulk-emails/... image URLs with CID embedded attachments when enabled.
+     * Replace local /uploads/bulk-emails/... or /images/gavel-logo.png image URLs with CID embedded attachments when enabled.
      */
     protected function embedLocalCampaignImages(string $html, $message): string
     {
@@ -751,12 +751,17 @@ class BulkEmailService
                 $src = $matches[2];
                 $suffix = $matches[3];
 
-                if (!preg_match('#/uploads/bulk-emails/([A-Za-z0-9._-]+)(?:\?[^"\']*)?$#i', $src, $fileMatch)) {
-                    return $matches[0];
+                $localPath = null;
+                if (preg_match('#/images/gavel-logo\.png(?:\?[^"\']*)?$#i', $src)) {
+                    $gavelPath = public_path('images/gavel-logo.png');
+                    if (is_file($gavelPath) && is_readable($gavelPath)) {
+                        $localPath = $gavelPath;
+                    }
+                } elseif (preg_match('#/uploads/bulk-emails/([A-Za-z0-9._-]+)(?:\?[^"\']*)?$#i', $src, $fileMatch)) {
+                    $safeName = basename($fileMatch[1]);
+                    $localPath = $this->resolveLocalImagePath($safeName);
                 }
 
-                $safeName = basename($fileMatch[1]);
-                $localPath = $this->resolveLocalImagePath($safeName);
                 if (!$localPath) {
                     return $matches[0];
                 }

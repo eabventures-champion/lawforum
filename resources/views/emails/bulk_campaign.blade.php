@@ -20,10 +20,19 @@
                     <!-- Branded Header -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #161925 0%, #0f766e 100%); padding: 26px 32px; text-align: center;">
-                            <div style="font-size: 21px; font-weight: 800; letter-spacing: 0.4px; color: #ffffff;">
-                                &#9878; {{ $appName }}
-                            </div>
-                            <div style="font-size: 11.5px; color: #ccfbf1; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 6px; font-weight: 700;">
+                            <table border="0" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto;">
+                                <tr>
+                                    <td align="center" valign="middle" style="padding-right: 11px;">
+                                        <div style="background-color: #ffffff; border-radius: 9px; padding: 4px 5px; line-height: 0; display: inline-block;">
+                                            <img src="{{ asset('images/gavel-logo.png') }}" alt="{{ $appName }} Logo" width="32" height="30" style="display: block; width: 32px; height: 30px; border: 0;">
+                                        </div>
+                                    </td>
+                                    <td align="left" valign="middle" style="font-size: 22px; font-weight: 800; letter-spacing: 0.3px; color: #ffffff; line-height: 1.2;">
+                                        {{ $appName }}
+                                    </td>
+                                </tr>
+                            </table>
+                            <div style="font-size: 11.5px; color: #ccfbf1; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 8px; font-weight: 700;">
                                 Ghana's Premier Legal Research Platform
                             </div>
                         </td>

@@ -1001,3 +1001,9 @@ Route::get('/images/hero/{filename}', 'Admin\HomepageSettingController@serveHero
 Route::get('/uploads/bulk-emails/{filename}', 'Admin\BulkEmailController@serveImage')
     ->where('filename', '[A-Za-z0-9._-]+')
     ->name('bulk-emails.image');
+
+Route::get('/images/gavel-logo.png', function () {
+    $path = public_path('images/gavel-logo.png');
+    abort_unless(is_file($path) && is_readable($path), 404);
+    return response()->file($path, ['Cache-Control' => 'public, max-age=31536000']);
+})->name('brand.gavel-logo');
