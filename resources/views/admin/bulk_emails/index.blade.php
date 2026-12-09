@@ -183,9 +183,7 @@
                 <tr>
                     <th>Campaign Subject</th>
                     <th>Audience</th>
-                    <th>Status</th>
                     <th>Delivery Progress</th>
-                    <th>Success Rate</th>
                     <th>Created</th>
                     <th style="text-align: right;">Actions</th>
                 </tr>
@@ -232,20 +230,6 @@
                             </span>
                         </td>
                         <td>
-                            <span class="be-status-pill" style="{{ $statusStyles[$c->status] ?? $statusStyles['draft'] }}">
-                                @if($c->status === 'sending')
-                                    <i class="fa-solid fa-spinner fa-spin"></i>
-                                @elseif($c->status === 'completed')
-                                    <i class="fa-solid fa-check"></i>
-                                @elseif($c->status === 'paused')
-                                    <i class="fa-solid fa-pause"></i>
-                                @else
-                                    <i class="fa-regular fa-file-lines"></i>
-                                @endif
-                                {{ ucfirst($c->status) }}
-                            </span>
-                        </td>
-                        <td>
                             @if($c->status === 'draft')
                                 <span style="font-size: 12.5px; color: var(--text-secondary);">~{{ number_format($c->total_recipients) }} matched (not sent)</span>
                             @else
@@ -263,15 +247,29 @@
                                     @endif
                                 </div>
                             @endif
-                        </td>
-                        <td>
-                            @if($c->status === 'draft' || $c->processedCount() === 0)
-                                <span style="color: var(--text-secondary); font-size: 13px;">—</span>
-                            @else
-                                <span style="font-weight: 700; font-size: 13.5px; color: {{ $c->deliveryRate() >= 90 ? '#34d399' : ($c->deliveryRate() >= 70 ? '#fbbf24' : '#f87171') }};">
-                                    {{ number_format($c->deliveryRate(), 1) }}%
+
+                            <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span class="be-status-pill" style="{{ $statusStyles[$c->status] ?? $statusStyles['draft'] }}">
+                                    @if($c->status === 'sending')
+                                        <i class="fa-solid fa-spinner fa-spin"></i>
+                                    @elseif($c->status === 'completed')
+                                        <i class="fa-solid fa-check"></i>
+                                    @elseif($c->status === 'paused')
+                                        <i class="fa-solid fa-pause"></i>
+                                    @else
+                                        <i class="fa-regular fa-file-lines"></i>
+                                    @endif
+                                    {{ ucfirst($c->status) }}
                                 </span>
-                            @endif
+
+                                @if($c->status === 'draft' || $c->processedCount() === 0)
+                                    <span style="color: var(--text-secondary); font-size: 12px;">—</span>
+                                @else
+                                    <span style="font-weight: 700; font-size: 12.5px; color: {{ $c->deliveryRate() >= 90 ? '#34d399' : ($c->deliveryRate() >= 70 ? '#fbbf24' : '#f87171') }};">
+                                        {{ number_format($c->deliveryRate(), 1) }}% success
+                                    </span>
+                                @endif
+                            </div>
                         </td>
                         <td>
                             <div style="font-size: 12.5px; color: #e2e8f0;">{{ $c->created_at->format('M d, Y') }}</div>
@@ -308,7 +306,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
+                        <td colspan="5" style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
                             <i class="fa-solid fa-envelopes-bulk" style="font-size: 36px; opacity: 0.35; margin-bottom: 12px; display: block;"></i>
                             <div style="font-size: 15px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">No bulk email campaigns yet</div>
                             <div style="font-size: 13px; margin-bottom: 16px;">Create your first email campaign with formatted text and images.</div>
