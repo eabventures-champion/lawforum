@@ -757,6 +757,8 @@
             flex-direction: row !important;
             align-items: center !important;
             justify-content: space-between !important;
+            flex-wrap: wrap !important;
+            gap: 6px !important;
             width: 100% !important;
             margin-bottom: 0 !important;
             min-width: 0 !important;
@@ -786,14 +788,69 @@
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 8px !important;
             width: 100% !important;
         }
         .bookmarks-filter-bar {
             flex-direction: column;
             align-items: stretch;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .bookmarks-search-input {
+            width: 100% !important;
+            min-width: 0 !important;
+            flex: none !important;
+            box-sizing: border-box !important;
+        }
+        .team-filter-group {
+            width: 100% !important;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
+        .team-toggle-btn {
+            flex: 1;
+            text-align: center;
+            justify-content: center;
+            padding: 7px 8px !important;
+        }
+        #noBookmarksInitial,
+        #filterEmptyState {
+            padding: 32px 16px !important;
+        }
+        #noBookmarksInitial .btn-view-bookmark {
+            width: 100%;
+            justify-content: center;
+        }
+        .bm-modal-backdrop {
+            padding: 12px !important;
+        }
+        .bm-modal-card {
+            max-height: 92vh !important;
+            max-height: 92dvh !important;
+            border-radius: 16px !important;
+        }
+        #bmModalSectionTitle {
+            font-size: 16.5px !important;
         }
         .bm-modal-header, .bm-modal-body, .bm-modal-footer {
             padding: 16px 18px !important;
+        }
+        .bm-modal-footer {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+        .bm-modal-footer > div {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+        }
+        .bm-modal-footer .bm-footer-btn {
+            flex: 1;
+            padding: 8px 10px !important;
+            font-size: 12px !important;
         }
     }
 </style>

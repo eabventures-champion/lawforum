@@ -2189,11 +2189,22 @@
     }
 
     @media (max-width: 768px) {
+        html body .main-content-area,
+        html body .sidebar.collapsed ~ .main-content-area {
+            margin-left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
         html body .top-header {
             padding: 0 14px !important;
         }
         html body .dashboard-content {
             padding: 16px 14px 32px !important;
+        }
+        html body .content-card {
+            padding: 18px 14px !important;
+            border-radius: 14px !important;
         }
         html body .welcome-account-card,
         html body .dashboard-chatroom-card {

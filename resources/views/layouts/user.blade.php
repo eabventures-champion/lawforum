@@ -1632,9 +1632,11 @@
             .mobile-menu-toggle i {
                 font-size: 18px !important;
             }
-            .main-content-area {
+            .main-content-area,
+            .sidebar.collapsed ~ .main-content-area {
                 margin-left: 0 !important;
                 width: 100% !important;
+                max-width: 100% !important;
                 min-width: 0 !important;
             }
             .sidebar {
