@@ -332,13 +332,14 @@ class BulkEmailController extends Controller
             ]);
         }
 
-        $sampleUser = auth()->user();
-        $renderedPreview = $this->service->renderEmailHtml($campaign, [
-            'first_name' => $sampleUser->name ?? 'Member',
-            'full_name' => trim(($sampleUser->name ?? 'Sample') . ' ' . ($sampleUser->lname ?? 'Member')),
-            'email' => $sampleUser->email ?? 'member@lawsforum.com',
-            'country' => $sampleUser->country ?? 'Ghana',
-        ]);
+        $firstRecipient = $campaign->recipients()->with('user')->orderBy('id')->first();
+        $sampleUser = $firstRecipient ? $firstRecipient->user : auth()->user();
+        $mergeVars = $this->service->extractMergeVarsFromUser(
+            $sampleUser,
+            $firstRecipient->name ?? null,
+            $firstRecipient->email ?? null
+        );
+        $renderedPreview = $this->service->renderEmailHtml($campaign, $mergeVars);
 
         return view('admin.bulk_emails.show', compact(
             'campaign',
@@ -611,17 +612,26 @@ class BulkEmailController extends Controller
             'banner_image' => $request->input('banner_image_url'),
         ]);
 
-        $admin = auth()->user();
-        $rendered = $this->service->renderEmailHtml($temp, [
-            'first_name' => $admin && $admin->name ? $admin->name : 'Kwame',
-            'full_name' => $admin ? trim($admin->name . ' ' . $admin->lname) : 'Kwame Mensah',
-            'email' => $admin->email ?? 'member@lawsforum.com',
-            'country' => $admin && $admin->country ? $admin->country : 'Ghana',
-        ]);
+        $audienceType = $request->input('audience_type', 'all');
+        if (!in_array($audienceType, ['all', 'selected', 'segment'], true)) {
+            $audienceType = 'all';
+        }
+        $filters = $this->extractAudienceFilters($request);
+
+        $sampleUser = $this->service->buildAudienceQuery($audienceType, $filters)
+            ->orderBy('id')
+            ->first() ?: auth()->user();
+
+        $mergeVars = $this->service->extractMergeVarsFromUser($sampleUser);
+        $rendered = $this->service->renderEmailHtml($temp, $mergeVars);
 
         return response()->json([
             'subject' => $rendered['subject'],
             'html' => $rendered['html'],
+            'preview_recipient' => [
+                'name' => $mergeVars['full_name'],
+                'email' => $mergeVars['email'],
+            ],
         ]);
     }
 
@@ -640,13 +650,22 @@ class BulkEmailController extends Controller
         ]);
 
         try {
+            $audienceType = $request->input('audience_type', 'all');
+            if (!in_array($audienceType, ['all', 'selected', 'segment'], true)) {
+                $audienceType = 'all';
+            }
+            $filters = $this->extractAudienceFilters($request);
+            $sampleUser = $this->service->buildAudienceQuery($audienceType, $filters)
+                ->orderBy('id')
+                ->first() ?: auth()->user();
+
             $this->service->sendTestEmail([
                 'subject' => $request->input('subject'),
                 'preview_text' => $request->input('preview_text'),
                 'body_html' => $request->input('body_html'),
                 'banner_image' => $request->input('existing_banner_image'),
                 'embed_images' => $request->boolean('embed_images'),
-            ], trim((string) $request->input('test_email')));
+            ], trim((string) $request->input('test_email')), $sampleUser);
 
             return response()->json([
                 'success' => true,

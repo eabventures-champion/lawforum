@@ -632,6 +632,31 @@ class BulkEmailService
     }
 
     /**
+     * Extract consistent personalization merge variables from a User (or fallback name/email).
+     */
+    public function extractMergeVarsFromUser(?User $user, ?string $fallbackName = null, ?string $fallbackEmail = null): array
+    {
+        $firstNamePart = $user && !empty($user->name) ? trim((string) $user->name) : '';
+        $lastNamePart = $user && !empty($user->lname) ? trim((string) $user->lname) : '';
+        $fullName = trim($firstNamePart . ' ' . $lastNamePart);
+
+        if ($fullName === '') {
+            $fullName = trim((string) ($fallbackName ?: 'Valued Member'));
+        }
+
+        $firstSource = $firstNamePart !== '' ? $firstNamePart : $fullName;
+        $tokens = preg_split('/\s+/', $firstSource, -1, PREG_SPLIT_NO_EMPTY);
+        $firstName = $tokens[0] ?? 'Member';
+
+        return [
+            'first_name' => $firstName,
+            'full_name' => $fullName,
+            'email' => trim((string) ($fallbackEmail ?: ($user->email ?? 'member@lawsforum.com'))),
+            'country' => $user && !empty($user->country) ? $user->country : 'Ghana',
+        ];
+    }
+
+    /**
      * Dispatch the campaign email to one recipient and record delivery or rejection.
      */
     public function sendToRecipient(BulkEmailCampaign $campaign, BulkEmailRecipient $recipient): array
@@ -654,17 +679,8 @@ class BulkEmailService
         }
 
         $user = $recipient->user;
-        $fullName = trim((string) ($recipient->name ?: ($user ? ($user->name . ' ' . $user->lname) : 'Valued Member')));
-        $firstName = $user && !empty($user->name)
-            ? trim((string) $user->name)
-            : (explode(' ', $fullName)[0] ?: 'Member');
-
-        $mergeVars = [
-            'first_name' => $firstName,
-            'full_name' => $fullName,
-            'email' => trim((string) $recipient->email),
-            'country' => $user && !empty($user->country) ? $user->country : 'Ghana',
-        ];
+        $mergeVars = $this->extractMergeVarsFromUser($user, $recipient->name, $recipient->email);
+        $fullName = $mergeVars['full_name'];
 
         $rendered = $this->renderEmailHtml($campaign, $mergeVars);
         $toEmail = trim((string) $recipient->email);
@@ -932,7 +948,7 @@ class BulkEmailService
     /**
      * Send a single live test email using current composer fields.
      */
-    public function sendTestEmail(array $payload, string $testEmail): void
+    public function sendTestEmail(array $payload, string $testEmail, ?User $sampleUser = null): void
     {
         $temp = new BulkEmailCampaign([
             'subject' => '[TEST] ' . trim((string) ($payload['subject'] ?? 'Bulk Email Preview')),
@@ -942,13 +958,8 @@ class BulkEmailService
             'embed_images' => !empty($payload['embed_images']),
         ]);
 
-        $admin = auth()->user();
-        $mergeVars = [
-            'first_name' => $admin && $admin->name ? $admin->name : 'Admin',
-            'full_name' => $admin ? trim($admin->name . ' ' . $admin->lname) : 'Lawsforum Admin',
-            'email' => $testEmail,
-            'country' => $admin && $admin->country ? $admin->country : 'Ghana',
-        ];
+        $targetUser = $sampleUser ?: auth()->user();
+        $mergeVars = $this->extractMergeVarsFromUser($targetUser, null, $testEmail);
 
         $rendered = $this->renderEmailHtml($temp, $mergeVars);
         $embedImages = (bool) $temp->embed_images;

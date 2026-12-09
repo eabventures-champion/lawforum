@@ -611,6 +611,7 @@
             <div>
                 <h3 style="margin: 0; font-size: 17px; color: #fff;">Email Preview</h3>
                 <div id="bePreviewSubject" style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;"></div>
+                <div id="bePreviewRecipient" style="font-size: 11.5px; color: #34d399; margin-top: 2px;"></div>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
                 <button type="button" class="btn btn-secondary btn-action be-viewport-btn" data-width="100%" style="padding: 5px 12px; font-size: 12px; border-radius: 7px;">Desktop</button>
@@ -976,21 +977,22 @@
         sendTestBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
         testResult.style.display = 'none';
 
+        const fd = new FormData(form);
+        fd.delete('banner_image');
+        fd.set('test_email', testEmail);
+        fd.set('subject', subjectInput.value);
+        fd.set('preview_text', previewTextInput.value);
+        fd.set('body_html', quill.root.innerHTML);
+        fd.set('existing_banner_image', existingBannerPath || '');
+        fd.set('embed_images', document.getElementById('beEmbedImages').checked ? '1' : '0');
+
         fetch(sendTestUrl, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': csrf,
                 'Accept': 'application/json'
             },
-            body: JSON.stringify({
-                test_email: testEmail,
-                subject: subjectInput.value,
-                preview_text: previewTextInput.value,
-                body_html: quill.root.innerHTML,
-                existing_banner_image: existingBannerPath,
-                embed_images: document.getElementById('beEmbedImages').checked ? 1 : 0
-            }),
+            body: fd,
             credentials: 'same-origin'
         })
         .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
@@ -1014,28 +1016,33 @@
     const previewModal = document.getElementById('bePreviewModal');
     const previewFrame = document.getElementById('bePreviewFrame');
     document.getElementById('bePreviewBtn').addEventListener('click', function () {
-        let bannerUrl = null;
+        let bannerUrl = '';
         if (bannerPreview.style.display !== 'none' && bannerPreview.src && !bannerPreview.src.startsWith('data:')) {
             bannerUrl = bannerPreview.src;
         }
+        const fd = new FormData(form);
+        fd.delete('banner_image');
+        fd.set('subject', subjectInput.value || 'Subject Preview');
+        fd.set('preview_text', previewTextInput.value);
+        fd.set('body_html', quill.root.innerHTML);
+        fd.set('banner_image_url', bannerUrl);
+
         fetch(previewEmailUrl, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': csrf,
                 'Accept': 'application/json'
             },
-            body: JSON.stringify({
-                subject: subjectInput.value || 'Subject Preview',
-                preview_text: previewTextInput.value,
-                body_html: quill.root.innerHTML,
-                banner_image_url: bannerUrl
-            }),
+            body: fd,
             credentials: 'same-origin'
         })
         .then(r => r.json())
         .then(data => {
             document.getElementById('bePreviewSubject').textContent = 'Subject: ' + (data.subject || '');
+            const recEl = document.getElementById('bePreviewRecipient');
+            if (recEl && data.preview_recipient) {
+                recEl.textContent = `Previewing as: ${data.preview_recipient.name} <${data.preview_recipient.email}>`;
+            }
             previewFrame.srcdoc = data.html || '';
             previewModal.classList.add('show');
         });
