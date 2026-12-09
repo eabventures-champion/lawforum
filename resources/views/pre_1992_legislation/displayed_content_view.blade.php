@@ -646,9 +646,6 @@
                     <a href="/home" class="content-nav-btn content-nav-btn-outline">
                         <i class="fa-solid fa-house"></i> Dashboard
                     </a>
-                    <a href="/" class="content-nav-btn content-nav-btn-outline">
-                        {{ auth()->user()->name }}
-                    </a>
                 @endguest
             </div>
         </div>
