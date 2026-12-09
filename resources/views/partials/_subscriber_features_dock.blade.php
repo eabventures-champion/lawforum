@@ -1,0 +1,900 @@
+{{-- ====== SUBSCRIBER FEATURES SHOWCASE DOCK (HOMEPAGE ONLY) ====== --}}
+@if(!auth()->check() || !auth()->user()->hasFullAccess())
+@once
+<style id="sf-dock-styles">
+    /* ======================================================
+       SUBSCRIBER FEATURES DOCK (SOLID DESIGN SYSTEM)
+       Desktop: horizontal bottom-center pill
+       Mobile (<= 768px): vertical rail on the left side
+       ====================================================== */
+    .sf-dock-shell {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9400;
+        display: inline-flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        background: #161925;
+        border: 1px solid #2d3348;
+        border-radius: 999px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.34), 0 2px 8px rgba(15, 23, 42, 0.18);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        max-width: calc(100vw - 24px);
+    }
+
+    .sf-dock-shell.is-collapsed {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-50%) translateY(14px);
+    }
+
+    body.search-history-open .sf-dock-shell,
+    body.search-history-open .sf-dock-reopen,
+    body.search-history-open .sf-spotlight-backdrop {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    .sf-dock-lead {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px 6px 10px;
+        border-radius: 999px;
+        background: #1f2538;
+        border: 1px solid #2f3752;
+        color: #e2e8f0;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .sf-dock-lead i {
+        color: #10b981;
+        font-size: 12px;
+    }
+
+    .sf-dock-mobile-crown {
+        display: none;
+        width: 28px;
+        height: 22px;
+        align-items: center;
+        justify-content: center;
+        color: #10b981;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .sf-dock-items {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sf-dock-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 13px 7px 8px;
+        border-radius: 999px;
+        background: #1e2334;
+        border: 1px solid #2e354d;
+        color: #e2e8f0;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .sf-dock-btn:hover {
+        background: #272e45;
+        border-color: #465175;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .sf-dock-btn.is-active {
+        background: #0f766e;
+        border-color: #14b8a6;
+        color: #ffffff;
+    }
+
+    .sf-dock-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        flex-shrink: 0;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .sf-dock-btn[data-feature="bookmarks"] .sf-dock-icon {
+        background: rgba(16, 185, 129, 0.18);
+        color: #34d399;
+    }
+    .sf-dock-btn[data-feature="notes"] .sf-dock-icon {
+        background: rgba(59, 130, 246, 0.18);
+        color: #60a5fa;
+    }
+    .sf-dock-btn[data-feature="library"] .sf-dock-icon {
+        background: rgba(139, 92, 246, 0.2);
+        color: #c084fc;
+    }
+    .sf-dock-btn[data-feature="workspace"] .sf-dock-icon {
+        background: rgba(20, 184, 166, 0.2);
+        color: #2dd4bf;
+    }
+    .sf-dock-btn[data-feature="chatroom"] .sf-dock-icon {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fbbf24;
+    }
+
+    .sf-dock-btn.is-active .sf-dock-icon {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+    }
+
+    .sf-dock-collapse {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #22283a;
+        border: 1px solid #323a52;
+        color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sf-dock-collapse:hover {
+        background: #313952;
+        color: #ffffff;
+        border-color: #495476;
+    }
+
+    /* Reopen Pill (when collapsed) */
+    .sf-dock-reopen {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        z-index: 9400;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: #161925;
+        border: 1px solid #2d3348;
+        color: #ffffff;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.3);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background-color 0.15s ease;
+    }
+
+    .sf-dock-reopen.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .sf-dock-reopen:hover {
+        background: #0f766e;
+        border-color: #14b8a6;
+    }
+
+    .sf-dock-reopen i {
+        color: #10b981;
+    }
+
+    /* ======================================================
+       FEATURE SPOTLIGHT PANEL (INTERACTIVE EXPLORER)
+       ====================================================== */
+    .sf-spotlight-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9405;
+        background: transparent;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .sf-spotlight-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .sf-spotlight-card {
+        position: fixed;
+        bottom: 84px;
+        left: 50%;
+        transform: translateX(-50%) translateY(12px) scale(0.98);
+        z-index: 9410;
+        width: min(610px, calc(100vw - 32px));
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.26);
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: #0f172a;
+        text-align: left;
+    }
+
+    .sf-spotlight-backdrop.is-open .sf-spotlight-card {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .sf-spotlight-header {
+        background: #161925;
+        color: #ffffff;
+        padding: 15px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid #2a3044;
+    }
+
+    .sf-spotlight-header-left {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .sf-spotlight-badge-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        background: #0f766e;
+        color: #ffffff;
+    }
+
+    .sf-spotlight-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #34d399;
+        line-height: 1.2;
+    }
+
+    .sf-spotlight-heading-title {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.25;
+        margin-top: 2px;
+    }
+
+    .sf-spotlight-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #23283b;
+        border: 1px solid #353d58;
+        color: #cbd5e1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sf-spotlight-close:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+
+    .sf-spotlight-tabs {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        padding: 10px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .sf-spotlight-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 8px;
+        border-radius: 9px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sf-spotlight-tab:hover {
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .sf-spotlight-tab.is-active {
+        background: #0f766e;
+        border-color: #0f766e;
+        color: #ffffff;
+    }
+
+    .sf-spotlight-body {
+        padding: 18px 20px 16px;
+    }
+
+    .sf-spotlight-headline {
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 17px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.3;
+        margin-bottom: 7px;
+    }
+
+    .sf-spotlight-desc {
+        font-size: 13.5px;
+        color: #475569;
+        line-height: 1.55;
+        margin-bottom: 14px;
+    }
+
+    .sf-spotlight-benefits {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .sf-spotlight-benefits li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: #1e293b;
+        line-height: 1.45;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 9px 12px;
+    }
+
+    .sf-spotlight-benefits li i {
+        color: #0f766e;
+        font-size: 13px;
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    .sf-spotlight-footer {
+        padding: 13px 20px 16px;
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sf-spotlight-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sf-spotlight-nav-btn {
+        padding: 8px 12px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sf-spotlight-nav-btn:hover {
+        background: #161925;
+        border-color: #161925;
+        color: #ffffff;
+    }
+
+    .sf-spotlight-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: #0f766e;
+        border: 1px solid #0d645d;
+        color: #ffffff !important;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .sf-spotlight-cta:hover {
+        background: #0d645d;
+        transform: translateY(-1px);
+    }
+
+    /* ======================================================
+       MOBILE VIEW (<= 768px): VERTICAL RAIL ON LEFT SIDE
+       ====================================================== */
+    @media (max-width: 768px) {
+        .sf-dock-shell {
+            left: 10px;
+            top: 50%;
+            bottom: auto;
+            right: auto;
+            transform: translateY(-50%);
+            flex-direction: column;
+            border-radius: 16px;
+            padding: 7px 6px;
+            gap: 6px;
+            max-width: none;
+        }
+
+        .sf-dock-shell.is-collapsed {
+            transform: translateY(-50%) translateX(-120%);
+        }
+
+        .sf-dock-lead {
+            display: none;
+        }
+
+        .sf-dock-mobile-crown {
+            display: inline-flex;
+        }
+
+        .sf-dock-items {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sf-dock-btn {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            width: 48px;
+            min-height: 42px;
+            padding: 5px 3px;
+            border-radius: 11px;
+        }
+
+        .sf-dock-btn:hover {
+            transform: none;
+        }
+
+        .sf-dock-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 11.5px;
+        }
+
+        .sf-dock-label {
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+        }
+
+        .sf-dock-collapse {
+            width: 28px;
+            height: 24px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .sf-dock-reopen {
+            left: 0;
+            top: 50%;
+            bottom: auto;
+            transform: translateY(-50%) translateX(-100%);
+            border-radius: 0 12px 12px 0;
+            border-left: none;
+            padding: 12px 8px;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 11.5px;
+        }
+
+        .sf-dock-reopen.is-visible {
+            transform: translateY(-50%) translateX(0);
+        }
+
+        .sf-spotlight-backdrop {
+            background: rgba(15, 23, 42, 0.62);
+        }
+
+        .sf-spotlight-card {
+            left: 50%;
+            top: 50%;
+            bottom: auto;
+            width: calc(100vw - 24px);
+            max-width: 420px;
+            max-height: 86vh;
+            overflow-y: auto;
+            transform: translate(-50%, -46%) scale(0.97);
+        }
+
+        .sf-spotlight-backdrop.is-open .sf-spotlight-card {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .sf-spotlight-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 10px 14px;
+        }
+
+        .sf-spotlight-tab {
+            flex: 1 1 30%;
+        }
+
+        .sf-spotlight-body {
+            padding: 16px;
+        }
+
+        .sf-spotlight-footer {
+            padding: 12px 16px 14px;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .sf-spotlight-nav {
+            justify-content: space-between;
+        }
+
+        .sf-spotlight-cta {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+</style>
+
+<!-- Interactive Feature Dock -->
+<aside class="sf-dock-shell" id="sfDockShell" aria-label="Subscriber features preview">
+    <div class="sf-dock-lead" title="Available when you subscribe">
+        <i class="fa-solid fa-crown"></i>
+        <span>Subscriber Tools</span>
+    </div>
+    <div class="sf-dock-mobile-crown" title="Available when you subscribe" aria-hidden="true">
+        <i class="fa-solid fa-crown"></i>
+    </div>
+
+    <div class="sf-dock-items" role="tablist" aria-label="Subscriber features">
+        <button type="button" class="sf-dock-btn" data-feature="bookmarks" aria-expanded="false" title="Bookmarks — Save statutes &amp; cases">
+            <span class="sf-dock-icon"><i class="fa-solid fa-bookmark"></i></span>
+            <span class="sf-dock-label">Bookmarks</span>
+        </button>
+        <button type="button" class="sf-dock-btn" data-feature="notes" aria-expanded="false" title="Notes — Annotate &amp; export">
+            <span class="sf-dock-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+            <span class="sf-dock-label">Notes</span>
+        </button>
+        <button type="button" class="sf-dock-btn" data-feature="library" aria-expanded="false" title="Library — Curated legal PDFs">
+            <span class="sf-dock-icon"><i class="fa-solid fa-book-open"></i></span>
+            <span class="sf-dock-label">Library</span>
+        </button>
+        <button type="button" class="sf-dock-btn" data-feature="workspace" aria-expanded="false" title="Workspace — Unified legal tools">
+            <span class="sf-dock-icon"><i class="fa-solid fa-table-columns"></i></span>
+            <span class="sf-dock-label">Workspace</span>
+        </button>
+        <button type="button" class="sf-dock-btn" data-feature="chatroom" aria-expanded="false" title="Chatroom — Live legal discussions">
+            <span class="sf-dock-icon"><i class="fa-solid fa-comments"></i></span>
+            <span class="sf-dock-label">Chatroom</span>
+        </button>
+    </div>
+
+    <button type="button" class="sf-dock-collapse" id="sfDockCollapseBtn" title="Hide subscriber features bar" aria-label="Hide subscriber features bar">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</aside>
+
+<!-- Slim Reopen Pill -->
+<button type="button" class="sf-dock-reopen" id="sfDockReopenBtn" title="Explore Bookmarks, Notes, Library, Workspace &amp; Chatroom">
+    <i class="fa-solid fa-crown"></i>
+    <span>Subscriber Features</span>
+</button>
+
+<!-- Interactive Feature Benefits Spotlight Panel -->
+<div class="sf-spotlight-backdrop" id="sfSpotlightBackdrop" aria-hidden="true">
+    <div class="sf-spotlight-card" id="sfSpotlightCard" role="dialog" aria-modal="true" aria-labelledby="sfSpotlightTitle">
+        <div class="sf-spotlight-header">
+            <div class="sf-spotlight-header-left">
+                <span class="sf-spotlight-badge-icon" id="sfSpotlightIcon"><i class="fa-solid fa-bookmark"></i></span>
+                <div>
+                    <div class="sf-spotlight-eyebrow" id="sfSpotlightEyebrow">Subscriber Feature &middot; 1 of 5</div>
+                    <div class="sf-spotlight-heading-title" id="sfSpotlightTitle">Bookmarks</div>
+                </div>
+            </div>
+            <button type="button" class="sf-spotlight-close" id="sfSpotlightCloseBtn" aria-label="Close feature details">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="sf-spotlight-tabs" role="tablist" aria-label="Switch subscriber feature">
+            <button type="button" class="sf-spotlight-tab" data-tab="bookmarks"><i class="fa-solid fa-bookmark"></i> Bookmarks</button>
+            <button type="button" class="sf-spotlight-tab" data-tab="notes"><i class="fa-solid fa-pen-to-square"></i> Notes</button>
+            <button type="button" class="sf-spotlight-tab" data-tab="library"><i class="fa-solid fa-book-open"></i> Library</button>
+            <button type="button" class="sf-spotlight-tab" data-tab="workspace"><i class="fa-solid fa-table-columns"></i> Workspace</button>
+            <button type="button" class="sf-spotlight-tab" data-tab="chatroom"><i class="fa-solid fa-comments"></i> Chatroom</button>
+        </div>
+
+        <div class="sf-spotlight-body">
+            <h4 class="sf-spotlight-headline" id="sfSpotlightHeadline"></h4>
+            <p class="sf-spotlight-desc" id="sfSpotlightDesc"></p>
+            <ul class="sf-spotlight-benefits" id="sfSpotlightBenefits"></ul>
+        </div>
+
+        <div class="sf-spotlight-footer">
+            <div class="sf-spotlight-nav">
+                <button type="button" class="sf-spotlight-nav-btn" id="sfSpotlightPrevBtn">
+                    <i class="fa-solid fa-arrow-left"></i> Prev
+                </button>
+                <button type="button" class="sf-spotlight-nav-btn" id="sfSpotlightNextBtn">
+                    <span id="sfSpotlightNextLabel">Next</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+            <a href="/subscription" class="sf-spotlight-cta">
+                <i class="fa-solid fa-crown"></i> Subscribe &amp; Unlock All 5
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const STORAGE_KEY = 'lf_sf_dock_collapsed_v1';
+    const order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom'];
+
+    const features = {
+        bookmarks: {
+            title: 'Bookmarks',
+            icon: 'fa-solid fa-bookmark',
+            accent: '#10b981',
+            headline: 'Save Key Statutes, Articles & Case Laws Instantly',
+            desc: 'Keep every critical section of the 1992 Constitution, Acts of Parliament, and court judgments one click away while researching.',
+            benefits: [
+                'One-click bookmarking across Constitutions, Legislation & Case Laws',
+                'Jump straight back to exact sections and legal citations anytime',
+                'Synced personal reference list accessible across desktop & mobile'
+            ]
+        },
+        notes: {
+            title: 'Notes',
+            icon: 'fa-solid fa-pen-to-square',
+            accent: '#2563eb',
+            headline: 'Write Personal Legal Notes & Case Annotations',
+            desc: 'Draft legal opinions, case briefs, and research takeaways directly alongside the laws you read, then export them in seconds.',
+            benefits: [
+                'Attach structured notes directly to specific statutes and judgments',
+                'Export individual or all notes to PDF and Microsoft Word',
+                'Collaborate with team members through shared note comments'
+            ]
+        },
+        library: {
+            title: 'Library',
+            icon: 'fa-solid fa-book-open',
+            accent: '#7c3aed',
+            headline: 'Unlock the Curated Legal PDF Library',
+            desc: 'Browse an expanding collection of legal reference texts, practice guides, and curated PDF publications right inside your account.',
+            benefits: [
+                'Read curated legal PDFs directly in the built-in viewer',
+                'Filter publications by legal category for faster discovery',
+                'Download approved reference materials for offline reading'
+            ]
+        },
+        workspace: {
+            title: 'Workspace',
+            icon: 'fa-solid fa-table-columns',
+            accent: '#0f766e',
+            headline: 'Your Unified Cloud Legal Research Workspace',
+            desc: 'Bring bookmarks, notes, search history, split-view comparison, and hands-free audio reading together in one dashboard.',
+            benefits: [
+                'Compare legal provisions side-by-side with Split View & Expanded View',
+                'Pin and revisit past queries with Search History tracking',
+                'Manage multi-user team seats and shared research in one place'
+            ]
+        },
+        chatroom: {
+            title: 'Chatroom',
+            icon: 'fa-solid fa-comments',
+            accent: '#d97706',
+            headline: 'Join Live Legal Discussions & Peer Chatrooms',
+            desc: 'Connect with Ghanaian lawyers, researchers, and law students in dedicated legal chatrooms to debate cases, share insights, and ask questions in real time.',
+            benefits: [
+                'Participate in topic-focused legal discussions with peers and practitioners',
+                'Access exclusive premium chatrooms and specialist legal groups',
+                'Exchange case citations, study tips, and practical guidance live'
+            ]
+        }
+    };
+
+    const dockShell = document.getElementById('sfDockShell');
+    const collapseBtn = document.getElementById('sfDockCollapseBtn');
+    const reopenBtn = document.getElementById('sfDockReopenBtn');
+    const backdrop = document.getElementById('sfSpotlightBackdrop');
+    const card = document.getElementById('sfSpotlightCard');
+    const closeBtn = document.getElementById('sfSpotlightCloseBtn');
+    const prevBtn = document.getElementById('sfSpotlightPrevBtn');
+    const nextBtn = document.getElementById('sfSpotlightNextBtn');
+    const dockBtns = Array.from(document.querySelectorAll('.sf-dock-btn'));
+    const tabBtns = Array.from(document.querySelectorAll('.sf-spotlight-tab'));
+
+    if (!dockShell || !backdrop || !card) return;
+
+    let activeKey = null;
+
+    function renderFeature(key) {
+        const data = features[key];
+        if (!data) return;
+        const idx = order.indexOf(key);
+        const nextKey = order[(idx + 1) % order.length];
+
+        document.getElementById('sfSpotlightIcon').innerHTML = `<i class="${data.icon}"></i>`;
+        document.getElementById('sfSpotlightIcon').style.background = data.accent;
+        document.getElementById('sfSpotlightEyebrow').textContent = `Subscriber Feature · ${idx + 1} of ${order.length}`;
+        document.getElementById('sfSpotlightTitle').textContent = data.title;
+        document.getElementById('sfSpotlightHeadline').textContent = data.headline;
+        document.getElementById('sfSpotlightDesc').textContent = data.desc;
+        document.getElementById('sfSpotlightNextLabel').textContent = `Next: ${features[nextKey].title}`;
+
+        const list = document.getElementById('sfSpotlightBenefits');
+        list.innerHTML = '';
+        data.benefits.forEach(text => {
+            const li = document.createElement('li');
+            li.innerHTML = `<i class="fa-solid fa-circle-check"></i><span></span>`;
+            li.querySelector('span').textContent = text;
+            list.appendChild(li);
+        });
+
+        dockBtns.forEach(b => {
+            const match = b.getAttribute('data-feature') === key;
+            b.classList.toggle('is-active', match);
+            b.setAttribute('aria-expanded', match ? 'true' : 'false');
+        });
+        tabBtns.forEach(t => {
+            t.classList.toggle('is-active', t.getAttribute('data-tab') === key);
+        });
+    }
+
+    function openFeature(key) {
+        if (activeKey === key && backdrop.classList.contains('is-open')) {
+            closeSpotlight();
+            return;
+        }
+        activeKey = key;
+        renderFeature(key);
+        backdrop.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSpotlight() {
+        activeKey = null;
+        backdrop.classList.remove('is-open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        dockBtns.forEach(b => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    function setCollapsed(collapsed) {
+        dockShell.classList.toggle('is-collapsed', collapsed);
+        reopenBtn.classList.toggle('is-visible', collapsed);
+        if (collapsed) closeSpotlight();
+        try {
+            sessionStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0');
+        } catch (e) {}
+    }
+
+    dockBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+            openFeature(this.getAttribute('data-feature'));
+        });
+    });
+
+    tabBtns.forEach(tab => {
+        tab.addEventListener('click', function () {
+            const key = this.getAttribute('data-tab');
+            activeKey = key;
+            renderFeature(key);
+        });
+    });
+
+    prevBtn.addEventListener('click', function () {
+        const idx = order.indexOf(activeKey || 'bookmarks');
+        const prevKey = order[(idx - 1 + order.length) % order.length];
+        activeKey = prevKey;
+        renderFeature(prevKey);
+    });
+
+    nextBtn.addEventListener('click', function () {
+        const idx = order.indexOf(activeKey || 'bookmarks');
+        const nextKey = order[(idx + 1) % order.length];
+        activeKey = nextKey;
+        renderFeature(nextKey);
+    });
+
+    closeBtn.addEventListener('click', closeSpotlight);
+    backdrop.addEventListener('click', function (e) {
+        if (!card.contains(e.target)) {
+            closeSpotlight();
+        }
+    });
+
+    collapseBtn.addEventListener('click', () => setCollapsed(true));
+    reopenBtn.addEventListener('click', () => setCollapsed(false));
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
+            closeSpotlight();
+        }
+    });
+
+    try {
+        if (sessionStorage.getItem(STORAGE_KEY) === '1') {
+            setCollapsed(true);
+        }
+    } catch (e) {}
+})();
+</script>
+@endonce
+@endif

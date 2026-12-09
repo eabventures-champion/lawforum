@@ -4683,6 +4683,7 @@
     </script>
     <!--End of Tawk.to Script-->
 
+    @include('partials._subscriber_features_dock')
     @include('partials._premium_guest_gate')
     @include('partials._researcher_event_modal')
     @include('partials._advertise_modal')
