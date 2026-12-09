@@ -456,24 +456,31 @@
         position: relative;
         display: flex;
         align-items: center;
-        flex: 1;
-        max-width: 300px;
+        flex: 1 1 auto;
+        max-width: 320px;
         background: #f8fafc;
-        border: 1px solid #cbd5e1;
-        border-radius: 9px;
-        padding: 0 12px;
-        height: 40px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 11px;
+        padding: 0 6px 0 13px;
+        height: 42px;
+        min-height: 42px;
+        gap: 8px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
     .chatroom-search-form:focus-within {
         border-color: #0f766e;
         background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
 
     .chatroom-search-form .search-icon {
-        color: #64748b;
-        font-size: 13px;
-        margin-right: 8px;
+        color: #0f766e;
+        font-size: 13.5px;
+        margin-right: 0;
+        flex-shrink: 0;
     }
 
     .chatroom-search-input {
@@ -482,7 +489,11 @@
         outline: none;
         color: #0f172a;
         font-size: 13.5px;
+        font-weight: 500;
         width: 100%;
+        height: 100%;
+        min-width: 0;
+        flex: 1;
     }
 
     .chatroom-search-input::placeholder {
@@ -493,15 +504,38 @@
         color: #64748b;
         font-size: 13px;
         padding: 2px 4px;
+        flex-shrink: 0;
+    }
+
+    .chatroom-search-submit {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: none;
+        background: #e2e8f0;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chatroom-search-form:focus-within .chatroom-search-submit,
+    .chatroom-search-submit:hover {
+        background: #0f766e;
+        color: #ffffff;
     }
 
     .chatroom-new-btn {
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        height: 40px;
+        height: 42px;
         padding: 0 18px;
-        border-radius: 9px;
+        border-radius: 11px;
         border: none;
         background: #10b981;
         color: #ffffff;
@@ -883,18 +917,27 @@
             min-width: 0;
         }
         .chatroom-search-form {
+            flex: 0 0 auto !important;
             width: 100%;
             max-width: none;
-            height: 42px;
+            height: 44px;
+            min-height: 44px;
+            padding: 0 6px 0 14px;
             box-sizing: border-box;
+        }
+        .chatroom-search-submit {
+            width: 32px;
+            height: 32px;
         }
         .chatroom-search-input {
             font-size: 16px;
+            height: 100%;
         }
         .chatroom-new-btn {
             width: 100%;
             justify-content: center;
-            height: 42px;
+            height: 44px;
+            border-radius: 11px;
         }
         .chatroom-thread-card {
             flex-direction: column;
@@ -1053,6 +1096,15 @@
         border: none !important;
         color: #f8fafc !important;
     }
+    html[data-theme="dark"] .chatroom-search-submit {
+        background: #232b3e !important;
+        color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] .chatroom-search-form:focus-within .chatroom-search-submit,
+    html[data-theme="dark"] .chatroom-search-submit:hover {
+        background: #14b8a6 !important;
+        color: #0b0f1a !important;
+    }
     html[data-theme="dark"] .chatroom-empty-card > div:first-child {
         background: rgba(20, 184, 166, 0.14) !important;
         color: #14b8a6 !important;
@@ -1203,6 +1255,9 @@
                     @if(request('q'))
                         <a href="{{ $currentRoute }}" class="search-clear-btn" title="Clear search"><i class="fa-solid fa-xmark"></i></a>
                     @endif
+                    <button type="submit" class="chatroom-search-submit" title="Search discussions" aria-label="Search discussions">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </form>
 
                 @if($canStartDiscussion)
