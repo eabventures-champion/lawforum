@@ -318,6 +318,8 @@
         color: #34d399;
         font-size: 12px;
         font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     /* ====== MAIN CONTENT CONTAINER ====== */
@@ -798,35 +800,101 @@
 
     @media (max-width: 820px) {
         .chatroom-hero-banner {
-            padding: 34px 16px 38px;
+            padding: 22px 16px 24px;
+        }
+        .chatroom-hero-text {
+            min-width: 0;
+            width: 100%;
+        }
+        .chatroom-hero-top-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .chatroom-hero-title {
+            font-size: 19px;
+            line-height: 1.25;
+            margin: 0;
+        }
+        .chatroom-hero-desc {
+            font-size: 12.5px;
+            line-height: 1.5;
         }
         .chatroom-desktop-presence-card {
             display: none;
         }
         .chatroom-mobile-live-pill {
             display: inline-flex;
+            order: -1;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            white-space: nowrap;
         }
         .chatroom-body-container {
-            padding: 22px 16px 56px;
+            padding: 16px 14px 48px;
         }
         .chatroom-category-nav {
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            padding-bottom: 6px;
-            -webkit-overflow-scrolling: touch;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            overflow-x: visible;
+            padding-bottom: 0;
+            margin-bottom: 14px;
+        }
+        .chatroom-cat-tab {
+            width: 100%;
+            justify-content: center;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            border-radius: 10px;
+            box-sizing: border-box;
+            min-width: 0;
+        }
+        .chatroom-cat-tab:first-child {
+            grid-column: 1 / -1;
         }
         .hub-subtext {
-            display: none;
+            display: inline;
         }
         .chatroom-action-bar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
             padding: 12px;
         }
+        .chatroom-topic-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            width: 100%;
+        }
+        .chatroom-filter-tab {
+            justify-content: center;
+            padding: 8px 6px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
         .chatroom-action-controls {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
             width: 100%;
             min-width: 0;
         }
         .chatroom-search-form {
+            width: 100%;
             max-width: none;
+            height: 42px;
+            box-sizing: border-box;
+        }
+        .chatroom-search-input {
+            font-size: 16px;
+        }
+        .chatroom-new-btn {
+            width: 100%;
+            justify-content: center;
+            height: 42px;
         }
         .chatroom-thread-card {
             flex-direction: column;
@@ -919,11 +987,31 @@
 
     @media (max-width: 768px) {
         body.is-embedded .chatroom-hero-banner {
-            margin: 14px 14px 0 !important;
-            padding: 16px 18px !important;
+            margin: 12px 12px 0 !important;
+            padding: 16px 15px !important;
         }
-        body.is-embedded .chatroom-body {
-            padding: 14px 14px 28px !important;
+        body.is-embedded .chatroom-hero-title {
+            font-size: 19px !important;
+            line-height: 1.25 !important;
+            margin: 0 !important;
+        }
+        body.is-embedded .chatroom-hero-desc {
+            font-size: 12.5px !important;
+            line-height: 1.5 !important;
+        }
+        body.is-embedded .chatroom-body,
+        body.is-embedded .chatroom-body-container {
+            padding: 14px 12px 28px !important;
+        }
+        body.is-embedded .chatroom-category-nav {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            margin-bottom: 14px !important;
+        }
+        body.is-embedded .chatroom-action-bar {
+            padding: 12px !important;
+            margin-bottom: 16px !important;
         }
     }
 
@@ -1003,7 +1091,7 @@
                             <span class="dot-base"></span>
                             <span class="dot-ping"></span>
                         </span>
-                        <span><span id="liveOnlineCountMobile">{{ $onlineCount }}</span> Online</span>
+                        <span><span id="liveOnlineCountMobile">{{ $onlineCount }}</span> {{ $isHub ? 'Online across all rooms' : 'Online in this room' }}</span>
                     </div>
                 </div>
 
