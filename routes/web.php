@@ -117,6 +117,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/accounts/search-history/clear', 'SearchHistoryController@clearAll')->name('accounts.search_history.clear');
     Route::post('/accounts/search-history/{id}/pin', 'SearchHistoryController@togglePin')->name('accounts.search_history.pin');
     Route::delete('/accounts/search-history/{id}', 'SearchHistoryController@destroy')->name('accounts.search_history.destroy');
+    Route::post('/accounts/report-concern', 'PlatformConcernController@store')->name('accounts.report_concern');
 });
 
 //-------------------------------------------------------SUBSCRIPTION-------------------------------------

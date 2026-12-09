@@ -2015,6 +2015,12 @@
                                 <span class="theme-toggle-label">Theme Mode</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="javascript:void(0)" class="sidebar-user-link-item" onclick="toggleReportConcernVisibility()">
+                                <i class="fa-solid fa-flag lf-rc-menu-icon" style="color: #0f766e;"></i>
+                                <span class="lf-rc-menu-label">Hide Report Icon</span>
+                            </a>
+                        </li>
                         @if(auth()->user()->isAdmin())
                         <li>
                             <a href="/admin" class="sidebar-user-link-item" style="color: #10b981;">
@@ -2137,6 +2143,12 @@
                                     <a href="javascript:void(0)" class="profile-dropdown-item" onclick="toggleAppTheme()">
                                         <i class="fa-regular fa-moon theme-toggle-icon"></i>
                                         <span class="theme-toggle-label">Theme Mode</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="javascript:void(0)" class="profile-dropdown-item" onclick="toggleReportConcernVisibility()">
+                                        <i class="fa-solid fa-flag lf-rc-menu-icon" style="color: #0f766e;"></i>
+                                        <span class="lf-rc-menu-label">Hide Report Icon</span>
                                     </a>
                                 </li>
                                 @if(auth()->user()->isAdmin())
@@ -2364,6 +2376,7 @@
     </script>
 
     @include('partials._platform_tour_modal')
+    @include('partials._report_concern_widget')
     @include('partials._advertise_modal')
     @yield('scripts')
     @include('partials._bookmark_script')
