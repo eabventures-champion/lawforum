@@ -548,6 +548,10 @@
             @endif
 
             <!-- Login Form -->
+            @php
+                $isVerifiedFlow = session()->has('verified_email') || request('verified') == '1';
+                $prefilledEmail = old('email', session('verified_email', request('email', session('pending_team_invite_email', Cookie::get('remember_email')))));
+            @endphp
             <form method="POST" action="{{ route('login') }}" id="loginForm">
                 @csrf
 
@@ -555,7 +559,7 @@
                     <label for="email" class="form-label">E-Mail Address</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-envelope input-icon"></i>
-                        <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email', Cookie::get('remember_email')))) }}" placeholder="name@example.com" required autocomplete="email" autofocus>
+                        <input id="email" type="email" class="form-control" name="email" value="{{ $prefilledEmail }}" placeholder="name@example.com" required autocomplete="email"{{ ($isVerifiedFlow && !empty($prefilledEmail)) ? '' : ' autofocus' }}>
                     </div>
                 </div>
 
@@ -563,7 +567,7 @@
                     <label for="password" class="form-label">Password</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
-                        <input id="password" type="password" class="form-control has-toggle" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                        <input id="password" type="password" class="form-control has-toggle" name="password" placeholder="Enter your password" required autocomplete="current-password"{{ ($isVerifiedFlow && !empty($prefilledEmail)) ? ' autofocus' : '' }}>
                         <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', this)" aria-label="Toggle password visibility" title="Toggle password visibility">
                             <i class="fa-solid fa-eye"></i>
                         </button>
@@ -572,7 +576,7 @@
 
                 <div class="form-options">
                     <label class="remember-me" for="remember">
-                        <input class="remember-checkbox" type="checkbox" name="remember" id="remember" value="1" {{ old('remember') || Cookie::has('remember_email') ? 'checked' : '' }}>
+                        <input class="remember-checkbox" type="checkbox" name="remember" id="remember" value="1" {{ old('remember') || (!$isVerifiedFlow && Cookie::has('remember_email')) ? 'checked' : '' }}>
                         <span>Remember Me</span>
                     </label>
 

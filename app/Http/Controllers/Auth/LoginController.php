@@ -95,6 +95,11 @@ class LoginController extends Controller
         }
 
         // 4. Fully activated user -> intended dashboard
+        $intendedUrl = session('url.intended');
+        if (is_string($intendedUrl) && stripos($intendedUrl, '/email/verify') !== false) {
+            session()->forget('url.intended');
+        }
+
         return redirect()->intended('/home');
     }
 }

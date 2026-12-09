@@ -3,7 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\VerifiesEmails;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class VerificationController extends Controller
 {
@@ -34,8 +39,57 @@ class VerificationController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware('auth')->except('verify');
         $this->middleware('signed')->only('verify');
         $this->middleware('throttle:6,1')->only('verify', 'resend');
+    }
+
+    /**
+     * Mark the user's email address as verified from the signed link.
+     *
+     * Works whether or not the user currently has an active session:
+     * - If logged in as the verified account, goes straight to the dashboard.
+     * - Otherwise pre-fills the verified email on /login so only the password is required.
+     */
+    public function verify(Request $request)
+    {
+        $user = User::findOrFail($request->route('id'));
+
+        if (!hash_equals((string) $request->route('hash'), sha1($user->getEmailForVerification()))) {
+            throw new AuthorizationException;
+        }
+
+        $wasAlreadyVerified = $user->hasVerifiedEmail();
+        if (!$wasAlreadyVerified) {
+            $user->markEmailAsVerified();
+            event(new Verified($user));
+        }
+
+        $request->session()->forget('url.intended');
+
+        if (Auth::check() && (string) Auth::id() === (string) $user->getKey()) {
+            return redirect($this->redirectPath())->with(
+                'success',
+                $wasAlreadyVerified
+                    ? 'Your email address is already verified.'
+                    : 'Your email address has been verified! Welcome to your dashboard.'
+            );
+        }
+
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return redirect()
+            ->route('login', ['email' => $user->email, 'verified' => 1])
+            ->with('verified_email', $user->email)
+            ->with(
+                'status',
+                $wasAlreadyVerified
+                    ? 'Your email address is already verified. Enter your password to sign in to your dashboard.'
+                    : 'Your email address has been verified! Enter your password below to sign in to your dashboard.'
+            );
     }
 }
