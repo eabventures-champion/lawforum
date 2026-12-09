@@ -1609,6 +1609,7 @@
                 padding: 8px 14px !important;
                 flex: 1;
                 max-width: 165px;
+                margin: 0 auto !important;
                 justify-content: center;
                 gap: 7px !important;
                 border-radius: 10px !important;
