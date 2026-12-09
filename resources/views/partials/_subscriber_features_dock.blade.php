@@ -489,8 +489,8 @@
             flex-direction: column;
             border-left: none;
             border-radius: 0 14px 14px 0;
-            padding: 10px 6px;
-            gap: 10px;
+            padding: 14px 6px;
+            gap: 14px;
             max-width: none;
         }
 
@@ -508,7 +508,7 @@
 
         .sf-dock-items {
             flex-direction: column;
-            gap: 12px;
+            gap: 20px;
         }
 
         .sf-dock-btn {
