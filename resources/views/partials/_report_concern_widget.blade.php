@@ -168,6 +168,7 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
+        flex-shrink: 0;
     }
     .lf-rc-header-left {
         display: flex;
@@ -222,10 +223,20 @@
         color: #dc2626;
     }
 
+    #lfReportConcernForm {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
     .lf-rc-modal-body {
         padding: 18px 22px;
         overflow-y: auto;
         flex: 1 1 auto;
+        min-height: 0;
+        -webkit-overflow-scrolling: touch;
     }
 
     .lf-rc-field {
@@ -372,6 +383,12 @@
         justify-content: space-between;
         gap: 10px;
         flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+    .lf-rc-footer-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
     }
     .lf-rc-btn {
         display: inline-flex;
@@ -499,13 +516,58 @@
         .lf-rc-modal-backdrop {
             padding: 12px;
         }
-        .lf-rc-modal-header,
-        .lf-rc-modal-body,
-        .lf-rc-modal-footer {
-            padding: 14px 16px;
+        .lf-rc-modal-card {
+            max-height: 90vh;
+            max-height: 90dvh;
+        }
+        .lf-rc-modal-header {
+            padding: 12px 14px;
+        }
+        .lf-rc-title {
+            font-size: 15.5px;
+        }
+        .lf-rc-subtitle {
+            font-size: 11.5px;
+        }
+        .lf-rc-modal-body {
+            padding: 12px 14px;
+        }
+        .lf-rc-field {
+            margin-bottom: 10px;
+        }
+        .lf-rc-label {
+            margin-bottom: 4px;
         }
         .lf-rc-control {
+            padding: 8px 11px;
             font-size: 16px !important;
+        }
+        textarea.lf-rc-control {
+            min-height: 78px;
+        }
+        .lf-rc-priority-pill {
+            height: 34px;
+        }
+        .lf-rc-modal-footer {
+            padding: 12px 14px;
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 6px;
+        }
+        .lf-rc-footer-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 8px;
+        }
+        .lf-rc-footer-actions .lf-rc-btn {
+            width: 100%;
+            height: 40px;
+        }
+        .lf-rc-btn-subtle {
+            width: 100%;
+            height: 30px;
+            justify-content: center;
         }
     }
 </style>
@@ -644,7 +706,7 @@
                     <i class="fa-regular fa-eye-slash"></i>
                     <span>Hide icon</span>
                 </button>
-                <div style="display: flex; gap: 8px; align-items: center;">
+                <div class="lf-rc-footer-actions">
                     <button type="button" class="lf-rc-btn" onclick="closeReportConcernModal()">Cancel</button>
                     <button type="submit" class="lf-rc-btn lf-rc-btn-primary" id="lfRcSubmitBtn">
                         <i class="fa-solid fa-paper-plane"></i>
