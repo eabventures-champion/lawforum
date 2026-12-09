@@ -545,6 +545,51 @@ class BulkEmailService
     }
 
     /**
+     * Safely delete an unused uploaded campaign image from public/ and DOCUMENT_ROOT mirror.
+     */
+    public function deleteImageByPath(?string $relativePath): bool
+    {
+        $relative = ltrim(trim((string) $relativePath), '/');
+        if (
+            $relative === ''
+            || !Str::startsWith($relative, BulkEmailCampaign::UPLOAD_DIR . '/')
+            || Str::contains($relative, ['..', '\\'])
+        ) {
+            return false;
+        }
+
+        // Never delete an image that is currently saved on any campaign
+        if (BulkEmailCampaign::where('banner_image', $relative)->exists()) {
+            return false;
+        }
+
+        $safeName = basename($relative);
+        $deleted = false;
+
+        $pubFile = public_path(BulkEmailCampaign::UPLOAD_DIR . '/' . $safeName);
+        if (is_file($pubFile) && @unlink($pubFile)) {
+            $deleted = true;
+        }
+
+        try {
+            $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+            $pubRoot = realpath(public_path());
+            if ($docRoot && $pubRoot && $docRoot !== $pubRoot) {
+                $webFile = $docRoot . DIRECTORY_SEPARATOR . 'uploads'
+                    . DIRECTORY_SEPARATOR . 'bulk-emails'
+                    . DIRECTORY_SEPARATOR . $safeName;
+                if (is_file($webFile) && @unlink($webFile)) {
+                    $deleted = true;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Ignore mirror cleanup error
+        }
+
+        return $deleted;
+    }
+
+    /**
      * Sanitize, inline-style (cached per body template), and personalize merge variables.
      */
     public function prepareEmailBody(string $bodyHtml, array $mergeVars = []): string

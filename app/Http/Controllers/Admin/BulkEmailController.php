@@ -221,7 +221,7 @@ class BulkEmailController extends Controller
         $campaign->audience_type = $validated['audience_type'];
         $campaign->audience_filters = $this->extractAudienceFilters($request);
 
-        if ($request->boolean('remove_banner') && $campaign->banner_image) {
+        if ($request->boolean('remove_banner')) {
             $campaign->banner_image = null;
         } elseif ($request->hasFile('banner_image')) {
             $campaign->banner_image = $this->service->storeImage($request->file('banner_image'));
@@ -562,6 +562,23 @@ class BulkEmailController extends Controller
         return response()->json([
             'url' => asset($path),
             'path' => $path,
+        ]);
+    }
+
+    /**
+     * AJAX endpoint to delete an unused uploaded banner image from disk.
+     */
+    public function deleteImage(Request $request)
+    {
+        $request->validate([
+            'path' => 'required|string|max:500',
+        ]);
+
+        $deleted = $this->service->deleteImageByPath($request->input('path'));
+
+        return response()->json([
+            'success' => true,
+            'deleted' => $deleted,
         ]);
     }
 

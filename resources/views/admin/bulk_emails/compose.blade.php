@@ -375,10 +375,23 @@
                         <i class="fa-solid fa-spinner fa-spin"></i> Optimizing &amp; uploading...
                     </span>
                 </div>
-                <img id="beBannerPreview" class="be-banner-preview"
-                     src="{{ $campaign->bannerUrl() }}"
-                     alt="Banner preview"
-                     style="{{ $campaign->bannerUrl() ? '' : 'display: none;' }}">
+                <input type="hidden" name="remove_banner" id="beRemoveBannerInput" value="0">
+                <div id="beBannerPreviewWrap" style="position: relative; margin-bottom: 12px; {{ $campaign->bannerUrl() ? '' : 'display: none;' }}">
+                    <img id="beBannerPreview" class="be-banner-preview"
+                         src="{{ $campaign->bannerUrl() }}"
+                         alt="Banner preview"
+                         style="margin-bottom: 8px;">
+                    <button type="button" id="beDeleteBannerIconBtn" title="Delete header banner image" aria-label="Delete header banner image"
+                            style="position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(239, 68, 68, 0.55); color: #fca5a5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button type="button" id="beDeleteBannerBtn" class="btn btn-secondary btn-action"
+                                style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-trash-can"></i> Delete Banner Image
+                        </button>
+                    </div>
+                </div>
 
                 <div class="be-banner-zone">
                     <input type="file" name="banner_image" id="beBannerInput" accept="image/jpeg,image/png,image/webp,image/gif">
@@ -390,12 +403,6 @@
                         JPG, PNG, WEBP, GIF &bull; Max 4MB &bull; Displayed full-width at the top of the email
                     </div>
                 </div>
-
-                @if($campaign->bannerUrl())
-                    <label style="display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; color: #fca5a5; cursor: pointer;">
-                        <input type="checkbox" name="remove_banner" value="1" id="beRemoveBanner"> Remove existing banner image
-                    </label>
-                @endif
             </div>
 
             <div class="be-card">
@@ -450,7 +457,7 @@
                 </div>
 
                 <!-- Filtered Segment Panel -->
-                <div id="bePanelSegment" style="{{ $audienceType === 'segment' ? '' : 'display:none;' }} display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+                <div id="bePanelSegment" style="display: {{ $audienceType === 'segment' ? 'flex' : 'none' }}; flex-direction: column; gap: 10px; margin-bottom: 14px;">
                     <div>
                         <label class="be-label">Account Role</label>
                         <select name="user_type" id="segUserType" class="be-select be-seg-field">
@@ -676,6 +683,7 @@
 (function () {
     const csrf = @json(csrf_token());
     const uploadUrl = @json(route('admin.bulk-emails.upload-image'));
+    const deleteImageUrl = @json(route('admin.bulk-emails.delete-image'));
     const previewAudUrl = @json(route('admin.bulk-emails.preview-audience'));
     const searchUsersUrl = @json(route('admin.bulk-emails.search-users'));
     const previewEmailUrl = @json(route('admin.bulk-emails.preview-email'));
@@ -848,17 +856,42 @@
         });
     });
 
-    // 2. Banner Image Instant Pre-Upload + Preview
+    // 2. Banner Image Instant Pre-Upload + Delete + Preview
     const bannerInput = document.getElementById('beBannerInput');
+    const bannerPreviewWrap = document.getElementById('beBannerPreviewWrap');
     const bannerPreview = document.getElementById('beBannerPreview');
-    const removeBannerCb = document.getElementById('beRemoveBanner');
-    if (removeBannerCb) {
-        removeBannerCb.addEventListener('change', function () {
-            if (this.checked) {
-                uploadedBannerInput.value = '';
-            }
-        });
+    const removeBannerInput = document.getElementById('beRemoveBannerInput');
+    const deleteBannerBtn = document.getElementById('beDeleteBannerBtn');
+    const deleteBannerIconBtn = document.getElementById('beDeleteBannerIconBtn');
+    let freshUploadedBannerPath = '';
+
+    function handleDeleteBanner() {
+        const pathToDelete = freshUploadedBannerPath;
+        freshUploadedBannerPath = '';
+        uploadedBannerInput.value = '';
+        bannerInput.value = '';
+        removeBannerInput.value = '1';
+        bannerPreviewWrap.style.display = 'none';
+        bannerPreview.removeAttribute('src');
+        document.getElementById('beBannerLabel').textContent = 'Upload a header banner image';
+
+        if (pathToDelete) {
+            fetch(deleteImageUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ path: pathToDelete }),
+                credentials: 'same-origin'
+            }).catch(() => {});
+        }
     }
+
+    if (deleteBannerBtn) deleteBannerBtn.addEventListener('click', handleDeleteBanner);
+    if (deleteBannerIconBtn) deleteBannerIconBtn.addEventListener('click', handleDeleteBanner);
+
     bannerInput.addEventListener('change', async function () {
         const file = this.files[0];
         if (!file) return;
@@ -870,13 +903,14 @@
         const reader = new FileReader();
         reader.onload = e => {
             bannerPreview.src = e.target.result;
-            bannerPreview.style.display = 'block';
+            bannerPreviewWrap.style.display = 'block';
         };
         reader.readAsDataURL(file);
-        document.getElementById('beBannerLabel').textContent = file.name;
-        if (removeBannerCb) removeBannerCb.checked = false;
+        document.getElementById('beBannerLabel').textContent = 'Replace header banner image';
+        removeBannerInput.value = '0';
 
         // Pre-compress and upload immediately so clicking Send/Draft is instant
+        const prevFresh = freshUploadedBannerPath;
         isBannerUploading = true;
         bannerUploadingBadge.style.display = 'inline';
         try {
@@ -892,9 +926,19 @@
             if (r.ok) {
                 const res = await r.json();
                 uploadedBannerInput.value = res.path || '';
+                freshUploadedBannerPath = res.path || '';
                 if (res.url) bannerPreview.src = res.url;
                 // Clear file input so the form submit doesn't re-upload the image
                 bannerInput.value = '';
+                // Clean up previously replaced fresh upload if any
+                if (prevFresh && prevFresh !== freshUploadedBannerPath) {
+                    fetch(deleteImageUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                        body: JSON.stringify({ path: prevFresh }),
+                        credentials: 'same-origin'
+                    }).catch(() => {});
+                }
             }
         } catch (err) {
             // Keep file in input as fallback if background upload fails
@@ -1077,7 +1121,8 @@
         fd.set('subject', subjectInput.value);
         fd.set('preview_text', previewTextInput.value);
         fd.set('body_html', quill.root.innerHTML);
-        fd.set('existing_banner_image', uploadedBannerInput.value || existingBannerPath || '');
+        const bannerForTest = removeBannerInput.value === '1' ? '' : (uploadedBannerInput.value || existingBannerPath || '');
+        fd.set('existing_banner_image', bannerForTest);
         fd.set('embed_images', document.getElementById('beEmbedImages').checked ? '1' : '0');
 
         fetch(sendTestUrl, {
@@ -1115,10 +1160,12 @@
             return;
         }
         let bannerUrl = '';
-        if (uploadedBannerInput.value) {
-            bannerUrl = uploadedBannerInput.value;
-        } else if (bannerPreview.style.display !== 'none' && bannerPreview.src && !bannerPreview.src.startsWith('data:')) {
-            bannerUrl = bannerPreview.src;
+        if (removeBannerInput.value !== '1') {
+            if (uploadedBannerInput.value) {
+                bannerUrl = uploadedBannerInput.value;
+            } else if (bannerPreviewWrap.style.display !== 'none' && bannerPreview.src && !bannerPreview.src.startsWith('data:')) {
+                bannerUrl = bannerPreview.src;
+            }
         }
         const fd = new FormData(form);
         fd.delete('banner_image');
@@ -1184,7 +1231,8 @@
             return;
         }
         syncBodyHtml();
-        if (!bodyField.value.trim() && bannerPreview.style.display === 'none') {
+        const hasVisibleBanner = bannerPreviewWrap.style.display !== 'none' && removeBannerInput.value !== '1';
+        if (!bodyField.value.trim() && !hasVisibleBanner) {
             alert('Please add email text or an image before sending.');
             quill.focus();
             return;

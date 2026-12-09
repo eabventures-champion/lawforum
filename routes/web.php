@@ -640,6 +640,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('bulk-emails/create', 'Admin\BulkEmailController@create')->name('admin.bulk-emails.create');
     Route::post('bulk-emails', 'Admin\BulkEmailController@store')->name('admin.bulk-emails.store');
     Route::post('bulk-emails/upload-image', 'Admin\BulkEmailController@uploadImage')->name('admin.bulk-emails.upload-image');
+    Route::post('bulk-emails/delete-image', 'Admin\BulkEmailController@deleteImage')->name('admin.bulk-emails.delete-image');
     Route::post('bulk-emails/preview-audience', 'Admin\BulkEmailController@previewAudience')->name('admin.bulk-emails.preview-audience');
     Route::get('bulk-emails/search-users', 'Admin\BulkEmailController@searchUsers')->name('admin.bulk-emails.search-users');
     Route::post('bulk-emails/preview-email', 'Admin\BulkEmailController@previewEmail')->name('admin.bulk-emails.preview-email');
