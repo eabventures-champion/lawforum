@@ -3077,7 +3077,7 @@
             <!-- Top Header -->
             <div class="top-header">
                 <div class="top-header-left">
-                    <a href="/home" class="mobile-brand-header">
+                    <a href="/" class="mobile-brand-header">
                         @include('partials._header_brand_mark')
                         <span style="font-size: 17px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">Legals Forum</span>
                     </a>
@@ -3919,8 +3919,8 @@
             } catch (e) {}
         }
 
-        // Return to dashboard overview when clicking Dashboard or Legals Forum logo
-        document.querySelectorAll('#dashboardSidebar a[href="/home"], .sidebar-brand-link').forEach(function(link) {
+        // Return to dashboard overview when clicking Dashboard
+        document.querySelectorAll('#dashboardSidebar a[href="/home"]').forEach(function(link) {
             link.addEventListener('click', function(e) {
                 if (viewerContainer && viewerContainer.style.display !== 'none') {
                     e.preventDefault();
