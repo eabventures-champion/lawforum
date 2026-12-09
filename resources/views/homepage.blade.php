@@ -4122,7 +4122,12 @@
                 html += '<div style="flex-shrink: 0; margin-top: 10px;">';
                 html += '<div class="search-history-header">';
                 html += '<span class="search-history-header-title"><i class="fa-solid fa-clock-rotate-left" style="color:#0f766e;"></i> Recent Searches</span>';
+                html += '<div style="display:flex; align-items:center; gap:10px;">';
+                @auth
+                html += '<a href="/accounts/search-history" style="font-size:12px; font-weight:700; color:#0f766e; text-decoration:none;">Full History &rarr;</a>';
+                @endauth
                 html += '<button type="button" class="search-history-clear-btn" onclick="clearSearchHistory(event)">Clear All</button>';
+                html += '</div>';
                 html += '</div></div>';
 
                 html += '<div class="recent-searches-scroll-area">';

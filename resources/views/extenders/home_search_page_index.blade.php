@@ -2966,7 +2966,11 @@
                 if (data && data.length > 0) {
                     h += '<div class="srp-sh-header">';
                     h += '<span class="srp-sh-header-title"><i class="fa-solid fa-clock-rotate-left" style="color:#0f766e;"></i> Recent Searches</span>';
-                    h += '<button type="button" class="srp-sh-clear" id="srpShClear">Clear All</button></div>';
+                    h += '<div style="display:flex; align-items:center; gap:10px;">';
+                    @auth
+                    h += '<a href="/accounts/search-history" style="font-size:11.5px; font-weight:700; color:#0f766e; text-decoration:none;">Full History &rarr;</a>';
+                    @endauth
+                    h += '<button type="button" class="srp-sh-clear" id="srpShClear">Clear All</button></div></div>';
 
                     data.forEach(item => {
                         const eq = item.search_text.replace(/"/g, '&quot;').replace(/</g, '&lt;');

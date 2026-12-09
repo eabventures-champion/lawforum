@@ -14,11 +14,57 @@ class SearchHistory extends Model
         'search_text',
         'results_count',
         'category',
+        'is_pinned',
         'ip_address',
         'searched_at',
     ];
 
     protected $dates = ['searched_at'];
+
+    protected $casts = [
+        'is_pinned' => 'boolean',
+    ];
+
+    /**
+     * Human-readable labels for stored search category keys.
+     */
+    public static function categoryLabels(): array
+    {
+        return [
+            'All' => 'All Collections',
+            'Constitution_Ghana' => '1992 Constitution',
+            'Pre_4th_Republic' => 'Existing Laws',
+            '4th_Republic' => 'New Laws',
+            'Case_Laws' => 'Case Laws',
+            'Constitution_Others' => 'World Constitutions',
+        ];
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        $key = trim((string) $this->category);
+        if ($key === '' || strcasecmp($key, 'All') === 0) {
+            return 'All Collections';
+        }
+
+        $labels = static::categoryLabels();
+        if (isset($labels[$key])) {
+            return $labels[$key];
+        }
+
+        return ucwords(str_replace('_', ' ', $key));
+    }
+
+    public function getReplayUrlAttribute(): string
+    {
+        $params = ['search_text' => $this->search_text];
+        $category = trim((string) $this->category);
+        if ($category !== '' && strcasecmp($category, 'All') !== 0) {
+            $params['category'] = $category;
+        }
+
+        return url('main_home_search') . '?' . http_build_query($params);
+    }
 
     /**
      * Relationship to User

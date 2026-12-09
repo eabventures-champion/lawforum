@@ -2818,6 +2818,18 @@
                         </a>
                     @endif
                 </li>
+                <li class="menu-item {{ request()->is('accounts/search-history*') ? 'active' : '' }}">
+                    <a href="/accounts/search-history">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Search History</span>
+                        @php
+                            $homeSearchHistoryCount = \App\SearchHistory::where('user_id', auth()->id())->count();
+                        @endphp
+                        @if($homeSearchHistoryCount > 0)
+                            <span class="menu-badge">{{ $homeSearchHistoryCount }}</span>
+                        @endif
+                    </a>
+                </li>
                 <li class="menu-item {{ (request()->is('library*') || request()->is('accounts/library*')) ? 'active' : '' }}">
                     @if($homeUserHasAccess)
                         <a href="/accounts/library">

@@ -1861,6 +1861,18 @@
                         </a>
                     @endif
                 </li>
+                <li class="menu-item {{ request()->is('accounts/search-history*') ? 'active' : '' }}">
+                    <a href="/accounts/search-history">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Search History</span>
+                        @php
+                            $sidebarSearchHistoryCount = \App\SearchHistory::where('user_id', auth()->id())->count();
+                        @endphp
+                        @if($sidebarSearchHistoryCount > 0)
+                            <span class="menu-badge">{{ $sidebarSearchHistoryCount }}</span>
+                        @endif
+                    </a>
+                </li>
                 <li class="menu-item {{ (request()->is('library*') || request()->is('accounts/library*')) ? 'active' : '' }}">
                     @if($sidebarUserHasAccess)
                         <a href="/accounts/library">

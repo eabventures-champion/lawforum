@@ -36,13 +36,13 @@ class HomeSearchController extends Controller
         
         $footer_notes = FooterNote::all();
 
-        // Log search history for non-empty queries
-        if (!empty($originalQuery)) {
-            $this->logSearchHistory($request, $originalQuery, $category);
-        }
-
         // Execute unified search
         $searchData = $this->executeSearch($originalQuery, $category, $subcategory, $yearFilter, $page, $perPage);
+
+        // Log search history for non-empty page-1 queries with accurate results count
+        if (!empty($originalQuery) && $page === 1) {
+            $this->logSearchHistory($request, $originalQuery, $category, $searchData['total'] ?? null);
+        }
 
         // If it's a standard non-AJAX browser navigation request, render HTML page with preloaded data
         if (!$request->ajax() && !$request->wantsJson()) {
@@ -1295,7 +1295,11 @@ class HomeSearchController extends Controller
                 ->first();
 
             if ($duplicate) {
-                $duplicate->update(['searched_at' => now()]);
+                $duplicate->update([
+                    'category'      => $category,
+                    'results_count' => $resultsCount,
+                    'searched_at'   => now(),
+                ]);
                 return;
             }
 

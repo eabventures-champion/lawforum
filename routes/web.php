@@ -109,6 +109,16 @@ Route::get('/notes/download-all/word','UserDashBoardController@download_all_note
 Route::get('/notes/{id}/download/pdf','UserDashBoardController@download_note_pdf')->name('notes.download.pdf');
 Route::get('/notes/{id}/download/word','UserDashBoardController@download_note_word')->name('notes.download.word');
 
+// -----------------------------------------------------SEARCH HISTORY-------------------------------------
+Route::middleware(['auth'])->group(function () {
+    Route::get('/accounts/search-history', 'SearchHistoryController@index')->name('accounts.search_history');
+    Route::get('/accounts/search-history/export', 'SearchHistoryController@exportCsv')->name('accounts.search_history.export');
+    Route::delete('/accounts/search-history/bulk', 'SearchHistoryController@bulkDestroy')->name('accounts.search_history.bulk_delete');
+    Route::delete('/accounts/search-history/clear', 'SearchHistoryController@clearAll')->name('accounts.search_history.clear');
+    Route::post('/accounts/search-history/{id}/pin', 'SearchHistoryController@togglePin')->name('accounts.search_history.pin');
+    Route::delete('/accounts/search-history/{id}', 'SearchHistoryController@destroy')->name('accounts.search_history.destroy');
+});
+
 //-------------------------------------------------------SUBSCRIPTION-------------------------------------
 Route::get('/subscription','UserDashBoardController@subscription_index')->name('subscription.index');
 // Route::get('/process/subscription/{subscription}/check/{user_id}', 'UserDashBoardController@process')->name('process');
