@@ -113,10 +113,13 @@
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
-        justify-content: space-between !important;
-        gap: 3px !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
         overflow: visible !important;
     }
 
