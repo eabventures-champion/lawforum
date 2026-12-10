@@ -2004,12 +2004,6 @@
                             </a>
                         </li>
                         <li>
-                            <a href="/accounts/manage-password" class="sidebar-user-link-item">
-                                <i class="fa-solid fa-gear"></i>
-                                <span>Settings</span>
-                            </a>
-                        </li>
-                        <li>
                             <a href="javascript:void(0)" class="sidebar-user-link-item" onclick="toggleAppTheme()">
                                 <i class="fa-regular fa-moon theme-toggle-icon"></i>
                                 <span class="theme-toggle-label">Theme Mode</span>
@@ -2131,12 +2125,6 @@
                                     <a href="javascript:void(0)" class="profile-dropdown-item" onclick="startPlatformTour()">
                                         <i class="fa-solid fa-compass" style="color: #60a5fa;"></i>
                                         <span>Take Dashboard Tour</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="/accounts/manage-password" class="profile-dropdown-item">
-                                        <i class="fa-solid fa-gear"></i>
-                                        <span>Settings</span>
                                     </a>
                                 </li>
                                 <li>
