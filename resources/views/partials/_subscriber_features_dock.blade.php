@@ -542,7 +542,7 @@
 
         .sf-dock-shell {
             left: 44px;
-            bottom: 48px;
+            bottom: 72px;
             right: auto;
             top: auto;
             width: 0;
@@ -703,7 +703,7 @@
 
         .sf-dock-reopen {
             left: 16px;
-            bottom: 20px;
+            bottom: 44px;
             right: auto;
             top: auto;
             width: 56px;
