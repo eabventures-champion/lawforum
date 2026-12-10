@@ -36,6 +36,7 @@
 
     body.search-history-open .sf-dock-shell,
     body.search-history-open .sf-dock-reopen,
+    body.search-history-open .sf-mobile-radial-backdrop,
     body.search-history-open .sf-spotlight-backdrop {
         opacity: 0 !important;
         visibility: hidden !important;
@@ -227,7 +228,9 @@
         color: #10b981;
     }
 
-    .sf-dock-reopen-arrow {
+    .sf-dock-reopen-arrow,
+    .sf-dock-reopen-mobile-label,
+    .sf-mobile-radial-backdrop {
         display: none;
     }
 
@@ -503,103 +506,266 @@
         }
     }
 
+    @keyframes sfMobilePulse {
+        0% {
+            transform: scale(1);
+            opacity: 0.55;
+        }
+        75%, 100% {
+            transform: scale(1.38);
+            opacity: 0;
+        }
+    }
+
     /* ======================================================
-       MOBILE VIEW (<= 768px): VERTICAL RAIL ON LEFT SIDE
+       MOBILE VIEW (<= 768px): RIGHT-SIDE PROMINENT RADIAL MENU
        ====================================================== */
     @media (max-width: 768px) {
+        .sf-mobile-radial-backdrop {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 9395;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+
+        .sf-mobile-radial-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
         .sf-dock-shell {
-            left: 0;
-            top: 50%;
+            left: auto;
+            right: 43px;
+            top: 52%;
             bottom: auto;
-            right: auto;
-            transform: translateY(-50%);
-            flex-direction: column;
-            border-left: none;
-            border-radius: 0 14px 14px 0;
-            padding: 14px 6px;
-            gap: 14px;
+            width: 0;
+            height: 0;
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            transform: none;
             max-width: none;
+            overflow: visible;
+            z-index: 9400;
         }
 
         .sf-dock-shell.is-collapsed {
-            transform: translateY(-50%) translateX(-115%);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: none;
         }
 
-        .sf-dock-lead {
+        .sf-dock-lead,
+        .sf-dock-mobile-crown {
             display: none;
         }
 
-        .sf-dock-mobile-crown {
-            display: inline-flex;
-        }
-
         .sf-dock-items {
-            flex-direction: column;
-            gap: 20px;
+            position: relative;
+            width: 0;
+            height: 0;
+            display: block;
         }
 
         .sf-dock-btn {
+            position: absolute;
+            left: -23px;
+            top: -23px;
+            width: 46px;
+            height: 46px;
+            min-height: 46px;
+            padding: 0;
+            border-radius: 50%;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 0;
-            width: 38px;
-            height: 38px;
-            min-height: 38px;
-            padding: 0;
-            border-radius: 10px;
+            background: #161925;
+            border: 1.5px solid #334155;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.42);
+            opacity: 1;
+            transform: translate(var(--rx, 0px), var(--ry, 0px)) scale(1);
+            transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) var(--rdelay, 0ms),
+                        opacity 0.22s ease var(--rdelay, 0ms),
+                        background-color 0.15s ease,
+                        border-color 0.15s ease;
+        }
+
+        .sf-dock-shell.is-collapsed .sf-dock-btn {
+            opacity: 0;
+            transform: translate(0px, 0px) scale(0.3);
+            pointer-events: none;
+            transition-delay: 0ms;
         }
 
         .sf-dock-btn:hover {
-            transform: none;
+            transform: translate(var(--rx, 0px), var(--ry, 0px)) scale(1.06);
+        }
+
+        .sf-dock-btn[data-feature="bookmarks"] {
+            --rx: -23px;
+            --ry: -130px;
+            --rdelay: 0ms;
+            border-color: rgba(52, 211, 153, 0.55);
+        }
+
+        .sf-dock-btn[data-feature="notes"] {
+            --rx: -88px;
+            --ry: -98px;
+            --rdelay: 35ms;
+            border-color: rgba(96, 165, 250, 0.55);
+        }
+
+        .sf-dock-btn[data-feature="library"] {
+            --rx: -127px;
+            --ry: -36px;
+            --rdelay: 70ms;
+            border-color: rgba(192, 132, 252, 0.55);
+        }
+
+        .sf-dock-btn[data-feature="workspace"] {
+            --rx: -127px;
+            --ry: 36px;
+            --rdelay: 105ms;
+            border-color: rgba(45, 212, 191, 0.55);
+        }
+
+        .sf-dock-btn[data-feature="chatroom"] {
+            --rx: -88px;
+            --ry: 98px;
+            --rdelay: 140ms;
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+
+        .sf-dock-btn.sf-dock-support-btn {
+            --rx: -23px;
+            --ry: 130px;
+            --rdelay: 175ms;
+            border-color: rgba(251, 113, 133, 0.55);
         }
 
         .sf-dock-icon {
-            width: 28px;
-            height: 28px;
-            font-size: 13px;
+            width: 30px;
+            height: 30px;
+            font-size: 14px;
         }
 
         .sf-dock-label {
-            display: none !important;
+            display: block !important;
+            position: absolute;
+            top: calc(100% + 3px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #161925;
+            border: 1px solid #2d3348;
+            color: #f8fafc;
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1.1;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.36);
+            pointer-events: none;
         }
 
         .sf-dock-collapse {
-            width: 38px;
-            height: 28px;
-            border-radius: 8px;
-            font-size: 12px;
+            position: absolute;
+            left: -26px;
+            top: -26px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #161925;
+            border: 2px solid #14b8a6;
+            color: #ffffff;
+            font-size: 18px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.45);
+            transform: scale(1) rotate(0deg);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+        }
+
+        .sf-dock-shell.is-collapsed .sf-dock-collapse {
+            transform: scale(0.5) rotate(-90deg);
         }
 
         .sf-dock-reopen {
-            left: 0;
-            top: 50%;
+            left: auto;
+            right: 12px;
+            top: 52%;
             bottom: auto;
-            width: 32px;
-            padding: 12px 0;
-            transform: translateY(-50%) translateX(-100%);
-            border-radius: 0 12px 12px 0;
-            border-left: none;
+            width: 62px;
+            height: 62px;
+            padding: 0;
+            transform: translateY(-50%) scale(0.85);
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+            border: 2px solid rgba(255, 255, 255, 0.32);
+            color: #ffffff;
+            box-shadow: 0 10px 28px rgba(15, 118, 110, 0.48), 0 3px 10px rgba(15, 23, 42, 0.28);
             display: inline-flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 3px;
             writing-mode: horizontal-tb;
         }
 
-        .sf-dock-reopen-text {
+        .sf-dock-reopen.is-visible {
+            transform: translateY(-50%) scale(1);
+        }
+
+        .sf-dock-reopen.is-visible::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(16, 185, 129, 0.72);
+            pointer-events: none;
+            animation: sfMobilePulse 2.1s ease-out infinite;
+        }
+
+        .sf-dock-reopen:hover {
+            background: linear-gradient(135deg, #0d645d 0%, #059669 100%);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        .sf-dock-reopen i {
+            color: #fef08a;
+            font-size: 16px;
+        }
+
+        .sf-dock-reopen-text,
+        .sf-dock-reopen-arrow {
             display: none;
         }
 
-        .sf-dock-reopen-arrow {
-            display: inline-block;
-            font-size: 10px;
-            color: #94a3b8 !important;
+        .sf-dock-reopen-mobile-label {
+            display: block;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            line-height: 1.05;
+            color: #ffffff;
         }
 
-        .sf-dock-reopen.is-visible {
-            transform: translateY(-50%) translateX(0);
+        @media (prefers-reduced-motion: reduce) {
+            .sf-dock-reopen.is-visible::before {
+                animation: none;
+                display: none;
+            }
         }
 
         .sf-spotlight-backdrop {
@@ -651,7 +817,19 @@
             width: 100%;
         }
     }
+
+    @media (max-width: 360px) {
+        .sf-dock-btn[data-feature="bookmarks"] { --rx: -20px; --ry: -114px; }
+        .sf-dock-btn[data-feature="notes"] { --rx: -77px; --ry: -86px; }
+        .sf-dock-btn[data-feature="library"] { --rx: -112px; --ry: -32px; }
+        .sf-dock-btn[data-feature="workspace"] { --rx: -112px; --ry: 32px; }
+        .sf-dock-btn[data-feature="chatroom"] { --rx: -77px; --ry: 86px; }
+        .sf-dock-btn.sf-dock-support-btn { --rx: -20px; --ry: 114px; }
+    }
 </style>
+
+<!-- Mobile Radial Overlay Backdrop -->
+<div class="sf-mobile-radial-backdrop" id="sfRadialBackdrop" aria-hidden="true"></div>
 
 <!-- Interactive Feature Dock -->
 <aside class="sf-dock-shell is-collapsed" id="sfDockShell" aria-label="Subscriber features preview">
@@ -695,10 +873,11 @@
     </button>
 </aside>
 
-<!-- Slim Reopen Pill / Mobile Left-Edge Pull Tab -->
+<!-- Slim Reopen Pill / Mobile Right-Side Prominent Trigger -->
 <button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Support">
     <i class="fa-solid fa-crown"></i>
     <span class="sf-dock-reopen-text">Subscriber Features</span>
+    <span class="sf-dock-reopen-mobile-label">Click here</span>
     <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
 </button>
 
@@ -822,6 +1001,7 @@
     const dockShell = document.getElementById('sfDockShell');
     const collapseBtn = document.getElementById('sfDockCollapseBtn');
     const reopenBtn = document.getElementById('sfDockReopenBtn');
+    const radialBackdrop = document.getElementById('sfRadialBackdrop');
     const backdrop = document.getElementById('sfSpotlightBackdrop');
     const card = document.getElementById('sfSpotlightCard');
     const closeBtn = document.getElementById('sfSpotlightCloseBtn');
@@ -892,11 +1072,13 @@
     function setCollapsed(collapsed, persist = true) {
         dockShell.classList.toggle('is-collapsed', collapsed);
         reopenBtn.classList.toggle('is-visible', collapsed);
+        if (radialBackdrop) {
+            radialBackdrop.classList.toggle('is-open', !collapsed && mobileQuery.matches);
+        }
         if (collapsed) closeSpotlight();
-        if (persist) {
+        if (persist && !mobileQuery.matches) {
             try {
-                const key = mobileQuery.matches ? STORAGE_KEY_MOBILE : STORAGE_KEY_DESKTOP;
-                sessionStorage.setItem(key, collapsed ? '1' : '0');
+                sessionStorage.setItem(STORAGE_KEY_DESKTOP, collapsed ? '1' : '0');
             } catch (e) {}
         }
     }
@@ -904,27 +1086,33 @@
     function applyResponsiveDefaultState() {
         try {
             if (mobileQuery.matches) {
-                // On mobile, keep expanded by default unless explicitly collapsed by user
-                const saved = sessionStorage.getItem(STORAGE_KEY_MOBILE);
-                setCollapsed(saved === '1', false);
+                // On mobile, start collapsed as the prominent right-side trigger
+                setCollapsed(true, false);
             } else {
                 // On desktop, start collapsed by default unless explicitly expanded by user
                 const saved = sessionStorage.getItem(STORAGE_KEY_DESKTOP);
                 setCollapsed(saved !== '0', false);
             }
         } catch (e) {
-            setCollapsed(!mobileQuery.matches, false);
+            setCollapsed(true, false);
         }
     }
 
     dockBtns.forEach(btn => {
         btn.addEventListener('click', function () {
-            openFeature(this.getAttribute('data-feature'));
+            const featureKey = this.getAttribute('data-feature');
+            if (mobileQuery.matches) {
+                setCollapsed(true, false);
+            }
+            openFeature(featureKey);
         });
     });
 
     if (supportBtn) {
         supportBtn.addEventListener('click', function () {
+            if (mobileQuery.matches) {
+                setCollapsed(true, false);
+            }
             closeSpotlight();
             if (typeof window.openFeedbackModal === 'function') {
                 window.openFeedbackModal();
@@ -964,12 +1152,20 @@
         }
     });
 
+    if (radialBackdrop) {
+        radialBackdrop.addEventListener('click', () => setCollapsed(true, false));
+    }
+
     collapseBtn.addEventListener('click', () => setCollapsed(true, true));
     reopenBtn.addEventListener('click', () => setCollapsed(false, true));
 
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
-            closeSpotlight();
+        if (e.key === 'Escape') {
+            if (backdrop.classList.contains('is-open')) {
+                closeSpotlight();
+            } else if (mobileQuery.matches && !dockShell.classList.contains('is-collapsed')) {
+                setCollapsed(true, false);
+            }
         }
     });
 
