@@ -3225,14 +3225,12 @@
                             @include('post_1992_legislation.new_container_main_act_page')
                         @elseif ($documentType === 'regulation')
                             @include('post_1992_legislation.new_container_main_regulation_acts_page')
-                        @elseif ($documentType === 'constitutional')
-                            @include('post_1992_legislation.container_main_constitutional_acts_page')
-                        @elseif ($documentType === 'executive')
-                            @include('post_1992_legislation.container_main_executive_acts_page')
                         @elseif ($documentType === 'amendment_act')
                             @include('post_1992_legislation.new_amends_container_main_act_page')
-                        @elseif ($documentType === 'amendment_regulation')
-                            @include('post_1992_legislation.container_main_amended_regulation_acts_page')
+                        @elseif (in_array($documentType, ['constitutional', 'executive', 'amendment_regulation']))
+                            <div class="premium-ad-card">
+                                @include('ads.small_ads_image_main_page')
+                            </div>
                         @endif
                     </div>
                     <div class="content-sidebar-module" style="display:none;">

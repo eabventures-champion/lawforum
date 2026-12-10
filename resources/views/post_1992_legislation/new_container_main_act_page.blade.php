@@ -109,56 +109,6 @@
    }
 </style>
 
-<div class="premium-filter-card">
-    <div class="filter-header-title">
-        <i class="fa-solid fa-filter"></i> Filter
-    </div>
-    
-    {{-- Related Acts Dropdown --}}
-    @if($amendedcount > 0 && $regulationcount > 0)
-    <div class="dropdown mb-3">
-        <a class="dropdown-btn-premium dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <span>Related Acts</span>
-        </a>
-        <div class="dropdown-menu dropdown-menu-premium" aria-labelledby="dropdownMenuLink">
-            <a class="dropdown-item dropdown-item-premium all_amendments_link" id="all_amendments_link_toggle" href="/new-laws/{{$allPost1992Act['post_group']}}/all_amended_acts/{{$allPost1992Act['title']}}/{{ $allPost1992Act['id'] }}">
-                <i class="fa-solid fa-file-pen"></i> Amendments
-            </a>
-        </div>
-    </div>
-    @elseif($amendedcount > 0)
-    <div class="dropdown mb-3">
-        <a class="dropdown-btn-premium dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <span>View Related Acts</span>
-        </a>
-        <div class="dropdown-menu dropdown-menu-premium" aria-labelledby="dropdownMenuLink">
-            <a class="dropdown-item dropdown-item-premium all_amendments_link" id="all_amendments_link_toggle" href="/new-laws/{{$allPost1992Act['post_group']}}/all_amended_acts/{{$allPost1992Act['title']}}/{{ $allPost1992Act['id'] }}">
-                <i class="fa-solid fa-file-pen"></i> Amendments
-            </a>
-        </div>
-    </div>
-    @endif
-
-    {{-- View Options Dropdown --}}
-    <div class="dropdown">
-        <a class="dropdown-btn-premium dropdown-toggle" href="#" role="button" id="dropdownMenuLink-2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <span>View Options</span>
-        </a>
-        
-        <div class="dropdown-menu dropdown-menu-premium" aria-labelledby="dropdownMenuLink-2">
-            <a class="dropdown-item dropdown-item-premium expanded_link toggle_expanded_view" href="/new-laws/1/{{$allPost1992Act['post_group']}}/{{$allPost1992Act['title']}}/expanded-view/{{ $allPost1992Act['id'] }}" onclick="selectViewMode('expanded'); event.stopImmediatePropagation(); return false;">
-                <i class="fa-solid fa-expand"></i> Expanded View
-            </a>
-            <a class="dropdown-item dropdown-item-premium" href="#" onclick="triggerSplitView('horizontal')">
-                <i class="fa-solid fa-columns"></i> Horizontal Split
-            </a>
-            <a class="dropdown-item dropdown-item-premium" href="#" onclick="triggerSplitView('vertical')">
-                <i class="fa-solid fa-window-maximize" style="transform: rotate(90deg); font-size: 10px;"></i> Vertical Split
-            </a>
-        </div>
-    </div>
-</div>
-
 <div class="premium-ad-card">
     @include('ads.small_ads_image_main_page')
 </div>
