@@ -20,9 +20,6 @@
     <div class="premium-ad-card" style="margin-bottom: 20px;">
         @include('ads.placeholder_advertise')
     </div>
-    <div class="card mt-3">
-      @include('ads.small_ads_image_main_page')
-    </div>
   </div>
         @include('layouts.plain_view_no_subscription')
         @include('layouts.plain_view_subscription_expiry')
