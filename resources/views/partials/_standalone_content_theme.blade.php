@@ -602,7 +602,7 @@
 
     html body.standalone-view .lf-side-actions-row {
         display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
+        grid-template-columns: 1fr !important;
         gap: 8px !important;
     }
 
@@ -1128,14 +1128,16 @@
 
         var copyBtn = document.getElementById('lfCopyCitationBtn');
         if (copyBtn) {
+            var copyLabel = copyBtn.querySelector('span');
+            var origLabel = copyLabel ? copyLabel.textContent : 'Copy Cite';
+            var copyResetTimer = null;
             copyBtn.addEventListener('click', function () {
-                var text = copyBtn.getAttribute('data-citation') || document.title;
-                var label = copyBtn.querySelector('span');
+                var text = window.location.href;
                 var done = function () {
-                    if (label) {
-                        var orig = label.textContent;
-                        label.textContent = 'Copied!';
-                        setTimeout(function () { label.textContent = orig; }, 1600);
+                    if (copyLabel) {
+                        copyLabel.textContent = 'Link Copied!';
+                        if (copyResetTimer) clearTimeout(copyResetTimer);
+                        copyResetTimer = setTimeout(function () { copyLabel.textContent = origLabel; }, 1600);
                     }
                 };
                 if (navigator.clipboard && navigator.clipboard.writeText) {

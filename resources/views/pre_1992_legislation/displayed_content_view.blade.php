@@ -784,11 +784,8 @@
                     </a>
                     <div class="lf-side-actions-row">
                         <button type="button" class="lf-side-btn-outline" id="lfCopyCitationBtn"
-                                data-citation="{{ $actTitle }}{{ $sectionTitle ? ' — ' . $sectionTitle : '' }}">
+                                title="Copy link to this provision">
                             <i class="fa-regular fa-copy"></i> <span>Copy Cite</span>
-                        </button>
-                        <button type="button" class="lf-side-btn-outline" onclick="window.print()">
-                            <i class="fa-solid fa-print"></i> <span>Print</span>
                         </button>
                     </div>
                 </div>
