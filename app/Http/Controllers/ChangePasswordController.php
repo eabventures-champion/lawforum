@@ -24,7 +24,7 @@ class ChangePasswordController extends Controller
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function index(){
-        return view('user_dashboard.changePassword');
+        return redirect()->to(route('users.edit', auth()->id()) . '#security-settings');
     } 
 
     /**
@@ -33,16 +33,14 @@ class ChangePasswordController extends Controller
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function store(Request $request){
-        $request->validate([
+        $request->validateWithBag('password', [
             'current_password' => ['required', new MatchOldPassword],
-            'new_password' => ['required'],
-            'new_confirm_password' => ['same:new_password'],
+            'new_password' => ['required', 'min:6'],
+            'new_confirm_password' => ['required', 'same:new_password'],
         ]);
 
         User::find(auth()->user()->id)->update(['password'=> Hash::make($request->new_password)]);
-        // dd('Password change successfully.');
-        return back()->with('success','Password created successfully!');
-        // return redirect('/')->with('success','Password created successfully!');
-
+        return redirect()->to(route('users.edit', auth()->id()) . '#security-settings')
+            ->with('password_success', 'Your password has been updated successfully!');
     }
 }

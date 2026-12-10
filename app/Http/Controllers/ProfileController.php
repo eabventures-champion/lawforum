@@ -64,7 +64,35 @@ class ProfileController extends Controller
     public function edit(User $user)
     {
         $user = Auth::user();
-        return view('user_dashboard.profile', compact('user'));
+        $userType = $user->user_type;
+        $researcherTypeLabel = $user->researcher_type === 'Other' ? $user->researcher_type_other : $user->researcher_type;
+
+        $hasSubscription = $user->hasActiveSubscription();
+        $activeSub = $user->check_subscription ? \App\Subscription::find($user->subscription_id) : $user->getTeamSubscription();
+        $planName = $activeSub ? $activeSub->type : 'Premium';
+        $subExpiryDate = $user->subscription_expiry
+            ? \Carbon\Carbon::parse($user->subscription_expiry)
+            : ($user->getTeamSubscription() && $user->getTeamOwner() ? \Carbon\Carbon::parse($user->getTeamOwner()->subscription_expiry) : null);
+        $subDaysRemaining = $subExpiryDate ? max(0, (int) ceil(now()->diffInDays($subExpiryDate, false))) : 0;
+
+        $isDemo = $hasSubscription ? false : $user->is_demo_mode;
+        $demoActive = $hasSubscription ? false : $user->isDemoActive();
+        $extensionActive = $hasSubscription ? false : $user->isDemoExtensionActive();
+        $demoRemaining = $user->demoRemainingDays();
+
+        return view('user_dashboard.profile', compact(
+            'user',
+            'userType',
+            'researcherTypeLabel',
+            'hasSubscription',
+            'planName',
+            'subExpiryDate',
+            'subDaysRemaining',
+            'isDemo',
+            'demoActive',
+            'extensionActive',
+            'demoRemaining'
+        ));
     }
 
     /**
