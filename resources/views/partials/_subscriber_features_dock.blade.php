@@ -229,7 +229,6 @@
     }
 
     .sf-dock-reopen-arrow,
-    .sf-dock-reopen-mobile-label,
     .sf-mobile-radial-backdrop {
         display: none;
     }
@@ -518,7 +517,7 @@
     }
 
     /* ======================================================
-       MOBILE VIEW (<= 768px): RIGHT-SIDE PROMINENT RADIAL MENU
+       MOBILE VIEW (<= 768px): BOTTOM-LEFT RADIAL MENU
        ====================================================== */
     @media (max-width: 768px) {
         .sf-mobile-radial-backdrop {
@@ -542,10 +541,10 @@
         }
 
         .sf-dock-shell {
-            left: auto;
-            right: 43px;
-            top: 52%;
-            bottom: auto;
+            left: 44px;
+            bottom: 48px;
+            right: auto;
+            top: auto;
             width: 0;
             height: 0;
             padding: 0;
@@ -613,45 +612,47 @@
             transform: translate(var(--rx, 0px), var(--ry, 0px)) scale(1.06);
         }
 
+        /* Inner radial arc (R = 102px, up & right from bottom-left hub) */
         .sf-dock-btn[data-feature="bookmarks"] {
-            --rx: -23px;
-            --ry: -130px;
+            --rx: 38px;
+            --ry: -95px;
             --rdelay: 0ms;
             border-color: rgba(52, 211, 153, 0.55);
         }
 
         .sf-dock-btn[data-feature="notes"] {
-            --rx: -88px;
-            --ry: -98px;
-            --rdelay: 35ms;
+            --rx: 95px;
+            --ry: -38px;
+            --rdelay: 40ms;
             border-color: rgba(96, 165, 250, 0.55);
         }
 
+        /* Outer radial arc (R = 186px, up & right from bottom-left hub) */
         .sf-dock-btn[data-feature="library"] {
-            --rx: -127px;
-            --ry: -36px;
-            --rdelay: 70ms;
+            --rx: 26px;
+            --ry: -184px;
+            --rdelay: 75ms;
             border-color: rgba(192, 132, 252, 0.55);
         }
 
         .sf-dock-btn[data-feature="workspace"] {
-            --rx: -127px;
-            --ry: 36px;
-            --rdelay: 105ms;
+            --rx: 104px;
+            --ry: -154px;
+            --rdelay: 110ms;
             border-color: rgba(45, 212, 191, 0.55);
         }
 
         .sf-dock-btn[data-feature="chatroom"] {
-            --rx: -88px;
-            --ry: 98px;
-            --rdelay: 140ms;
+            --rx: 161px;
+            --ry: -93px;
+            --rdelay: 145ms;
             border-color: rgba(251, 191, 36, 0.55);
         }
 
         .sf-dock-btn.sf-dock-support-btn {
-            --rx: -23px;
-            --ry: 130px;
-            --rdelay: 175ms;
+            --rx: 186px;
+            --ry: -13px;
+            --rdelay: 180ms;
             border-color: rgba(251, 113, 133, 0.55);
         }
 
@@ -701,29 +702,28 @@
         }
 
         .sf-dock-reopen {
-            left: auto;
-            right: 12px;
-            top: 52%;
-            bottom: auto;
-            width: 62px;
-            height: 62px;
+            left: 16px;
+            bottom: 20px;
+            right: auto;
+            top: auto;
+            width: 56px;
+            height: 56px;
             padding: 0;
-            transform: translateY(-50%) scale(0.85);
+            transform: scale(0.85);
             border-radius: 50%;
             background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
             border: 2px solid rgba(255, 255, 255, 0.32);
             color: #ffffff;
             box-shadow: 0 10px 28px rgba(15, 118, 110, 0.48), 0 3px 10px rgba(15, 23, 42, 0.28);
             display: inline-flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 3px;
+            gap: 0;
             writing-mode: horizontal-tb;
         }
 
         .sf-dock-reopen.is-visible {
-            transform: translateY(-50%) scale(1);
+            transform: scale(1);
         }
 
         .sf-dock-reopen.is-visible::before {
@@ -743,22 +743,12 @@
 
         .sf-dock-reopen i {
             color: #fef08a;
-            font-size: 16px;
+            font-size: 22px;
         }
 
         .sf-dock-reopen-text,
         .sf-dock-reopen-arrow {
             display: none;
-        }
-
-        .sf-dock-reopen-mobile-label {
-            display: block;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-            line-height: 1.05;
-            color: #ffffff;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -819,12 +809,12 @@
     }
 
     @media (max-width: 360px) {
-        .sf-dock-btn[data-feature="bookmarks"] { --rx: -20px; --ry: -114px; }
-        .sf-dock-btn[data-feature="notes"] { --rx: -77px; --ry: -86px; }
-        .sf-dock-btn[data-feature="library"] { --rx: -112px; --ry: -32px; }
-        .sf-dock-btn[data-feature="workspace"] { --rx: -112px; --ry: 32px; }
-        .sf-dock-btn[data-feature="chatroom"] { --rx: -77px; --ry: 86px; }
-        .sf-dock-btn.sf-dock-support-btn { --rx: -20px; --ry: 114px; }
+        .sf-dock-btn[data-feature="bookmarks"] { --rx: 34px; --ry: -86px; }
+        .sf-dock-btn[data-feature="notes"] { --rx: 86px; --ry: -34px; }
+        .sf-dock-btn[data-feature="library"] { --rx: 24px; --ry: -168px; }
+        .sf-dock-btn[data-feature="workspace"] { --rx: 94px; --ry: -140px; }
+        .sf-dock-btn[data-feature="chatroom"] { --rx: 146px; --ry: -84px; }
+        .sf-dock-btn.sf-dock-support-btn { --rx: 168px; --ry: -12px; }
     }
 </style>
 
@@ -873,11 +863,10 @@
     </button>
 </aside>
 
-<!-- Slim Reopen Pill / Mobile Right-Side Prominent Trigger -->
+<!-- Slim Reopen Pill / Mobile Bottom-Left Trigger -->
 <button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Support">
     <i class="fa-solid fa-crown"></i>
     <span class="sf-dock-reopen-text">Subscriber Features</span>
-    <span class="sf-dock-reopen-mobile-label">Click here</span>
     <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
 </button>
 
