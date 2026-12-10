@@ -693,8 +693,8 @@
                         @endphp
                         <tr id="notification-row-{{ $notification->id }}" style="border-bottom: 1px solid var(--border-color); transition: background 0.2s; @if($isUnread) background-color: rgba(59, 130, 246, 0.03); font-weight: 500; @endif" class="notification-item-row">
                             @php
-                                $senderName = $data['name'] ?? $data['requester_name'] ?? 'Guest Submitter';
-                                $senderEmail = $data['email'] ?? $data['requester_email'] ?? null;
+                                $senderName = $data['name'] ?? $data['user_name'] ?? $data['requester_name'] ?? 'Guest Submitter';
+                                $senderEmail = $data['email'] ?? $data['user_email'] ?? $data['requester_email'] ?? null;
                             @endphp
                             <!-- Type Column -->
                             <td style="padding: 16px 24px;">
@@ -705,6 +705,10 @@
                                 @elseif($notification->type === 'chatroom_pass_request' || ($data['type'] ?? '') === 'chatroom_pass_request')
                                     <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(15, 118, 110, 0.12); color: #0f766e; border: 1px solid rgba(15, 118, 110, 0.25);">
                                         <i class="fa-solid fa-key"></i> Pass Request
+                                    </span>
+                                @elseif($notification->type === 'user_concern')
+                                    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(15, 118, 110, 0.14); color: #2dd4bf; border: 1px solid rgba(20, 184, 166, 0.28);">
+                                        <i class="fa-solid fa-flag"></i> Platform Concern
                                     </span>
                                 @else
                                     @php
@@ -1006,8 +1010,8 @@
         if (footerStatus) footerStatus.innerHTML = '';
 
         const notifData = notification.data || {};
-        const senderName = notifData.name || notifData.requester_name || 'Guest Submitter';
-        const senderEmail = (notifData.email || notifData.requester_email || '').trim();
+        const senderName = notifData.name || notifData.user_name || notifData.requester_name || 'Guest Submitter';
+        const senderEmail = (notifData.email || notifData.user_email || notifData.requester_email || '').trim();
 
         sName.textContent = senderName;
         if (sAvatar) sAvatar.textContent = getInitials(senderName);
@@ -1100,23 +1104,41 @@
                 footerStatus.innerHTML = '<i class="fa-solid fa-key" style="color: #2dd4bf;"></i><span>Discussion room access request</span>';
             }
         } else {
+            const isUserConcern = notification.type === 'user_concern';
             const cType = notifData.type || 'complaint';
-            const isComplaint = cType === 'complaint';
+            const isComplaint = isUserConcern ? (notifData.priority === 'urgent') : (cType === 'complaint');
+
             if (headerIcon) {
-                headerIcon.classList.add(isComplaint ? 'is-complaint' : 'is-suggestion');
-                headerIcon.innerHTML = isComplaint
-                    ? '<i class="fa-solid fa-triangle-exclamation"></i>'
-                    : '<i class="fa-solid fa-lightbulb"></i>';
+                if (isUserConcern) {
+                    headerIcon.classList.add(isComplaint ? 'is-complaint' : 'is-pass');
+                    headerIcon.innerHTML = '<i class="fa-solid fa-flag"></i>';
+                } else {
+                    headerIcon.classList.add(isComplaint ? 'is-complaint' : 'is-suggestion');
+                    headerIcon.innerHTML = isComplaint
+                        ? '<i class="fa-solid fa-triangle-exclamation"></i>'
+                        : '<i class="fa-solid fa-lightbulb"></i>';
+                }
             }
-            title.textContent = `${cType.charAt(0).toUpperCase() + cType.slice(1)} Details`;
+            title.textContent = isUserConcern
+                ? 'Platform Concern Details'
+                : `${cType.charAt(0).toUpperCase() + cType.slice(1)} Details`;
+
+            if (isUserConcern && subtitle) {
+                const extraParts = [];
+                if (notifData.category) extraParts.push(notifData.category);
+                if (notifData.reference) extraParts.push(notifData.reference);
+                if (extraParts.length) {
+                    subtitle.textContent = subtitle.textContent + ' · ' + extraParts.join(' · ');
+                }
+            }
 
             document.getElementById('modal-complaint-subject').textContent = notifData.subject || 'No Subject';
             document.getElementById('modal-complaint-text').textContent = notifData.message || 'No Message';
             complaintExtra.style.display = 'block';
 
             // Setup reply structures
-            if (notifData.complaint_id) {
-                replyComplaintId.value = notifData.complaint_id;
+            if (notifData.complaint_id || isUserConcern) {
+                replyComplaintId.value = notifData.complaint_id || '';
 
                 const recipientHint = document.getElementById('modal-reply-recipient-hint');
                 if (recipientHint) {
@@ -1333,7 +1355,11 @@
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending Reply...`;
 
-        fetch(`/admin/complaints/${complaintId}/reply`, {
+        const replyEndpoint = complaintId
+            ? `/admin/complaints/${complaintId}/reply`
+            : `/admin/notifications/${activeNotificationId}/reply`;
+
+        fetch(replyEndpoint, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

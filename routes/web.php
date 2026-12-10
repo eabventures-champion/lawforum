@@ -627,6 +627,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::delete('notifications/{id}', 'Admin\NotificationController@destroy')->name('admin.notifications.destroy');
     Route::delete('notifications', 'Admin\NotificationController@destroyAll')->name('admin.notifications.destroy-all');
     Route::post('complaints/{id}/reply', 'Admin\NotificationController@reply')->name('admin.complaints.reply');
+    Route::post('notifications/{id}/reply', 'Admin\NotificationController@replyNotification')->name('admin.notifications.reply');
 
     Route::get('users/continents-preview', 'Admin\UserController@continentsPreview')->name('admin.users.continents-preview');
     Route::get('users/export', 'Admin\UserController@export')->name('admin.users.export');

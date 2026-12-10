@@ -28,13 +28,43 @@ class NotificationController extends Controller
         $totalAlerts = AdminNotification::count();
         $unreadAlerts = AdminNotification::whereNull('read_at')->count();
         $totalSignups = AdminNotification::where('type', 'signup')->count();
-        $totalComplaints = AdminNotification::where('type', 'complaint')->count();
+        $totalComplaints = AdminNotification::whereIn('type', ['complaint', 'user_concern'])->count();
         $totalPassRequests = AdminNotification::where('type', 'chatroom_pass_request')->count();
 
-        // Prefetch replies for modal logs
+        // Normalize sender details (including user_concern records) and prefetch replies
+        $userCache = [];
         foreach ($notifications as $notification) {
-            if ($notification->type === 'complaint') {
-                $cId = $notification->data['complaint_id'] ?? null;
+            $data = is_array($notification->data) ? $notification->data : [];
+
+            $resolvedName = trim((string) ($data['name'] ?? $data['user_name'] ?? $data['requester_name'] ?? ''));
+            $resolvedEmail = trim((string) ($data['email'] ?? $data['user_email'] ?? $data['requester_email'] ?? ''));
+
+            if (($resolvedName === '' || $resolvedEmail === '') && !empty($data['user_id'])) {
+                $uid = (int) $data['user_id'];
+                if (!array_key_exists($uid, $userCache)) {
+                    $userCache[$uid] = User::find($uid);
+                }
+                $u = $userCache[$uid];
+                if ($u) {
+                    if ($resolvedName === '') {
+                        $resolvedName = trim(($u->name ?? '') . ' ' . ($u->lname ?? '')) ?: (string) $u->email;
+                    }
+                    if ($resolvedEmail === '') {
+                        $resolvedEmail = trim((string) ($u->email ?? ''));
+                    }
+                }
+            }
+
+            if ($resolvedName !== '') {
+                $data['name'] = $resolvedName;
+            }
+            if ($resolvedEmail !== '') {
+                $data['email'] = $resolvedEmail;
+            }
+            $notification->data = $data;
+
+            if (in_array($notification->type, ['complaint', 'user_concern'], true)) {
+                $cId = $data['complaint_id'] ?? null;
                 if ($cId) {
                     $notification->replies = ComplaintReply::where('complaint_id', $cId)->orderBy('created_at', 'asc')->get();
                 } else {
@@ -100,6 +130,61 @@ class NotificationController extends Controller
         return redirect()->back()->with('success', 'All notifications cleared.');
     }
 
+    public function replyNotification(Request $request, $id)
+    {
+        $request->validate([
+            'message' => 'required|string|min:5',
+        ]);
+
+        $notification = AdminNotification::findOrFail($id);
+        $data = is_array($notification->data) ? $notification->data : [];
+
+        if (!empty($data['complaint_id'])) {
+            return $this->reply($request, $data['complaint_id']);
+        }
+
+        $senderName = trim((string) ($data['name'] ?? $data['user_name'] ?? $data['requester_name'] ?? ''));
+        $senderEmail = trim((string) ($data['email'] ?? $data['user_email'] ?? $data['requester_email'] ?? ''));
+
+        if (($senderEmail === '' || $senderName === '') && !empty($data['user_id'])) {
+            $user = User::find((int) $data['user_id']);
+            if ($user) {
+                if ($senderName === '') {
+                    $senderName = trim(($user->name ?? '') . ' ' . ($user->lname ?? '')) ?: (string) $user->email;
+                }
+                if ($senderEmail === '') {
+                    $senderEmail = trim((string) ($user->email ?? ''));
+                }
+            }
+        }
+
+        if ($senderEmail === '') {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The sender\'s email address is compulsory. Cannot dispatch reply without a valid email recipient.',
+                ], 422);
+            }
+            return redirect()->back()->with('error', 'The sender\'s email address is compulsory to dispatch a reply.');
+        }
+
+        $complaint = Complaint::create([
+            'name'    => $senderName !== '' ? $senderName : 'Guest Submitter',
+            'email'   => $senderEmail,
+            'type'    => 'complaint',
+            'subject' => $data['subject'] ?? 'Platform Concern',
+            'message' => $data['message'] ?? '',
+        ]);
+
+        $data['complaint_id'] = $complaint->id;
+        $data['name'] = $complaint->name;
+        $data['email'] = $senderEmail;
+        $notification->data = $data;
+        $notification->save();
+
+        return $this->reply($request, $complaint->id);
+    }
+
     public function reply(Request $request, $id)
     {
         $request->validate([
@@ -127,7 +212,7 @@ class NotificationController extends Controller
         ]);
 
         // 2. Mark corresponding notification as read if it is unread
-        $notification = AdminNotification::where('type', 'complaint')
+        $notification = AdminNotification::whereIn('type', ['complaint', 'user_concern'])
             ->where('data->complaint_id', $complaint->id)
             ->first();
         if ($notification) {

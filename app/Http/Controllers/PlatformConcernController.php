@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\AdminNotification;
+use App\Complaint;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -34,19 +35,39 @@ class PlatformConcernController extends Controller
         $submittedAt = now()->format('M d, Y \a\t g:i A T');
         $pageUrl = trim((string) ($validated['page_url'] ?? ''));
 
+        $complaintId = null;
+        try {
+            $complaint = Complaint::create([
+                'name'    => $fullName,
+                'email'   => $user->email,
+                'type'    => 'complaint',
+                'subject' => $validated['subject'],
+                'message' => $validated['message'],
+            ]);
+            $complaintId = $complaint->id;
+        } catch (\Throwable $e) {
+            logger()->warning('Could not create complaint record for platform concern: ' . $e->getMessage(), [
+                'reference' => $reference,
+                'user_id'   => $user->id ?? null,
+            ]);
+        }
+
         try {
             AdminNotification::create([
                 'type' => 'user_concern',
                 'data' => [
-                    'reference'  => $reference,
-                    'user_id'    => $user->id,
-                    'user_name'  => $fullName,
-                    'user_email' => $user->email,
-                    'category'   => $validated['category'],
-                    'priority'   => $priority,
-                    'subject'    => $validated['subject'],
-                    'message'    => $validated['message'],
-                    'page_url'   => $pageUrl,
+                    'complaint_id' => $complaintId,
+                    'reference'    => $reference,
+                    'user_id'      => $user->id,
+                    'name'         => $fullName,
+                    'email'        => $user->email,
+                    'user_name'    => $fullName,
+                    'user_email'   => $user->email,
+                    'category'     => $validated['category'],
+                    'priority'     => $priority,
+                    'subject'      => $validated['subject'],
+                    'message'      => $validated['message'],
+                    'page_url'     => $pageUrl,
                 ],
             ]);
         } catch (\Throwable $e) {
