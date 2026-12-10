@@ -654,7 +654,7 @@
 </style>
 
 <!-- Interactive Feature Dock -->
-<aside class="sf-dock-shell" id="sfDockShell" aria-label="Subscriber features preview">
+<aside class="sf-dock-shell is-collapsed" id="sfDockShell" aria-label="Subscriber features preview">
     <div class="sf-dock-lead" title="Available when you subscribe">
         <i class="fa-solid fa-crown"></i>
         <span>Subscriber Tools</span>
@@ -696,7 +696,7 @@
 </aside>
 
 <!-- Slim Reopen Pill / Mobile Left-Edge Pull Tab -->
-<button type="button" class="sf-dock-reopen" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Support">
+<button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Support">
     <i class="fa-solid fa-crown"></i>
     <span class="sf-dock-reopen-text">Subscriber Features</span>
     <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
@@ -750,7 +750,7 @@
 
 <script>
 (function () {
-    const STORAGE_KEY_DESKTOP = 'lf_sf_dock_collapsed_desktop_v1';
+    const STORAGE_KEY_DESKTOP = 'lf_sf_dock_collapsed_desktop_v2';
     const STORAGE_KEY_MOBILE = 'lf_sf_dock_collapsed_mobile_v3';
     const mobileQuery = window.matchMedia('(max-width: 768px)');
     const order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom'];
@@ -908,11 +908,12 @@
                 const saved = sessionStorage.getItem(STORAGE_KEY_MOBILE);
                 setCollapsed(saved === '1', false);
             } else {
+                // On desktop, start collapsed by default unless explicitly expanded by user
                 const saved = sessionStorage.getItem(STORAGE_KEY_DESKTOP);
-                setCollapsed(saved === '1', false);
+                setCollapsed(saved !== '0', false);
             }
         } catch (e) {
-            setCollapsed(false, false);
+            setCollapsed(!mobileQuery.matches, false);
         }
     }
 
