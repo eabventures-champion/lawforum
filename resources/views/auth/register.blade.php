@@ -801,9 +801,6 @@
         <div class="auth-container">
             <!-- Brand Header -->
             <div class="brand-header">
-                <a href="/" style="display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none;">
-                    @include('partials._header_brand_mark', ['size' => 'lg'])
-                </a>
                 <div class="brand-header-text">
                     <h1 class="brand-name">
                         @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
