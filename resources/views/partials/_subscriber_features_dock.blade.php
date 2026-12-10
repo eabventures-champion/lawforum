@@ -773,9 +773,10 @@
             icon: 'fa-solid fa-pen-to-square',
             accent: '#2563eb',
             headline: 'Write Personal Legal Notes & Case Annotations',
-            desc: 'Draft legal opinions, case briefs, and research takeaways directly alongside the laws you read, then export them in seconds.',
+            desc: 'Draft legal opinions, case briefs, and research takeaways while reading or listening with the built-in hands-free Audio Reader, then export them in seconds.',
             benefits: [
                 'Attach structured notes directly to specific statutes and judgments',
+                'Listen hands-free to laws and judgments with the built-in Audio Reader while taking notes',
                 'Export individual or all notes to PDF and Microsoft Word',
                 'Collaborate with team members through shared note comments'
             ]
