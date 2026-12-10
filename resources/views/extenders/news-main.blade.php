@@ -943,7 +943,7 @@
             <div class="footer-grid">
                 <div class="footer-col">
                     <a href="/" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; margin-bottom: 14px;">
-                        <i class="fa fa-balance-scale" style="color: #3b82f6; font-size: 20px;"></i>
+                        @include('partials._header_brand_mark', ['size' => 'sm'])
                         <span style="font-size: 19px; font-weight: 800; background: linear-gradient(to right, #60a5fa, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Legals Forum Newsroom</span>
                     </a>
                     <p style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.7; max-width: 320px;">

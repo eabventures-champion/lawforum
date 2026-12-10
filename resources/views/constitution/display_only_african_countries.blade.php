@@ -599,7 +599,7 @@
     <nav class="nav-wrap" id="mainNav">
         <div class="nav-inner">
             <a href="/" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding-left: 0px; padding-top: 5px; padding-bottom: 5px; transition: transform 0.2s ease; vertical-align: middle;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'" class="nav-logo">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; font-size: 22px; margin: 0; line-height: 1;"></i>
+                @include('partials._header_brand_mark')
                 <span class="nav-logo-text">Legals Forum</span>
             </a>
 

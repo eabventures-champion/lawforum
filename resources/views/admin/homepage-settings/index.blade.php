@@ -48,7 +48,7 @@
                     </div>
                     <div>
                         <h4 style="color: #fff; margin: 0; font-size: 16px; font-weight: 700;">Header Brand Icon</h4>
-                        <p style="color: var(--text-secondary); margin: 2px 0 0; font-size: 12.5px;">Choose whether to display the animated gavel or the balance scale logo in the site header.</p>
+                        <p style="color: var(--text-secondary); margin: 2px 0 0; font-size: 12.5px;">Choose whether to display the animated gavel or the balance scale logo across the platform.</p>
                     </div>
                 </div>
 

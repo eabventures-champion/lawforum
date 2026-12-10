@@ -512,10 +512,8 @@
     <main class="auth-stage">
         <div class="auth-container">
             <div class="brand-header">
-                <a href="/" style="display: inline-block;">
-                    <div class="brand-logo">
-                        <i class="fa-solid fa-scale-balanced"></i>
-                    </div>
+                <a href="/" style="display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; text-decoration: none;">
+                    @include('partials._header_brand_mark', ['size' => 'lg'])
                 </a>
                 <h1 class="brand-name">Welcome Back</h1>
                 <p class="brand-tagline">Sign in to access your Legals Forum account</p>

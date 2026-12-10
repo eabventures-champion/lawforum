@@ -68,8 +68,8 @@
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <div class="welcome-brand-badge" aria-hidden="true">
-            <i class="fa-solid fa-scale-balanced"></i>
+        <div style="display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;" aria-hidden="true">
+            @include('partials._header_brand_mark', ['size' => 'lg'])
         </div>
 
         <div class="welcome-kicker">

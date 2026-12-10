@@ -269,6 +269,13 @@
     }
 </style>
 
+@php
+    $lfPreloaderStyle = function_exists('homepage_setting') ? homepage_setting('header_logo_style', 'gavel') : 'gavel';
+    if (!in_array($lfPreloaderStyle, ['gavel', 'logo'], true)) {
+        $lfPreloaderStyle = 'gavel';
+    }
+@endphp
+
 <div id="lf-page-preloader" role="status" aria-live="polite" aria-label="Loading Legals Forum">
     <div class="lf-preloader-stage" aria-hidden="true">
         <div class="lf-preloader-halo"></div>
@@ -285,35 +292,39 @@
         </svg>
 
         <div class="lf-preloader-medallion">
-            <svg class="lf-preloader-gavel-svg" viewBox="120 34 114 108" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Sound Block (Wooden Striking Base) -->
-                <ellipse cx="164" cy="134" rx="34" ry="5" fill="#cbd5e1" fill-opacity="0.7"/>
-                <rect x="134" y="121" width="60" height="12" rx="5" fill="#78350f" stroke="#161925" stroke-width="2.6"/>
-                <rect x="142" y="114" width="44" height="8" rx="3" fill="#b45309" stroke="#161925" stroke-width="2.4"/>
+            @if($lfPreloaderStyle === 'logo')
+                <i class="fa-solid fa-scale-balanced" style="font-size: 30px; color: #0f766e;"></i>
+            @else
+                <svg class="lf-preloader-gavel-svg" viewBox="120 34 114 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Sound Block (Wooden Striking Base) -->
+                    <ellipse cx="164" cy="134" rx="34" ry="5" fill="#cbd5e1" fill-opacity="0.7"/>
+                    <rect x="134" y="121" width="60" height="12" rx="5" fill="#78350f" stroke="#161925" stroke-width="2.6"/>
+                    <rect x="142" y="114" width="44" height="8" rx="3" fill="#b45309" stroke="#161925" stroke-width="2.4"/>
 
-                <!-- Impact Sparks -->
-                <g class="lf-preloader-gavel-sparks">
-                    <path d="M135 107 L127 101" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
-                    <path d="M142 100 L139 91" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
-                    <path d="M186 105 L194 99" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
-                </g>
-
-                <!-- Animated Striking Gavel -->
-                <g class="lf-preloader-gavel-arm">
-                    <!-- Gavel Handle -->
-                    <path d="M168 74 L222 104 C226 106, 226 112, 222 114 C219 116, 215 115, 213 113 L161 84 Z" fill="#92400e" stroke="#161925" stroke-width="2.6" stroke-linejoin="round"/>
-                    <!-- Handle Brass Grip Ring -->
-                    <rect x="206" y="99" width="7" height="11" rx="2" transform="rotate(29 206 99)" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
-
-                    <!-- Gavel Mallet Head -->
-                    <g transform="rotate(29 162 78)">
-                        <rect x="148" y="54" width="28" height="48" rx="5" fill="#7c2d12" stroke="#161925" stroke-width="2.6"/>
-                        <rect x="144" y="50" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
-                        <rect x="144" y="97" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
-                        <rect x="148" y="74" width="28" height="8" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+                    <!-- Impact Sparks -->
+                    <g class="lf-preloader-gavel-sparks">
+                        <path d="M135 107 L127 101" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M142 100 L139 91" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M186 105 L194 99" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>
                     </g>
-                </g>
-            </svg>
+
+                    <!-- Animated Striking Gavel -->
+                    <g class="lf-preloader-gavel-arm">
+                        <!-- Gavel Handle -->
+                        <path d="M168 74 L222 104 C226 106, 226 112, 222 114 C219 116, 215 115, 213 113 L161 84 Z" fill="#92400e" stroke="#161925" stroke-width="2.6" stroke-linejoin="round"/>
+                        <!-- Handle Brass Grip Ring -->
+                        <rect x="206" y="99" width="7" height="11" rx="2" transform="rotate(29 206 99)" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+
+                        <!-- Gavel Mallet Head -->
+                        <g transform="rotate(29 162 78)">
+                            <rect x="148" y="54" width="28" height="48" rx="5" fill="#7c2d12" stroke="#161925" stroke-width="2.6"/>
+                            <rect x="144" y="50" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
+                            <rect x="144" y="97" width="36" height="9" rx="3.5" fill="#d97706" stroke="#161925" stroke-width="2.4"/>
+                            <rect x="148" y="74" width="28" height="8" fill="#f59e0b" stroke="#161925" stroke-width="2"/>
+                        </g>
+                    </g>
+                </svg>
+            @endif
         </div>
     </div>
 

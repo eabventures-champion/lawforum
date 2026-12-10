@@ -3,6 +3,7 @@
     if (!in_array($lfBrandStyle, ['gavel', 'logo'], true)) {
         $lfBrandStyle = 'gavel';
     }
+    $lfSizeClass = isset($size) && in_array($size, ['sm', 'lg'], true) ? 'lf-brand-mark--' . $size : '';
 @endphp
 
 @once
@@ -57,6 +58,46 @@
         box-sizing: border-box !important;
     }
 
+    .lf-brand-mark.is-logo.lf-brand-mark--sm {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        min-height: 32px !important;
+        border-radius: 8px !important;
+    }
+
+    .lf-brand-mark.is-logo.lf-brand-mark--sm i {
+        font-size: 14px !important;
+    }
+
+    .lf-brand-mark.is-gavel.lf-brand-mark--sm,
+    .lf-brand-mark.is-gavel.lf-brand-mark--sm .lf-header-gavel-svg {
+        width: 36px !important;
+        height: 32px !important;
+        min-width: 36px !important;
+        min-height: 32px !important;
+    }
+
+    .lf-brand-mark.is-logo.lf-brand-mark--lg {
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 48px !important;
+        min-height: 48px !important;
+        border-radius: 12px !important;
+    }
+
+    .lf-brand-mark.is-logo.lf-brand-mark--lg i {
+        font-size: 20px !important;
+    }
+
+    .lf-brand-mark.is-gavel.lf-brand-mark--lg,
+    .lf-brand-mark.is-gavel.lf-brand-mark--lg .lf-header-gavel-svg {
+        width: 58px !important;
+        height: 52px !important;
+        min-width: 58px !important;
+        min-height: 52px !important;
+    }
+
     .lf-brand-mark,
     .lf-brand-mark *,
     .lf-header-gavel-svg {
@@ -108,9 +149,9 @@
 </style>
 @endonce
 
-<span class="lf-brand-mark {{ $lfBrandStyle === 'logo' ? 'is-logo' : 'is-gavel' }} {{ $extraClass ?? '' }}" aria-hidden="true">
+<span class="lf-brand-mark {{ $lfBrandStyle === 'logo' ? 'is-logo' : 'is-gavel' }} {{ $lfSizeClass }} {{ $extraClass ?? '' }}" aria-hidden="true">
     @if($lfBrandStyle === 'logo')
-        <i class="fa-solid fa-scale-balanced"></i>
+        <i class="fa fa-balance-scale fa-solid fa-scale-balanced"></i>
     @else
         <svg class="lf-header-gavel-svg" viewBox="120 34 114 108" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Sound Block (Wooden Striking Base) -->

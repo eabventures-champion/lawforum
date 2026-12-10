@@ -801,10 +801,8 @@
         <div class="auth-container">
             <!-- Brand Header -->
             <div class="brand-header">
-                <a href="/" style="display: inline-flex; flex-shrink: 0;">
-                    <div class="brand-logo">
-                        <i class="fa-solid fa-scale-balanced"></i>
-                    </div>
+                <a href="/" style="display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none;">
+                    @include('partials._header_brand_mark', ['size' => 'lg'])
                 </a>
                 <div class="brand-header-text">
                     <h1 class="brand-name">

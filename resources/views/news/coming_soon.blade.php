@@ -920,7 +920,7 @@
         <div class="cs-nav-inner">
             <div class="cs-brand-group">
                 <a href="/" class="cs-brand" title="Back to Legals Forum Home">
-                    <i class="fa fa-balance-scale"></i>
+                    @include('partials._header_brand_mark', ['size' => 'sm'])
                     <span class="cs-brand-text">Legals Forum</span>
                 </a>
                 <span class="cs-badge-tag">EcoSystem</span>

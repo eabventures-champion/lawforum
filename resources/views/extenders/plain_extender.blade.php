@@ -128,7 +128,7 @@
                      <!--logo-->
                      <div class="navbar-header">
                          <a href="/" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding-left: 50px; padding-top: 10px; padding-bottom: 10px; transition: transform 0.2s ease; vertical-align: middle;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-                <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; font-size: 1.8em; margin: 0; line-height: 1;"></i>
+                @include('partials._header_brand_mark')
                 <span style="font-size: 1.8em; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(to right, #3b82f6, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Inter', sans-serif; margin: 0; line-height: 1.3;">Legals Forum</span>
             </a>
                      </div>

@@ -63,7 +63,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-header" style="padding: 20px 18px; gap: 10px;">
-            <i class="fa fa-balance-scale fa-lg" style="color: #3b82f6; flex-shrink: 0;"></i>
+            @include('partials._header_brand_mark', ['size' => 'sm'])
             <div class="sidebar-logo" style="font-size: 18px; white-space: nowrap !important; line-height: 1.2;">Lawsforum Admin</div>
             <button id="toggle-sidebar" class="sidebar-toggle-btn" title="Toggle Sidebar" style="flex-shrink: 0; margin-left: auto;">
                 <i class="fa-solid fa-angles-left"></i>

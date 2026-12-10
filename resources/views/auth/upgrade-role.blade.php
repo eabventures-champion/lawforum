@@ -585,9 +585,7 @@
     <main class="auth-stage">
         <div class="upgrade-container">
             <div class="upgrade-header">
-                <div class="upgrade-logo-badge" aria-hidden="true">
-                    <i class="fa-solid fa-scale-balanced"></i>
-                </div>
+                @include('partials._header_brand_mark', ['size' => 'lg'])
                 <div class="upgrade-header-text">
                     <div class="brand-badge">
                         <i class="fa-solid fa-sparkles"></i>

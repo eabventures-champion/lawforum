@@ -76,17 +76,11 @@
         margin-bottom: 24px;
     }
 
-    .login-modal-logo {
-        display: inline-flex;
+    .login-modal-logo-wrap {
+        display: flex;
         align-items: center;
         justify-content: center;
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: #0f766e;
         margin-bottom: 14px;
-        color: #ffffff;
-        font-size: 20px;
     }
 
     .login-modal-title {
@@ -354,8 +348,8 @@
 
         <!-- Brand Header -->
         <div class="login-modal-header">
-            <div class="login-modal-logo">
-                <i class="fa fa-balance-scale"></i>
+            <div class="login-modal-logo-wrap">
+                @include('partials._header_brand_mark', ['size' => 'lg'])
             </div>
             <h2 class="login-modal-title" id="loginModalTitle">Welcome Back</h2>
             <p class="login-modal-subtitle">Sign in to access your Legals Forum account</p>
