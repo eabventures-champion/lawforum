@@ -2307,7 +2307,7 @@
         /* Back to Top Floating Button (Solid Deep Ink, Zero Gradients) */
         .back-to-top-btn {
             position: fixed;
-            bottom: 80px;
+            bottom: 24px;
             right: 24px;
             z-index: 9989;
             width: 44px;
@@ -2327,6 +2327,10 @@
             pointer-events: none;
             transform: translateY(12px);
             transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .back-to-top-btn.has-feedback-fab {
+            bottom: 80px;
         }
 
         .back-to-top-btn.visible {
@@ -2823,8 +2827,11 @@
             .back-to-top-btn {
                 width: 44px;
                 height: 44px;
-                bottom: 72px;
+                bottom: 20px;
                 right: 17px;
+            }
+            .back-to-top-btn.has-feedback-fab {
+                bottom: 72px;
             }
         }
 
@@ -3827,15 +3834,21 @@
     </footer>
 
     <!-- ====== BACK TO TOP BUTTON ====== -->
-    <button type="button" id="backToTopBtn" class="back-to-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top" title="Back to top">
+    @php
+        $showStandaloneSupportFab = auth()->check() && auth()->user()->hasFullAccess();
+    @endphp
+
+    <button type="button" id="backToTopBtn" class="back-to-top-btn{{ $showStandaloneSupportFab ? ' has-feedback-fab' : '' }}" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top" title="Back to top">
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
     <!-- ====== SUPPORT / FEEDBACK FLOATING BUTTON & MODAL ====== -->
+    @if($showStandaloneSupportFab)
     <button type="button" onclick="openFeedbackModal()" id="feedback-trigger-btn" class="feedback-fab" aria-label="Support & Feedback">
         <i class="fa-solid fa-comments" id="feedback-icon"></i>
         <span>Support</span>
     </button>
+    @endif
 
     <div id="feedback-modal" class="feedback-modal-overlay">
         <div id="feedback-modal-card" class="feedback-modal-card">
