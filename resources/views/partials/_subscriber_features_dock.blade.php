@@ -142,6 +142,22 @@
         color: #fbbf24;
     }
 
+    .sf-dock-btn.sf-dock-support-btn .sf-dock-icon {
+        background: rgba(244, 63, 94, 0.18);
+        color: #fb7185;
+    }
+
+    body.feedback-modal-open .sf-dock-support-btn {
+        background: #0f766e;
+        border-color: #14b8a6;
+        color: #ffffff;
+    }
+
+    body.feedback-modal-open .sf-dock-support-btn .sf-dock-icon {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+    }
+
     .sf-dock-btn.is-active .sf-dock-icon {
         background: rgba(255, 255, 255, 0.2) !important;
         color: #ffffff !important;
@@ -476,6 +492,17 @@
         transform: translateY(-1px);
     }
 
+    @media (max-width: 1180px) and (min-width: 769px) {
+        .sf-dock-lead {
+            display: none;
+        }
+        .sf-dock-btn {
+            padding: 6px 10px 6px 6px;
+            gap: 6px;
+            font-size: 12px;
+        }
+    }
+
     /* ======================================================
        MOBILE VIEW (<= 768px): VERTICAL RAIL ON LEFT SIDE
        ====================================================== */
@@ -657,6 +684,10 @@
             <span class="sf-dock-icon"><i class="fa-solid fa-comments"></i></span>
             <span class="sf-dock-label">Chatroom</span>
         </button>
+        <button type="button" class="sf-dock-btn sf-dock-support-btn" id="sfDockSupportBtn" aria-haspopup="dialog" aria-label="Support" title="Support — Contact our team or send feedback">
+            <span class="sf-dock-icon"><i class="fa-solid fa-headset"></i></span>
+            <span class="sf-dock-label">Support</span>
+        </button>
     </div>
 
     <button type="button" class="sf-dock-collapse" id="sfDockCollapseBtn" title="Hide subscriber features bar" aria-label="Hide subscriber features bar">
@@ -665,7 +696,7 @@
 </aside>
 
 <!-- Slim Reopen Pill / Mobile Left-Edge Pull Tab -->
-<button type="button" class="sf-dock-reopen" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace &amp; Chatroom">
+<button type="button" class="sf-dock-reopen" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Support">
     <i class="fa-solid fa-crown"></i>
     <span class="sf-dock-reopen-text">Subscriber Features</span>
     <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
@@ -795,7 +826,8 @@
     const closeBtn = document.getElementById('sfSpotlightCloseBtn');
     const prevBtn = document.getElementById('sfSpotlightPrevBtn');
     const nextBtn = document.getElementById('sfSpotlightNextBtn');
-    const dockBtns = Array.from(document.querySelectorAll('.sf-dock-btn'));
+    const dockBtns = Array.from(document.querySelectorAll('.sf-dock-btn[data-feature]'));
+    const supportBtn = document.getElementById('sfDockSupportBtn');
     const tabBtns = Array.from(document.querySelectorAll('.sf-spotlight-tab'));
 
     if (!dockShell || !backdrop || !card) return;
@@ -888,6 +920,18 @@
             openFeature(this.getAttribute('data-feature'));
         });
     });
+
+    if (supportBtn) {
+        supportBtn.addEventListener('click', function () {
+            closeSpotlight();
+            if (typeof window.openFeedbackModal === 'function') {
+                window.openFeedbackModal();
+            } else {
+                const fallbackTrigger = document.getElementById('feedback-trigger-btn');
+                if (fallbackTrigger) fallbackTrigger.click();
+            }
+        });
+    }
 
     tabBtns.forEach(tab => {
         tab.addEventListener('click', function () {
