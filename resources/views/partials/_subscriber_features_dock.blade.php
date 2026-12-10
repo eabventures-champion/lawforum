@@ -43,26 +43,6 @@
         pointer-events: none !important;
     }
 
-    .sf-dock-lead {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 12px 6px 10px;
-        border-radius: 999px;
-        background: #1f2538;
-        border: 1px solid #2f3752;
-        color: #e2e8f0;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    .sf-dock-lead i {
-        color: #10b981;
-        font-size: 12px;
-    }
-
     .sf-dock-mobile-crown {
         display: none;
         width: 28px;
@@ -499,9 +479,6 @@
     }
 
     @media (max-width: 1240px) and (min-width: 769px) {
-        .sf-dock-lead {
-            display: none;
-        }
         .sf-dock-btn {
             padding: 6px 10px 6px 6px;
             gap: 6px;
@@ -569,7 +546,6 @@
             transform: none;
         }
 
-        .sf-dock-lead,
         .sf-dock-mobile-crown {
             display: none;
         }
@@ -835,10 +811,6 @@
 
 <!-- Interactive Feature Dock -->
 <aside class="sf-dock-shell is-collapsed" id="sfDockShell" aria-label="Subscriber features preview">
-    <div class="sf-dock-lead" title="Available when you subscribe">
-        <i class="fa-solid fa-crown"></i>
-        <span>Subscriber Tools</span>
-    </div>
     <div class="sf-dock-mobile-crown" title="Available when you subscribe" aria-hidden="true">
         <i class="fa-solid fa-crown"></i>
     </div>
