@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Complaint;
 use App\AdminNotification;
+use App\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ComplaintController extends Controller
 {
@@ -43,6 +45,8 @@ class ComplaintController extends Controller
             ]
         ]);
 
+        $this->notifyAdminsOfFeedback($complaint);
+
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -51,5 +55,44 @@ class ComplaintController extends Controller
         }
 
         return redirect()->back()->with('complaint_success', 'Your feedback has been submitted successfully! The administration team will review and reply to you via email shortly.');
+    }
+
+    /**
+     * Send an email notification to administrators when feedback is submitted.
+     */
+    protected function notifyAdminsOfFeedback(Complaint $complaint): void
+    {
+        $adminEmails = User::getAdminEmails();
+        if (empty($adminEmails)) {
+            logger()->warning('No admin email address configured for feedback notification.', [
+                'complaint_id' => $complaint->id,
+            ]);
+            return;
+        }
+
+        $typeLabel = ucfirst(strtolower((string) $complaint->type));
+        $submitterName = trim((string) ($complaint->name ?? '')) ?: 'Guest Submitter';
+        $emailSubject = '[' . strtoupper($typeLabel) . '] ' . $complaint->subject . ' — ' . config('app.name', 'Legals Forum');
+        $submittedAt = ($complaint->created_at ?? now())->format('M d, Y \a\t g:i A T');
+
+        try {
+            Mail::send('emails.admin_feedback_submitted', [
+                'complaint' => $complaint,
+                'submitterName' => $submitterName,
+                'typeLabel' => $typeLabel,
+                'submittedAt' => $submittedAt,
+                'notificationsUrl' => url('/admin/notifications?filter=unread'),
+            ], function ($mail) use ($adminEmails, $emailSubject, $complaint, $submitterName) {
+                $mail->to($adminEmails);
+                if (!empty($complaint->email) && filter_var($complaint->email, FILTER_VALIDATE_EMAIL)) {
+                    $mail->replyTo($complaint->email, $submitterName);
+                }
+                $mail->subject($emailSubject);
+            });
+        } catch (\Throwable $e) {
+            logger()->error('Failed to send feedback notification email to admin: ' . $e->getMessage(), [
+                'complaint_id' => $complaint->id,
+            ]);
+        }
     }
 }
