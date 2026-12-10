@@ -273,6 +273,40 @@
         box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35) !important;
     }
 
+    html body .sidebar-user-dropdown .profile-header-name {
+        color: #ffffff !important;
+    }
+
+    html body .sidebar-user-dropdown .profile-header-email {
+        color: #94a3b8 !important;
+    }
+
+    html body .sidebar-user-dropdown .sidebar-user-link-item {
+        color: #cbd5e1 !important;
+    }
+
+    html body .sidebar-user-dropdown .sidebar-user-link-item:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+        color: #ffffff !important;
+    }
+
+    html body .sidebar-user-dropdown .sidebar-user-link-item:hover i {
+        color: #34d399 !important;
+    }
+
+    html body .sidebar-user-dropdown .sidebar-user-link-item.item-logout {
+        color: #f87171 !important;
+    }
+
+    html body .sidebar-user-dropdown .sidebar-user-link-item.item-logout:hover {
+        background: rgba(239, 68, 68, 0.14) !important;
+        color: #fca5a5 !important;
+    }
+
+    html body .sidebar-user-dropdown .sidebar-user-link-item.item-logout:hover i {
+        color: #fca5a5 !important;
+    }
+
     /* ============================================
        SOLID WHITE FIXED/STICKY TOP HEADER BAR
        ============================================ */
