@@ -561,8 +561,9 @@ textarea.form-control {
     gap: 0;
 }
 
-.sidebar.collapsed .sidebar-header .fa-balance-scale {
-    display: none;
+.sidebar.collapsed .sidebar-header .fa-balance-scale,
+.sidebar.collapsed .sidebar-header .lf-brand-mark {
+    display: none !important;
 }
 
 .sidebar.collapsed .menu-item a {
@@ -616,7 +617,7 @@ textarea.form-control {
 }
 
 .sidebar.collapsed .sidebar-toggle-btn {
-    margin-left: 0;
+    margin-left: 0 !important;
 }
 
 /* Premium Alert Animations */
