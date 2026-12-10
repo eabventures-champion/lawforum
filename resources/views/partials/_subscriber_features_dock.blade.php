@@ -142,6 +142,10 @@
         background: rgba(245, 158, 11, 0.18);
         color: #fbbf24;
     }
+    .sf-dock-btn[data-feature="audio"] .sf-dock-icon {
+        background: rgba(14, 165, 233, 0.2);
+        color: #38bdf8;
+    }
 
     .sf-dock-btn.sf-dock-support-btn .sf-dock-icon {
         background: rgba(244, 63, 94, 0.18);
@@ -259,7 +263,7 @@
         left: 50%;
         transform: translateX(-50%) translateY(12px) scale(0.98);
         z-index: 9410;
-        width: min(610px, calc(100vw - 32px));
+        width: min(660px, calc(100vw - 32px));
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 18px;
@@ -353,7 +357,7 @@
 
     .sf-spotlight-tabs {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(6, 1fr);
         gap: 6px;
         padding: 10px 16px;
         background: #f8fafc;
@@ -364,13 +368,13 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        padding: 7px 8px;
+        gap: 5px;
+        padding: 7px 6px;
         border-radius: 9px;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         color: #475569;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
         cursor: pointer;
         transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -494,7 +498,7 @@
         transform: translateY(-1px);
     }
 
-    @media (max-width: 1180px) and (min-width: 769px) {
+    @media (max-width: 1240px) and (min-width: 769px) {
         .sf-dock-lead {
             display: none;
         }
@@ -542,7 +546,7 @@
 
         .sf-dock-shell {
             left: 44px;
-            bottom: 72px;
+            bottom: 104px;
             right: auto;
             top: auto;
             width: 0;
@@ -612,46 +616,53 @@
             transform: translate(var(--rx, 0px), var(--ry, 0px)) scale(1.06);
         }
 
-        /* Inner radial arc (R = 102px, up & right from bottom-left hub) */
+        /* Inner radial arc (R = 114px, 3 items up & right from bottom-left hub) */
         .sf-dock-btn[data-feature="bookmarks"] {
-            --rx: 38px;
-            --ry: -95px;
+            --rx: 20px;
+            --ry: -112px;
             --rdelay: 0ms;
             border-color: rgba(52, 211, 153, 0.55);
         }
 
         .sf-dock-btn[data-feature="notes"] {
-            --rx: 95px;
-            --ry: -38px;
-            --rdelay: 40ms;
+            --rx: 81px;
+            --ry: -81px;
+            --rdelay: 30ms;
             border-color: rgba(96, 165, 250, 0.55);
         }
 
-        /* Outer radial arc (R = 186px, up & right from bottom-left hub) */
         .sf-dock-btn[data-feature="library"] {
-            --rx: 26px;
-            --ry: -184px;
-            --rdelay: 75ms;
+            --rx: 112px;
+            --ry: -20px;
+            --rdelay: 60ms;
             border-color: rgba(192, 132, 252, 0.55);
         }
 
+        /* Outer radial arc (R = 198px, 4 items up & right from bottom-left hub) */
         .sf-dock-btn[data-feature="workspace"] {
-            --rx: 104px;
-            --ry: -154px;
-            --rdelay: 110ms;
+            --rx: 28px;
+            --ry: -196px;
+            --rdelay: 90ms;
             border-color: rgba(45, 212, 191, 0.55);
         }
 
         .sf-dock-btn[data-feature="chatroom"] {
-            --rx: 161px;
-            --ry: -93px;
-            --rdelay: 145ms;
+            --rx: 111px;
+            --ry: -164px;
+            --rdelay: 120ms;
             border-color: rgba(251, 191, 36, 0.55);
         }
 
+        .sf-dock-btn[data-feature="audio"] {
+            --rx: 171px;
+            --ry: -99px;
+            --rdelay: 150ms;
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
         .sf-dock-btn.sf-dock-support-btn {
-            --rx: 186px;
-            --ry: -13px;
+            --rx: 198px;
+            --ry: -14px;
             --rdelay: 180ms;
             border-color: rgba(251, 113, 133, 0.55);
         }
@@ -703,7 +714,7 @@
 
         .sf-dock-reopen {
             left: 16px;
-            bottom: 44px;
+            bottom: 76px;
             right: auto;
             top: auto;
             width: 56px;
@@ -809,12 +820,13 @@
     }
 
     @media (max-width: 360px) {
-        .sf-dock-btn[data-feature="bookmarks"] { --rx: 34px; --ry: -86px; }
-        .sf-dock-btn[data-feature="notes"] { --rx: 86px; --ry: -34px; }
-        .sf-dock-btn[data-feature="library"] { --rx: 24px; --ry: -168px; }
-        .sf-dock-btn[data-feature="workspace"] { --rx: 94px; --ry: -140px; }
-        .sf-dock-btn[data-feature="chatroom"] { --rx: 146px; --ry: -84px; }
-        .sf-dock-btn.sf-dock-support-btn { --rx: 168px; --ry: -12px; }
+        .sf-dock-btn[data-feature="bookmarks"] { --rx: 17px; --ry: -98px; }
+        .sf-dock-btn[data-feature="notes"] { --rx: 71px; --ry: -71px; }
+        .sf-dock-btn[data-feature="library"] { --rx: 98px; --ry: -17px; }
+        .sf-dock-btn[data-feature="workspace"] { --rx: 24px; --ry: -174px; }
+        .sf-dock-btn[data-feature="chatroom"] { --rx: 98px; --ry: -146px; }
+        .sf-dock-btn[data-feature="audio"] { --rx: 152px; --ry: -88px; }
+        .sf-dock-btn.sf-dock-support-btn { --rx: 176px; --ry: -12px; }
     }
 </style>
 
@@ -852,6 +864,10 @@
             <span class="sf-dock-icon"><i class="fa-solid fa-comments"></i></span>
             <span class="sf-dock-label">Chatroom</span>
         </button>
+        <button type="button" class="sf-dock-btn" data-feature="audio" aria-expanded="false" aria-label="Audio" title="Audio — Hands-free legal reader">
+            <span class="sf-dock-icon"><i class="fa-solid fa-volume-high"></i></span>
+            <span class="sf-dock-label">Audio</span>
+        </button>
         <button type="button" class="sf-dock-btn sf-dock-support-btn" id="sfDockSupportBtn" aria-haspopup="dialog" aria-label="Support" title="Support — Contact our team or send feedback">
             <span class="sf-dock-icon"><i class="fa-solid fa-headset"></i></span>
             <span class="sf-dock-label">Support</span>
@@ -864,7 +880,7 @@
 </aside>
 
 <!-- Slim Reopen Pill / Mobile Bottom-Left Trigger -->
-<button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Support">
+<button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom, Audio &amp; Support">
     <i class="fa-solid fa-crown"></i>
     <span class="sf-dock-reopen-text">Subscriber Features</span>
     <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
@@ -877,7 +893,7 @@
             <div class="sf-spotlight-header-left">
                 <span class="sf-spotlight-badge-icon" id="sfSpotlightIcon"><i class="fa-solid fa-bookmark"></i></span>
                 <div>
-                    <div class="sf-spotlight-eyebrow" id="sfSpotlightEyebrow">Subscriber Feature &middot; 1 of 5</div>
+                    <div class="sf-spotlight-eyebrow" id="sfSpotlightEyebrow">Subscriber Feature &middot; 1 of 6</div>
                     <div class="sf-spotlight-heading-title" id="sfSpotlightTitle">Bookmarks</div>
                 </div>
             </div>
@@ -892,6 +908,7 @@
             <button type="button" class="sf-spotlight-tab" data-tab="library"><i class="fa-solid fa-book-open"></i> Library</button>
             <button type="button" class="sf-spotlight-tab" data-tab="workspace"><i class="fa-solid fa-table-columns"></i> Workspace</button>
             <button type="button" class="sf-spotlight-tab" data-tab="chatroom"><i class="fa-solid fa-comments"></i> Chatroom</button>
+            <button type="button" class="sf-spotlight-tab" data-tab="audio"><i class="fa-solid fa-volume-high"></i> Audio</button>
         </div>
 
         <div class="sf-spotlight-body">
@@ -910,7 +927,7 @@
                 </button>
             </div>
             <a href="/subscription" class="sf-spotlight-cta">
-                <i class="fa-solid fa-crown"></i> Subscribe &amp; Unlock All 5
+                <i class="fa-solid fa-crown"></i> Subscribe &amp; Unlock All 6
             </a>
         </div>
     </div>
@@ -921,7 +938,7 @@
     const STORAGE_KEY_DESKTOP = 'lf_sf_dock_collapsed_desktop_v2';
     const STORAGE_KEY_MOBILE = 'lf_sf_dock_collapsed_mobile_v3';
     const mobileQuery = window.matchMedia('(max-width: 768px)');
-    const order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom'];
+    const order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom', 'audio'];
 
     const features = {
         bookmarks: {
@@ -941,10 +958,9 @@
             icon: 'fa-solid fa-pen-to-square',
             accent: '#2563eb',
             headline: 'Write Personal Legal Notes & Case Annotations',
-            desc: 'Draft legal opinions, case briefs, and research takeaways while reading or listening with the built-in hands-free Audio Reader, then export them in seconds.',
+            desc: 'Draft legal opinions, case briefs, and research takeaways directly alongside the laws you read, then export them in seconds.',
             benefits: [
                 'Attach structured notes directly to specific statutes and judgments',
-                'Listen hands-free to laws and judgments with the built-in Audio Reader while taking notes',
                 'Export individual or all notes to PDF and Microsoft Word',
                 'Collaborate with team members through shared note comments'
             ]
@@ -983,6 +999,18 @@
                 'Participate in topic-focused legal discussions with peers and practitioners',
                 'Access exclusive premium chatrooms and specialist legal groups',
                 'Exchange case citations, study tips, and practical guidance live'
+            ]
+        },
+        audio: {
+            title: 'Audio',
+            icon: 'fa-solid fa-volume-high',
+            accent: '#0284c7',
+            headline: 'Listen Hands-Free with the Built-In Audio Reader',
+            desc: 'Turn Constitutions, Acts of Parliament, and case judgments into spoken audio so you can study, review, and research effortlessly on the go.',
+            benefits: [
+                'Hands-free audio playback across Ghanaian Constitutions, statutes & case laws',
+                'Control playback anytime with play, pause, stop, and the floating audio dock',
+                'Listen while commuting, revising for exams, or drafting legal notes'
             ]
         }
     };
