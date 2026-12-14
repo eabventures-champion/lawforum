@@ -3,25 +3,111 @@
 @section('title', 'Edit Subscription Plan')
 
 @section('content')
+@php
+    $currentRole = old('target_role', $subscription->target_role ?: \App\Subscription::ROLE_STUDENT);
+    $allRoleMeta = $roleMeta ?? \App\Subscription::roleMeta();
+    $currentMeta = $allRoleMeta[$currentRole] ?? reset($allRoleMeta);
+@endphp
 <div class="page-header">
     <div>
-        <h1 class="page-title">Edit Subscription Plan: {{ $subscription->type }}</h1>
-        <p class="page-subtitle">Customize all card contents, pricing, duration text, badges, features, and buttons.</p>
+        <h1 class="page-title">Edit {{ $currentMeta['singular'] }} Plan: {{ $subscription->type }}</h1>
+        <p class="page-subtitle">Customize role assignment, pricing, duration text, badges, features, and buttons.</p>
     </div>
     <div style="display: flex; gap: 12px; align-items: center; margin-right: 32px;">
-        <a href="/subscription" target="_blank" class="btn btn-secondary btn-action" style="background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25);">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview Live Card
+        <a href="/subscription?preview_role={{ $currentRole }}" target="_blank" class="btn btn-secondary btn-action" style="background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25);">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview {{ $currentMeta['singular'] }} Page
         </a>
-        <a href="{{ route('admin.subscriptions.index') }}" class="btn btn-secondary btn-action">
-            <i class="fa-solid fa-arrow-left"></i> Back to Plans
+        <a href="{{ route('admin.subscriptions.index', ['role' => $currentRole]) }}" class="btn btn-secondary btn-action">
+            <i class="fa-solid fa-arrow-left"></i> Back to {{ $currentMeta['label'] }} Plans
         </a>
     </div>
 </div>
+
+<style>
+    .role-picker-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .role-picker-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--bg-secondary);
+        border: 1.5px solid var(--border-color);
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .role-picker-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .role-picker-card.is-selected[data-role="student"] {
+        border-color: #3b82f6;
+        background: rgba(37, 99, 235, 0.14);
+    }
+    .role-picker-card.is-selected[data-role="researcher"] {
+        border-color: #8b5cf6;
+        background: rgba(124, 58, 237, 0.14);
+    }
+    .role-picker-card.is-selected[data-role="lawyer"] {
+        border-color: #10b981;
+        background: rgba(15, 118, 110, 0.16);
+    }
+    .role-picker-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.06);
+    }
+    @media (max-width: 768px) {
+        .role-picker-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 
 <div class="card-table" style="padding: 32px; max-width: 900px;">
     <form action="{{ route('admin.subscriptions.update', $subscription->id) }}" method="POST" id="subscriptionForm">
         @csrf
         @method('PUT')
+
+        <!-- Section 0: Dedicated User Role Assignment -->
+        <div style="margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--border-color);">
+            <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-user-tag" style="color: #60a5fa; font-size: 15px;"></i> Target User Role <span style="color: #ef4444;">*</span>
+            </h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 14px;">
+                Select which user group owns this subscription plan.
+            </p>
+            <div class="role-picker-grid">
+                @foreach($allRoleMeta as $rKey => $meta)
+                    @php $isPicked = $currentRole === $rKey; @endphp
+                    <label class="role-picker-card {{ $isPicked ? 'is-selected' : '' }}" data-role="{{ $rKey }}">
+                        <input type="radio" name="target_role" value="{{ $rKey }}" {{ $isPicked ? 'checked' : '' }} required onchange="selectRoleCard('{{ $rKey }}')">
+                        <span class="role-picker-icon" style="color: {{ $meta['accent_light'] }};">
+                            <i class="{{ $meta['icon'] }}"></i>
+                        </span>
+                        <div>
+                            <div style="font-size: 14.5px; font-weight: 700; color: #fff;">{{ $meta['label'] }}</div>
+                            <div style="font-size: 11.5px; color: var(--text-secondary);">Separate {{ $meta['singular'] }} tier</div>
+                        </div>
+                    </label>
+                @endforeach
+            </div>
+            @error('target_role')
+                <span style="color: #ef4444; font-size: 13px; margin-top: 8px; display: block;">{{ $message }}</span>
+            @enderror
+        </div>
 
         <!-- Section 1: Core Plan Info -->
         <div style="margin-bottom: 28px;">
@@ -58,21 +144,6 @@
                         <span style="color: #ef4444; font-size: 13px; margin-top: 4px; display: block;">{{ $message }}</span>
                     @enderror
                 </div>
-            </div>
-
-            <div style="margin-top: 18px;">
-                <label style="display: block; font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
-                    Target Role / Pricing Card
-                </label>
-                <select name="target_role" style="width: 100%; padding: 11px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 14px; outline: none;">
-                    @foreach(\App\Subscription::roleOptions() as $roleVal => $roleLabel)
-                        <option value="{{ $roleVal }}" {{ old('target_role', $subscription->target_role ?? '') === $roleVal ? 'selected' : '' }}>{{ $roleLabel }}</option>
-                    @endforeach
-                </select>
-                <small style="display: block; color: var(--text-secondary); margin-top: 4px;">Assign this plan to a specific card on the public Pricing page (Students, Researcher, or Lawyer), or leave as All Roles (Shared).</small>
-                @error('target_role')
-                    <span style="color: #ef4444; font-size: 13px; margin-top: 4px; display: block;">{{ $message }}</span>
-                @enderror
             </div>
         </div>
 
@@ -237,12 +308,18 @@
             <button type="submit" class="btn btn-primary btn-action" style="padding: 12px 28px; font-size: 15px;">
                 <i class="fa-solid fa-check"></i> Save & Update Plan
             </button>
-            <a href="{{ route('admin.subscriptions.index') }}" class="btn btn-secondary btn-action" style="padding: 12px 24px; font-size: 15px;">Cancel</a>
+            <a href="{{ route('admin.subscriptions.index', ['role' => $currentRole]) }}" class="btn btn-secondary btn-action" style="padding: 12px 24px; font-size: 15px;">Cancel</a>
         </div>
     </form>
 </div>
 
 <script>
+function selectRoleCard(roleKey) {
+    document.querySelectorAll('.role-picker-card').forEach(function (card) {
+        card.classList.toggle('is-selected', card.getAttribute('data-role') === roleKey);
+    });
+}
+
 function addFeatureRow(initialText = '') {
     const container = document.getElementById('featuresListContainer');
     const row = document.createElement('div');

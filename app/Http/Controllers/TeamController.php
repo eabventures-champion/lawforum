@@ -31,10 +31,15 @@ class TeamController extends Controller
 
         // If user is neither owner of multi-seat plan nor member of a team
         if (!$isOwner && !$isMember) {
-            $multiSeatPlans = Subscription::where('is_active', true)
-                ->where('max_users', '>', 1)
-                ->orderBy('price', 'asc')
-                ->get();
+            $plansQuery = Subscription::where('is_active', true)
+                ->where('max_users', '>', 1);
+
+            $userRole = strtolower(trim((string) ($user->user_type ?? '')));
+            if (!$user->isAdmin() && in_array($userRole, Subscription::validRoles(), true)) {
+                $plansQuery->where('target_role', $userRole);
+            }
+
+            $multiSeatPlans = $plansQuery->orderBy('price', 'asc')->get();
 
             return view('user_dashboard.team', [
                 'hasTeam' => false,

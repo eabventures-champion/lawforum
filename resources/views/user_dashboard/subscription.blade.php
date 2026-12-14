@@ -760,11 +760,165 @@
                 padding: 20px;
             }
         }
+
+        /* ── Per-Role Distinct Visual Templates (Student / Researcher / Lawyer) ── */
+        html body .subscription-container.role-theme-student {
+            --lf-teal: #2563eb;
+            --lf-teal-hover: #1d4ed8;
+            --lf-teal-tint: rgba(37, 99, 235, 0.10);
+            --lf-teal-border: rgba(37, 99, 235, 0.28);
+        }
+        html body .subscription-container.role-theme-researcher {
+            --lf-teal: #7c3aed;
+            --lf-teal-hover: #6d28d9;
+            --lf-teal-tint: rgba(124, 58, 237, 0.10);
+            --lf-teal-border: rgba(124, 58, 237, 0.28);
+        }
+        html body .subscription-container.role-theme-lawyer {
+            --lf-teal: #0f766e;
+            --lf-teal-hover: #0d645d;
+            --lf-teal-tint: rgba(15, 118, 110, 0.10);
+            --lf-teal-border: rgba(15, 118, 110, 0.28);
+        }
+
+        html body .subscription-container.role-theme-student .sub-pill-badge {
+            background: rgba(37, 99, 235, 0.12) !important;
+            border-color: rgba(37, 99, 235, 0.35) !important;
+            color: #2563eb !important;
+        }
+        html body .subscription-container.role-theme-researcher .sub-pill-badge {
+            background: rgba(124, 58, 237, 0.12) !important;
+            border-color: rgba(124, 58, 237, 0.35) !important;
+            color: #7c3aed !important;
+        }
+        html body .subscription-container.role-theme-lawyer .sub-pill-badge {
+            background: rgba(15, 118, 110, 0.12) !important;
+            border-color: rgba(15, 118, 110, 0.35) !important;
+            color: #0f766e !important;
+        }
+        html[data-theme="dark"] body .subscription-container.role-theme-student .sub-pill-badge { color: #60a5fa !important; }
+        html[data-theme="dark"] body .subscription-container.role-theme-researcher .sub-pill-badge { color: #c084fc !important; }
+        html[data-theme="dark"] body .subscription-container.role-theme-lawyer .sub-pill-badge { color: #34d399 !important; }
+
+        html body .subscription-container.role-theme-student .sub-hero-title span {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+        html body .subscription-container.role-theme-researcher .sub-hero-title span {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+        html body .subscription-container.role-theme-lawyer .sub-hero-title span {
+            background: linear-gradient(135deg, #0f766e 0%, #10b981 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+
+        html body .subscription-container .pricing-card {
+            border-top: 3px solid var(--lf-teal) !important;
+        }
+
+        .role-switcher-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            background: var(--lf-white, #ffffff);
+            border: 1px solid var(--lf-border, #e2e8f0);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        html[data-theme="dark"] .role-switcher-bar {
+            background: rgba(13, 20, 38, 0.72);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .role-switcher-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--lf-text, #0f172a);
+        }
+        html[data-theme="dark"] .role-switcher-info {
+            color: #e2e8f0;
+        }
+        .role-switcher-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--lf-teal-tint);
+            color: var(--lf-teal);
+            border: 1px solid var(--lf-teal-border);
+        }
+        .role-switcher-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .role-switch-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none !important;
+            border: 1px solid var(--lf-border, #e2e8f0);
+            color: var(--lf-body, #475569);
+            background: var(--lf-surface, #f8fafc);
+            transition: all 0.16s ease;
+        }
+        html[data-theme="dark"] .role-switch-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+        .role-switch-pill:hover {
+            border-color: var(--lf-teal);
+            color: var(--lf-teal);
+        }
+        .role-switch-pill.is-active {
+            background: var(--lf-teal);
+            border-color: var(--lf-teal);
+            color: #ffffff !important;
+        }
+        .sub-empty-role-card {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 24px;
+            border-radius: 16px;
+            background: var(--lf-white, #ffffff);
+            border: 1px dashed var(--lf-border-mid, #cbd5e1);
+            color: var(--lf-muted, #64748b);
+        }
+        html[data-theme="dark"] .sub-empty-role-card {
+            background: rgba(13, 20, 38, 0.6);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #94a3b8;
+        }
     </style>
 @endsection
 
 @section('content')
-<div class="subscription-container">
+@php
+    $activeRole = $activeRole ?? \App\Subscription::ROLE_RESEARCHER;
+    $roleMeta = $roleMeta ?? \App\Subscription::roleMeta($activeRole);
+    $allRoleMeta = $allRoleMeta ?? \App\Subscription::roleMeta();
+    $isAdminPreview = $isAdminPreview ?? false;
+    $canSwitchRole = $canSwitchRole ?? false;
+@endphp
+<div class="subscription-container role-theme-{{ $activeRole }}">
 
     <!-- Flash Alert Notice -->
     @if(session('error'))
@@ -810,16 +964,40 @@
         </div>
     @endif
 
+    @if($isAdminPreview || $canSwitchRole)
+        <div class="role-switcher-bar">
+            <div class="role-switcher-info">
+                <span class="role-switcher-tag">
+                    <i class="fa-solid {{ $isAdminPreview ? 'fa-eye' : 'fa-layer-group' }}"></i>
+                    {{ $isAdminPreview ? 'Admin Preview Mode' : 'Select Your Role Catalog' }}
+                </span>
+                <span>Viewing <strong>{{ $roleMeta['label'] }}</strong> subscription plans</span>
+            </div>
+            <div class="role-switcher-pills">
+                @foreach($allRoleMeta as $rKey => $rInfo)
+                    @php
+                        $switchQuery = $isAdminPreview ? ['preview_role' => $rKey] : ['role' => $rKey];
+                    @endphp
+                    <a href="{{ route('subscription.index', $switchQuery) }}"
+                       class="role-switch-pill {{ $activeRole === $rKey ? 'is-active' : '' }}">
+                        <i class="{{ $rInfo['icon'] }}"></i>
+                        <span>{{ $rInfo['label'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <div class="sub-header-hero">
         <div class="sub-hero-left">
             <div class="sub-pill-badge">
-                <i class="fa-solid fa-gem"></i> Premium Access Plans
+                <i class="{{ $roleMeta['icon'] }}"></i> {{ $roleMeta['badge'] }}
             </div>
             <h1 class="sub-hero-title">
-                Unlock Full <span>Legal Research</span> Power
+                {!! $roleMeta['hero_title'] !!}
             </h1>
             <p class="sub-hero-desc">
-                Immediate access to 4th Republic Laws, Supreme Court judgments, official preambles, and PDF downloads.
+                {{ $roleMeta['hero_desc'] }}
             </p>
         </div>
         <div class="sub-hero-payments">
@@ -935,7 +1113,7 @@
             ];
         @endphp
 
-        @foreach($subscriptions as $subscription)
+        @forelse($subscriptions as $subscription)
             @php
                 $isCurrentPlan = $userHasActiveSub && ($userCurrentSubId === (int)$subscription->id);
                 $isPopular = (bool) $subscription->is_popular;
@@ -1061,7 +1239,13 @@
                     </button>
                 @endif
             </div>
-        @endforeach
+        @empty
+            <div class="sub-empty-role-card">
+                <i class="{{ $roleMeta['icon'] }}" style="font-size: 28px; margin-bottom: 12px; display: block; opacity: 0.55;"></i>
+                <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">No Active {{ $roleMeta['label'] }} Plans Available</h4>
+                <p style="font-size: 13.5px; margin: 0;">Subscription packages for {{ $roleMeta['label'] }} are currently being updated. Please check back shortly or contact support.</p>
+            </div>
+        @endforelse
     </div>
 
     <!-- Trust / Assurance Row -->

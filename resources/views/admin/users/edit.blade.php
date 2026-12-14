@@ -99,7 +99,7 @@
                     @if(isset($subscriptions))
                         @foreach($subscriptions as $sub)
                             <option value="{{ $sub->id }}" {{ old('subscription_id', $user->subscription_id) == $sub->id ? 'selected' : '' }}>
-                                {{ $sub->type }} ({{ $sub->currency }} {{ number_format($sub->price, 2) }} &bull; {{ $sub->duration }} days)
+                                [{{ $sub->display_role }}] {{ $sub->type }} ({{ $sub->currency }} {{ number_format($sub->price, 2) }} &bull; {{ $sub->duration }} days)
                             </option>
                         @endforeach
                     @endif

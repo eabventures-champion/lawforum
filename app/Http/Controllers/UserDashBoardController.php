@@ -416,17 +416,45 @@ class UserDashBoardController extends Controller
     }
 
     //----------------------------------------------------------Subscription-------------------------------------------------------------
-    //Display Packages
-    public function subscription_index(){
-        // if (auth()->user()->check_subscription) {
-        //     return redirect()->back();
-        // }
-        $subscriptions = Subscription::where('is_active', true)->orderBy('price', 'asc')->get();
-        // If no active plans found, fallback to all plans so page doesn't appear empty
-        if ($subscriptions->isEmpty()) {
-            $subscriptions = Subscription::orderBy('price', 'asc')->get();
+    //Display Packages (tailored per user role: Students, Researchers, Lawyers)
+    public function subscription_index(Request $request){
+        $user = auth()->user();
+        $billingOwner = ($user->isTeamMember() && $user->getTeamOwner())
+            ? $user->getTeamOwner()
+            : $user;
+
+        $validRoles = Subscription::validRoles();
+        $isAdminPreview = $user->isAdmin();
+        $ownerType = strtolower(trim((string) ($billingOwner->user_type ?? '')));
+        $hasSpecificRole = in_array($ownerType, $validRoles, true);
+        $canSwitchRole = !$isAdminPreview && !$hasSpecificRole;
+
+        if ($isAdminPreview) {
+            $requested = strtolower(trim((string) $request->query('preview_role', Subscription::ROLE_STUDENT)));
+            $activeRole = in_array($requested, $validRoles, true) ? $requested : Subscription::ROLE_STUDENT;
+        } elseif ($hasSpecificRole) {
+            $activeRole = $ownerType;
+        } else {
+            $requested = strtolower(trim((string) $request->query('role', Subscription::ROLE_RESEARCHER)));
+            $activeRole = in_array($requested, $validRoles, true) ? $requested : Subscription::ROLE_RESEARCHER;
         }
-        return view('user_dashboard.subscription', compact('subscriptions'));
+
+        $subscriptions = Subscription::forRole($activeRole)
+            ->where('is_active', true)
+            ->orderBy('price', 'asc')
+            ->get();
+
+        $allRoleMeta = Subscription::roleMeta();
+        $roleMeta = $allRoleMeta[$activeRole];
+
+        return view('user_dashboard.subscription', compact(
+            'subscriptions',
+            'activeRole',
+            'roleMeta',
+            'allRoleMeta',
+            'isAdminPreview',
+            'canSwitchRole'
+        ));
     }
     
     //Display Users Selected Package
@@ -461,6 +489,24 @@ class UserDashBoardController extends Controller
             $targetUser = $owner ?: $user;
         } else {
             $targetUser = $user;
+        }
+
+        // Role eligibility guard: prevent purchasing a plan reserved for another user role
+        $targetUserRole = strtolower(trim((string) ($targetUser->user_type ?? '')));
+        if (
+            !$user->isAdmin()
+            && !empty($subscription->target_role)
+            && in_array($targetUserRole, Subscription::validRoles(), true)
+            && $targetUserRole !== $subscription->target_role
+        ) {
+            $roleDeniedMsg = "This subscription plan is reserved for {$subscription->display_role} accounts.";
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json([
+                    'status' => 'role_mismatch',
+                    'message' => $roleDeniedMsg
+                ], 403);
+            }
+            return redirect('/subscription')->with('error', $roleDeniedMsg);
         }
 
         // Guard: Prevent re-processing if user is already actively subscribed to this exact plan

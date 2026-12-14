@@ -27,6 +27,18 @@ class AlexpayPaymentController extends Controller
 
         $user = Auth::user();
         $subscription = Subscription::findOrFail($subscriptionId);
+
+        $billingOwner = ($user->isTeamMember() && $user->getTeamOwner()) ? $user->getTeamOwner() : $user;
+        $ownerRole = strtolower(trim((string) ($billingOwner->user_type ?? '')));
+        if (
+            !$user->isAdmin()
+            && !empty($subscription->target_role)
+            && in_array($ownerRole, Subscription::validRoles(), true)
+            && $ownerRole !== $subscription->target_role
+        ) {
+            return redirect('/subscription')->with('error', "This subscription plan is reserved for {$subscription->display_role} accounts.");
+        }
+
         $currency = $request->input('currency', 'GHS');
 
         // Build the redirect URL (where Alexpay sends the user back after payment)

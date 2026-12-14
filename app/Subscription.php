@@ -44,16 +44,107 @@ class Subscription extends Model
     ];
 
     /**
-     * Available role assignment options for public pricing cards.
+     * Valid role keys for separate subscription catalogs.
+     */
+    public static function validRoles(): array
+    {
+        return [
+            self::ROLE_STUDENT,
+            self::ROLE_RESEARCHER,
+            self::ROLE_LAWYER,
+        ];
+    }
+
+    /**
+     * Available role assignment options for subscription plans.
      */
     public static function roleOptions(): array
     {
         return [
-            '' => 'All Roles (Shared)',
             self::ROLE_STUDENT => 'Students',
-            self::ROLE_RESEARCHER => 'Researcher',
-            self::ROLE_LAWYER => 'Lawyer',
+            self::ROLE_RESEARCHER => 'Researchers',
+            self::ROLE_LAWYER => 'Lawyers',
         ];
+    }
+
+    /**
+     * Per-role theme, copy, and feature template metadata.
+     */
+    public static function roleMeta(?string $role = null): array
+    {
+        $all = [
+            self::ROLE_STUDENT => [
+                'key' => self::ROLE_STUDENT,
+                'label' => 'Students',
+                'singular' => 'Student',
+                'icon' => 'fa-solid fa-graduation-cap',
+                'accent' => '#2563eb',
+                'accent_light' => '#60a5fa',
+                'badge' => 'Student Subscription Plans',
+                'hero_title' => 'Academic <span>Legal Research</span> Plans for Students',
+                'hero_desc' => "Student-friendly access to Ghana's 1992 Constitution, statutes, decided cases, study notes, and audio reading for LLB & Ghana School of Law.",
+                'admin_desc' => 'Manage academic pricing tiers tailored for law students (semester and annual study passes).',
+                'default_features' => [
+                    'Free Access to 1992 Constitution & Pre-4th Republic Laws',
+                    'Download up to 40 documents (4th Republic Laws & Cases) per semester',
+                    'Exam-ready case citations & section bookmarking',
+                    'Personal study notes with PDF & Word exports',
+                    '24/7 mobile, tablet & campus access',
+                ],
+            ],
+            self::ROLE_RESEARCHER => [
+                'key' => self::ROLE_RESEARCHER,
+                'label' => 'Researchers',
+                'singular' => 'Researcher',
+                'icon' => 'fa-solid fa-microscope',
+                'accent' => '#7c3aed',
+                'accent_light' => '#a78bfa',
+                'badge' => 'Researcher Subscription Plans',
+                'hero_title' => 'Deep Archive <span>Legal Research</span> for Scholars',
+                'hero_desc' => 'Unlock historical Pre-1992 ordinances, Post-1992 Acts, international constitutions, curated PDF library, and citation exports.',
+                'admin_desc' => 'Manage research tiers for legal scholars, academics, and institutional policy researchers.',
+                'default_features' => [
+                    'Free Access and Downloads to Constitution and Pre-4th Republic Laws',
+                    'Download up to 100 documents (4th Republic Laws and Cases)',
+                    'High-Speed Official PDF Document Downloads',
+                    'Search Filter & Section Bookmarking',
+                    'Personal Document Notes & Annotations',
+                ],
+            ],
+            self::ROLE_LAWYER => [
+                'key' => self::ROLE_LAWYER,
+                'label' => 'Lawyers',
+                'singular' => 'Lawyer',
+                'icon' => 'fa-solid fa-gavel',
+                'accent' => '#0f766e',
+                'accent_light' => '#10b981',
+                'badge' => 'Lawyer & Chambers Subscription Plans',
+                'hero_title' => 'Chambers-Grade <span>Legal Intelligence</span> for Counsel',
+                'hero_desc' => 'Full Supreme Court, Court of Appeal, and High Court judgments, consolidated statutes, and multi-seat collaboration for chambers.',
+                'admin_desc' => 'Manage practitioner and chambers packages with solo and multi-seat team collaboration allowances.',
+                'default_features' => [
+                    'Full Supreme Court, Court of Appeal & High Court judgments',
+                    'Official consolidated 4th Republic & Pre-1992 legislation downloads',
+                    'Collaborative chambers seats & shared research notes',
+                    'Split-View comparison & hands-free Audio Reader',
+                    'Priority legal support & practitioner chatrooms',
+                ],
+            ],
+        ];
+
+        if ($role !== null) {
+            return $all[$role] ?? $all[self::ROLE_RESEARCHER];
+        }
+
+        return $all;
+    }
+
+    /**
+     * Scope query to a specific target role.
+     */
+    public function scopeForRole($query, string $role)
+    {
+        return $query->where('target_role', $role);
     }
 
     /**
@@ -61,10 +152,13 @@ class Subscription extends Model
      */
     public function getDisplayRoleAttribute(): string
     {
-        $options = self::roleOptions();
-        $key = $this->target_role ?? '';
+        if (empty($this->target_role)) {
+            return 'Unassigned';
+        }
 
-        return $options[$key] ?? ucfirst((string) $key);
+        $options = self::roleOptions();
+
+        return $options[$this->target_role] ?? ucfirst((string) $this->target_role);
     }
 
     /**

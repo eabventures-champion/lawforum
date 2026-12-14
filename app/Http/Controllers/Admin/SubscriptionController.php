@@ -9,20 +9,70 @@ use Illuminate\Http\Request;
 class SubscriptionController extends Controller
 {
     /**
-     * Display a listing of subscriptions with management actions.
+     * Display a listing of subscriptions separated by user role (Students, Researchers, Lawyers).
      */
-    public function index()
+    public function index(Request $request)
     {
-        $subscriptions = Subscription::orderBy('price', 'asc')->get();
-        return view('admin.subscriptions.index', compact('subscriptions'));
+        $roleMeta = Subscription::roleMeta();
+        $validRoles = Subscription::validRoles();
+        $allSubscriptions = Subscription::orderBy('price', 'asc')->get();
+
+        $unassignedPlans = $allSubscriptions->whereNull('target_role')->values();
+        $unassignedCount = $unassignedPlans->count();
+
+        $requestedRole = strtolower(trim((string) $request->query('role', Subscription::ROLE_STUDENT)));
+        if ($requestedRole === 'unassigned' && $unassignedCount > 0) {
+            $activeRole = 'unassigned';
+        } elseif (in_array($requestedRole, $validRoles, true)) {
+            $activeRole = $requestedRole;
+        } else {
+            $activeRole = Subscription::ROLE_STUDENT;
+        }
+
+        $roleSummaries = [];
+        foreach ($validRoles as $rKey) {
+            $plansForRole = $allSubscriptions->where('target_role', $rKey)->values();
+            $activeCount = $plansForRole->where('is_active', true)->count();
+            $minPrice = $plansForRole->min('price');
+            $maxPrice = $plansForRole->max('price');
+            $currency = $plansForRole->first()->currency ?? 'GHS';
+
+            $roleSummaries[$rKey] = [
+                'meta' => $roleMeta[$rKey],
+                'total' => $plansForRole->count(),
+                'active' => $activeCount,
+                'min_price' => $minPrice,
+                'max_price' => $maxPrice,
+                'currency' => $currency,
+                'plans' => $plansForRole,
+            ];
+        }
+
+        $activeSubscriptions = $activeRole === 'unassigned'
+            ? $unassignedPlans
+            : ($roleSummaries[$activeRole]['plans'] ?? collect());
+
+        return view('admin.subscriptions.index', compact(
+            'activeRole',
+            'roleMeta',
+            'roleSummaries',
+            'activeSubscriptions',
+            'unassignedCount'
+        ));
     }
 
     /**
      * Show the form for creating a new subscription plan.
      */
-    public function create()
+    public function create(Request $request)
     {
-        return view('admin.subscriptions.create');
+        $requestedRole = strtolower(trim((string) $request->query('role', Subscription::ROLE_STUDENT)));
+        $selectedRole = in_array($requestedRole, Subscription::validRoles(), true)
+            ? $requestedRole
+            : Subscription::ROLE_STUDENT;
+        $roleMeta = Subscription::roleMeta();
+
+        return view('admin.subscriptions.create', compact('selectedRole', 'roleMeta'));
     }
 
     /**
@@ -32,7 +82,7 @@ class SubscriptionController extends Controller
     {
         $validated = $request->validate([
             'type' => 'required|string|max:191',
-            'target_role' => 'nullable|in:student,researcher,lawyer',
+            'target_role' => 'required|in:student,researcher,lawyer',
             'currency' => 'nullable|string|max:10',
             'price' => 'required|numeric|min:0',
             'duration' => 'required|integer|min:1',
@@ -88,8 +138,10 @@ class SubscriptionController extends Controller
 
         Subscription::create($validated);
 
-        return redirect()->route('admin.subscriptions.index')
-            ->with('success', 'Subscription plan created successfully.');
+        $roleLabel = Subscription::roleMeta($validated['target_role'])['label'];
+
+        return redirect()->route('admin.subscriptions.index', ['role' => $validated['target_role']])
+            ->with('success', "{$roleLabel} subscription plan created successfully.");
     }
 
     /**
@@ -97,7 +149,8 @@ class SubscriptionController extends Controller
      */
     public function edit(Subscription $subscription)
     {
-        return view('admin.subscriptions.edit', compact('subscription'));
+        $roleMeta = Subscription::roleMeta();
+        return view('admin.subscriptions.edit', compact('subscription', 'roleMeta'));
     }
 
     /**
@@ -107,7 +160,7 @@ class SubscriptionController extends Controller
     {
         $validated = $request->validate([
             'type' => 'required|string|max:191',
-            'target_role' => 'nullable|in:student,researcher,lawyer',
+            'target_role' => 'required|in:student,researcher,lawyer',
             'currency' => 'nullable|string|max:10',
             'price' => 'required|numeric|min:0',
             'duration' => 'required|integer|min:1',
@@ -163,8 +216,10 @@ class SubscriptionController extends Controller
 
         $subscription->update($validated);
 
-        return redirect()->route('admin.subscriptions.index')
-            ->with('success', 'Subscription plan updated successfully.');
+        $roleLabel = Subscription::roleMeta($validated['target_role'])['label'];
+
+        return redirect()->route('admin.subscriptions.index', ['role' => $validated['target_role']])
+            ->with('success', "{$roleLabel} subscription plan updated successfully.");
     }
 
     /**
@@ -192,15 +247,27 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Batch toggle all Subscribe Now buttons.
+     * Batch toggle Subscribe Now buttons (role-scoped when target_role is given).
      */
     public function toggleAllButtons(Request $request)
     {
         $disable = $request->input('action') === 'disable';
-        Subscription::query()->update(['is_button_disabled' => $disable]);
+        $targetRole = strtolower(trim((string) $request->input('target_role', '')));
 
-        return redirect()->back()
-            ->with('success', $disable ? 'All "Subscribe Now" buttons have been disabled.' : 'All "Subscribe Now" buttons have been enabled.');
+        if (in_array($targetRole, Subscription::validRoles(), true)) {
+            Subscription::where('target_role', $targetRole)->update(['is_button_disabled' => $disable]);
+            $roleLabel = Subscription::roleMeta($targetRole)['label'];
+            $msg = $disable
+                ? "All {$roleLabel} \"Subscribe Now\" buttons have been disabled."
+                : "All {$roleLabel} \"Subscribe Now\" buttons have been enabled.";
+        } else {
+            Subscription::query()->update(['is_button_disabled' => $disable]);
+            $msg = $disable
+                ? 'All "Subscribe Now" buttons have been disabled.'
+                : 'All "Subscribe Now" buttons have been enabled.';
+        }
+
+        return redirect()->back()->with('success', $msg);
     }
 
     /**
@@ -208,9 +275,10 @@ class SubscriptionController extends Controller
      */
     public function destroy(Subscription $subscription)
     {
+        $role = $subscription->target_role ?: Subscription::ROLE_STUDENT;
         $subscription->delete();
 
-        return redirect()->route('admin.subscriptions.index')
+        return redirect()->route('admin.subscriptions.index', ['role' => $role])
             ->with('success', 'Subscription plan deleted successfully.');
     }
 }

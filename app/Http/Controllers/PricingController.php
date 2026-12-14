@@ -30,11 +30,6 @@ class PricingController extends Controller
             ? asset($heroSlides[0]['image'])
             : asset('images/hero/hero-library.jpg');
 
-        $generalPlans = $subscriptions->whereNull('target_role')->values();
-        if ($generalPlans->isEmpty()) {
-            $generalPlans = $subscriptions->values();
-        }
-
         $roleDefinitions = [
             [
                 'key' => Subscription::ROLE_STUDENT,
@@ -93,11 +88,12 @@ class PricingController extends Controller
                 $popularPlan = $assigned->firstWhere('is_popular', true);
                 $defaultPlanId = $popularPlan ? $popularPlan->id : $assigned->first()->id;
             } else {
-                $plans = $generalPlans;
+                $unassigned = $subscriptions->whereNull('target_role')->values();
+                $plans = $unassigned;
                 $isRoleSpecific = false;
-                if ($generalPlans->isNotEmpty()) {
-                    $idx = min($def['default_fallback_index'], max(0, $generalPlans->count() - 1));
-                    $defaultPlanId = $generalPlans->get($idx)->id;
+                if ($unassigned->isNotEmpty()) {
+                    $idx = min($def['default_fallback_index'], max(0, $unassigned->count() - 1));
+                    $defaultPlanId = $unassigned->get($idx)->id;
                 } else {
                     $defaultPlanId = null;
                 }
