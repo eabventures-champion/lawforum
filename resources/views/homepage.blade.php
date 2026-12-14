@@ -811,6 +811,11 @@
             align-items: center;
         }
 
+        .hero-content {
+            min-width: 0;
+            max-width: 100%;
+        }
+
         .hero-badge {
             display: inline-flex;
             align-items: center;
@@ -918,6 +923,7 @@
         /* Hero Search Box (High-contrast solid white input bar) */
         .hero-search-slot {
             position: relative;
+            width: 100%;
             max-width: 580px;
             min-height: 58px;
             margin-bottom: 14px;
@@ -985,6 +991,9 @@
         .search-container {
             display: flex;
             align-items: center;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
             background: #ffffff;
             border: 2px solid #ffffff;
             border-radius: var(--radius-md);
@@ -2498,7 +2507,7 @@
             .hero-grid,
             .students-grid,
             .custom-slide-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 36px;
             }
             .features-grid {
@@ -2552,10 +2561,11 @@
                 gap: 28px;
             }
             .hero-title {
-                font-size: clamp(14px, 4.75vw, 28px);
+                font-size: clamp(22px, 6.2vw, 30px);
                 line-height: 1.2;
                 letter-spacing: -0.03em;
-                white-space: nowrap;
+                white-space: normal;
+                overflow-wrap: break-word;
                 margin-top: 24px;
                 margin-bottom: 12px;
             }
@@ -2564,7 +2574,13 @@
                 line-height: 1.55;
                 margin-bottom: 20px;
             }
+            .hero-search-slot {
+                width: 100%;
+                max-width: 100%;
+            }
             .search-container {
+                width: 100%;
+                max-width: 100%;
                 padding: 4px 4px 4px 12px;
             }
             #hero-search-input {
