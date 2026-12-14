@@ -1334,7 +1334,18 @@
 
         @media (max-width: 768px) {
             .pricing-banner {
-                padding: 36px 18px 42px;
+                padding: 28px 14px 32px;
+            }
+            .pricing-banner h1 {
+                font-size: clamp(15px, 4.7vw, 22px);
+                line-height: 1.2;
+                letter-spacing: -0.03em;
+                white-space: nowrap;
+                margin-bottom: 10px;
+            }
+            .pricing-banner p {
+                font-size: 13.5px;
+                line-height: 1.5;
             }
             .main-wrap {
                 padding: 28px 16px 44px;
