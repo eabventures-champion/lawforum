@@ -871,38 +871,39 @@
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            padding: 5px;
-            background: var(--surface-subtle);
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
+            padding: 4px;
+            background: #eef2f6;
+            border: 1px solid #cbd5e1;
+            border-radius: 11px;
             margin-bottom: 18px;
         }
 
         .tier-tab-btn {
             flex: 1 1 auto;
-            border: none;
+            border: 1px solid transparent;
             background: transparent;
-            color: var(--text-body);
+            color: #475569;
             font-family: inherit;
             font-size: 12px;
             font-weight: 600;
-            padding: 6px 9px;
-            border-radius: 7px;
+            padding: 8px 10px;
+            border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
             white-space: nowrap;
         }
 
-        .tier-tab-btn:hover {
+        .tier-tab-btn:hover:not(.is-active) {
             color: var(--text-dark);
-            background: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.85);
         }
 
         .tier-tab-btn.is-active {
-            background: var(--surface-white);
-            color: var(--text-dark);
+            background: var(--role-accent, var(--brand-primary));
+            border-color: var(--role-accent, var(--brand-primary));
+            color: #ffffff;
             font-weight: 700;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
         }
 
         /* Plan Panel */
