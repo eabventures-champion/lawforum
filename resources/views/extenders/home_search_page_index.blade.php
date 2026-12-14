@@ -1837,7 +1837,7 @@
         <div class="mobile-drawer-footer">
             @guest
                 @if(request()->cookie('guest_access'))
-                    <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" class="mobile-drawer-btn-secondary">
+                    <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" class="mobile-drawer-btn-secondary mobile-drawer-btn-signin">
                         Sign In
                     </a>
                 @else
@@ -2036,6 +2036,22 @@
             color: #0f172a !important;
             font-size: 14px !important;
             font-weight: 600 !important;
+        }
+        #mobileNav a.mobile-drawer-btn-signin {
+            width: auto !important;
+            min-width: 170px !important;
+            max-width: 220px !important;
+            margin: 0 auto !important;
+            padding: 11px 28px !important;
+            background: #0f766e !important;
+            border: 1px solid #0d645d !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24) !important;
+        }
+        #mobileNav a.mobile-drawer-btn-signin:hover {
+            background: #0d645d !important;
+            border-color: #0b534d !important;
         }
         #mobileNav .mobile-drawer-btn-danger {
             width: 100% !important;
