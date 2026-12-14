@@ -954,13 +954,24 @@
                     @endif
 
                     <!-- Email Address -->
-                    <div class="form-group {{ $showResearcherField ? '' : 'full-width' }}">
+                    <div class="form-group {{ ($showResearcherField || $showStudentFields) ? '' : 'full-width' }}">
                         <label for="email" class="form-label">E-Mail Address</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-envelope input-icon"></i>
                             <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
                         </div>
                     </div>
+
+                    @if($showStudentFields)
+                    <!-- Institution (School) -->
+                    <div class="form-group">
+                        <label for="institution" class="form-label">Institution (School)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-building-columns input-icon"></i>
+                            <input id="institution" type="text" class="form-control" name="institution" value="{{ old('institution') }}" placeholder="e.g. University of Ghana School of Law" required maxlength="255">
+                        </div>
+                    </div>
+                    @endif
 
                     @if($showResearcherField)
                     <!-- Other Type Field (hidden by default) -->
@@ -1249,15 +1260,6 @@
                     </div>
 
                     @if($showStudentFields)
-                    <!-- Institution (School) -->
-                    <div class="form-group full-width">
-                        <label for="institution" class="form-label">Institution (School)</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-building-columns input-icon"></i>
-                            <input id="institution" type="text" class="form-control" name="institution" value="{{ old('institution') }}" placeholder="e.g. University of Ghana School of Law" required maxlength="255">
-                        </div>
-                    </div>
-
                     <!-- ID Card No. -->
                     <div class="form-group">
                         <label for="id_card_no" class="form-label">ID Card No.</label>
