@@ -843,7 +843,7 @@
             <!-- Registration Form -->
             <form method="POST" action="{{ route('register') }}">
                 @csrf
-                <input type="hidden" name="user_type" value="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? 'researcher' : request('role', ($role ?? '')) }}">
+                <input type="hidden" name="user_type" value="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? 'researcher' : old('user_type', request('role', ($role ?? ''))) }}">
 
                 <div class="form-grid">
                     <!-- First Name -->
@@ -865,7 +865,8 @@
                     </div>
 
                     @php
-                        $showResearcherField = (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher');
+                        $showResearcherField = (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) || request('role') === 'researcher' || (isset($role) && $role === 'researcher') || old('user_type') === 'researcher';
+                        $showStudentFields = !$showResearcherField && (request('role') === 'student' || (isset($role) && $role === 'student') || old('user_type') === 'student');
                     @endphp
 
                     @if($showResearcherField)
@@ -1169,6 +1170,40 @@
                             <input id="phone" type="text" class="form-control" name="phone" value="{{ old('phone') }}" placeholder="+233 24 000 0000" required>
                         </div>
                     </div>
+
+                    @if($showStudentFields)
+                    <!-- Institution (School) -->
+                    <div class="form-group full-width">
+                        <label for="institution" class="form-label">Institution (School)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-building-columns input-icon"></i>
+                            <input id="institution" type="text" class="form-control" name="institution" value="{{ old('institution') }}" placeholder="e.g. University of Ghana School of Law" required maxlength="255">
+                        </div>
+                    </div>
+
+                    <!-- ID Card No. -->
+                    <div class="form-group">
+                        <label for="id_card_no" class="form-label">ID Card No.</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-id-card input-icon"></i>
+                            <input id="id_card_no" type="text" class="form-control" name="id_card_no" value="{{ old('id_card_no') }}" placeholder="Enter student ID number" required maxlength="100">
+                        </div>
+                    </div>
+
+                    <!-- Year of Completion -->
+                    <div class="form-group">
+                        <label for="year_of_completion" class="form-label">Year of Completion</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-calendar-check input-icon"></i>
+                            <select id="year_of_completion" class="form-control" name="year_of_completion" required>
+                                <option value="" disabled {{ old('year_of_completion') ? '' : 'selected' }}>Select year</option>
+                                @for($yr = (int) date('Y'); $yr <= (int) date('Y') + 10; $yr++)
+                                    <option value="{{ $yr }}" {{ (string) old('year_of_completion') === (string) $yr ? 'selected' : '' }}>{{ $yr }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                    </div>
+                    @endif
 
                     <!-- Password -->
                     <div class="form-group">

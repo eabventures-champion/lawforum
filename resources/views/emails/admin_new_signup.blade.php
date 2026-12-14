@@ -79,6 +79,26 @@
                                         <td style="padding: 6px 0; color: #64748b; vertical-align: top;">Account Type:</td>
                                         <td style="padding: 6px 0; font-weight: 600; color: #34d399;">{{ $accountType }}</td>
                                     </tr>
+                                    @if(strtolower((string) $user->user_type) === 'student')
+                                        @if(!empty($user->institution))
+                                        <tr>
+                                            <td style="padding: 6px 0; color: #64748b; vertical-align: top;">Institution (School):</td>
+                                            <td style="padding: 6px 0;">{{ $user->institution }}</td>
+                                        </tr>
+                                        @endif
+                                        @if(!empty($user->id_card_no))
+                                        <tr>
+                                            <td style="padding: 6px 0; color: #64748b; vertical-align: top;">ID Card No.:</td>
+                                            <td style="padding: 6px 0;">{{ $user->id_card_no }}</td>
+                                        </tr>
+                                        @endif
+                                        @if(!empty($user->year_of_completion))
+                                        <tr>
+                                            <td style="padding: 6px 0; color: #64748b; vertical-align: top;">Year of Completion:</td>
+                                            <td style="padding: 6px 0;">{{ $user->year_of_completion }}</td>
+                                        </tr>
+                                        @endif
+                                    @endif
                                     <tr>
                                         <td style="padding: 6px 0; color: #64748b; vertical-align: top;">Registered At:</td>
                                         <td style="padding: 6px 0;">{{ $registeredAt }}</td>

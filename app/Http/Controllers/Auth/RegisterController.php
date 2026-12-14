@@ -110,6 +110,10 @@ class RegisterController extends Controller
             if (isset($data['researcher_type']) && $data['researcher_type'] === 'Other') {
                 $rules['researcher_type_other'] = ['required', 'string', 'max:255'];
             }
+        } elseif (isset($data['user_type']) && $data['user_type'] === 'student') {
+            $rules['id_card_no'] = ['required', 'string', 'max:100'];
+            $rules['year_of_completion'] = ['required', 'digits:4', 'integer', 'min:1950', 'max:2050'];
+            $rules['institution'] = ['required', 'string', 'max:255'];
         }
 
         return Validator::make($data, $rules);
@@ -136,6 +140,9 @@ class RegisterController extends Controller
             'user_type' => $userType,
             'researcher_type' => $data['researcher_type'] ?? null,
             'researcher_type_other' => $data['researcher_type_other'] ?? null,
+            'id_card_no' => $userType === 'student' ? (isset($data['id_card_no']) ? trim($data['id_card_no']) : null) : null,
+            'year_of_completion' => $userType === 'student' ? ($data['year_of_completion'] ?? null) : null,
+            'institution' => $userType === 'student' ? (isset($data['institution']) ? trim($data['institution']) : null) : null,
         ]);
 
         \App\AdminNotification::create([

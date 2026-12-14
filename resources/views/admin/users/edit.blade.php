@@ -72,6 +72,28 @@
             </div>
         </div>
 
+        @if(strtolower((string) $user->user_type) === 'student' || $user->institution || $user->id_card_no || $user->year_of_completion)
+        <div class="form-group">
+            <label for="institution" class="form-label">Institution (School)</label>
+            <input type="text" id="institution" name="institution" class="form-control" value="{{ old('institution', $user->institution) }}" maxlength="255">
+            @error('institution') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <div class="form-group">
+                <label for="id_card_no" class="form-label">ID Card No.</label>
+                <input type="text" id="id_card_no" name="id_card_no" class="form-control" value="{{ old('id_card_no', $user->id_card_no) }}" maxlength="100">
+                @error('id_card_no') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="year_of_completion" class="form-label">Year of Completion</label>
+                <input type="text" id="year_of_completion" name="year_of_completion" class="form-control" value="{{ old('year_of_completion', $user->year_of_completion) }}" maxlength="20">
+                @error('year_of_completion') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
+            </div>
+        </div>
+        @endif
+
         <div style="display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 24px;">
             <div class="form-group">
                 <label for="role_id" class="form-label">Role</label>

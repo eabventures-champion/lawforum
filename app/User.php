@@ -19,7 +19,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
-        'researcher_type', 'researcher_type_other', 'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used'
+        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used'
     ];
 
     /**
