@@ -1876,12 +1876,6 @@
                         <span class="role-tier-pill">{{ $card['pill'] }}</span>
                     </div>
 
-                    <div class="role-perks-strip">
-                        @foreach($card['role_perks'] as $perk)
-                            <span class="role-perk-chip"><i class="fa-solid fa-check"></i> {{ $perk }}</span>
-                        @endforeach
-                    </div>
-
                     @if($plans->isEmpty())
                         <div class="empty-plan-state">
                             <i class="fa-regular fa-clock" style="font-size: 22px; margin-bottom: 8px;"></i>
