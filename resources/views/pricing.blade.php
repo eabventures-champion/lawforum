@@ -1169,6 +1169,13 @@
             .nav-inner {
                 padding: 12px 16px !important;
             }
+            .pricing-eyebrow,
+            .pricing-pay-chips {
+                display: none;
+            }
+            .pricing-banner p {
+                margin-bottom: 0;
+            }
         }
 
         @media (max-width: 768px) {
