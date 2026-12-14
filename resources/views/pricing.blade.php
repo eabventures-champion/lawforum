@@ -742,7 +742,7 @@
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 22px;
-            align-items: stretch;
+            align-items: start;
             margin-bottom: 36px;
         }
 
@@ -1022,7 +1022,6 @@
             flex-direction: column;
             gap: 9px;
             margin-bottom: 22px;
-            flex: 1;
         }
 
         .plan-features li {
@@ -1043,7 +1042,6 @@
 
         .plan-cta-btn {
             width: 100%;
-            margin-top: auto;
             display: inline-flex;
             align-items: center;
             justify-content: center;
