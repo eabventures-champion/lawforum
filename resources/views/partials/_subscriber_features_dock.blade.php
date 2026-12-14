@@ -212,6 +212,7 @@
         color: #10b981;
     }
 
+    .sf-dock-reopen-wig,
     .sf-dock-reopen-arrow,
     .sf-mobile-radial-backdrop {
         display: none;
@@ -497,6 +498,31 @@
         }
     }
 
+    @keyframes sfWigFloat {
+        0%, 100% { transform: translateY(1.5px) rotate(-3.5deg); }
+        50%      { transform: translateY(-2.5px) rotate(3.5deg); }
+    }
+
+    @keyframes sfWigTailLeft {
+        0%, 100% { transform: rotate(7deg); }
+        50%      { transform: rotate(-9deg); }
+    }
+
+    @keyframes sfWigTailRight {
+        0%, 100% { transform: rotate(-7deg); }
+        50%      { transform: rotate(9deg); }
+    }
+
+    @keyframes sfWigCurlsLeft {
+        0%, 100% { transform: rotate(2deg); }
+        50%      { transform: rotate(-3deg); }
+    }
+
+    @keyframes sfWigCurlsRight {
+        0%, 100% { transform: rotate(-2deg); }
+        50%      { transform: rotate(3deg); }
+    }
+
     /* ======================================================
        MOBILE VIEW (<= 768px): BOTTOM-LEFT RADIAL MENU
        ====================================================== */
@@ -728,20 +754,75 @@
             border-color: rgba(255, 255, 255, 0.45);
         }
 
-        .sf-dock-reopen i {
-            color: #fef08a;
-            font-size: 22px;
-        }
-
+        .sf-dock-reopen-crown,
         .sf-dock-reopen-text,
         .sf-dock-reopen-arrow {
             display: none;
+        }
+
+        .sf-dock-reopen-wig {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.28));
+            transition: transform 0.14s ease;
+        }
+
+        .sf-dock-reopen:active .sf-dock-reopen-wig {
+            transform: scale(0.92);
+        }
+
+        .sf-dock-reopen-wig .sf-wig-svg {
+            width: 36px;
+            height: 36px;
+            overflow: visible;
+        }
+
+        .sf-wig-body {
+            transform-box: fill-box;
+            transform-origin: 50% 50%;
+            animation: sfWigFloat 2.8s ease-in-out infinite;
+        }
+
+        .sf-wig-tail-left {
+            transform-box: fill-box;
+            transform-origin: 65% 5%;
+            animation: sfWigTailLeft 2.8s ease-in-out infinite;
+        }
+
+        .sf-wig-tail-right {
+            transform-box: fill-box;
+            transform-origin: 35% 5%;
+            animation: sfWigTailRight 2.8s ease-in-out infinite;
+        }
+
+        .sf-wig-curls-left {
+            transform-box: fill-box;
+            transform-origin: 100% 50%;
+            animation: sfWigCurlsLeft 2.8s ease-in-out infinite;
+        }
+
+        .sf-wig-curls-right {
+            transform-box: fill-box;
+            transform-origin: 0% 50%;
+            animation: sfWigCurlsRight 2.8s ease-in-out infinite;
         }
 
         @media (prefers-reduced-motion: reduce) {
             .sf-dock-reopen.is-visible::before {
                 animation: none;
                 display: none;
+            }
+
+            .sf-wig-body,
+            .sf-wig-tail-left,
+            .sf-wig-tail-right,
+            .sf-wig-curls-left,
+            .sf-wig-curls-right {
+                animation: none !important;
             }
         }
 
@@ -853,7 +934,53 @@
 
 <!-- Slim Reopen Pill / Mobile Bottom-Left Trigger -->
 <button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom, Audio &amp; Support">
-    <i class="fa-solid fa-crown"></i>
+    <i class="fa-solid fa-crown sf-dock-reopen-crown" aria-hidden="true"></i>
+    <span class="sf-dock-reopen-wig" aria-hidden="true">
+        <svg class="sf-wig-svg" viewBox="8 8 116 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="sf-wig-body">
+                <!-- Twin Hanging Braided Queues -->
+                <g class="sf-wig-tail-left">
+                    <path d="M44 86 C40 100, 38 112, 41 122 C44 126, 51 124, 51 117 C51 107, 50 96, 51 86 Z" fill="#e2e8f0" stroke="#161925" stroke-width="3.2" stroke-linejoin="round"/>
+                    <path d="M41 100 H50 M40 109 H50" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+                    <rect x="40.5" y="115.5" width="10" height="4.5" rx="2" fill="#facc15" stroke="#161925" stroke-width="1.6"/>
+                </g>
+                <g class="sf-wig-tail-right">
+                    <path d="M88 86 C92 100, 94 112, 91 122 C88 126, 81 124, 81 117 C81 107, 82 96, 81 86 Z" fill="#e2e8f0" stroke="#161925" stroke-width="3.2" stroke-linejoin="round"/>
+                    <path d="M82 100 H91 M82 109 H92" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+                    <rect x="81.5" y="115.5" width="10" height="4.5" rx="2" fill="#facc15" stroke="#161925" stroke-width="1.6"/>
+                </g>
+
+                <!-- Main Crown of Judge's Wig -->
+                <path d="M32 52 C32 26, 48 14, 66 14 C84 14, 100 26, 100 52 L100 66 C100 80, 91 90, 79 90 L53 90 C41 90, 32 80, 32 66 Z" fill="#ffffff" stroke="#161925" stroke-width="3.4" stroke-linejoin="round"/>
+
+                <!-- Crown Parting & Ridges -->
+                <path d="M66 15 V45" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M44 30 C51 27, 57 27, 62 29" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M88 30 C81 27, 75 27, 70 29" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+
+                <!-- Left Tiered Horizontal Curls -->
+                <g class="sf-wig-curls-left">
+                    <rect x="17" y="42" width="25" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                    <rect x="13" y="55" width="29" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                    <rect x="15" y="68" width="28" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                    <rect x="20" y="81" width="25" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                </g>
+
+                <!-- Right Tiered Horizontal Curls -->
+                <g class="sf-wig-curls-right">
+                    <rect x="90" y="42" width="25" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                    <rect x="90" y="55" width="29" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                    <rect x="89" y="68" width="28" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                    <rect x="87" y="81" width="25" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                </g>
+
+                <!-- Inner Forehead Arch Cutout & Collar Band -->
+                <path d="M46 90 V62 C46 50, 55 44, 66 44 C77 44, 86 50, 86 62 V90 Z" fill="#161925"/>
+                <path d="M56 90 L60 100 H72 L76 90 Z" fill="#facc15" stroke="#161925" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="66" cy="59" r="4" fill="#10b981"/>
+            </g>
+        </svg>
+    </span>
     <span class="sf-dock-reopen-text">Subscriber Features</span>
     <i class="fa-solid fa-chevron-right sf-dock-reopen-arrow" aria-hidden="true"></i>
 </button>
