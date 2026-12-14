@@ -926,19 +926,6 @@
             margin-bottom: 10px;
         }
 
-        .plan-name-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            flex-wrap: wrap;
-        }
-
-        .plan-tier-name {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
         .plan-badge-tag {
             display: inline-flex;
             align-items: center;
@@ -1928,16 +1915,13 @@
                             <div class="pricing-plan-panel"
                                  data-pricing-panel="{{ $card['key'] }}-{{ $plan->id }}"
                                  @if(!$isActivePanel) hidden @endif>
-                                <div class="plan-meta-row">
-                                    <div class="plan-name-wrap">
-                                        <span class="plan-tier-name">{{ $plan->type }} Plan</span>
-                                        @if($badgeText)
-                                            <span class="plan-badge-tag">
-                                                <i class="fa-solid fa-star" style="font-size: 9px;"></i> {{ $badgeText }}
-                                            </span>
-                                        @endif
+                                @if($badgeText)
+                                    <div class="plan-meta-row">
+                                        <span class="plan-badge-tag">
+                                            <i class="fa-solid fa-star" style="font-size: 9px;"></i> {{ $badgeText }}
+                                        </span>
                                     </div>
-                                </div>
+                                @endif
 
                                 <div class="plan-price-block">
                                     <div class="plan-price-main">
