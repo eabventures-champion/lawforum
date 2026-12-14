@@ -854,6 +854,17 @@
             user-select: none;
         }
 
+        .hero-title-sizer-stack {
+            display: grid;
+            visibility: hidden;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .hero-title-sizer-stack > .hero-title-sizer {
+            grid-area: 1 / 1;
+        }
+
         .hero-title-live {
             position: absolute;
             inset: 0;
@@ -883,6 +894,12 @@
         @media (prefers-reduced-motion: reduce) {
             .hero-title-sizer {
                 visibility: visible;
+            }
+            .hero-title-sizer-stack > .hero-title-sizer-primary {
+                visibility: visible;
+            }
+            .hero-title-sizer-stack > .hero-title-sizer-secondary {
+                visibility: hidden;
             }
             .hero-title-live {
                 display: none;
@@ -3328,14 +3345,44 @@
                         $heroPart2 = trim((string) homepage_setting('slide_0_title_part2', 'Legal Research'));
                         $heroPart3 = trim((string) homepage_setting('slide_0_title_part3', 'Platform'));
                         $heroFullTitle = trim(preg_replace('/\s+/', ' ', $heroPart1 . ' ' . $heroPart2 . ' ' . $heroPart3));
+
+                        $heroP1Seg = $heroPart1 !== '' ? ($heroPart1 . ($heroPart2 !== '' ? ' ' : '')) : '';
+                        $heroP2Seg = $heroPart2;
+                        $heroP3Seg = $heroPart3 !== '' ? (($heroPart1 !== '' || $heroPart2 !== '' ? ' ' : '') . $heroPart3) : '';
+
+                        $heroAltTitleRaw = trim((string) homepage_setting('slide_2_title', 'Empowering the Next Generation of Legal Minds'));
+                        $heroAltNeedle = 'Next Generation';
+                        $heroAltPos = strpos($heroAltTitleRaw, $heroAltNeedle);
+                        if ($heroAltPos !== false) {
+                            $heroAltPart1 = substr($heroAltTitleRaw, 0, $heroAltPos);
+                            $heroAltPart2 = $heroAltNeedle;
+                            $heroAltPart3 = substr($heroAltTitleRaw, $heroAltPos + strlen($heroAltNeedle));
+                        } else {
+                            $heroAltPart1 = $heroAltTitleRaw;
+                            $heroAltPart2 = '';
+                            $heroAltPart3 = '';
+                        }
+
+                        $heroTypingPhrases = [
+                            ['seg1' => $heroP1Seg, 'seg2' => $heroP2Seg, 'seg3' => $heroP3Seg],
+                        ];
+                        if ($heroAltTitleRaw !== '' && $heroAltTitleRaw !== $heroFullTitle) {
+                            $heroTypingPhrases[] = ['seg1' => $heroAltPart1, 'seg2' => $heroAltPart2, 'seg3' => $heroAltPart3];
+                        }
                     @endphp
                     <h1 class="hero-title hero-title-typing"
                         id="heroTypingTitle"
                         aria-label="{{ $heroFullTitle }}"
                         data-part1="{{ $heroPart1 }}"
                         data-part2="{{ $heroPart2 }}"
-                        data-part3="{{ $heroPart3 }}">
-                        <span class="hero-title-sizer" aria-hidden="true">{{ $heroPart1 }}@if($heroPart1 !== '' && $heroPart2 !== '') @endif<span class="hero-title-accent">{{ $heroPart2 }}</span>@if($heroPart3 !== '' && ($heroPart1 !== '' || $heroPart2 !== '')) @endif{{ $heroPart3 }}</span>
+                        data-part3="{{ $heroPart3 }}"
+                        data-phrases="{{ json_encode($heroTypingPhrases) }}">
+                        <span class="hero-title-sizer-stack" aria-hidden="true">
+                            <span class="hero-title-sizer hero-title-sizer-primary">{{ $heroPart1 }}@if($heroPart1 !== '' && $heroPart2 !== '') @endif<span class="hero-title-accent">{{ $heroPart2 }}</span>@if($heroPart3 !== '' && ($heroPart1 !== '' || $heroPart2 !== '')) @endif{{ $heroPart3 }}</span>
+                            @if(count($heroTypingPhrases) > 1)
+                                <span class="hero-title-sizer hero-title-sizer-secondary">{{ $heroAltPart1 }}@if($heroAltPart2 !== '')<span class="hero-title-accent">{{ $heroAltPart2 }}</span>@endif{{ $heroAltPart3 }}</span>
+                            @endif
+                        </span>
                         <span class="hero-title-live" aria-hidden="true"><span class="hero-typed-part1"></span><span class="hero-title-accent hero-typed-part2"></span><span class="hero-typed-part3"></span><span class="hero-typing-caret"></span></span>
                     </h1>
 
@@ -4554,27 +4601,31 @@
                 const p3El = el.querySelector(cfg.p3Selector);
                 if (!p1El || !p2El || !p3El) return;
 
-                const seg1 = cfg.seg1(el);
-                const seg2 = cfg.seg2(el);
-                const seg3 = cfg.seg3(el);
-                const totalLen = seg1.length + seg2.length + seg3.length;
-                if (totalLen === 0) return;
+                const phrases = (typeof cfg.phrases === 'function'
+                    ? cfg.phrases(el)
+                    : [{ seg1: cfg.seg1(el), seg2: cfg.seg2(el), seg3: cfg.seg3(el) }]
+                ).filter(function (p) {
+                    return (p.seg1.length + p.seg2.length + p.seg3.length) > 0;
+                });
+                if (phrases.length === 0) return;
 
+                let phraseIndex = 0;
                 let charCount = 0;
                 let direction = 1; // 1 = typing, -1 = erasing
                 let timerId = null;
                 let inView = !cfg.observeVisibility;
 
                 function render(count) {
-                    const c1 = Math.min(count, seg1.length);
-                    const rem1 = Math.max(0, count - seg1.length);
-                    const c2 = Math.min(rem1, seg2.length);
-                    const rem2 = Math.max(0, rem1 - seg2.length);
-                    const c3 = Math.min(rem2, seg3.length);
+                    const current = phrases[phraseIndex];
+                    const c1 = Math.min(count, current.seg1.length);
+                    const rem1 = Math.max(0, count - current.seg1.length);
+                    const c2 = Math.min(rem1, current.seg2.length);
+                    const rem2 = Math.max(0, rem1 - current.seg2.length);
+                    const c3 = Math.min(rem2, current.seg3.length);
 
-                    p1El.textContent = seg1.slice(0, c1);
-                    p2El.textContent = seg2.slice(0, c2);
-                    p3El.textContent = seg3.slice(0, c3);
+                    p1El.textContent = current.seg1.slice(0, c1);
+                    p2El.textContent = current.seg2.slice(0, c2);
+                    p3El.textContent = current.seg3.slice(0, c3);
                 }
 
                 function clearScheduled() {
@@ -4594,6 +4645,9 @@
                     timerId = null;
                     if (!inView || document.hidden) return;
 
+                    const current = phrases[phraseIndex];
+                    const totalLen = current.seg1.length + current.seg2.length + current.seg3.length;
+
                     if (direction === 1) {
                         charCount += 1;
                         render(charCount);
@@ -4607,6 +4661,7 @@
                         charCount -= 1;
                         render(charCount);
                         if (charCount <= 0) {
+                            phraseIndex = (phraseIndex + 1) % phrases.length;
                             direction = 1;
                             scheduleNext(cfg.restartMs);
                         } else {
@@ -4651,19 +4706,30 @@
                 p1Selector: '.hero-typed-part1',
                 p2Selector: '.hero-typed-part2',
                 p3Selector: '.hero-typed-part3',
-                seg1: function (el) {
-                    const p1 = (el.getAttribute('data-part1') || '').trim();
-                    const p2 = (el.getAttribute('data-part2') || '').trim();
-                    return p1 ? (p1 + (p2 ? ' ' : '')) : '';
-                },
-                seg2: function (el) {
-                    return (el.getAttribute('data-part2') || '').trim();
-                },
-                seg3: function (el) {
+                phrases: function (el) {
+                    const raw = el.getAttribute('data-phrases');
+                    if (raw) {
+                        try {
+                            const parsed = JSON.parse(raw);
+                            if (Array.isArray(parsed) && parsed.length) {
+                                return parsed.map(function (p) {
+                                    return {
+                                        seg1: String((p && p.seg1) || ''),
+                                        seg2: String((p && p.seg2) || ''),
+                                        seg3: String((p && p.seg3) || '')
+                                    };
+                                });
+                            }
+                        } catch (e) {}
+                    }
                     const p1 = (el.getAttribute('data-part1') || '').trim();
                     const p2 = (el.getAttribute('data-part2') || '').trim();
                     const p3 = (el.getAttribute('data-part3') || '').trim();
-                    return p3 ? ((p1 || p2 ? ' ' : '') + p3) : '';
+                    return [{
+                        seg1: p1 ? (p1 + (p2 ? ' ' : '')) : '',
+                        seg2: p2,
+                        seg3: p3 ? ((p1 || p2 ? ' ' : '') + p3) : ''
+                    }];
                 },
                 typeMs: 62,
                 holdMs: 2800,
