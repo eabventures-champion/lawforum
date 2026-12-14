@@ -1817,8 +1817,20 @@
 
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 22px;
+        }
+
+        .features-grid .feature-card {
+            grid-column: span 2;
+        }
+
+        .features-grid .feature-card:nth-child(4) {
+            grid-column: 2 / span 2;
+        }
+
+        .features-grid .feature-card:nth-child(5) {
+            grid-column: 4 / span 2;
         }
 
         .feature-card {
@@ -2512,7 +2524,14 @@
                 gap: 36px;
             }
             .features-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .features-grid .feature-card,
+            .features-grid .feature-card:nth-child(4) {
+                grid-column: auto;
+            }
+            .features-grid .feature-card:nth-child(5) {
+                grid-column: 1 / -1;
             }
             .stats-strip {
                 grid-template-columns: repeat(2, 1fr);
@@ -2799,6 +2818,11 @@
             .features-grid {
                 grid-template-columns: 1fr;
                 gap: 14px;
+            }
+            .features-grid .feature-card,
+            .features-grid .feature-card:nth-child(4),
+            .features-grid .feature-card:nth-child(5) {
+                grid-column: auto;
             }
             .feature-card {
                 grid-template-columns: 40px minmax(0, 1fr);
@@ -3716,17 +3740,27 @@
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
                     <h3 class="feature-title">{{ homepage_setting('slide_1_f1_title', 'Precise Search') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f1_desc', 'Find exactly what you need with our advanced search filters and keyword matching system.') }}</p>
+                    <p class="feature-desc">{{ homepage_setting('slide_1_f1_desc', 'Find exactly what you need, fast. Advanced search filters and keyword matching help you locate the exact statute, case citation, court, or constitutional provision — not just related results. Perfect for exams, briefs, theses, and opinions.') }}</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h3 class="feature-title">{{ homepage_setting('slide_1_f2_title', 'Library') }}</h3>
+                    <p class="feature-desc">{{ homepage_setting('slide_1_f2_desc', 'Your entire legal library in one place. Access 10K+ Laws & Acts, 5K+ Case Laws, the Constitution, Constitutional Instruments, New Laws, Existing Laws, and the Legal Blog. Download, bookmark, and organize your research effortlessly from any device.') }}</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
+                    <h3 class="feature-title">{{ homepage_setting('slide_1_f3_title', 'Collaboration') }}</h3>
+                    <p class="feature-desc">{{ homepage_setting('slide_1_f3_desc', "Never research alone. Join Chatrooms and discussion groups for students, lawyers, and researchers to ask questions, debate cases, share insights, and get peer feedback. Read and publish case analyses and commentary on the Legal Blog and build your reputation in Ghana’s legal community.") }}</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
+                    <h3 class="feature-title">{{ homepage_setting('slide_1_f4_title', 'Support') }}</h3>
+                    <p class="feature-desc">{{ homepage_setting('slide_1_f4_desc', 'Always on, always current. Cloud-based platform available 24/7 from any device — in the library, in chambers, in court, or at home. Updated daily so you never cite an outdated law, with support when you need it.') }}</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-database"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f2_title', 'Comprehensive Database') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f2_desc', 'Access one of the largest collections of Ghanaian legislation, from pre-independence ordinances to the latest Acts of Parliament.') }}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f3_title', 'Instant Access') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f3_desc', 'Cloud-based platform available 24/7 from any device. Download, bookmark, and organize your research effortlessly.') }}</p>
+                    <h3 class="feature-title">{{ homepage_setting('slide_1_f5_title', 'Comprehensive') }}</h3>
+                    <p class="feature-desc">{{ homepage_setting('slide_1_f5_desc', 'One of the largest collections of Ghanaian legislation — from pre-independence ordinances to the latest Acts of Parliament, plus Supreme Court, High Court, and Court of Appeal rulings, and the Ghana & Global Legal Index. Depth, breadth, and accuracy in one place.') }}</p>
                 </div>
             </div>
         </div>
