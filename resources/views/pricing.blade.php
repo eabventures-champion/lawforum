@@ -869,7 +869,7 @@
                                     </a>
                                 @elseif($card['reg_enabled'])
                                     <a href="/register?role={{ $card['key'] }}" class="plan-cta-btn">
-                                        <span>Get Started as {{ $card['singular'] }}</span>
+                                        <span>{{ !empty($plan->button_text) ? $plan->button_text : 'Get Started as ' . $card['singular'] }}</span>
                                         <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i>
                                     </a>
                                 @else

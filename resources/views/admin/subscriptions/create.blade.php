@@ -271,7 +271,7 @@
                         Button Label / Text
                     </label>
                     <input type="text" name="button_text" value="{{ old('button_text', 'Subscribe Now') }}" placeholder="e.g. Subscribe Now, Get Started" style="width: 100%; padding: 11px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 14px; outline: none;">
-                    <small style="display: block; color: var(--text-secondary); margin-top: 4px;">Text shown on the checkout action button.</small>
+                    <small style="display: block; color: var(--text-secondary); margin-top: 4px;">Text shown on the action button on both the public Pricing page and user Subscription page.</small>
                     @error('button_text')
                         <span style="color: #ef4444; font-size: 13px; margin-top: 4px; display: block;">{{ $message }}</span>
                     @enderror
