@@ -963,16 +963,27 @@
             background: var(--surface-subtle);
             color: var(--text-body);
             border: 1px solid var(--border-light);
+            white-space: nowrap;
+            flex-shrink: 0;
+            align-self: center;
         }
 
         .plan-price-block {
             display: flex;
             align-items: baseline;
-            gap: 6px;
+            justify-content: space-between;
+            gap: 10px;
             flex-wrap: wrap;
             padding-bottom: 14px;
             margin-bottom: 14px;
             border-bottom: 1px solid var(--surface-subtle);
+        }
+
+        .plan-price-main {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .plan-currency {
@@ -1915,16 +1926,18 @@
                                             </span>
                                         @endif
                                     </div>
+                                </div>
+
+                                <div class="plan-price-block">
+                                    <div class="plan-price-main">
+                                        <span class="plan-currency">{{ $currency }}</span>
+                                        <span class="plan-amount">{{ $formattedPrice }}</span>
+                                        <span class="plan-duration">/ {{ $plan->display_duration }}</span>
+                                    </div>
                                     <span class="plan-seat-pill">
                                         <i class="fa-solid {{ (int)($plan->max_users ?: 1) === 1 ? 'fa-user' : 'fa-users' }}" style="font-size: 10px;"></i>
                                         {{ $plan->display_seats }}
                                     </span>
-                                </div>
-
-                                <div class="plan-price-block">
-                                    <span class="plan-currency">{{ $currency }}</span>
-                                    <span class="plan-amount">{{ $formattedPrice }}</span>
-                                    <span class="plan-duration">/ {{ $plan->display_duration }}</span>
                                 </div>
 
                                 <div class="plan-highlight-box">
