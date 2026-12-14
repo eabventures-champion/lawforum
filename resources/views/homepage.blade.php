@@ -3931,12 +3931,14 @@
                     <a href="/new-laws">New Laws</a>
                     <a href="/judgement/Ghana">Case Laws</a>
                     <a href="/blog">Legal Blog</a>
-                    @if(homepage_setting('slide_1_news_coming_soon', '1') == '1')
-                        <a href="javascript:void(0);" style="opacity: 0.65; cursor: default;" title="Coming Soon">
-                            Legal News <span style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #2d2128; color: #fda4af; margin-left: 4px;">Soon</span>
-                        </a>
-                    @else
-                        <a href="/News/Ghana-News/1">Legal News</a>
+                    @if($showLegalNewsCard)
+                        @if(homepage_setting('slide_1_news_coming_soon', '1') == '1')
+                            <a href="javascript:void(0);" style="opacity: 0.65; cursor: default;" title="Coming Soon">
+                                Legal News <span style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #2d2128; color: #fda4af; margin-left: 4px;">Soon</span>
+                            </a>
+                        @else
+                            <a href="/News/Ghana-News/1">Legal News</a>
+                        @endif
                     @endif
                 </div>
                 <div class="footer-col">
