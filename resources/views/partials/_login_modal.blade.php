@@ -644,7 +644,7 @@
 
     // Global click listener to intercept any link/button containing "Guest User"
     document.addEventListener('click', function(e) {
-        const guestTarget = e.target.closest('a, button, .mobile-user-role-badge, .btn-signup');
+        const guestTarget = e.target.closest('a, button, .btn-signup');
         if (guestTarget && guestTarget.textContent && guestTarget.textContent.toLowerCase().includes('guest user')) {
             e.preventDefault();
             e.stopPropagation();

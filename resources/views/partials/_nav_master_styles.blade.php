@@ -469,7 +469,7 @@
         transition: all 0.2s ease;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
-    .mobile-user-role-badge:hover {
+    a.mobile-user-role-badge:hover {
         transform: scale(1.08);
     }
 

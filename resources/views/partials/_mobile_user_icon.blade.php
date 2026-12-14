@@ -6,11 +6,9 @@
     $roleColor = '#10b981';
     $roleBorder = 'rgba(16, 185, 129, 0.3)';
     $roleTitle = 'Guest User';
-    $roleLink = 'javascript:void(0);';
-    $roleOnClick = 'onclick="openLoginModal()"';
+    $roleLink = null;
 
     if (Auth::check()) {
-        $roleOnClick = '';
         $userType = Auth::user()->user_type;
         $roleLink = '/home';
         if (Auth::user()->isAdmin()) {
@@ -48,7 +46,13 @@
     }
 @endphp
 
-<a href="{{ $roleLink }}" {!! $roleOnClick !!} class="mobile-user-role-badge" title="{{ $roleTitle }}" style="background: {{ $roleBg }}; color: {{ $roleColor }}; border: 1px solid {{ $roleBorder }}; cursor: pointer;">
+@if(Auth::check())
+<a href="{{ $roleLink }}" class="mobile-user-role-badge" title="{{ $roleTitle }}" style="background: {{ $roleBg }}; color: {{ $roleColor }}; border: 1px solid {{ $roleBorder }}; border-radius: 50%; cursor: pointer;">
     <i class="fa-solid {{ $roleIcon }}"></i>
 </a>
+@else
+<span class="mobile-user-role-badge is-guest-static" title="Guest User" aria-label="Guest User" style="background: {{ $roleBg }}; color: {{ $roleColor }}; border: 1px solid {{ $roleBorder }}; border-radius: 50%; cursor: default; pointer-events: none;">
+    <i class="fa-solid {{ $roleIcon }}"></i>
+</span>
+@endif
 @endif

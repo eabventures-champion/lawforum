@@ -481,11 +481,12 @@
         .mobile-user-role-badge {
             width: 36px;
             height: 36px;
-            border-radius: 8px;
+            border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 15px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
         }
 
         /* Mobile Nav Drawer (Crisp Solid White Sheet) */
