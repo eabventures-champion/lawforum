@@ -1838,7 +1838,7 @@
             @guest
                 @if(request()->cookie('guest_access'))
                     <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" class="mobile-drawer-btn-secondary">
-                        <i class="fa-solid fa-user-secret"></i> Guest User — Sign In
+                        Sign In
                     </a>
                 @else
                     <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" class="mobile-drawer-btn-secondary">

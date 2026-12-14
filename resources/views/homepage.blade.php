@@ -3073,7 +3073,7 @@
             @guest
                 @if(request()->cookie('guest_access'))
                     <a href="javascript:void(0)" onclick="document.getElementById('mobileNav').classList.remove('open'); openLoginModal();" class="mobile-drawer-btn-secondary">
-                        <i class="fa-solid fa-user-secret"></i> Guest User — Sign In
+                        Sign In
                     </a>
                 @else
                     <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="mobile-drawer-btn-primary">
@@ -3360,6 +3360,10 @@
         }
 
         #mobileNav a.mobile-drawer-btn-secondary {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
             background: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
             color: #0f172a !important;
