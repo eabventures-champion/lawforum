@@ -307,6 +307,73 @@
             color: var(--brand-primary);
         }
 
+        .phone-input-wrapper {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+            height: 40px;
+            background: #ffffff;
+            border: 1px solid var(--border-input);
+            border-radius: 9px;
+            overflow: hidden;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .phone-input-wrapper:focus-within {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+        }
+
+        .phone-input-wrapper.has-error {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+        }
+
+        .phone-dial-prefix {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 11px 0 12px;
+            background: #f8fafc;
+            border-right: 1px solid var(--border-light);
+            color: var(--text-dark);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .phone-dial-prefix i {
+            color: #64748b;
+            font-size: 12.5px;
+            transition: color 0.15s ease;
+        }
+
+        .phone-input-wrapper:focus-within .phone-dial-prefix i {
+            color: var(--brand-primary);
+        }
+
+        .phone-input-wrapper.has-error .phone-dial-prefix i {
+            color: #dc2626;
+        }
+
+        .phone-local-input {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            height: 100%;
+            padding: 8px 12px !important;
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+        }
+
+        .phone-local-input:focus {
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+
         select.form-control {
             appearance: none;
             -webkit-appearance: none;
@@ -907,267 +974,277 @@
                     @endif
 
                     <!-- Country -->
+                    @php
+                        $countryOptions = [
+                            'Afganistan' => ['label' => 'Afghanistan', 'code' => '+93'],
+                            'Albania' => ['label' => 'Albania', 'code' => '+355'],
+                            'Algeria' => ['label' => 'Algeria', 'code' => '+213'],
+                            'American Samoa' => ['label' => 'American Samoa', 'code' => '+1684'],
+                            'Andorra' => ['label' => 'Andorra', 'code' => '+376'],
+                            'Angola' => ['label' => 'Angola', 'code' => '+244'],
+                            'Anguilla' => ['label' => 'Anguilla', 'code' => '+1264'],
+                            'Antigua & Barbuda' => ['label' => 'Antigua & Barbuda', 'code' => '+1268'],
+                            'Argentina' => ['label' => 'Argentina', 'code' => '+54'],
+                            'Armenia' => ['label' => 'Armenia', 'code' => '+374'],
+                            'Aruba' => ['label' => 'Aruba', 'code' => '+297'],
+                            'Australia' => ['label' => 'Australia', 'code' => '+61'],
+                            'Austria' => ['label' => 'Austria', 'code' => '+43'],
+                            'Azerbaijan' => ['label' => 'Azerbaijan', 'code' => '+994'],
+                            'Bahamas' => ['label' => 'Bahamas', 'code' => '+1242'],
+                            'Bahrain' => ['label' => 'Bahrain', 'code' => '+973'],
+                            'Bangladesh' => ['label' => 'Bangladesh', 'code' => '+880'],
+                            'Barbados' => ['label' => 'Barbados', 'code' => '+1246'],
+                            'Belarus' => ['label' => 'Belarus', 'code' => '+375'],
+                            'Belgium' => ['label' => 'Belgium', 'code' => '+32'],
+                            'Belize' => ['label' => 'Belize', 'code' => '+501'],
+                            'Benin' => ['label' => 'Benin', 'code' => '+229'],
+                            'Bermuda' => ['label' => 'Bermuda', 'code' => '+1441'],
+                            'Bhutan' => ['label' => 'Bhutan', 'code' => '+975'],
+                            'Bolivia' => ['label' => 'Bolivia', 'code' => '+591'],
+                            'Bonaire' => ['label' => 'Bonaire', 'code' => '+599'],
+                            'Bosnia & Herzegovina' => ['label' => 'Bosnia & Herzegovina', 'code' => '+387'],
+                            'Botswana' => ['label' => 'Botswana', 'code' => '+267'],
+                            'Brazil' => ['label' => 'Brazil', 'code' => '+55'],
+                            'British Indian Ocean Ter' => ['label' => 'British Indian Ocean Ter', 'code' => '+246'],
+                            'Brunei' => ['label' => 'Brunei', 'code' => '+673'],
+                            'Bulgaria' => ['label' => 'Bulgaria', 'code' => '+359'],
+                            'Burkina Faso' => ['label' => 'Burkina Faso', 'code' => '+226'],
+                            'Burundi' => ['label' => 'Burundi', 'code' => '+257'],
+                            'Cambodia' => ['label' => 'Cambodia', 'code' => '+855'],
+                            'Cameroon' => ['label' => 'Cameroon', 'code' => '+237'],
+                            'Canada' => ['label' => 'Canada', 'code' => '+1'],
+                            'Canary Islands' => ['label' => 'Canary Islands', 'code' => '+34'],
+                            'Cape Verde' => ['label' => 'Cape Verde', 'code' => '+238'],
+                            'Cayman Islands' => ['label' => 'Cayman Islands', 'code' => '+1345'],
+                            'Central African Republic' => ['label' => 'Central African Republic', 'code' => '+236'],
+                            'Chad' => ['label' => 'Chad', 'code' => '+235'],
+                            'Channel Islands' => ['label' => 'Channel Islands', 'code' => '+44'],
+                            'Chile' => ['label' => 'Chile', 'code' => '+56'],
+                            'China' => ['label' => 'China', 'code' => '+86'],
+                            'Christmas Island' => ['label' => 'Christmas Island', 'code' => '+61'],
+                            'Cocos Island' => ['label' => 'Cocos Island', 'code' => '+61'],
+                            'Colombia' => ['label' => 'Colombia', 'code' => '+57'],
+                            'Comoros' => ['label' => 'Comoros', 'code' => '+269'],
+                            'Congo' => ['label' => 'Congo', 'code' => '+242'],
+                            'Cook Islands' => ['label' => 'Cook Islands', 'code' => '+682'],
+                            'Costa Rica' => ['label' => 'Costa Rica', 'code' => '+506'],
+                            'Cote DIvoire' => ['label' => 'Cote DIvoire', 'code' => '+225'],
+                            'Croatia' => ['label' => 'Croatia', 'code' => '+385'],
+                            'Cuba' => ['label' => 'Cuba', 'code' => '+53'],
+                            'Curaco' => ['label' => 'Curacao', 'code' => '+599'],
+                            'Cyprus' => ['label' => 'Cyprus', 'code' => '+357'],
+                            'Czech Republic' => ['label' => 'Czech Republic', 'code' => '+420'],
+                            'Denmark' => ['label' => 'Denmark', 'code' => '+45'],
+                            'Djibouti' => ['label' => 'Djibouti', 'code' => '+253'],
+                            'Dominica' => ['label' => 'Dominica', 'code' => '+1767'],
+                            'Dominican Republic' => ['label' => 'Dominican Republic', 'code' => '+1809'],
+                            'East Timor' => ['label' => 'East Timor', 'code' => '+670'],
+                            'Ecuador' => ['label' => 'Ecuador', 'code' => '+593'],
+                            'Egypt' => ['label' => 'Egypt', 'code' => '+20'],
+                            'El Salvador' => ['label' => 'El Salvador', 'code' => '+503'],
+                            'Equatorial Guinea' => ['label' => 'Equatorial Guinea', 'code' => '+240'],
+                            'Eritrea' => ['label' => 'Eritrea', 'code' => '+291'],
+                            'Estonia' => ['label' => 'Estonia', 'code' => '+372'],
+                            'Ethiopia' => ['label' => 'Ethiopia', 'code' => '+251'],
+                            'Falkland Islands' => ['label' => 'Falkland Islands', 'code' => '+500'],
+                            'Faroe Islands' => ['label' => 'Faroe Islands', 'code' => '+298'],
+                            'Fiji' => ['label' => 'Fiji', 'code' => '+679'],
+                            'Finland' => ['label' => 'Finland', 'code' => '+358'],
+                            'France' => ['label' => 'France', 'code' => '+33'],
+                            'French Guiana' => ['label' => 'French Guiana', 'code' => '+594'],
+                            'French Polynesia' => ['label' => 'French Polynesia', 'code' => '+689'],
+                            'French Southern Ter' => ['label' => 'French Southern Ter', 'code' => '+262'],
+                            'Gabon' => ['label' => 'Gabon', 'code' => '+241'],
+                            'Gambia' => ['label' => 'Gambia', 'code' => '+220'],
+                            'Georgia' => ['label' => 'Georgia', 'code' => '+995'],
+                            'Germany' => ['label' => 'Germany', 'code' => '+49'],
+                            'Ghana' => ['label' => 'Ghana', 'code' => '+233'],
+                            'Gibraltar' => ['label' => 'Gibraltar', 'code' => '+350'],
+                            'Great Britain' => ['label' => 'Great Britain', 'code' => '+44'],
+                            'Greece' => ['label' => 'Greece', 'code' => '+30'],
+                            'Greenland' => ['label' => 'Greenland', 'code' => '+299'],
+                            'Grenada' => ['label' => 'Grenada', 'code' => '+1473'],
+                            'Guadeloupe' => ['label' => 'Guadeloupe', 'code' => '+590'],
+                            'Guam' => ['label' => 'Guam', 'code' => '+1671'],
+                            'Guatemala' => ['label' => 'Guatemala', 'code' => '+502'],
+                            'Guinea' => ['label' => 'Guinea', 'code' => '+224'],
+                            'Guyana' => ['label' => 'Guyana', 'code' => '+592'],
+                            'Haiti' => ['label' => 'Haiti', 'code' => '+509'],
+                            'Hawaii' => ['label' => 'Hawaii', 'code' => '+1808'],
+                            'Honduras' => ['label' => 'Honduras', 'code' => '+504'],
+                            'Hong Kong' => ['label' => 'Hong Kong', 'code' => '+852'],
+                            'Hungary' => ['label' => 'Hungary', 'code' => '+36'],
+                            'Iceland' => ['label' => 'Iceland', 'code' => '+354'],
+                            'Indonesia' => ['label' => 'Indonesia', 'code' => '+62'],
+                            'India' => ['label' => 'India', 'code' => '+91'],
+                            'Iran' => ['label' => 'Iran', 'code' => '+98'],
+                            'Iraq' => ['label' => 'Iraq', 'code' => '+964'],
+                            'Ireland' => ['label' => 'Ireland', 'code' => '+353'],
+                            'Isle of Man' => ['label' => 'Isle of Man', 'code' => '+44'],
+                            'Israel' => ['label' => 'Israel', 'code' => '+972'],
+                            'Italy' => ['label' => 'Italy', 'code' => '+39'],
+                            'Jamaica' => ['label' => 'Jamaica', 'code' => '+1876'],
+                            'Japan' => ['label' => 'Japan', 'code' => '+81'],
+                            'Jordan' => ['label' => 'Jordan', 'code' => '+962'],
+                            'Kazakhstan' => ['label' => 'Kazakhstan', 'code' => '+7'],
+                            'Kenya' => ['label' => 'Kenya', 'code' => '+254'],
+                            'Kiribati' => ['label' => 'Kiribati', 'code' => '+686'],
+                            'Korea North' => ['label' => 'Korea North', 'code' => '+850'],
+                            'Korea Sout' => ['label' => 'Korea South', 'code' => '+82'],
+                            'Kuwait' => ['label' => 'Kuwait', 'code' => '+965'],
+                            'Kyrgyzstan' => ['label' => 'Kyrgyzstan', 'code' => '+996'],
+                            'Laos' => ['label' => 'Laos', 'code' => '+856'],
+                            'Latvia' => ['label' => 'Latvia', 'code' => '+371'],
+                            'Lebanon' => ['label' => 'Lebanon', 'code' => '+961'],
+                            'Lesotho' => ['label' => 'Lesotho', 'code' => '+266'],
+                            'Liberia' => ['label' => 'Liberia', 'code' => '+231'],
+                            'Libya' => ['label' => 'Libya', 'code' => '+218'],
+                            'Liechtenstein' => ['label' => 'Liechtenstein', 'code' => '+423'],
+                            'Lithuania' => ['label' => 'Lithuania', 'code' => '+370'],
+                            'Luxembourg' => ['label' => 'Luxembourg', 'code' => '+352'],
+                            'Macau' => ['label' => 'Macau', 'code' => '+853'],
+                            'Macedonia' => ['label' => 'Macedonia', 'code' => '+389'],
+                            'Madagascar' => ['label' => 'Madagascar', 'code' => '+261'],
+                            'Malaysia' => ['label' => 'Malaysia', 'code' => '+60'],
+                            'Malawi' => ['label' => 'Malawi', 'code' => '+265'],
+                            'Maldives' => ['label' => 'Maldives', 'code' => '+960'],
+                            'Mali' => ['label' => 'Mali', 'code' => '+223'],
+                            'Malta' => ['label' => 'Malta', 'code' => '+356'],
+                            'Marshall Islands' => ['label' => 'Marshall Islands', 'code' => '+692'],
+                            'Martinique' => ['label' => 'Martinique', 'code' => '+596'],
+                            'Mauritania' => ['label' => 'Mauritania', 'code' => '+222'],
+                            'Mauritius' => ['label' => 'Mauritius', 'code' => '+230'],
+                            'Mayotte' => ['label' => 'Mayotte', 'code' => '+262'],
+                            'Mexico' => ['label' => 'Mexico', 'code' => '+52'],
+                            'Midway Islands' => ['label' => 'Midway Islands', 'code' => '+1808'],
+                            'Moldova' => ['label' => 'Moldova', 'code' => '+373'],
+                            'Monaco' => ['label' => 'Monaco', 'code' => '+377'],
+                            'Mongolia' => ['label' => 'Mongolia', 'code' => '+976'],
+                            'Montserrat' => ['label' => 'Montserrat', 'code' => '+1664'],
+                            'Morocco' => ['label' => 'Morocco', 'code' => '+212'],
+                            'Mozambique' => ['label' => 'Mozambique', 'code' => '+258'],
+                            'Myanmar' => ['label' => 'Myanmar', 'code' => '+95'],
+                            'Nambia' => ['label' => 'Nambia', 'code' => '+264'],
+                            'Nauru' => ['label' => 'Nauru', 'code' => '+674'],
+                            'Nepal' => ['label' => 'Nepal', 'code' => '+977'],
+                            'Netherland Antilles' => ['label' => 'Netherland Antilles', 'code' => '+599'],
+                            'Netherlands' => ['label' => 'Netherlands (Holland, Europe)', 'code' => '+31'],
+                            'Nevis' => ['label' => 'Nevis', 'code' => '+1869'],
+                            'New Caledonia' => ['label' => 'New Caledonia', 'code' => '+687'],
+                            'New Zealand' => ['label' => 'New Zealand', 'code' => '+64'],
+                            'Nicaragua' => ['label' => 'Nicaragua', 'code' => '+505'],
+                            'Niger' => ['label' => 'Niger', 'code' => '+227'],
+                            'Nigeria' => ['label' => 'Nigeria', 'code' => '+234'],
+                            'Niue' => ['label' => 'Niue', 'code' => '+683'],
+                            'Norfolk Island' => ['label' => 'Norfolk Island', 'code' => '+672'],
+                            'Norway' => ['label' => 'Norway', 'code' => '+47'],
+                            'Oman' => ['label' => 'Oman', 'code' => '+968'],
+                            'Pakistan' => ['label' => 'Pakistan', 'code' => '+92'],
+                            'Palau Island' => ['label' => 'Palau Island', 'code' => '+680'],
+                            'Palestine' => ['label' => 'Palestine', 'code' => '+970'],
+                            'Panama' => ['label' => 'Panama', 'code' => '+507'],
+                            'Papua New Guinea' => ['label' => 'Papua New Guinea', 'code' => '+675'],
+                            'Paraguay' => ['label' => 'Paraguay', 'code' => '+595'],
+                            'Peru' => ['label' => 'Peru', 'code' => '+51'],
+                            'Phillipines' => ['label' => 'Philippines', 'code' => '+63'],
+                            'Pitcairn Island' => ['label' => 'Pitcairn Island', 'code' => '+64'],
+                            'Poland' => ['label' => 'Poland', 'code' => '+48'],
+                            'Portugal' => ['label' => 'Portugal', 'code' => '+351'],
+                            'Puerto Rico' => ['label' => 'Puerto Rico', 'code' => '+1787'],
+                            'Qatar' => ['label' => 'Qatar', 'code' => '+974'],
+                            'Republic of Montenegro' => ['label' => 'Republic of Montenegro', 'code' => '+382'],
+                            'Republic of Serbia' => ['label' => 'Republic of Serbia', 'code' => '+381'],
+                            'Reunion' => ['label' => 'Reunion', 'code' => '+262'],
+                            'Romania' => ['label' => 'Romania', 'code' => '+40'],
+                            'Russia' => ['label' => 'Russia', 'code' => '+7'],
+                            'Rwanda' => ['label' => 'Rwanda', 'code' => '+250'],
+                            'St Barthelemy' => ['label' => 'St Barthelemy', 'code' => '+590'],
+                            'St Eustatius' => ['label' => 'St Eustatius', 'code' => '+599'],
+                            'St Helena' => ['label' => 'St Helena', 'code' => '+290'],
+                            'St Kitts-Nevis' => ['label' => 'St Kitts-Nevis', 'code' => '+1869'],
+                            'St Lucia' => ['label' => 'St Lucia', 'code' => '+1758'],
+                            'St Maarten' => ['label' => 'St Maarten', 'code' => '+1721'],
+                            'St Pierre & Miquelon' => ['label' => 'St Pierre & Miquelon', 'code' => '+508'],
+                            'St Vincent & Grenadines' => ['label' => 'St Vincent & Grenadines', 'code' => '+1784'],
+                            'Saipan' => ['label' => 'Saipan', 'code' => '+1670'],
+                            'Samoa' => ['label' => 'Samoa', 'code' => '+685'],
+                            'Samoa American' => ['label' => 'Samoa American', 'code' => '+1684'],
+                            'San Marino' => ['label' => 'San Marino', 'code' => '+378'],
+                            'Sao Tome & Principe' => ['label' => 'Sao Tome & Principe', 'code' => '+239'],
+                            'Saudi Arabia' => ['label' => 'Saudi Arabia', 'code' => '+966'],
+                            'Senegal' => ['label' => 'Senegal', 'code' => '+221'],
+                            'Seychelles' => ['label' => 'Seychelles', 'code' => '+248'],
+                            'Sierra Leone' => ['label' => 'Sierra Leone', 'code' => '+232'],
+                            'Singapore' => ['label' => 'Singapore', 'code' => '+65'],
+                            'Slovakia' => ['label' => 'Slovakia', 'code' => '+421'],
+                            'Slovenia' => ['label' => 'Slovenia', 'code' => '+386'],
+                            'Solomon Islands' => ['label' => 'Solomon Islands', 'code' => '+677'],
+                            'Somalia' => ['label' => 'Somalia', 'code' => '+252'],
+                            'South Africa' => ['label' => 'South Africa', 'code' => '+27'],
+                            'Spain' => ['label' => 'Spain', 'code' => '+34'],
+                            'Sri Lanka' => ['label' => 'Sri Lanka', 'code' => '+94'],
+                            'Sudan' => ['label' => 'Sudan', 'code' => '+249'],
+                            'Suriname' => ['label' => 'Suriname', 'code' => '+597'],
+                            'Swaziland' => ['label' => 'Swaziland', 'code' => '+268'],
+                            'Sweden' => ['label' => 'Sweden', 'code' => '+46'],
+                            'Switzerland' => ['label' => 'Switzerland', 'code' => '+41'],
+                            'Syria' => ['label' => 'Syria', 'code' => '+963'],
+                            'Tahiti' => ['label' => 'Tahiti', 'code' => '+689'],
+                            'Taiwan' => ['label' => 'Taiwan', 'code' => '+886'],
+                            'Tanzania' => ['label' => 'Tanzania', 'code' => '+255'],
+                            'Thailand' => ['label' => 'Thailand', 'code' => '+66'],
+                            'Togo' => ['label' => 'Togo', 'code' => '+228'],
+                            'Tokelau' => ['label' => 'Tokelau', 'code' => '+690'],
+                            'Tonga' => ['label' => 'Tonga', 'code' => '+676'],
+                            'Trinidad & Tobago' => ['label' => 'Trinidad & Tobago', 'code' => '+1868'],
+                            'Tunisia' => ['label' => 'Tunisia', 'code' => '+216'],
+                            'Turkey' => ['label' => 'Turkey', 'code' => '+90'],
+                            'Turkmenistan' => ['label' => 'Turkmenistan', 'code' => '+993'],
+                            'Turks & Caicos Is' => ['label' => 'Turks & Caicos Is', 'code' => '+1649'],
+                            'Tuvalu' => ['label' => 'Tuvalu', 'code' => '+688'],
+                            'Uganda' => ['label' => 'Uganda', 'code' => '+256'],
+                            'United Kingdom' => ['label' => 'United Kingdom', 'code' => '+44'],
+                            'Ukraine' => ['label' => 'Ukraine', 'code' => '+380'],
+                            'United Arab Erimates' => ['label' => 'United Arab Emirates', 'code' => '+971'],
+                            'United States of America' => ['label' => 'United States of America', 'code' => '+1'],
+                            'Uraguay' => ['label' => 'Uruguay', 'code' => '+598'],
+                            'Uzbekistan' => ['label' => 'Uzbekistan', 'code' => '+998'],
+                            'Vanuatu' => ['label' => 'Vanuatu', 'code' => '+678'],
+                            'Vatican City State' => ['label' => 'Vatican City State', 'code' => '+379'],
+                            'Venezuela' => ['label' => 'Venezuela', 'code' => '+58'],
+                            'Vietnam' => ['label' => 'Vietnam', 'code' => '+84'],
+                            'Virgin Islands (Brit)' => ['label' => 'Virgin Islands (Brit)', 'code' => '+1284'],
+                            'Virgin Islands (USA)' => ['label' => 'Virgin Islands (USA)', 'code' => '+1340'],
+                            'Wake Island' => ['label' => 'Wake Island', 'code' => '+1808'],
+                            'Wallis & Futana Is' => ['label' => 'Wallis & Futana Is', 'code' => '+681'],
+                            'Yemen' => ['label' => 'Yemen', 'code' => '+967'],
+                            'Zaire' => ['label' => 'Zaire', 'code' => '+243'],
+                            'Zambia' => ['label' => 'Zambia', 'code' => '+260'],
+                            'Zimbabwe' => ['label' => 'Zimbabwe', 'code' => '+263'],
+                        ];
+                    @endphp
                     <div class="form-group">
                         <label for="country" class="form-label">Country</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-earth-americas input-icon"></i>
                             <select class="form-control" id="country" name="country">
-                            <option value="Afganistan">Afghanistan</option>
-                            <option value="Albania">Albania</option>
-                            <option value="Algeria">Algeria</option>
-                            <option value="American Samoa">American Samoa</option>
-                            <option value="Andorra">Andorra</option>
-                            <option value="Angola">Angola</option>
-                            <option value="Anguilla">Anguilla</option>
-                            <option value="Antigua & Barbuda">Antigua & Barbuda</option>
-                            <option value="Argentina">Argentina</option>
-                            <option value="Armenia">Armenia</option>
-                            <option value="Aruba">Aruba</option>
-                            <option value="Australia">Australia</option>
-                            <option value="Austria">Austria</option>
-                            <option value="Azerbaijan">Azerbaijan</option>
-                            <option value="Bahamas">Bahamas</option>
-                            <option value="Bahrain">Bahrain</option>
-                            <option value="Bangladesh">Bangladesh</option>
-                            <option value="Barbados">Barbados</option>
-                            <option value="Belarus">Belarus</option>
-                            <option value="Belgium">Belgium</option>
-                            <option value="Belize">Belize</option>
-                            <option value="Benin">Benin</option>
-                            <option value="Bermuda">Bermuda</option>
-                            <option value="Bhutan">Bhutan</option>
-                            <option value="Bolivia">Bolivia</option>
-                            <option value="Bonaire">Bonaire</option>
-                            <option value="Bosnia & Herzegovina">Bosnia & Herzegovina</option>
-                            <option value="Botswana">Botswana</option>
-                            <option value="Brazil">Brazil</option>
-                            <option value="British Indian Ocean Ter">British Indian Ocean Ter</option>
-                            <option value="Brunei">Brunei</option>
-                            <option value="Bulgaria">Bulgaria</option>
-                            <option value="Burkina Faso">Burkina Faso</option>
-                            <option value="Burundi">Burundi</option>
-                            <option value="Cambodia">Cambodia</option>
-                            <option value="Cameroon">Cameroon</option>
-                            <option value="Canada">Canada</option>
-                            <option value="Canary Islands">Canary Islands</option>
-                            <option value="Cape Verde">Cape Verde</option>
-                            <option value="Cayman Islands">Cayman Islands</option>
-                            <option value="Central African Republic">Central African Republic</option>
-                            <option value="Chad">Chad</option>
-                            <option value="Channel Islands">Channel Islands</option>
-                            <option value="Chile">Chile</option>
-                            <option value="China">China</option>
-                            <option value="Christmas Island">Christmas Island</option>
-                            <option value="Cocos Island">Cocos Island</option>
-                            <option value="Colombia">Colombia</option>
-                            <option value="Comoros">Comoros</option>
-                            <option value="Congo">Congo</option>
-                            <option value="Cook Islands">Cook Islands</option>
-                            <option value="Costa Rica">Costa Rica</option>
-                            <option value="Cote DIvoire">Cote DIvoire</option>
-                            <option value="Croatia">Croatia</option>
-                            <option value="Cuba">Cuba</option>
-                            <option value="Curaco">Curacao</option>
-                            <option value="Cyprus">Cyprus</option>
-                            <option value="Czech Republic">Czech Republic</option>
-                            <option value="Denmark">Denmark</option>
-                            <option value="Djibouti">Djibouti</option>
-                            <option value="Dominica">Dominica</option>
-                            <option value="Dominican Republic">Dominican Republic</option>
-                            <option value="East Timor">East Timor</option>
-                            <option value="Ecuador">Ecuador</option>
-                            <option value="Egypt">Egypt</option>
-                            <option value="El Salvador">El Salvador</option>
-                            <option value="Equatorial Guinea">Equatorial Guinea</option>
-                            <option value="Eritrea">Eritrea</option>
-                            <option value="Estonia">Estonia</option>
-                            <option value="Ethiopia">Ethiopia</option>
-                            <option value="Falkland Islands">Falkland Islands</option>
-                            <option value="Faroe Islands">Faroe Islands</option>
-                            <option value="Fiji">Fiji</option>
-                            <option value="Finland">Finland</option>
-                            <option value="France">France</option>
-                            <option value="French Guiana">French Guiana</option>
-                            <option value="French Polynesia">French Polynesia</option>
-                            <option value="French Southern Ter">French Southern Ter</option>
-                            <option value="Gabon">Gabon</option>
-                            <option value="Gambia">Gambia</option>
-                            <option value="Georgia">Georgia</option>
-                            <option value="Germany">Germany</option>
-                            <option value="Ghana" selected>Ghana</option>
-                            <option value="Gibraltar">Gibraltar</option>
-                            <option value="Great Britain">Great Britain</option>
-                            <option value="Greece">Greece</option>
-                            <option value="Greenland">Greenland</option>
-                            <option value="Grenada">Grenada</option>
-                            <option value="Guadeloupe">Guadeloupe</option>
-                            <option value="Guam">Guam</option>
-                            <option value="Guatemala">Guatemala</option>
-                            <option value="Guinea">Guinea</option>
-                            <option value="Guyana">Guyana</option>
-                            <option value="Haiti">Haiti</option>
-                            <option value="Hawaii">Hawaii</option>
-                            <option value="Honduras">Honduras</option>
-                            <option value="Hong Kong">Hong Kong</option>
-                            <option value="Hungary">Hungary</option>
-                            <option value="Iceland">Iceland</option>
-                            <option value="Indonesia">Indonesia</option>
-                            <option value="India">India</option>
-                            <option value="Iran">Iran</option>
-                            <option value="Iraq">Iraq</option>
-                            <option value="Ireland">Ireland</option>
-                            <option value="Isle of Man">Isle of Man</option>
-                            <option value="Israel">Israel</option>
-                            <option value="Italy">Italy</option>
-                            <option value="Jamaica">Jamaica</option>
-                            <option value="Japan">Japan</option>
-                            <option value="Jordan">Jordan</option>
-                            <option value="Kazakhstan">Kazakhstan</option>
-                            <option value="Kenya">Kenya</option>
-                            <option value="Kiribati">Kiribati</option>
-                            <option value="Korea North">Korea North</option>
-                            <option value="Korea Sout">Korea South</option>
-                            <option value="Kuwait">Kuwait</option>
-                            <option value="Kyrgyzstan">Kyrgyzstan</option>
-                            <option value="Laos">Laos</option>
-                            <option value="Latvia">Latvia</option>
-                            <option value="Lebanon">Lebanon</option>
-                            <option value="Lesotho">Lesotho</option>
-                            <option value="Liberia">Liberia</option>
-                            <option value="Libya">Libya</option>
-                            <option value="Liechtenstein">Liechtenstein</option>
-                            <option value="Lithuania">Lithuania</option>
-                            <option value="Luxembourg">Luxembourg</option>
-                            <option value="Macau">Macau</option>
-                            <option value="Macedonia">Macedonia</option>
-                            <option value="Madagascar">Madagascar</option>
-                            <option value="Malaysia">Malaysia</option>
-                            <option value="Malawi">Malawi</option>
-                            <option value="Maldives">Maldives</option>
-                            <option value="Mali">Mali</option>
-                            <option value="Malta">Malta</option>
-                            <option value="Marshall Islands">Marshall Islands</option>
-                            <option value="Martinique">Martinique</option>
-                            <option value="Mauritania">Mauritania</option>
-                            <option value="Mauritius">Mauritius</option>
-                            <option value="Mayotte">Mayotte</option>
-                            <option value="Mexico">Mexico</option>
-                            <option value="Midway Islands">Midway Islands</option>
-                            <option value="Moldova">Moldova</option>
-                            <option value="Monaco">Monaco</option>
-                            <option value="Mongolia">Mongolia</option>
-                            <option value="Montserrat">Montserrat</option>
-                            <option value="Morocco">Morocco</option>
-                            <option value="Mozambique">Mozambique</option>
-                            <option value="Myanmar">Myanmar</option>
-                            <option value="Nambia">Nambia</option>
-                            <option value="Nauru">Nauru</option>
-                            <option value="Nepal">Nepal</option>
-                            <option value="Netherland Antilles">Netherland Antilles</option>
-                            <option value="Netherlands">Netherlands (Holland, Europe)</option>
-                            <option value="Nevis">Nevis</option>
-                            <option value="New Caledonia">New Caledonia</option>
-                            <option value="New Zealand">New Zealand</option>
-                            <option value="Nicaragua">Nicaragua</option>
-                            <option value="Niger">Niger</option>
-                            <option value="Nigeria">Nigeria</option>
-                            <option value="Niue">Niue</option>
-                            <option value="Norfolk Island">Norfolk Island</option>
-                            <option value="Norway">Norway</option>
-                            <option value="Oman">Oman</option>
-                            <option value="Pakistan">Pakistan</option>
-                            <option value="Palau Island">Palau Island</option>
-                            <option value="Palestine">Palestine</option>
-                            <option value="Panama">Panama</option>
-                            <option value="Papua New Guinea">Papua New Guinea</option>
-                            <option value="Paraguay">Paraguay</option>
-                            <option value="Peru">Peru</option>
-                            <option value="Phillipines">Philippines</option>
-                            <option value="Pitcairn Island">Pitcairn Island</option>
-                            <option value="Poland">Poland</option>
-                            <option value="Portugal">Portugal</option>
-                            <option value="Puerto Rico">Puerto Rico</option>
-                            <option value="Qatar">Qatar</option>
-                            <option value="Republic of Montenegro">Republic of Montenegro</option>
-                            <option value="Republic of Serbia">Republic of Serbia</option>
-                            <option value="Reunion">Reunion</option>
-                            <option value="Romania">Romania</option>
-                            <option value="Russia">Russia</option>
-                            <option value="Rwanda">Rwanda</option>
-                            <option value="St Barthelemy">St Barthelemy</option>
-                            <option value="St Eustatius">St Eustatius</option>
-                            <option value="St Helena">St Helena</option>
-                            <option value="St Kitts-Nevis">St Kitts-Nevis</option>
-                            <option value="St Lucia">St Lucia</option>
-                            <option value="St Maarten">St Maarten</option>
-                            <option value="St Pierre & Miquelon">St Pierre & Miquelon</option>
-                            <option value="St Vincent & Grenadines">St Vincent & Grenadines</option>
-                            <option value="Saipan">Saipan</option>
-                            <option value="Samoa">Samoa</option>
-                            <option value="Samoa American">Samoa American</option>
-                            <option value="San Marino">San Marino</option>
-                            <option value="Sao Tome & Principe">Sao Tome & Principe</option>
-                            <option value="Saudi Arabia">Saudi Arabia</option>
-                            <option value="Senegal">Senegal</option>
-                            <option value="Seychelles">Seychelles</option>
-                            <option value="Sierra Leone">Sierra Leone</option>
-                            <option value="Singapore">Singapore</option>
-                            <option value="Slovakia">Slovakia</option>
-                            <option value="Slovenia">Slovenia</option>
-                            <option value="Solomon Islands">Solomon Islands</option>
-                            <option value="Somalia">Somalia</option>
-                            <option value="South Africa">South Africa</option>
-                            <option value="Spain">Spain</option>
-                            <option value="Sri Lanka">Sri Lanka</option>
-                            <option value="Sudan">Sudan</option>
-                            <option value="Suriname">Suriname</option>
-                            <option value="Swaziland">Swaziland</option>
-                            <option value="Sweden">Sweden</option>
-                            <option value="Switzerland">Switzerland</option>
-                            <option value="Syria">Syria</option>
-                            <option value="Tahiti">Tahiti</option>
-                            <option value="Taiwan">Taiwan</option>
-                            <option value="Tajikistan">Tajikistan</option>
-                            <option value="Tanzania">Tanzania</option>
-                            <option value="Thailand">Thailand</option>
-                            <option value="Togo">Togo</option>
-                            <option value="Tokelau">Tokelau</option>
-                            <option value="Tonga">Tonga</option>
-                            <option value="Trinidad & Tobago">Trinidad & Tobago</option>
-                            <option value="Tunisia">Tunisia</option>
-                            <option value="Turkey">Turkey</option>
-                            <option value="Turkmenistan">Turkmenistan</option>
-                            <option value="Turks & Caicos Is">Turks & Caicos Is</option>
-                            <option value="Tuvalu">Tuvalu</option>
-                            <option value="Uganda">Uganda</option>
-                            <option value="United Kingdom">United Kingdom</option>
-                            <option value="Ukraine">Ukraine</option>
-                            <option value="United Arab Erimates">United Arab Emirates</option>
-                            <option value="United States of America">United States of America</option>
-                            <option value="Uraguay">Uruguay</option>
-                            <option value="Uzbekistan">Uzbekistan</option>
-                            <option value="Vanuatu">Vanuatu</option>
-                            <option value="Vatican City State">Vatican City State</option>
-                            <option value="Venezuela">Venezuela</option>
-                            <option value="Vietnam">Vietnam</option>
-                            <option value="Virgin Islands (Brit)">Virgin Islands (Brit)</option>
-                            <option value="Virgin Islands (USA)">Virgin Islands (USA)</option>
-                            <option value="Wake Island">Wake Island</option>
-                            <option value="Wallis & Futana Is">Wake Island</option>
-                            <option value="Yemen">Yemen</option>
-                            <option value="Zaire">Zaire</option>
-                            <option value="Zambia">Zambia</option>
-                            <option value="Zimbabwe">Zimbabwe</option>
+                            @foreach($countryOptions as $countryVal => $countryMeta)
+                                <option value="{{ $countryVal }}" data-dial-code="{{ $countryMeta['code'] }}" {{ old('country', 'Ghana') === $countryVal ? 'selected' : '' }}>{{ $countryMeta['label'] }}</option>
+                            @endforeach
                             </select>
                         </div>
                     </div>
 
                     <!-- Phone Number -->
                     <div class="form-group">
-                        <label for="phone" class="form-label">Phone Number</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-phone input-icon"></i>
-                            <input id="phone" type="text" class="form-control" name="phone" value="{{ old('phone') }}" placeholder="+233 24 000 0000" required>
+                        <label for="phone_local" class="form-label">Phone Number</label>
+                        <div class="input-wrapper phone-input-wrapper" id="phoneInputWrapper">
+                            <span class="phone-dial-prefix" id="phoneDialPrefix" title="Country calling code">
+                                <i class="fa-solid fa-phone"></i>
+                                <span id="phoneDialCode">+233</span>
+                            </span>
+                            <input id="phone_local" type="tel" inputmode="numeric" class="form-control phone-local-input" name="phone_local" value="{{ old('phone_local') }}" placeholder="24 000 0000" required autocomplete="tel-national">
+                            <input id="phone" type="hidden" name="phone" value="{{ old('phone') }}">
                         </div>
                     </div>
 
@@ -1339,7 +1416,10 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             const countrySelect = document.getElementById('country');
-            const phoneInput = document.getElementById('phone');
+            const phoneLocalInput = document.getElementById('phone_local');
+            const phoneHiddenInput = document.getElementById('phone');
+            const phoneDialCodeEl = document.getElementById('phoneDialCode');
+            const phoneInputWrapper = document.getElementById('phoneInputWrapper');
             const emailInput = document.getElementById('email');
             const registerForm = document.querySelector('form');
             const submitBtn = document.querySelector('.btn-submit');
@@ -1377,13 +1457,17 @@
                 // Clear any existing error first
                 clearInputError(inputElement);
 
-                inputElement.style.borderColor = '#dc2626';
-                inputElement.style.boxShadow = '0 0 0 3px rgba(220, 38, 38, 0.14)';
-                
                 const wrapper = inputElement.parentElement;
-                const icon = wrapper.querySelector('.input-icon');
-                if (icon) {
-                    icon.style.color = '#dc2626';
+                if (phoneLocalInput && inputElement === phoneLocalInput && phoneInputWrapper) {
+                    phoneInputWrapper.classList.add('has-error');
+                } else {
+                    inputElement.style.borderColor = '#dc2626';
+                    inputElement.style.boxShadow = '0 0 0 3px rgba(220, 38, 38, 0.14)';
+
+                    const icon = wrapper.querySelector('.input-icon');
+                    if (icon) {
+                        icon.style.color = '#dc2626';
+                    }
                 }
 
                 const errorDiv = document.createElement('div');
@@ -1402,13 +1486,17 @@
             }
 
             function clearInputError(inputElement) {
-                inputElement.style.borderColor = '';
-                inputElement.style.boxShadow = '';
-                
                 const wrapper = inputElement.parentElement;
-                const icon = wrapper.querySelector('.input-icon');
-                if (icon) {
-                    icon.style.color = '';
+                if (phoneLocalInput && inputElement === phoneLocalInput && phoneInputWrapper) {
+                    phoneInputWrapper.classList.remove('has-error');
+                } else {
+                    inputElement.style.borderColor = '';
+                    inputElement.style.boxShadow = '';
+
+                    const icon = wrapper.querySelector('.input-icon');
+                    if (icon) {
+                        icon.style.color = '';
+                    }
                 }
 
                 const parent = wrapper.parentElement;
@@ -1463,34 +1551,47 @@
                     .catch(err => console.error('Error checking email:', err));
             }
 
-            function checkPhone(phoneValue, skipEmptyError = false) {
-                if (!phoneValue) {
+            function checkPhone(fullPhone, skipEmptyError = false) {
+                if (!phoneLocalInput) return;
+
+                if (!fullPhone) {
                     if (!skipEmptyError) {
-                        setInputError(phoneInput, 'Phone number is required.');
+                        setInputError(phoneLocalInput, 'Phone number is required.');
+                        phoneValid = false;
                     } else {
-                        clearInputError(phoneInput);
+                        clearInputError(phoneLocalInput);
+                        phoneValid = true;
                     }
-                    phoneValid = false;
                     updateSubmitBtnState();
                     return;
                 }
 
-                // For Ghana, only check duplicate if length is exactly 10 digits
-                if (countrySelect && countrySelect.value === 'Ghana' && phoneValue.length !== 10) {
-                    clearInputError(phoneInput);
-                    phoneValid = true;
-                    updateSubmitBtnState();
-                    return;
+                const selectedCountry = countrySelect ? countrySelect.value : '';
+                if (selectedCountry === 'Ghana') {
+                    if (!/^\+233\d{9}$/.test(fullPhone)) {
+                        clearInputError(phoneLocalInput);
+                        phoneValid = true;
+                        updateSubmitBtnState();
+                        return;
+                    }
+                } else {
+                    const digitsCount = fullPhone.replace(/\D/g, '').length;
+                    if (digitsCount < 7) {
+                        clearInputError(phoneLocalInput);
+                        phoneValid = true;
+                        updateSubmitBtnState();
+                        return;
+                    }
                 }
 
-                fetch(`/register/check-duplicate?phone=${encodeURIComponent(phoneValue)}`)
+                fetch(`/register/check-duplicate?phone=${encodeURIComponent(fullPhone)}&country=${encodeURIComponent(selectedCountry)}`)
                     .then(res => res.json())
                     .then(data => {
                         if (data.phone_taken) {
-                            setInputError(phoneInput, 'This phone number is already registered.');
+                            setInputError(phoneLocalInput, 'This phone number is already registered.');
                             phoneValid = false;
                         } else {
-                            clearInputError(phoneInput);
+                            clearInputError(phoneLocalInput);
                             phoneValid = true;
                         }
                         updateSubmitBtnState();
@@ -1696,47 +1797,113 @@
                 "Zimbabwe": "+263 77 000 0000"
             };
 
-            if (countrySelect && phoneInput) {
+            function getSelectedDialCode() {
+                if (!countrySelect || countrySelect.selectedIndex < 0) {
+                    return '+233';
+                }
+                const selectedOpt = countrySelect.options[countrySelect.selectedIndex];
+                return (selectedOpt && selectedOpt.dataset.dialCode) ? selectedOpt.dataset.dialCode : '+233';
+            }
+
+            function getLocalPlaceholder(selectedCountry, dialCode) {
+                if (selectedCountry === 'Ghana') {
+                    return '24 000 0000';
+                }
+                const rawSample = countryPlaceholders[selectedCountry];
+                if (rawSample) {
+                    const escapedCode = dialCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const stripped = rawSample.replace(new RegExp('^' + escapedCode + '[\\s-]*'), '').trim();
+                    if (stripped) {
+                        return stripped;
+                    }
+                }
+                return '000 000 0000';
+            }
+
+            function syncPhoneValue() {
+                if (!phoneLocalInput || !phoneHiddenInput) {
+                    return { dialCode: '+233', rawDigits: '', fullPhone: '' };
+                }
+
+                const dialCode = getSelectedDialCode();
+                const dialDigits = dialCode.replace(/\D/g, '');
+                const selectedCountry = countrySelect ? countrySelect.value : '';
+                const rawInput = phoneLocalInput.value.trim();
+
+                let digits = rawInput.replace(/\D/g, '');
+                if (rawInput.startsWith(dialCode) && dialDigits) {
+                    digits = digits.slice(dialDigits.length);
+                } else if (selectedCountry === 'Ghana' && digits.startsWith('233') && digits.length > 9) {
+                    digits = digits.slice(3);
+                } else if (dialDigits && digits.startsWith(dialDigits) && digits.length > dialDigits.length + 6) {
+                    digits = digits.slice(dialDigits.length);
+                }
+
+                if (selectedCountry === 'Ghana') {
+                    const maxLen = digits.startsWith('0') ? 10 : 9;
+                    digits = digits.slice(0, maxLen);
+                    phoneLocalInput.value = digits;
+
+                    const nationalDigits = digits.startsWith('0') ? digits.slice(1) : digits;
+                    phoneHiddenInput.value = nationalDigits ? (dialCode + nationalDigits) : '';
+                } else {
+                    const maxLocalLen = Math.max(6, 15 - dialDigits.length);
+                    digits = digits.slice(0, maxLocalLen);
+                    phoneLocalInput.value = digits;
+                    phoneHiddenInput.value = digits ? (dialCode + digits) : '';
+                }
+
+                return {
+                    dialCode: dialCode,
+                    rawDigits: digits,
+                    fullPhone: phoneHiddenInput.value
+                };
+            }
+
+            if (countrySelect && phoneLocalInput && phoneHiddenInput) {
                 function updatePhoneConstraints() {
                     const selectedCountry = countrySelect.value;
-                    if (selectedCountry === 'Ghana') {
-                        phoneInput.placeholder = '0240000000';
-                        phoneInput.maxLength = 10;
-                        // Strip non-digits and limit to 10
-                        phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
-                    } else {
-                        const placeholder = countryPlaceholders[selectedCountry] || '+1 555 000 0000';
-                        phoneInput.placeholder = placeholder;
-                        phoneInput.removeAttribute('maxLength');
+                    const dialCode = getSelectedDialCode();
+
+                    if (phoneDialCodeEl) {
+                        phoneDialCodeEl.textContent = dialCode;
                     }
-                    // Run duplicate check again since input value changes
-                    checkPhone(phoneInput.value.trim(), true);
+                    phoneLocalInput.placeholder = getLocalPlaceholder(selectedCountry, dialCode);
+
+                    const synced = syncPhoneValue();
+                    checkPhone(synced.fullPhone, true);
+                }
+
+                // Restore old('phone') into local field on validation redirect if phone_local is blank
+                if (!phoneLocalInput.value.trim() && phoneHiddenInput.value.trim()) {
+                    const oldVal = phoneHiddenInput.value.trim();
+                    const initialDial = getSelectedDialCode();
+                    const initialDialDigits = initialDial.replace(/\D/g, '');
+                    let restoredDigits = oldVal.replace(/\D/g, '');
+                    if (initialDialDigits && restoredDigits.startsWith(initialDialDigits)) {
+                        restoredDigits = restoredDigits.slice(initialDialDigits.length);
+                    }
+                    phoneLocalInput.value = restoredDigits;
                 }
 
                 // Run on page load
                 updatePhoneConstraints();
 
-                // Run on country change
+                // Update dial code & placeholder immediately when country changes
                 countrySelect.addEventListener('change', updatePhoneConstraints);
 
-                // Filter non-digits and enforce limit for Ghana
-                phoneInput.addEventListener('input', function() {
-                    if (countrySelect.value === 'Ghana') {
-                        this.value = this.value.replace(/\D/g, '');
-                        if (this.value.length > 10) {
-                            this.value = this.value.slice(0, 10);
-                        }
-                    }
-                    
+                phoneLocalInput.addEventListener('input', function() {
+                    const synced = syncPhoneValue();
                     clearTimeout(phoneTimeout);
                     phoneTimeout = setTimeout(() => {
-                        checkPhone(this.value.trim());
+                        checkPhone(synced.fullPhone, true);
                     }, 400);
                 });
 
-                phoneInput.addEventListener('blur', function() {
+                phoneLocalInput.addEventListener('blur', function() {
                     clearTimeout(phoneTimeout);
-                    checkPhone(this.value.trim());
+                    const synced = syncPhoneValue();
+                    checkPhone(synced.fullPhone, false);
                 });
             }
 
@@ -1832,6 +1999,27 @@
 
             if (registerForm) {
                 registerForm.addEventListener('submit', function(e) {
+                    const synced = syncPhoneValue();
+                    const selectedCountry = countrySelect ? countrySelect.value : '';
+
+                    if (selectedCountry === 'Ghana') {
+                        if (!/^\+233\d{9}$/.test(synced.fullPhone)) {
+                            e.preventDefault();
+                            if (phoneLocalInput) {
+                                setInputError(phoneLocalInput, 'Please enter a valid 9-digit Ghana phone number (e.g. 24 000 0000).');
+                                phoneLocalInput.focus();
+                            }
+                            return;
+                        }
+                    } else if (!/^\+\d{7,15}$/.test(synced.fullPhone)) {
+                        e.preventDefault();
+                        if (phoneLocalInput) {
+                            setInputError(phoneLocalInput, 'Please enter a valid phone number for the selected country.');
+                            phoneLocalInput.focus();
+                        }
+                        return;
+                    }
+
                     if (!emailValid || !phoneValid) {
                         e.preventDefault();
                         alert('Please correct the duplicate registration errors before submitting.');

@@ -76,6 +76,66 @@ class RegisterController extends Controller
     }
 
     /**
+     * Normalize a phone number using the selected country's calling code.
+     */
+    protected function normalizePhone(?string $phone, ?string $country = null): string
+    {
+        $clean = preg_replace('/[^\d+]/', '', trim((string) $phone));
+        if ($clean === '') {
+            return '';
+        }
+
+        if ($country === 'Ghana') {
+            $digits = preg_replace('/\D/', '', $clean);
+            if (preg_match('/^2330(\d{9})$/', $digits, $m)) {
+                return '+233' . $m[1];
+            }
+            if (preg_match('/^233(\d{9})$/', $digits, $m)) {
+                return '+233' . $m[1];
+            }
+            if (preg_match('/^0(\d{9})$/', $digits, $m)) {
+                return '+233' . $m[1];
+            }
+            if (preg_match('/^(\d{9})$/', $digits, $m)) {
+                return '+233' . $m[1];
+            }
+            return (strpos($clean, '+') === 0 ? '+' : '') . $digits;
+        }
+
+        if (strpos($clean, '+') === 0) {
+            return '+' . preg_replace('/\D/', '', substr($clean, 1));
+        }
+
+        return preg_replace('/\D/', '', $clean);
+    }
+
+    /**
+     * Generate candidate stored formats for duplicate checking (including legacy Ghana 0-prefix).
+     *
+     * @return array<int, string>
+     */
+    protected function phoneDuplicateCandidates(string $normalizedPhone, ?string $country = null): array
+    {
+        if ($normalizedPhone === '') {
+            return [];
+        }
+
+        $candidates = [$normalizedPhone];
+        $withoutPlus = ltrim($normalizedPhone, '+');
+        if ($withoutPlus !== '' && $withoutPlus !== $normalizedPhone) {
+            $candidates[] = $withoutPlus;
+        }
+
+        if ($country === 'Ghana' || strpos($normalizedPhone, '+233') === 0) {
+            if (preg_match('/^\+233(\d{9})$/', $normalizedPhone, $m)) {
+                $candidates[] = '0' . $m[1];
+            }
+        }
+
+        return array_values(array_unique(array_filter($candidates)));
+    }
+
+    /**
      * Get a validator for an incoming registration request.
      *
      * @param  array  $data
@@ -83,6 +143,10 @@ class RegisterController extends Controller
      */
     protected function validator(array $data)
     {
+        $country = $data['country'] ?? null;
+        $normalizedPhone = $this->normalizePhone($data['phone'] ?? '', $country);
+        $data['phone'] = $normalizedPhone;
+
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'lname' => ['required', 'string', 'max:255'],
@@ -91,10 +155,17 @@ class RegisterController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
 
-        if (isset($data['country']) && $data['country'] === 'Ghana') {
-            $rules['phone'] = ['required', 'numeric', 'digits:10', 'unique:users'];
+        $uniquePhoneRule = function ($attribute, $value, $fail) use ($country) {
+            $candidates = $this->phoneDuplicateCandidates((string) $value, $country);
+            if (!empty($candidates) && User::whereIn('phone', $candidates)->exists()) {
+                $fail('The phone has already been taken.');
+            }
+        };
+
+        if ($country === 'Ghana') {
+            $rules['phone'] = ['required', 'regex:/^\+233\d{9}$/', $uniquePhoneRule];
         } else {
-            $rules['phone'] = ['required', 'numeric', 'digits_between:10,14', 'unique:users'];
+            $rules['phone'] = ['required', 'regex:/^\+\d{7,15}$/', $uniquePhoneRule];
         }
 
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
@@ -116,7 +187,11 @@ class RegisterController extends Controller
             $rules['institution'] = ['required', 'string', 'max:255'];
         }
 
-        return Validator::make($data, $rules);
+        $messages = [
+            'phone.regex' => 'Please enter a valid phone number for the selected country.',
+        ];
+
+        return Validator::make($data, $rules, $messages);
     }
 
     /**
@@ -129,13 +204,14 @@ class RegisterController extends Controller
     {
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
         $userType = $isResearcherEvent ? 'researcher' : ($data['user_type'] ?? null);
+        $normalizedPhone = $this->normalizePhone($data['phone'] ?? '', $data['country'] ?? null);
 
         $user = User::create([
             'name' => $data['name'],
             'lname' => $data['lname'],
             'country' => $data['country'],
             'email' => $data['email'],
-            'phone' => $data['phone'],
+            'phone' => $normalizedPhone,
             'password' => Hash::make($data['password']),
             'user_type' => $userType,
             'researcher_type' => $data['researcher_type'] ?? null,
@@ -273,6 +349,7 @@ class RegisterController extends Controller
     {
         $email = $request->input('email');
         $phone = $request->input('phone');
+        $country = $request->input('country');
         
         $emailExists = false;
         $phoneExists = false;
@@ -282,7 +359,11 @@ class RegisterController extends Controller
         }
 
         if ($phone) {
-            $phoneExists = User::where('phone', $phone)->exists();
+            $normalizedPhone = $this->normalizePhone($phone, $country);
+            $candidates = $this->phoneDuplicateCandidates($normalizedPhone, $country);
+            if (!empty($candidates)) {
+                $phoneExists = User::whereIn('phone', $candidates)->exists();
+            }
         }
 
         return response()->json([

@@ -110,7 +110,7 @@ class ProfileController extends Controller
             $this->validate(request(), [
                     'name' => ['required', 'string', 'max:255'],
                     'lname' => ['required', 'string', 'max:255'],
-                    'phone' => ['nullable','numeric', 'digits_between:10,14'],
+                    'phone' => ['nullable', 'regex:/^\+?\d{7,15}$/'],
                     'country' => ['nullable', 'string', 'max:255'],
                 //  'email' => 'required|email|unique:users',
                     // 'password' => 'required|min:6|confirmed'
@@ -131,7 +131,7 @@ class ProfileController extends Controller
             $this->validate(request(), [
                     'name' => ['required', 'string', 'max:255'],
                     'lname' => ['required', 'string', 'max:255'],
-                    'phone' => ['nullable','numeric', 'digits_between:10,14'],
+                    'phone' => ['nullable', 'regex:/^\+?\d{7,15}$/'],
                     'country' => ['nullable', 'string', 'max:255'],
                     'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
                     // 'password' => 'required|min:6|confirmed'
