@@ -1833,6 +1833,16 @@
             grid-column: 4 / span 2;
         }
 
+        .why-mobile-tabs,
+        .why-mobile-controls {
+            display: none;
+        }
+
+        @keyframes whyCardFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .feature-card {
             position: relative;
             overflow: hidden;
@@ -2815,25 +2825,141 @@
             .resource-card.card-disabled .resource-card-link {
                 display: none;
             }
+            .features-carousel-shell {
+                background: var(--surface-white);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                border-radius: var(--radius-lg);
+                box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+                overflow: hidden;
+            }
+            .why-mobile-tabs {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                padding: 12px 14px;
+                background: #f8fafc;
+                border-bottom: 1px solid #e2e8f0;
+                overflow-x: auto;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .why-mobile-tabs::-webkit-scrollbar {
+                display: none;
+            }
+            .why-mobile-tab {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 7px 11px;
+                border-radius: 999px;
+                border: 1px solid #e2e8f0;
+                background: #ffffff;
+                color: #475569;
+                font-size: 12px;
+                font-weight: 600;
+                font-family: var(--font-sans);
+                white-space: nowrap;
+                flex-shrink: 0;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .why-mobile-tab.is-active {
+                background: var(--brand-primary);
+                border-color: var(--brand-primary);
+                color: #ffffff;
+                box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+            }
             .features-grid {
-                grid-template-columns: 1fr;
-                gap: 14px;
+                display: block;
+                min-height: 210px;
             }
             .features-grid .feature-card,
             .features-grid .feature-card:nth-child(4),
             .features-grid .feature-card:nth-child(5) {
                 grid-column: auto;
             }
-            .feature-card {
+            #section-why .features-grid .feature-card {
+                display: none;
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                box-shadow: none !important;
+                transform: none !important;
+                padding: 18px 16px 16px;
+            }
+            #section-why .features-grid .feature-card::before {
+                display: none;
+            }
+            #section-why .features-grid .feature-card.is-mobile-active {
+                display: grid;
                 grid-template-columns: 40px minmax(0, 1fr);
                 column-gap: 12px;
-                row-gap: 10px;
-                padding: 18px 16px;
+                row-gap: 12px;
+                animation: whyCardFadeIn 0.25s ease;
             }
             .feature-card .feature-icon {
                 width: 40px;
                 height: 40px;
                 font-size: 16px;
+            }
+            .why-mobile-controls {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 11px 14px;
+                background: #f8fafc;
+                border-top: 1px solid #e2e8f0;
+            }
+            .why-mobile-nav-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 999px;
+                border: 1px solid #cbd5e1;
+                background: #ffffff;
+                color: #0f172a;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                cursor: pointer;
+                transition: all 0.18s ease;
+            }
+            .why-mobile-nav-btn:active {
+                background: var(--brand-primary);
+                border-color: var(--brand-primary);
+                color: #ffffff;
+            }
+            .why-mobile-indicator {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .why-mobile-dots {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .why-mobile-dot {
+                width: 7px;
+                height: 7px;
+                padding: 0;
+                border: none;
+                border-radius: 999px;
+                background: #cbd5e1;
+                cursor: pointer;
+                transition: width 0.22s ease, background-color 0.22s ease;
+            }
+            .why-mobile-dot.is-active {
+                width: 20px;
+                background: var(--brand-primary);
+            }
+            .why-mobile-counter {
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #64748b;
+                min-width: 30px;
+                text-align: center;
             }
             .student-benefit {
                 padding: 14px;
@@ -3736,31 +3862,71 @@
                 <p class="section-subtitle">{{ homepage_setting('slide_1_features_desc', 'Our platform is engineered to streamline your legal research workflow with powerful tools and complete accuracy.') }}</p>
             </div>
 
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f1_title', 'Precise Search') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f1_desc', 'Find exactly what you need, fast. Advanced search filters and keyword matching help you locate the exact statute, case citation, court, or constitutional provision — not just related results. Perfect for exams, briefs, theses, and opinions.') }}</p>
+            @php
+                $whyCards = [
+                    [
+                        'icon' => 'fa-magnifying-glass',
+                        'title' => homepage_setting('slide_1_f1_title', 'Precise Search'),
+                        'desc' => homepage_setting('slide_1_f1_desc', 'Find exactly what you need, fast. Advanced search filters and keyword matching help you locate the exact statute, case citation, court, or constitutional provision — not just related results. Perfect for exams, briefs, theses, and opinions.'),
+                    ],
+                    [
+                        'icon' => 'fa-book-open',
+                        'title' => homepage_setting('slide_1_f2_title', 'Library'),
+                        'desc' => homepage_setting('slide_1_f2_desc', 'Your entire legal library in one place. Access 10K+ Laws & Acts, 5K+ Case Laws, the Constitution, Constitutional Instruments, New Laws, Existing Laws, and the Legal Blog. Download, bookmark, and organize your research effortlessly from any device.'),
+                    ],
+                    [
+                        'icon' => 'fa-users',
+                        'title' => homepage_setting('slide_1_f3_title', 'Collaboration'),
+                        'desc' => homepage_setting('slide_1_f3_desc', "Never research alone. Join Chatrooms and discussion groups for students, lawyers, and researchers to ask questions, debate cases, share insights, and get peer feedback. Read and publish case analyses and commentary on the Legal Blog and build your reputation in Ghana’s legal community."),
+                    ],
+                    [
+                        'icon' => 'fa-headset',
+                        'title' => homepage_setting('slide_1_f4_title', 'Support'),
+                        'desc' => homepage_setting('slide_1_f4_desc', 'Always on, always current. Cloud-based platform available 24/7 from any device — in the library, in chambers, in court, or at home. Updated daily so you never cite an outdated law, with support when you need it.'),
+                    ],
+                    [
+                        'icon' => 'fa-database',
+                        'title' => homepage_setting('slide_1_f5_title', 'Comprehensive'),
+                        'desc' => homepage_setting('slide_1_f5_desc', 'One of the largest collections of Ghanaian legislation — from pre-independence ordinances to the latest Acts of Parliament, plus Supreme Court, High Court, and Court of Appeal rulings, and the Ghana & Global Legal Index. Depth, breadth, and accuracy in one place.'),
+                    ],
+                ];
+            @endphp
+
+            <div class="features-carousel-shell" id="whyFeaturesCarousel">
+                <div class="why-mobile-tabs" role="tablist" aria-label="Why Choose Us features">
+                    @foreach($whyCards as $idx => $wCard)
+                        <button type="button" class="why-mobile-tab {{ $idx === 0 ? 'is-active' : '' }}" data-why-index="{{ $idx }}" role="tab" aria-selected="{{ $idx === 0 ? 'true' : 'false' }}">
+                            <i class="fa-solid {{ $wCard['icon'] }}" aria-hidden="true"></i>
+                            <span>{{ $wCard['title'] }}</span>
+                        </button>
+                    @endforeach
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f2_title', 'Library') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f2_desc', 'Your entire legal library in one place. Access 10K+ Laws & Acts, 5K+ Case Laws, the Constitution, Constitutional Instruments, New Laws, Existing Laws, and the Legal Blog. Download, bookmark, and organize your research effortlessly from any device.') }}</p>
+
+                <div class="features-grid">
+                    @foreach($whyCards as $idx => $wCard)
+                        <div class="feature-card {{ $idx === 0 ? 'is-mobile-active' : '' }}" data-why-card="{{ $idx }}">
+                            <div class="feature-icon"><i class="fa-solid {{ $wCard['icon'] }}"></i></div>
+                            <h3 class="feature-title">{{ $wCard['title'] }}</h3>
+                            <p class="feature-desc">{{ $wCard['desc'] }}</p>
+                        </div>
+                    @endforeach
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f3_title', 'Collaboration') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f3_desc', "Never research alone. Join Chatrooms and discussion groups for students, lawyers, and researchers to ask questions, debate cases, share insights, and get peer feedback. Read and publish case analyses and commentary on the Legal Blog and build your reputation in Ghana’s legal community.") }}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f4_title', 'Support') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f4_desc', 'Always on, always current. Cloud-based platform available 24/7 from any device — in the library, in chambers, in court, or at home. Updated daily so you never cite an outdated law, with support when you need it.') }}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-database"></i></div>
-                    <h3 class="feature-title">{{ homepage_setting('slide_1_f5_title', 'Comprehensive') }}</h3>
-                    <p class="feature-desc">{{ homepage_setting('slide_1_f5_desc', 'One of the largest collections of Ghanaian legislation — from pre-independence ordinances to the latest Acts of Parliament, plus Supreme Court, High Court, and Court of Appeal rulings, and the Ghana & Global Legal Index. Depth, breadth, and accuracy in one place.') }}</p>
+
+                <div class="why-mobile-controls">
+                    <button type="button" class="why-mobile-nav-btn" id="whyMobilePrev" aria-label="Previous feature">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="why-mobile-indicator">
+                        <div class="why-mobile-dots" role="tablist" aria-label="Select feature card">
+                            @foreach($whyCards as $idx => $wCard)
+                                <button type="button" class="why-mobile-dot {{ $idx === 0 ? 'is-active' : '' }}" data-why-dot="{{ $idx }}" aria-label="Show {{ $wCard['title'] }}"></button>
+                            @endforeach
+                        </div>
+                        <span class="why-mobile-counter" id="whyMobileCounter">1 / {{ count($whyCards) }}</span>
+                    </div>
+                    <button type="button" class="why-mobile-nav-btn" id="whyMobileNext" aria-label="Next feature">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
             </div>
         </div>
@@ -4863,6 +5029,156 @@
                 startDelayMs: 180,
                 observeVisibility: true
             });
+        })();
+
+        // Mobile single-card switcher for Why Choose Us features
+        (function initWhyMobileCarousel() {
+            const shell = document.getElementById('whyFeaturesCarousel');
+            if (!shell) return;
+
+            const cards = Array.from(shell.querySelectorAll('[data-why-card]'));
+            const tabsWrap = shell.querySelector('.why-mobile-tabs');
+            const tabs = Array.from(shell.querySelectorAll('[data-why-index]'));
+            const dots = Array.from(shell.querySelectorAll('[data-why-dot]'));
+            const prevBtn = document.getElementById('whyMobilePrev');
+            const nextBtn = document.getElementById('whyMobileNext');
+            const counterEl = document.getElementById('whyMobileCounter');
+
+            if (!cards.length) return;
+
+            let currentIdx = 0;
+            let autoTimer = null;
+            let isInView = true;
+            let touchStartX = null;
+            let touchStartY = null;
+
+            const mobileMq = window.matchMedia('(max-width: 820px)');
+            const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            function centerActiveTab(tab) {
+                if (!tabsWrap || !tab) return;
+                const targetLeft = tab.offsetLeft - (tabsWrap.clientWidth / 2) + (tab.offsetWidth / 2);
+                tabsWrap.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+            }
+
+            function showWhyCard(nextIdx, shouldCenterTab) {
+                const total = cards.length;
+                currentIdx = ((nextIdx % total) + total) % total;
+
+                cards.forEach(function (card, idx) {
+                    card.classList.toggle('is-mobile-active', idx === currentIdx);
+                });
+
+                tabs.forEach(function (tab, idx) {
+                    const active = idx === currentIdx;
+                    tab.classList.toggle('is-active', active);
+                    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                    if (active && shouldCenterTab) {
+                        centerActiveTab(tab);
+                    }
+                });
+
+                dots.forEach(function (dot, idx) {
+                    dot.classList.toggle('is-active', idx === currentIdx);
+                });
+
+                if (counterEl) {
+                    counterEl.textContent = (currentIdx + 1) + ' / ' + total;
+                }
+            }
+
+            function stopAutoAdvance() {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+            }
+
+            function startAutoAdvance() {
+                stopAutoAdvance();
+                if (!mobileMq.matches || reducedMotionMq.matches || !isInView) return;
+                autoTimer = setInterval(function () {
+                    showWhyCard(currentIdx + 1, true);
+                }, 6500);
+            }
+
+            function goTo(idx) {
+                showWhyCard(idx, true);
+                startAutoAdvance();
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    const idx = parseInt(tab.getAttribute('data-why-index'), 10);
+                    if (!isNaN(idx)) goTo(idx);
+                });
+            });
+
+            dots.forEach(function (dot) {
+                dot.addEventListener('click', function () {
+                    const idx = parseInt(dot.getAttribute('data-why-dot'), 10);
+                    if (!isNaN(idx)) goTo(idx);
+                });
+            });
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', function () {
+                    goTo(currentIdx - 1);
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', function () {
+                    goTo(currentIdx + 1);
+                });
+            }
+
+            shell.addEventListener('touchstart', function (e) {
+                if (!e.touches || !e.touches.length) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                stopAutoAdvance();
+            }, { passive: true });
+
+            shell.addEventListener('touchend', function (e) {
+                if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) {
+                    startAutoAdvance();
+                    return;
+                }
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                touchStartX = null;
+                touchStartY = null;
+
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    goTo(dx < 0 ? currentIdx + 1 : currentIdx - 1);
+                } else {
+                    startAutoAdvance();
+                }
+            }, { passive: true });
+
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        isInView = entry.isIntersecting;
+                        if (isInView) {
+                            startAutoAdvance();
+                        } else {
+                            stopAutoAdvance();
+                        }
+                    });
+                }, { threshold: 0.25 });
+                io.observe(shell);
+            }
+
+            if (mobileMq.addEventListener) {
+                mobileMq.addEventListener('change', startAutoAdvance);
+            }
+            if (reducedMotionMq.addEventListener) {
+                reducedMotionMq.addEventListener('change', startAutoAdvance);
+            }
+
+            startAutoAdvance();
         })();
     </script>
 
