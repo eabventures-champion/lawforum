@@ -3870,7 +3870,7 @@
                     <h4>Account</h4>
                     <a href="{{ route('login') }}">Log In</a>
                     <a href="{{ route('register') }}">Sign Up</a>
-                    <a href="/subscription">Subscription</a>
+                    <a href="{{ route('pricing') }}">Subscription</a>
                 </div>
                 <div class="footer-col">
                     <h4>Contact</h4>
