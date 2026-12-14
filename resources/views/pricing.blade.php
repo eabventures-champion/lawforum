@@ -746,6 +746,16 @@
             margin-bottom: 36px;
         }
 
+        .pricing-mobile-role-tabs,
+        .pricing-mobile-controls {
+            display: none;
+        }
+
+        @keyframes pricingRoleFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .role-pricing-card {
             background: var(--surface-white);
             border: 1px solid var(--border-light);
@@ -1175,6 +1185,140 @@
             }
             .pricing-banner p {
                 margin-bottom: 0;
+            }
+            .pricing-carousel-shell {
+                --shell-accent: #2563eb;
+                background: var(--surface-white);
+                border: 1px solid var(--border-light);
+                border-top: 4px solid var(--shell-accent);
+                border-radius: 16px;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+                overflow: hidden;
+                margin-bottom: 28px;
+                transition: border-top-color 0.22s ease;
+            }
+            .pricing-carousel-shell.accent-student    { --shell-accent: #2563eb; }
+            .pricing-carousel-shell.accent-researcher { --shell-accent: #7c3aed; }
+            .pricing-carousel-shell.accent-lawyer     { --shell-accent: #0f766e; }
+            .pricing-mobile-role-tabs {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+                padding: 11px 12px;
+                background: #f8fafc;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .pricing-mobile-role-tab {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                padding: 8px 6px;
+                border-radius: 10px;
+                border: 1px solid #e2e8f0;
+                background: #ffffff;
+                color: #475569;
+                font-size: 12px;
+                font-weight: 700;
+                font-family: var(--font-sans);
+                cursor: pointer;
+                white-space: nowrap;
+                transition: all 0.2s ease;
+            }
+            .pricing-mobile-role-tab.is-active.accent-student {
+                background: #2563eb;
+                border-color: #2563eb;
+                color: #ffffff;
+                box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            }
+            .pricing-mobile-role-tab.is-active.accent-researcher {
+                background: #7c3aed;
+                border-color: #7c3aed;
+                color: #ffffff;
+                box-shadow: 0 4px 10px rgba(124, 58, 237, 0.25);
+            }
+            .pricing-mobile-role-tab.is-active.accent-lawyer {
+                background: #0f766e;
+                border-color: #0f766e;
+                color: #ffffff;
+                box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+            }
+            .pricing-cards-grid {
+                display: block;
+                max-width: none;
+                margin-bottom: 0;
+            }
+            .pricing-carousel-shell .role-pricing-card {
+                display: none;
+                border: none;
+                border-top: none;
+                border-radius: 0;
+                box-shadow: none !important;
+                transform: none !important;
+                padding: 20px 16px 18px;
+            }
+            .pricing-carousel-shell .role-pricing-card.is-mobile-active {
+                display: flex;
+                animation: pricingRoleFadeIn 0.24s ease;
+            }
+            .pricing-mobile-controls {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 11px 14px;
+                background: #f8fafc;
+                border-top: 1px solid #e2e8f0;
+            }
+            .pricing-mobile-nav-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 999px;
+                border: 1px solid #cbd5e1;
+                background: #ffffff;
+                color: #0f172a;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                cursor: pointer;
+                transition: all 0.18s ease;
+            }
+            .pricing-mobile-nav-btn:active {
+                background: var(--shell-accent);
+                border-color: var(--shell-accent);
+                color: #ffffff;
+            }
+            .pricing-mobile-indicator {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .pricing-mobile-dots {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .pricing-mobile-dot {
+                width: 7px;
+                height: 7px;
+                padding: 0;
+                border: none;
+                border-radius: 999px;
+                background: #cbd5e1;
+                cursor: pointer;
+                transition: width 0.22s ease, background-color 0.22s ease;
+            }
+            .pricing-mobile-dot.is-active {
+                width: 20px;
+                background: var(--shell-accent);
+            }
+            .pricing-mobile-counter {
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #64748b;
+                min-width: 30px;
+                text-align: center;
             }
         }
 
@@ -1673,13 +1817,35 @@
 
     <!-- Main 3-Card Pricing Grid -->
     <main class="main-wrap">
-        <div class="pricing-cards-grid">
-            @foreach($roleCards as $card)
-                @php
-                    $plans = $card['plans'];
-                    $defaultPlanId = $card['default_plan_id'];
-                @endphp
-                <article class="role-pricing-card accent-{{ $card['accent'] }}" data-role-card="{{ $card['key'] }}">
+        @php
+            $roleCardsList = collect($roleCards)->values();
+            $initialRoleAccent = ($roleCardsList->first()['accent'] ?? 'student');
+        @endphp
+        <div class="pricing-carousel-shell accent-{{ $initialRoleAccent }}" id="pricingRoleCarousel">
+            <div class="pricing-mobile-role-tabs" role="tablist" aria-label="Select pricing category">
+                @foreach($roleCardsList as $cardIdx => $tabCard)
+                    <button type="button"
+                            class="pricing-mobile-role-tab accent-{{ $tabCard['accent'] }} {{ $cardIdx === 0 ? 'is-active' : '' }}"
+                            data-pricing-role-index="{{ $cardIdx }}"
+                            data-pricing-role-accent="{{ $tabCard['accent'] }}"
+                            role="tab"
+                            aria-selected="{{ $cardIdx === 0 ? 'true' : 'false' }}">
+                        <i class="{{ $tabCard['icon'] }}" aria-hidden="true"></i>
+                        <span>{{ $tabCard['title'] }}</span>
+                    </button>
+                @endforeach
+            </div>
+
+            <div class="pricing-cards-grid">
+                @foreach($roleCardsList as $cardIdx => $card)
+                    @php
+                        $plans = $card['plans'];
+                        $defaultPlanId = $card['default_plan_id'];
+                    @endphp
+                    <article class="role-pricing-card accent-{{ $card['accent'] }} {{ $cardIdx === 0 ? 'is-mobile-active' : '' }}"
+                             data-role-card="{{ $card['key'] }}"
+                             data-pricing-role-card="{{ $cardIdx }}"
+                             data-pricing-role-accent="{{ $card['accent'] }}">
                     <div class="role-card-head">
                         <div class="role-head-left">
                             <span class="role-icon"><i class="{{ $card['icon'] }}"></i></span>
@@ -1790,6 +1956,27 @@
                     @endif
                 </article>
             @endforeach
+            </div>
+
+            <div class="pricing-mobile-controls">
+                <button type="button" class="pricing-mobile-nav-btn" id="pricingMobilePrev" aria-label="Previous pricing card">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="pricing-mobile-indicator">
+                    <div class="pricing-mobile-dots" role="tablist" aria-label="Select pricing card">
+                        @foreach($roleCardsList as $cardIdx => $dotCard)
+                            <button type="button"
+                                    class="pricing-mobile-dot {{ $cardIdx === 0 ? 'is-active' : '' }}"
+                                    data-pricing-role-dot="{{ $cardIdx }}"
+                                    aria-label="Show {{ $dotCard['title'] }} pricing"></button>
+                        @endforeach
+                    </div>
+                    <span class="pricing-mobile-counter" id="pricingMobileCounter">1 / {{ $roleCardsList->count() }}</span>
+                </div>
+                <button type="button" class="pricing-mobile-nav-btn" id="pricingMobileNext" aria-label="Next pricing card">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Trust Strip -->
@@ -1849,6 +2036,102 @@
                     });
                 });
             });
+
+            // Mobile single-card switcher between Students, Researcher, and Lawyer pricing
+            (function initPricingMobileCarousel() {
+                var shell = document.getElementById('pricingRoleCarousel');
+                if (!shell) return;
+
+                var cards = Array.prototype.slice.call(shell.querySelectorAll('[data-pricing-role-card]'));
+                var roleTabs = Array.prototype.slice.call(shell.querySelectorAll('[data-pricing-role-index]'));
+                var dots = Array.prototype.slice.call(shell.querySelectorAll('[data-pricing-role-dot]'));
+                var prevBtn = document.getElementById('pricingMobilePrev');
+                var nextBtn = document.getElementById('pricingMobileNext');
+                var counterEl = document.getElementById('pricingMobileCounter');
+
+                if (!cards.length) return;
+
+                var currentIdx = 0;
+                var touchStartX = null;
+                var touchStartY = null;
+                var accentClasses = ['accent-student', 'accent-researcher', 'accent-lawyer'];
+
+                function showRoleCard(nextIdx) {
+                    var total = cards.length;
+                    currentIdx = ((nextIdx % total) + total) % total;
+
+                    cards.forEach(function (card, idx) {
+                        card.classList.toggle('is-mobile-active', idx === currentIdx);
+                    });
+
+                    var activeCard = cards[currentIdx];
+                    var activeAccent = activeCard ? activeCard.getAttribute('data-pricing-role-accent') : '';
+                    accentClasses.forEach(function (cls) {
+                        shell.classList.remove(cls);
+                    });
+                    if (activeAccent) {
+                        shell.classList.add('accent-' + activeAccent);
+                    }
+
+                    roleTabs.forEach(function (tab, idx) {
+                        var active = idx === currentIdx;
+                        tab.classList.toggle('is-active', active);
+                        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+
+                    dots.forEach(function (dot, idx) {
+                        dot.classList.toggle('is-active', idx === currentIdx);
+                    });
+
+                    if (counterEl) {
+                        counterEl.textContent = (currentIdx + 1) + ' / ' + total;
+                    }
+                }
+
+                roleTabs.forEach(function (tab) {
+                    tab.addEventListener('click', function () {
+                        var idx = parseInt(tab.getAttribute('data-pricing-role-index'), 10);
+                        if (!isNaN(idx)) showRoleCard(idx);
+                    });
+                });
+
+                dots.forEach(function (dot) {
+                    dot.addEventListener('click', function () {
+                        var idx = parseInt(dot.getAttribute('data-pricing-role-dot'), 10);
+                        if (!isNaN(idx)) showRoleCard(idx);
+                    });
+                });
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', function () {
+                        showRoleCard(currentIdx - 1);
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', function () {
+                        showRoleCard(currentIdx + 1);
+                    });
+                }
+
+                shell.addEventListener('touchstart', function (e) {
+                    if (!e.touches || !e.touches.length) return;
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                shell.addEventListener('touchend', function (e) {
+                    if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+                    var dx = e.changedTouches[0].clientX - touchStartX;
+                    var dy = e.changedTouches[0].clientY - touchStartY;
+                    touchStartX = null;
+                    touchStartY = null;
+
+                    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                        showRoleCard(dx < 0 ? currentIdx + 1 : currentIdx - 1);
+                    }
+                }, { passive: true });
+            })();
 
             document.addEventListener('click', function (e) {
                 var dd = document.getElementById('userDropdown');
