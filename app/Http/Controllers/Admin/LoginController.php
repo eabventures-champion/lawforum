@@ -60,6 +60,25 @@ class LoginController extends Controller
                 ]);
         }
 
+        // If Admin 2FA is disabled, complete login directly without OTP
+        if (!AdminTwoFactorCode::isEnabled()) {
+            $remember = $request->has('remember');
+            Auth::loginUsingId($user->id, $remember);
+            $request->session()->regenerate();
+
+            session(['admin_2fa_verified' => true]);
+            session()->forget(['admin_2fa_pending', 'admin_2fa_dev_code']);
+
+            if ($remember) {
+                Cookie::queue(Cookie::forever('remember_email', $user->email));
+            } else {
+                Cookie::queue(Cookie::forget('remember_email'));
+            }
+
+            return redirect()->route('admin.dashboard')
+                ->with('success', 'Welcome to Legals Forum Administration Portal!');
+        }
+
         // Generate 6-digit 2FA OTP
         $twoFactor = AdminTwoFactorCode::generateForUser($user, $request);
 
@@ -95,6 +114,14 @@ class LoginController extends Controller
      */
     public function show2faForm(Request $request)
     {
+        if (!AdminTwoFactorCode::isEnabled()) {
+            session()->forget(['admin_2fa_pending', 'admin_2fa_dev_code']);
+            if (Auth::check() && Auth::user()->isAdmin()) {
+                return redirect()->route('admin.dashboard');
+            }
+            return redirect()->route('admin.login');
+        }
+
         $pending = session('admin_2fa_pending');
 
         if (!$pending || empty($pending['user_id'])) {

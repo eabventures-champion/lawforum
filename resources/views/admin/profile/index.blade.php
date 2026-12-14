@@ -257,6 +257,80 @@
         gap: 5px;
     }
 
+    .tfa-status-pill {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .tfa-status-pill.is-enabled {
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        color: #34d399;
+    }
+    .tfa-status-pill.is-disabled {
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        color: #fbbf24;
+    }
+    .tfa-toggle-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 20px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        margin-bottom: 18px;
+    }
+    .tfa-switch {
+        position: relative;
+        display: inline-block;
+        width: 54px;
+        height: 30px;
+        flex-shrink: 0;
+    }
+    .tfa-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .tfa-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #334155;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        transition: 0.25s ease;
+        border-radius: 999px;
+    }
+    .tfa-slider::before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 3px;
+        top: 3px;
+        background-color: #ffffff;
+        transition: 0.25s ease;
+        border-radius: 50%;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .tfa-switch input:checked + .tfa-slider {
+        background-color: #0f766e;
+        border-color: #10b981;
+    }
+    .tfa-switch input:checked + .tfa-slider::before {
+        transform: translateX(24px);
+    }
+
     @media (max-width: 960px) {
         .profile-grid-container {
             grid-template-columns: 1fr;
@@ -317,6 +391,14 @@
                 <div class="meta-item">
                     <span class="meta-label"><i class="fa-solid fa-calendar-check"></i> Registered</span>
                     <span class="meta-value">{{ $admin->created_at ? $admin->created_at->format('M d, Y') : 'N/A' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fa-solid fa-key"></i> 2FA Security</span>
+                    @if($twoFactorEnabled)
+                        <span class="meta-value" style="color: #10b981;">Enabled</span>
+                    @else
+                        <span class="meta-value" style="color: #fbbf24;">Disabled</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -424,7 +506,55 @@
                 </form>
             </div>
 
-            <!-- CARD 2: Security & Password -->
+            <!-- CARD 2: Two-Factor Authentication (2FA) -->
+            <div class="profile-card" id="two-factor-auth">
+                <div class="profile-card-header">
+                    <div class="profile-card-header-icon security">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <div class="profile-card-title">Two-Factor Authentication (2FA)</div>
+                        <div class="profile-card-subtitle">Control whether a 6-digit email verification code is required when signing in to the Admin Portal</div>
+                    </div>
+                    <span id="tfaStatusPill" class="tfa-status-pill {{ $twoFactorEnabled ? 'is-enabled' : 'is-disabled' }}">
+                        <i class="fa-solid {{ $twoFactorEnabled ? 'fa-shield-check' : 'fa-shield-exclamation' }}"></i>
+                        <span>{{ $twoFactorEnabled ? 'Enabled' : 'Disabled' }}</span>
+                    </span>
+                </div>
+
+                <form method="POST" action="{{ route('admin.profile.two-factor') }}">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="admin_2fa_enabled" value="0">
+
+                    <div class="tfa-toggle-box">
+                        <div>
+                            <label for="admin_2fa_enabled" style="display: block; font-size: 14.5px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; cursor: pointer;">
+                                Require Email OTP on Admin Login
+                            </label>
+                            <div id="tfaToggleDesc" style="font-size: 12.5px; color: #94a3b8; line-height: 1.5;">
+                                {{ $twoFactorEnabled
+                                    ? 'Admins must enter a 6-digit verification code sent to their email address before entering the dashboard.'
+                                    : 'Admins sign in directly with email and password without an email OTP prompt.' }}
+                            </div>
+                        </div>
+
+                        <label class="tfa-switch" aria-label="Toggle Admin Two-Factor Authentication">
+                            <input type="checkbox" id="admin_2fa_enabled" name="admin_2fa_enabled" value="1" {{ $twoFactorEnabled ? 'checked' : '' }} onchange="updateTfaPreview(this)">
+                            <span class="tfa-slider"></span>
+                        </label>
+                    </div>
+
+                    <div style="text-align: right; margin-top: 8px;">
+                        <button type="submit" class="form-btn-submit security-btn">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Save 2FA Settings</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- CARD 3: Security & Password -->
             <div class="profile-card">
                 <div class="profile-card-header">
                     <div class="profile-card-header-icon security">
@@ -494,6 +624,22 @@
 </div>
 
 <script>
+    function updateTfaPreview(checkbox) {
+        const pill = document.getElementById('tfaStatusPill');
+        const desc = document.getElementById('tfaToggleDesc');
+        if (!pill || !desc) return;
+
+        if (checkbox.checked) {
+            pill.className = 'tfa-status-pill is-enabled';
+            pill.innerHTML = '<i class="fa-solid fa-shield-check"></i><span>Enabled</span>';
+            desc.textContent = 'Admins must enter a 6-digit verification code sent to their email address before entering the dashboard.';
+        } else {
+            pill.className = 'tfa-status-pill is-disabled';
+            pill.innerHTML = '<i class="fa-solid fa-shield-exclamation"></i><span>Disabled</span>';
+            desc.textContent = 'Admins sign in directly with email and password without an email OTP prompt.';
+        }
+    }
+
     function togglePass(fieldId, icon) {
         const input = document.getElementById(fieldId);
         if (input.type === 'password') {

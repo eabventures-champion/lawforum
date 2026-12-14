@@ -811,6 +811,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('profile', 'Admin\ProfileController@index')->name('admin.profile.index');
     Route::put('profile', 'Admin\ProfileController@updateProfile')->name('admin.profile.update');
     Route::put('profile/password', 'Admin\ProfileController@updatePassword')->name('admin.profile.password');
+    Route::put('profile/two-factor', 'Admin\ProfileController@updateTwoFactor')->name('admin.profile.two-factor');
 
     // Library PDF Management
     Route::resource('library', 'Admin\LibraryController', ['as' => 'admin']);

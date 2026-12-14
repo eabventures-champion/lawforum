@@ -26,6 +26,26 @@ class AdminTwoFactorCode extends Model
     ];
 
     /**
+     * Determine whether Admin Two-Factor Authentication is globally enabled.
+     */
+    public static function isEnabled(): bool
+    {
+        try {
+            return \App\RegistrationSetting::get('admin_2fa_enabled', '1') === '1';
+        } catch (\Throwable $e) {
+            return true;
+        }
+    }
+
+    /**
+     * Enable or disable Admin Two-Factor Authentication globally.
+     */
+    public static function setEnabled(bool $enabled): void
+    {
+        \App\RegistrationSetting::set('admin_2fa_enabled', $enabled ? '1' : '0');
+    }
+
+    /**
      * Relationship with User.
      */
     public function user()

@@ -18,8 +18,8 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check() && Auth::user()->isAdmin()) {
-            // Bypass during automated testing or leave-impersonation flows
-            if (app()->environment('testing') || session('admin_2fa_verified', false) || session('impersonating_admin_id')) {
+            // Bypass during automated testing, when 2FA is disabled, or leave-impersonation flows
+            if (app()->environment('testing') || !\App\AdminTwoFactorCode::isEnabled() || session('admin_2fa_verified', false) || session('impersonating_admin_id')) {
                 return $next($request);
             }
 

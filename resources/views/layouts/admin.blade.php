@@ -274,6 +274,15 @@
                     @endif
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/profile*') ? 'active' : '' }}">
+                <a href="{{ route('admin.profile.index') }}#two-factor-auth" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Two-Factor Auth (2FA)</span>
+                    </span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; display: inline-block; {{ \App\AdminTwoFactorCode::isEnabled() ? 'background: #10b981; box-shadow: 0 0 8px #10b981;' : 'background: #64748b;' }}"></span>
+                </a>
+            </li>
             <li class="menu-item {{ Request::is('admin/maintenance-settings*') ? 'active' : '' }}">
                 <a href="{{ route('admin.maintenance-settings.index') }}">
                     <i class="fa-solid fa-shield-halved"></i>

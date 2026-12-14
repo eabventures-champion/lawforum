@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\User;
+use App\AdminTwoFactorCode;
 
 class ProfileController extends Controller
 {
@@ -16,7 +17,8 @@ class ProfileController extends Controller
     public function index()
     {
         $admin = Auth::user();
-        return view('admin.profile.index', compact('admin'));
+        $twoFactorEnabled = AdminTwoFactorCode::isEnabled();
+        return view('admin.profile.index', compact('admin', 'twoFactorEnabled'));
     }
 
     /**
@@ -68,5 +70,25 @@ class ProfileController extends Controller
 
         return redirect()->route('admin.profile.index')
             ->with('success', 'Security password changed successfully.');
+    }
+
+    /**
+     * Enable or disable Admin Two-Factor Authentication globally.
+     */
+    public function updateTwoFactor(Request $request)
+    {
+        $enabled = $request->input('admin_2fa_enabled') === '1' || $request->boolean('admin_2fa_enabled');
+        AdminTwoFactorCode::setEnabled($enabled);
+
+        if ($enabled) {
+            session(['admin_2fa_verified' => true]);
+        } else {
+            session()->forget(['admin_2fa_pending', 'admin_2fa_dev_code']);
+        }
+
+        return redirect()->to(route('admin.profile.index') . '#two-factor-auth')
+            ->with('success', $enabled
+                ? 'Admin Two-Factor Authentication has been enabled.'
+                : 'Admin Two-Factor Authentication has been disabled.');
     }
 }
