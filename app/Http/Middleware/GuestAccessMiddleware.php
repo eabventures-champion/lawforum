@@ -15,6 +15,8 @@ class GuestAccessMiddleware
     protected $exemptRoutes = [
         'get-started',
         'set-guest-access',
+        'pricing',
+        'pricing/*',
         'login',
         'register',
         'register/*',

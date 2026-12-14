@@ -32,6 +32,7 @@ class SubscriptionController extends Controller
     {
         $validated = $request->validate([
             'type' => 'required|string|max:191',
+            'target_role' => 'nullable|in:student,researcher,lawyer',
             'currency' => 'nullable|string|max:10',
             'price' => 'required|numeric|min:0',
             'duration' => 'required|integer|min:1',
@@ -50,6 +51,7 @@ class SubscriptionController extends Controller
             'is_button_disabled' => 'nullable|boolean',
         ]);
 
+        $validated['target_role'] = !empty($validated['target_role']) ? $validated['target_role'] : null;
         $validated['currency'] = !empty($validated['currency']) ? trim($validated['currency']) : 'GHS';
         $validated['button_text'] = !empty($validated['button_text']) ? trim($validated['button_text']) : 'Subscribe Now';
         $validated['is_active'] = $request->has('is_active');
@@ -73,9 +75,15 @@ class SubscriptionController extends Controller
             }
         }
 
-        // If this plan is marked as popular, clear is_popular on other plans
+        // If this plan is marked as popular, clear is_popular on other plans in the same role group
         if ($validated['is_popular']) {
-            Subscription::where('is_popular', true)->update(['is_popular' => false]);
+            $popularQuery = Subscription::where('is_popular', true);
+            if ($validated['target_role'] !== null) {
+                $popularQuery->where('target_role', $validated['target_role']);
+            } else {
+                $popularQuery->whereNull('target_role');
+            }
+            $popularQuery->update(['is_popular' => false]);
         }
 
         Subscription::create($validated);
@@ -99,6 +107,7 @@ class SubscriptionController extends Controller
     {
         $validated = $request->validate([
             'type' => 'required|string|max:191',
+            'target_role' => 'nullable|in:student,researcher,lawyer',
             'currency' => 'nullable|string|max:10',
             'price' => 'required|numeric|min:0',
             'duration' => 'required|integer|min:1',
@@ -117,6 +126,7 @@ class SubscriptionController extends Controller
             'is_button_disabled' => 'nullable|boolean',
         ]);
 
+        $validated['target_role'] = !empty($validated['target_role']) ? $validated['target_role'] : null;
         $validated['currency'] = !empty($validated['currency']) ? trim($validated['currency']) : 'GHS';
         $validated['button_text'] = !empty($validated['button_text']) ? trim($validated['button_text']) : 'Subscribe Now';
         $validated['is_active'] = $request->has('is_active');
@@ -141,9 +151,14 @@ class SubscriptionController extends Controller
         }
 
         if ($validated['is_popular']) {
-            Subscription::where('id', '!=', $subscription->id)
-                ->where('is_popular', true)
-                ->update(['is_popular' => false]);
+            $popularQuery = Subscription::where('id', '!=', $subscription->id)
+                ->where('is_popular', true);
+            if ($validated['target_role'] !== null) {
+                $popularQuery->where('target_role', $validated['target_role']);
+            } else {
+                $popularQuery->whereNull('target_role');
+            }
+            $popularQuery->update(['is_popular' => false]);
         }
 
         $subscription->update($validated);

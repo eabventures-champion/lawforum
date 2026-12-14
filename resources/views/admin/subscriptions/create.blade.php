@@ -55,6 +55,21 @@
                     @enderror
                 </div>
             </div>
+
+            <div style="margin-top: 18px;">
+                <label style="display: block; font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                    Target Role / Pricing Card
+                </label>
+                <select name="target_role" style="width: 100%; padding: 11px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 14px; outline: none;">
+                    @foreach(\App\Subscription::roleOptions() as $roleVal => $roleLabel)
+                        <option value="{{ $roleVal }}" {{ old('target_role', '') === $roleVal ? 'selected' : '' }}>{{ $roleLabel }}</option>
+                    @endforeach
+                </select>
+                <small style="display: block; color: var(--text-secondary); margin-top: 4px;">Assign this plan to a specific card on the public Pricing page (Students, Researcher, or Lawyer), or leave as All Roles (Shared).</small>
+                @error('target_role')
+                    <span style="color: #ef4444; font-size: 13px; margin-top: 4px; display: block;">{{ $message }}</span>
+                @enderror
+            </div>
         </div>
 
         <!-- Section 2: Duration & Download Limits -->

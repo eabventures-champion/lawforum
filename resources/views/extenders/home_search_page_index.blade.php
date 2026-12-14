@@ -1822,6 +1822,10 @@
             <div class="mobile-drawer-section-label">Navigation</div>
             @include('partials._nav_mobile_menu')
             @guest
+                <a href="/pricing" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
+                    <span>Pricing</span>
+                    <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
+                </a>
                 <a href="/#section-why" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
                     <span>Why Choose Us</span>
                     <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>

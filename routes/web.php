@@ -12,6 +12,9 @@ if (env('APP_ENV') === 'production') {
 //WELCOME PAGE
 Route::get('/','WelcomePageController@index');
 
+// PUBLIC PRICING PAGE
+Route::get('/pricing', 'PricingController@index')->name('pricing');
+
 // Alexpay Webhook (server-to-server, no auth required)
 Route::post('/alexpay/webhook', 'AlexpayPaymentController@handleWebhook')->name('alexpay.webhook');
 

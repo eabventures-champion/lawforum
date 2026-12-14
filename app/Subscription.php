@@ -6,10 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Subscription extends Model
 {
+    public const ROLE_STUDENT = 'student';
+    public const ROLE_RESEARCHER = 'researcher';
+    public const ROLE_LAWYER = 'lawyer';
+
     protected $table = 'subscriptions';
 
     protected $fillable = [
         'type',
+        'target_role',
         'currency',
         'price',
         'duration',
@@ -37,6 +42,30 @@ class Subscription extends Model
         'is_popular' => 'boolean',
         'features' => 'array',
     ];
+
+    /**
+     * Available role assignment options for public pricing cards.
+     */
+    public static function roleOptions(): array
+    {
+        return [
+            '' => 'All Roles (Shared)',
+            self::ROLE_STUDENT => 'Students',
+            self::ROLE_RESEARCHER => 'Researcher',
+            self::ROLE_LAWYER => 'Lawyer',
+        ];
+    }
+
+    /**
+     * Human-readable target role label.
+     */
+    public function getDisplayRoleAttribute(): string
+    {
+        $options = self::roleOptions();
+        $key = $this->target_role ?? '';
+
+        return $options[$key] ?? ucfirst((string) $key);
+    }
 
     /**
      * Get the array of features for this subscription plan.

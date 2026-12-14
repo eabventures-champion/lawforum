@@ -97,7 +97,8 @@
                     <ul class="navbar-nav ml-auto">
                         <!-- Authentication Links -->
                         @guest
-                        &nbsp;<a class="btn btn-sm bg-header-color text-white" href="/">Why Choose Us</a>&nbsp;
+                        &nbsp;<a class="btn btn-sm bg-header-color text-white" href="/pricing">Pricing</a>&nbsp;
+                        <a class="btn btn-sm bg-header-color text-white" href="/">Why Choose Us</a>&nbsp;
 
                             @if(request()->cookie('guest_access'))
                                 <a class="btn btn-sm bg-header-color text-white" href="javascript:void(0)" onclick="openLoginModal()" style="cursor: pointer;">

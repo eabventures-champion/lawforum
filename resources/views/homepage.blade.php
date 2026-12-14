@@ -2908,6 +2908,7 @@
 
             <div class="nav-auth">
                 @guest
+                    <a href="{{ route('pricing') }}" class="btn-nav-ghost">Pricing</a>
                     @if(homepage_setting('slide_1_published', '1') == '1')
                         <a href="#section-why" class="btn-nav-ghost">Why Choose Us</a>
                     @endif
@@ -2985,6 +2986,13 @@
                     <span class="mobile-drawer-link-left">
                         <span class="mobile-drawer-link-icon"><i class="fa-solid fa-compass"></i></span>
                         <span>Legal Resources</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
+                </a>
+                <a href="{{ route('pricing') }}" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open');">
+                    <span class="mobile-drawer-link-left">
+                        <span class="mobile-drawer-link-icon"><i class="fa-solid fa-tags"></i></span>
+                        <span>Pricing</span>
                     </span>
                     <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
                 </a>

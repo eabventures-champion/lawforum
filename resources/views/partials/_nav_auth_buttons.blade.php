@@ -1,5 +1,6 @@
 {{-- Shared nav-auth buttons for all pages --}}
 @guest
+    <a href="/pricing" class="btn-login">Pricing</a>
     <a href="/" class="btn-login">Why Choose Us</a>
     @if(request()->cookie('guest_access'))
         <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-signup" style="background: rgba(255,255,255,0.08); box-shadow: none; cursor: pointer;">

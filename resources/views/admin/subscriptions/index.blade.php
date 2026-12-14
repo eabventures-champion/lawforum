@@ -28,6 +28,9 @@
         <a href="{{ route('admin.payment-settings.index') }}" class="btn btn-secondary btn-action" style="background: rgba(15, 118, 110, 0.1); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3);">
             <i class="fa-solid fa-key"></i> Payment Gateway Keys
         </a>
+        <a href="/pricing" target="_blank" class="btn btn-secondary btn-action" style="background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.28);">
+            <i class="fa-solid fa-tags"></i> Public Pricing
+        </a>
         <a href="/subscription" target="_blank" class="btn btn-secondary btn-action" style="background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25);">
             <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview Live Page
         </a>
@@ -113,6 +116,17 @@
                                 </span>
                                 <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.25); padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 600;" title="Allowed team seats">
                                     <i class="fa-solid fa-users" style="font-size: 9px;"></i> {{ $plan->display_seats }}
+                                </span>
+                                @php
+                                    $roleBadgeStyles = [
+                                        'student' => 'background: rgba(37, 99, 235, 0.14); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.3);',
+                                        'researcher' => 'background: rgba(124, 58, 237, 0.14); color: #c084fc; border: 1px solid rgba(124, 58, 237, 0.3);',
+                                        'lawyer' => 'background: rgba(15, 118, 110, 0.16); color: #2dd4bf; border: 1px solid rgba(15, 118, 110, 0.35);',
+                                    ];
+                                    $roleStyle = $roleBadgeStyles[$plan->target_role ?? ''] ?? 'background: rgba(100, 116, 139, 0.14); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.28);';
+                                @endphp
+                                <span style="display: inline-flex; align-items: center; gap: 4px; {{ $roleStyle }} padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 600;" title="Assigned public pricing card">
+                                    <i class="fa-solid fa-user-tag" style="font-size: 9px;"></i> {{ $plan->display_role }}
                                 </span>
                             </div>
                         </div>

@@ -820,6 +820,7 @@
 
             <div class="nav-auth">
                 @guest
+                    <a href="/pricing" class="btn-login">Pricing</a>
                     <a href="/" class="btn-login">Why Choose Us</a>
                     @if(request()->cookie('guest_access'))
                         <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-signup" style="background: rgba(255,255,255,0.08); box-shadow: none; cursor: pointer;">
@@ -870,6 +871,7 @@
         @include('partials._nav_mobile_menu')
         <div style="height: 16px;"></div>
         @guest
+            <a href="/pricing">Pricing</a>
             <a href="/">Why Choose Us</a>
             @if(request()->cookie('guest_access'))
                 <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="color: var(--text-secondary); cursor: pointer;"><i class="fa-solid fa-user-secret"></i> Guest User</a>

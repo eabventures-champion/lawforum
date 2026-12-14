@@ -1,5 +1,6 @@
 {{-- Shared mobile nav-auth links for all pages --}}
 @guest
+    <a href="/pricing">Pricing</a>
     <a href="/">Why Choose Us</a>
     @if(request()->cookie('guest_access'))
         <a href="javascript:void(0)" onclick="openLoginModal(); if(document.getElementById('mobileNav')) document.getElementById('mobileNav').classList.remove('open');" style="color: #10b981; cursor: pointer;"><i class="fa-solid fa-user-secret" style="margin-right: 6px;"></i> Guest User</a>
