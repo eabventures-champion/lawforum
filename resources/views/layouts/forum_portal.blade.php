@@ -477,9 +477,7 @@
         @guest
             <a href="/pricing">Pricing</a>
             <a href="/">Why Choose Us</a>
-            @if(request()->cookie('guest_access'))
-                <a href="javascript:void(0)" onclick="openLoginModal(); document.getElementById('mobileNav').classList.remove('open');" style="color: var(--text-secondary); cursor: pointer;"><i class="fa-solid fa-user-secret"></i> Guest User</a>
-            @else
+            @if(!request()->cookie('guest_access'))
                 <a href="/get-started" style="color: var(--accent-light);">Sign Up</a>
             @endif
         @else

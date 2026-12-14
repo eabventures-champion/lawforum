@@ -158,7 +158,7 @@
         @guest
             <a href="/pricing">Pricing</a>
             <a href="/">Why Choose Us</a>
-            @if (Route::has('register')) @if(request()->cookie('guest_access'))<a href="/get-started" style="color: var(--text-secondary);"><i class="fa-solid fa-user-secret"></i> Guest User</a>@else<a href="/get-started" style="color: var(--accent-light);">Sign Up</a>@endif @endif
+            @if (Route::has('register')) @if(!request()->cookie('guest_access'))<a href="/get-started" style="color: var(--accent-light);">Sign Up</a>@endif @endif
         @else
             <a href="/home">Dashboard</a>
             <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" style="color: #f43f5e;">Sign Out</a>

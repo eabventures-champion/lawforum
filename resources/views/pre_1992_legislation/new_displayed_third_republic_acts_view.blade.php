@@ -624,7 +624,7 @@
             <a href="/pricing">Pricing</a>
             <a href="/">Why Choose Us</a>
             @if (Route::has('register'))
-                @if(request()->cookie('guest_access'))<a href="/get-started" style="color: var(--text-secondary);"><i class="fa-solid fa-user-secret"></i> Guest User</a>@else<a href="/get-started" style="color: var(--accent-light);">Sign Up</a>@endif
+                @if(!request()->cookie('guest_access'))<a href="/get-started" style="color: var(--accent-light);">Sign Up</a>@endif
             @endif
         @else
             <a href="/home">Dashboard</a>
