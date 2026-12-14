@@ -3038,6 +3038,18 @@
                 </span>
                 <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
             </a>
+            @if(!auth()->check() && !request()->cookie('guest_access'))
+                <form action="{{ route('set-guest-access') }}" method="POST" class="mobile-drawer-guest-form">
+                    @csrf
+                    <button type="submit" class="mobile-drawer-link mobile-drawer-guest-btn">
+                        <span class="mobile-drawer-link-left">
+                            <span class="mobile-drawer-link-icon"><i class="fa-solid fa-user-secret"></i></span>
+                            <span>Continue as Guest</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
+                    </button>
+                </form>
+            @endif
         </div>
 
         <div class="mobile-drawer-footer">
@@ -3269,6 +3281,11 @@
             box-shadow: none !important;
         }
 
+        #mobileNav .mobile-drawer-guest-form {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
         #mobileNav .mobile-drawer-link {
             width: 100% !important;
             display: flex !important;
@@ -3282,6 +3299,9 @@
             font-size: 14.5px !important;
             font-weight: 600 !important;
             margin: 0 !important;
+            font-family: inherit !important;
+            cursor: pointer !important;
+            text-align: left !important;
         }
 
         #mobileNav .mobile-drawer-footer {
@@ -3302,6 +3322,38 @@
             white-space: nowrap !important;
             padding: 12px 16px !important;
             font-size: 14px !important;
+        }
+
+        #mobileNav a.mobile-drawer-btn-primary {
+            background: #10b981 !important;
+            border: 1px solid #059669 !important;
+            color: #ffffff !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28) !important;
+        }
+
+        #mobileNav a.mobile-drawer-btn-primary:hover {
+            background: #059669 !important;
+            border-color: #047857 !important;
+        }
+
+        #mobileNav a.mobile-drawer-btn-primary i {
+            color: #ffffff !important;
+        }
+
+        #mobileNav a.mobile-drawer-btn-secondary {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            font-weight: 600 !important;
+        }
+
+        #mobileNav a.mobile-drawer-btn-danger {
+            background: #fef2f2 !important;
+            border: 1px solid #fecaca !important;
+            color: #dc2626 !important;
+            font-weight: 700 !important;
         }
     </style>
 
