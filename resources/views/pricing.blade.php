@@ -917,15 +917,6 @@
             display: none !important;
         }
 
-        .plan-meta-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
         .plan-badge-tag {
             display: inline-flex;
             align-items: center;
@@ -937,6 +928,7 @@
             background: #fef3c7;
             color: #92400e;
             border: 1px solid #fde68a;
+            white-space: nowrap;
         }
 
         .plan-seat-pill {
@@ -952,18 +944,26 @@
             border: 1px solid var(--border-light);
             white-space: nowrap;
             flex-shrink: 0;
-            align-self: center;
         }
 
         .plan-price-block {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: space-between;
             gap: 10px;
             flex-wrap: wrap;
             padding-bottom: 14px;
             margin-bottom: 14px;
             border-bottom: 1px solid var(--surface-subtle);
+        }
+
+        .plan-price-side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            margin-left: auto;
+            flex-shrink: 0;
         }
 
         .plan-price-main {
@@ -1915,24 +1915,23 @@
                             <div class="pricing-plan-panel"
                                  data-pricing-panel="{{ $card['key'] }}-{{ $plan->id }}"
                                  @if(!$isActivePanel) hidden @endif>
-                                @if($badgeText)
-                                    <div class="plan-meta-row">
-                                        <span class="plan-badge-tag">
-                                            <i class="fa-solid fa-star" style="font-size: 9px;"></i> {{ $badgeText }}
-                                        </span>
-                                    </div>
-                                @endif
-
                                 <div class="plan-price-block">
                                     <div class="plan-price-main">
                                         <span class="plan-currency">{{ $currency }}</span>
                                         <span class="plan-amount">{{ $formattedPrice }}</span>
                                         <span class="plan-duration">/ {{ $plan->display_duration }}</span>
                                     </div>
-                                    <span class="plan-seat-pill">
-                                        <i class="fa-solid {{ (int)($plan->max_users ?: 1) === 1 ? 'fa-user' : 'fa-users' }}" style="font-size: 10px;"></i>
-                                        {{ $plan->display_seats }}
-                                    </span>
+                                    <div class="plan-price-side">
+                                        <span class="plan-seat-pill">
+                                            <i class="fa-solid {{ (int)($plan->max_users ?: 1) === 1 ? 'fa-user' : 'fa-users' }}" style="font-size: 10px;"></i>
+                                            {{ $plan->display_seats }}
+                                        </span>
+                                        @if($badgeText)
+                                            <span class="plan-badge-tag">
+                                                <i class="fa-solid fa-star" style="font-size: 9px;"></i> {{ $badgeText }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
 
                                 <div class="plan-highlight-box">
