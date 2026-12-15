@@ -1107,6 +1107,10 @@
             text-decoration: underline;
         }
 
+        .signin-bar-sep {
+            margin: 0 2px 0 6px;
+        }
+
         @media (max-width: 992px) {
             .pricing-cards-grid {
                 grid-template-columns: 1fr;
@@ -1294,6 +1298,24 @@
             .trust-strip {
                 flex-direction: column;
                 align-items: flex-start;
+            }
+            .signin-bar {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            .signin-bar-actions {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            .signin-bar-sep {
+                display: none;
+            }
+            .signin-bar a {
+                margin-left: 0;
             }
         }
     </style>
@@ -1958,12 +1980,14 @@
 
         <div class="signin-bar">
             @guest
-                Already have a Legals Forum account?
-                <a href="javascript:void(0)" onclick="openLoginModal()">Sign In</a>
-                &nbsp;&middot;&nbsp;
-                <a href="/">Back to Home</a>
+                <span class="signin-bar-prompt">Already have a Legals Forum account?</span>
+                <span class="signin-bar-actions">
+                    <a href="javascript:void(0)" onclick="openLoginModal()">Sign In</a>
+                    <span class="signin-bar-sep" aria-hidden="true">&middot;</span>
+                    <a href="/">Back to Home</a>
+                </span>
             @else
-                Ready to manage or upgrade your active plan?
+                <span class="signin-bar-prompt">Ready to manage or upgrade your active plan?</span>
                 <a href="/subscription">Open Subscription Billing</a>
             @endguest
         </div>
