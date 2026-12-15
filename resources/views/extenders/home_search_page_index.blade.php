@@ -1765,10 +1765,10 @@
             <div class="header-actions">
                 @guest
                     @if(request()->cookie('guest_access'))
-                        <button type="button" onclick="openLoginModal()" class="btn-guest-user" title="Guest User - Click to login or register">
-                            <i class="fa-solid fa-user-secret"></i>
+                        <span class="nav-guest-label" aria-label="Guest User" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: inherit; opacity: 0.85; padding: 0 6px; cursor: default; user-select: none; pointer-events: none; white-space: nowrap;">
+                            <i class="fa-solid fa-user-secret" style="color: #0f766e;"></i>
                             <span>Guest User</span>
-                        </button>
+                        </span>
                     @else
                         <a href="/get-started" class="btn-guest-user" title="Sign Up">
                             <i class="fa-solid fa-user-plus"></i>

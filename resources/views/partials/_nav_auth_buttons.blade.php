@@ -3,9 +3,9 @@
     <a href="/pricing" class="btn-login">Pricing</a>
     <a href="/" class="btn-login">Why Choose Us</a>
     @if(request()->cookie('guest_access'))
-        <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-signup" style="background: rgba(255,255,255,0.08); box-shadow: none; cursor: pointer;">
-            <i class="fa-solid fa-user-secret" style="margin-right: 4px;"></i> Guest User
-        </a>
+        <span class="nav-guest-label" aria-label="Guest User" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: inherit; opacity: 0.85; padding: 0 8px; cursor: default; user-select: none; pointer-events: none; white-space: nowrap;">
+            <i class="fa-solid fa-user-secret"></i> Guest User
+        </span>
     @else
         <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-signup">Sign Up</a>
     @endif

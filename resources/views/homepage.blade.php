@@ -353,6 +353,27 @@
             border-color: var(--border-light-hover);
         }
 
+        .nav-guest-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-body);
+            padding: 0 4px 0 12px;
+            border-left: 1px solid var(--border-light);
+            background: transparent;
+            cursor: default;
+            user-select: none;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .nav-guest-label i {
+            color: var(--brand-primary);
+            font-size: 13px;
+        }
+
         .btn-nav-solid {
             font-size: 13.5px;
             font-weight: 600;
@@ -3106,9 +3127,9 @@
                         <a href="#section-why" class="btn-nav-ghost">Why Choose Us</a>
                     @endif
                     @if(request()->cookie('guest_access'))
-                        <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-nav-outline">
-                            <i class="fa-solid fa-user-secret" style="margin-right: 5px;"></i> Guest User
-                        </a>
+                        <span class="nav-guest-label" aria-label="Guest User">
+                            <i class="fa-solid fa-user-secret"></i> Guest User
+                        </span>
                     @else
                         <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-nav-outline">Login</a>
                         <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-nav-solid">

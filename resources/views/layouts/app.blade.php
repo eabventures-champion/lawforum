@@ -102,9 +102,9 @@
                         <a class="btn btn-sm bg-header-color text-white" href="/">Why Choose Us</a>&nbsp;
 
                             @if(request()->cookie('guest_access'))
-                                <a class="btn btn-sm bg-header-color text-white" href="javascript:void(0)" onclick="openLoginModal()" style="cursor: pointer;">
-                                    <i class="fa-solid fa-user-secret"></i> Guest User
-                                </a>
+                                <span class="nav-guest-label" aria-label="Guest User" style="display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #475569; padding: 4px 8px; cursor: default; user-select: none; pointer-events: none; white-space: nowrap;">
+                                    <i class="fa-solid fa-user-secret" style="color: #0f766e;"></i> Guest User
+                                </span>
                             @elseif (Route::has('register'))
                                 <a class="btn btn-sm bg-header-color text-white" href="/get-started">Sign Up</a>
                             @endif
