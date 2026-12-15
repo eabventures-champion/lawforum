@@ -3300,7 +3300,15 @@
                         <div class="welcome-info-main">
                             <div class="welcome-text">
                                 <h2>Welcome back, {{ auth()->user()->name }} {{ auth()->user()->lname }}!</h2>
-                                <p style="margin-bottom: 2px;">{{ auth()->user()->email }}</p>
+                                <div class="lf-welcome-email-row">
+                                    <p class="lf-welcome-email-text">{{ auth()->user()->email }}</p>
+                                    @if(!$hasSubscription && $isDemo && $demoStarted)
+                                        <a href="{{ url('/subscription') }}" class="lf-demo-account-pill" title="You are using a Demo Account — view subscription plans">
+                                            <i class="fa-solid fa-flask"></i>
+                                            <span>Demo Account</span>
+                                        </a>
+                                    @endif
+                                </div>
                                 <button type="button" class="btn-become-publisher" id="openPublisherModalBtn">
                                     <i class="fa-solid fa-feather-pointed"></i>
                                     <span>Become a Publisher</span>
@@ -3357,13 +3365,7 @@
                             @elseif($isDemo && $demoStarted)
                             <div class="welcome-meta-divider"></div>
                             <div class="welcome-meta-item">
-                                <div class="lf-meta-label-row">
-                                    <span class="meta-label">Trial Validity</span>
-                                    <a href="{{ url('/subscription') }}" class="lf-demo-account-pill" title="You are using a Demo Account — view subscription plans">
-                                        <i class="fa-solid fa-flask"></i>
-                                        <span>Demo Account</span>
-                                    </a>
-                                </div>
+                                <span class="meta-label">Trial Validity</span>
                                 <div class="meta-value">
                                     <span class="type-badge trial-badge" style="background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 100px;">
                                         <div class="countdown-ring ring-sm" style="flex-shrink: 0;">
@@ -3379,7 +3381,7 @@
                                                 <span class="ring-label">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
                                             </div>
                                         </div>
-                                        <span style="font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap;">
+                                        <span class="lf-trial-days-text" style="font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap;">
                                             {{ $remaining }} {{ $remaining === 1 ? 'Day' : 'Days' }} Left
                                         </span>
                                         <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}" style="font-size: 9px; padding: 2px 6px; white-space: nowrap; margin-left: 2px;">

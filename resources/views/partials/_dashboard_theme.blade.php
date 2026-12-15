@@ -581,16 +581,21 @@
         letter-spacing: 0.06em !important;
     }
 
-    html body .welcome-meta-item .lf-meta-label-row {
-        display: inline-flex !important;
+    html body .welcome-text .lf-welcome-email-row {
+        display: flex !important;
         align-items: center !important;
-        flex-wrap: wrap !important;
-        gap: 6px !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
         margin-bottom: 4px !important;
+        max-width: 100% !important;
     }
 
-    html body .welcome-meta-item .lf-meta-label-row .meta-label {
-        margin-bottom: 0 !important;
+    html body .welcome-text .lf-welcome-email-text {
+        margin: 0 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
     }
 
     html body .lf-demo-account-pill {
@@ -608,6 +613,8 @@
         text-transform: uppercase !important;
         text-decoration: none !important;
         line-height: 1.25 !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
         transition: all 0.15s ease !important;
     }
 
@@ -2326,6 +2333,90 @@
         .lf-quick-library-grid {
             grid-template-columns: 1fr;
             gap: 12px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        html body .welcome-meta-row {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+            gap: 6px !important;
+            width: 100% !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html body .welcome-meta-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        html body .welcome-meta-item {
+            flex: 0 1 auto !important;
+            min-width: 0 !important;
+            gap: 4px !important;
+        }
+
+        html body .welcome-meta-item .meta-label {
+            font-size: 9px !important;
+            letter-spacing: 0.35px !important;
+        }
+
+        html body .welcome-meta-item .type-badge {
+            padding: 4px 7px !important;
+            font-size: 10.5px !important;
+            gap: 4px !important;
+        }
+
+        html body .welcome-meta-item .type-badge.trial-badge {
+            padding: 3px 6px !important;
+            gap: 4px !important;
+        }
+
+        html body .welcome-meta-item .countdown-ring.ring-sm {
+            width: 20px !important;
+            height: 20px !important;
+        }
+
+        html body .welcome-meta-item .countdown-ring.ring-sm .ring-days {
+            font-size: 8.5px !important;
+        }
+
+        html body .welcome-meta-item .countdown-ring.ring-sm .ring-label {
+            display: none !important;
+        }
+
+        html body .welcome-meta-item .type-badge.trial-badge .lf-trial-days-text {
+            font-size: 10px !important;
+        }
+
+        html body .welcome-meta-item .demo-status-badge {
+            font-size: 8.5px !important;
+            padding: 2px 5px !important;
+            margin-left: 0 !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        html body .welcome-text .lf-welcome-email-row {
+            gap: 6px !important;
+        }
+
+        html body .welcome-text .lf-welcome-email-text {
+            font-size: 12.5px !important;
+        }
+
+        html body .lf-demo-account-pill {
+            font-size: 8.5px !important;
+            padding: 2px 6px !important;
+        }
+    }
+
+    @media (max-width: 420px) {
+        html body .welcome-meta-item .demo-status-badge i {
+            display: none !important;
         }
     }
 </style>
