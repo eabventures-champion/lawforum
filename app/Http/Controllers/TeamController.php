@@ -7,6 +7,7 @@ use App\SubscriptionTeamMember;
 use App\User;
 use App\UserBookmark;
 use App\UserNote;
+use App\UserNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -20,16 +21,14 @@ class TeamController extends Controller
     }
 
     /**
-     * Team Management & Collaboration Workspace.
+     * Build shared workspace/team state for /team and /team/invite.
      */
-    public function index()
+    protected function buildTeamWorkspaceData(User $user): array
     {
-        $user = Auth::user();
         $isOwner = $user->isTeamOwner();
         $isMember = $user->isTeamMember();
         $subscription = $user->getTeamSubscription();
 
-        // If user is neither owner of multi-seat plan nor member of a team
         if (!$isOwner && !$isMember) {
             $plansQuery = Subscription::where('is_active', true)
                 ->where('max_users', '>', 1);
@@ -41,19 +40,24 @@ class TeamController extends Controller
 
             $multiSeatPlans = $plansQuery->orderBy('price', 'asc')->get();
 
-            return view('user_dashboard.team', [
+            return [
                 'hasTeam' => false,
                 'isOwner' => false,
                 'isMember' => false,
+                'isDemoTeam' => false,
+                'planLabel' => $subscription ? $subscription->type : 'Solo',
                 'subscription' => $subscription,
                 'multiSeatPlans' => $multiSeatPlans,
-            ]);
+            ];
         }
 
-        $owner = $user->getTeamOwner();
-        $maxUsers = $subscription ? (int) $subscription->max_users : 1;
+        $owner = $user->getTeamOwner() ?: $user;
+        $maxUsers = $owner->getTeamSeatLimit();
+        $isDemoTeam = !$subscription && $owner->isActiveDemoAccount();
+        $planLabel = $subscription
+            ? $subscription->type
+            : ucfirst($owner->user_type ?: 'Researcher') . ' Demo Plan';
 
-        // Fetch team members
         $acceptedMembers = SubscriptionTeamMember::where('owner_id', $owner->id)
             ->where('status', 'accepted')
             ->with(['member', 'requestedPlan'])
@@ -65,11 +69,9 @@ class TeamController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // 1 (owner) + count of accepted members
         $usedSeats = 1 + $acceptedMembers->count();
         $availableSeats = max(0, $maxUsers - ($usedSeats + $pendingInvites->count()));
 
-        // Team research activity log
         $teamUserIds = $user->getTeamUserIds();
         $recentNotes = UserNote::whereIn('user_id', $teamUserIds)
             ->with('user')
@@ -83,12 +85,14 @@ class TeamController extends Controller
             ->take(8)
             ->get();
 
-        return view('user_dashboard.team', [
+        return [
             'hasTeam' => true,
             'isOwner' => $isOwner,
             'isMember' => $isMember,
+            'isDemoTeam' => $isDemoTeam,
             'owner' => $owner,
             'subscription' => $subscription,
+            'planLabel' => $planLabel,
             'maxUsers' => $maxUsers,
             'usedSeats' => $usedSeats,
             'availableSeats' => $availableSeats,
@@ -96,7 +100,23 @@ class TeamController extends Controller
             'pendingInvites' => $pendingInvites,
             'recentNotes' => $recentNotes,
             'recentBookmarks' => $recentBookmarks,
-        ]);
+        ];
+    }
+
+    /**
+     * Team Management & Collaboration Workspace.
+     */
+    public function index()
+    {
+        return view('user_dashboard.team', $this->buildTeamWorkspaceData(Auth::user()));
+    }
+
+    /**
+     * Dedicated Invite Members page.
+     */
+    public function invitePage()
+    {
+        return view('user_dashboard.team_invite', $this->buildTeamWorkspaceData(Auth::user()));
     }
 
     /**
@@ -107,7 +127,7 @@ class TeamController extends Controller
         $user = Auth::user();
 
         if (!$user->isTeamOwner()) {
-            return redirect()->back()->with('error', 'Only the primary subscription owner can invite team members.');
+            return redirect()->back()->with('error', 'Only the primary account holder on an active Demo or multi-user team plan can invite members.');
         }
 
         $request->validate([
@@ -116,21 +136,21 @@ class TeamController extends Controller
 
         $email = strtolower(trim($request->email));
 
-        // Cannot invite self
         if ($email === strtolower($user->email)) {
             return redirect()->back()->with('error', 'You cannot invite yourself to your own team.');
         }
 
         $subscription = $user->getTeamSubscription();
-        $maxUsers = $subscription ? (int) $subscription->max_users : 1;
+        $maxUsers = $user->getTeamSeatLimit();
+        $planLabel = $subscription
+            ? $subscription->type
+            : ucfirst($user->user_type ?: 'Researcher') . ' Demo';
 
-        // Count current team seats in use
         $currentUsed = 1 + $user->teamMembers()->whereIn('status', ['accepted', 'pending'])->count();
         if ($currentUsed >= $maxUsers) {
-            return redirect()->back()->with('error', "You have reached the maximum seat limit ({$maxUsers} users) for your {$subscription->type} plan. Upgrade or remove an existing member to free up a seat.");
+            return redirect()->back()->with('error', "You have reached the maximum seat limit ({$maxUsers} users) for your {$planLabel} plan. Subscribe to Premium or remove an existing member/invite to free up a seat.");
         }
 
-        // Check if this email is already invited or active in this team
         $existingInvite = $user->teamMembers()
             ->where('email', $email)
             ->whereIn('status', ['accepted', 'pending'])
@@ -143,35 +163,17 @@ class TeamController extends Controller
         $token = Str::random(40);
         $registeredUser = User::where('email', $email)->first();
 
-        // If user already exists in system, immediately activate their seat!
-        if ($registeredUser) {
-            $member = SubscriptionTeamMember::create([
-                'owner_id' => $user->id,
-                'member_id' => $registeredUser->id,
-                'email' => $email,
-                'invite_token' => $token,
-                'status' => 'accepted',
-                'accepted_at' => now(),
-            ]);
-
-            // Dispatch notification email
-            $this->sendInviteEmail($email, $user, $token, true);
-
-            return redirect()->back()->with('status', "{$email} already has an account and has been immediately added to your {$subscription->type} team workspace!");
-        }
-
-        // Otherwise create pending invite
         SubscriptionTeamMember::create([
             'owner_id' => $user->id,
-            'member_id' => null,
+            'member_id' => $registeredUser ? $registeredUser->id : null,
             'email' => $email,
             'invite_token' => $token,
             'status' => 'pending',
         ]);
 
-        $this->sendInviteEmail($email, $user, $token, false);
+        $this->sendInviteEmail($email, $user, $token, (bool) $registeredUser);
 
-        return redirect()->back()->with('status', "Invitation sent to {$email}. They will have full access once they accept or create their account.");
+        return redirect()->back()->with('status', "Invitation email sent to {$email}. Once they accept via the email link, collaboration becomes active and you will be notified.");
     }
 
     /**
@@ -206,6 +208,94 @@ class TeamController extends Controller
     }
 
     /**
+     * Finalize acceptance of a team invitation:
+     * - Assign invitee role (e.g. Researcher) so collaboration is immediately active
+     * - Activate seat
+     * - Notify account holder via in-app notification + email
+     */
+    public static function completeInviteAcceptance(SubscriptionTeamMember $invite, User $invitee): void
+    {
+        $owner = $invite->owner ?: User::find($invite->owner_id);
+
+        $invite->update([
+            'member_id' => $invitee->id,
+            'status' => 'accepted',
+            'accepted_at' => now(),
+        ]);
+
+        if ($owner) {
+            $targetRole = !empty($owner->user_type) ? strtolower($owner->user_type) : 'researcher';
+            $dirty = false;
+
+            if ($invitee->user_type !== $targetRole) {
+                $invitee->user_type = $targetRole;
+                $dirty = true;
+            }
+            if (empty($invitee->email_verified_at)) {
+                $invitee->email_verified_at = now();
+                $dirty = true;
+            }
+            if ($dirty) {
+                $invitee->save();
+            }
+
+            $inviteeName = trim($invitee->name . ' ' . $invitee->lname) ?: $invitee->email;
+            $roleLabel = ucfirst($targetRole);
+
+            UserNotification::create([
+                'user_id' => $owner->id,
+                'type' => 'team_invite_accepted',
+                'badge_text' => 'Invitation Accepted',
+                'title' => "{$inviteeName} Joined Your Team",
+                'message' => "{$inviteeName} ({$invitee->email}) accepted your team invitation as a {$roleLabel}. Team collaboration is now active.",
+                'action_url' => '/team',
+                'action_label' => 'Open Team Workspace',
+            ]);
+
+            if (!empty($owner->email)) {
+                $ownerName = trim($owner->name . ' ' . $owner->lname) ?: 'Account Holder';
+                $workspaceUrl = url('/team');
+                $subject = "{$inviteeName} accepted your Legals Forum team invitation";
+                $html = '
+                <!DOCTYPE html>
+                <html>
+                <head><meta charset="utf-8"></head>
+                <body style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; background-color: #f1f5f9; color: #0f172a; padding: 30px 15px; margin: 0;">
+                    <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #0f766e; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);">
+                        <div style="background: #161925; padding: 24px 28px; color: #ffffff;">
+                            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #34d399; margin-bottom: 6px;">Team Collaboration Active</div>
+                            <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #ffffff;">Invitation Accepted</h1>
+                        </div>
+                        <div style="padding: 28px;">
+                            <p style="font-size: 15px; color: #334155; margin-top: 0;">Hello <strong>' . e($ownerName) . '</strong>,</p>
+                            <p style="font-size: 14.5px; line-height: 1.65; color: #475569;">
+                                <strong>' . e($inviteeName) . '</strong> (' . e($invitee->email) . ') has accepted your email invitation and automatically joined your workspace as a <strong>' . e($roleLabel) . '</strong>. Your team collaboration is now active.
+                            </p>
+                            <div style="margin: 24px 0 8px; text-align: center;">
+                                <a href="' . e($workspaceUrl) . '" style="display: inline-block; background: #0f766e; color: #ffffff; padding: 13px 26px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none;">
+                                    Open Team Workspace &rarr;
+                                </a>
+                            </div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 14px 28px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; text-align: center;">
+                            Legals Forum &bull; Team Workspace &amp; Collaboration
+                        </div>
+                    </div>
+                </body>
+                </html>';
+
+                try {
+                    Mail::html($html, function ($mail) use ($owner, $subject) {
+                        $mail->to($owner->email)->subject($subject);
+                    });
+                } catch (\Throwable $e) {
+                    \Log::warning("Could not notify owner {$owner->email} of invite acceptance: " . $e->getMessage());
+                }
+            }
+        }
+    }
+
+    /**
      * Direct link invitation acceptance.
      */
     public function acceptInvite($token)
@@ -217,26 +307,31 @@ class TeamController extends Controller
         if (Auth::check()) {
             $currentUser = Auth::user();
 
-            // Link to the logged-in user
-            $invite->update([
-                'member_id' => $currentUser->id,
-                'status' => 'accepted',
-                'accepted_at' => now(),
-            ]);
+            if ((int) $currentUser->id === (int) $invite->owner_id) {
+                return redirect()->route('team.index')->with('error', 'You are already the primary holder of this team workspace.');
+            }
 
-            return redirect()->route('team.index')->with('status', 'Congratulations! You have joined the collaborative research team workspace.');
+            self::completeInviteAcceptance($invite, $currentUser);
+
+            return redirect()->route('team.index')->with('status', 'Congratulations! You have joined the collaborative research team workspace as a ' . ucfirst($currentUser->user_type ?: 'Researcher') . '.');
         }
 
-        // If guest, remember token & email in session and prompt registration/login
         session([
             'pending_team_invite_token' => $token,
             'pending_team_invite_email' => $invite->email,
         ]);
 
-        $ownerName = $invite->owner ? trim($invite->owner->name . ' ' . $invite->owner->lname) : 'a team administrator';
+        $owner = $invite->owner;
+        $ownerName = $owner ? trim($owner->name . ' ' . $owner->lname) : 'a team administrator';
+        $ownerRole = ($owner && !empty($owner->user_type)) ? strtolower($owner->user_type) : 'researcher';
 
-        return redirect()->route('register', ['email' => $invite->email])
-            ->with('status', "You have been invited to join {$ownerName}'s collaborative research team! Complete your registration below to activate access.");
+        if (User::where('email', strtolower($invite->email))->exists()) {
+            return redirect()->route('login', ['email' => $invite->email])
+                ->with('status', "Sign in with {$invite->email} to accept {$ownerName}'s invitation and activate team collaboration.");
+        }
+
+        return redirect()->route('register', ['email' => $invite->email, 'role' => $ownerRole])
+            ->with('status', "You have been invited to join {$ownerName}'s collaborative research team! Complete your registration below to join as a " . ucfirst($ownerRole) . " and activate collaboration.");
     }
 
     /**
@@ -245,7 +340,8 @@ class TeamController extends Controller
     protected function sendInviteEmail(string $recipientEmail, User $owner, string $token, bool $isAlreadyRegistered)
     {
         $joinUrl = url("/team/join/{$token}");
-        $planName = $owner->getTeamSubscription()->type ?? 'Premium';
+        $teamSub = $owner->getTeamSubscription();
+        $planName = $teamSub ? $teamSub->type : ($owner->isActiveDemoAccount() ? ucfirst($owner->user_type ?: 'Researcher') . ' Demo' : 'Premium');
         $ownerName = trim($owner->name . ' ' . $owner->lname) ?: 'A team administrator';
 
         $subject = "Invitation to collaborate on Legals Forum: {$planName} Team Plan";
@@ -265,7 +361,7 @@ class TeamController extends Controller
                         Hello,
                     </p>
                     <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1;">
-                        <strong style="color: #60a5fa;">' . e($ownerName) . '</strong> has invited you to share their <strong>' . e($planName) . ' Subscription</strong> on Legals Forum.
+                        <strong style="color: #60a5fa;">' . e($ownerName) . '</strong> has invited you to collaborate under their <strong>' . e($planName) . ' Plan</strong> on Legals Forum.
                     </p>
                     <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 12px; padding: 18px 20px; margin: 24px 0;">
                         <h4 style="margin: 0 0 10px; color: #93c5fd; font-size: 14px; font-weight: 700;">Included Collaborative Privileges:</h4>
@@ -273,12 +369,12 @@ class TeamController extends Controller
                             <li>Full access to 4th Republic Laws, Acts, & Supreme Court Judgments</li>
                             <li><strong>Shared Team Bookmarks</strong> with instant live sync</li>
                             <li><strong>Collaborative Notes & Annotations</strong> across team research</li>
-                            <li>Document PDF Downloads included under the team quota</li>
+                            <li>Document PDF Downloads &amp; active collaboration seat</li>
                         </ul>
                     </div>
                     <div style="text-align: center; margin: 32px 0 24px;">
                         <a href="' . e($joinUrl) . '" style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; padding: 14px 32px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);">
-                            ' . ($isAlreadyRegistered ? 'Open Team Workspace' : 'Accept Invitation & Join Team') . '
+                            Accept Invitation &amp; Activate Collaboration
                         </a>
                     </div>
                     <p style="font-size: 12.5px; color: #94a3b8; text-align: center; margin: 0;">

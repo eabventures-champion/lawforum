@@ -403,7 +403,7 @@
                 <div>
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
                         <span style="font-size: 18px; font-weight: 800; color: #fff;">
-                            {{ $subscription->type ?? 'Team' }} Workspace
+                            {{ $planLabel ?? ($subscription->type ?? 'Team') }} Workspace
                         </span>
                         @if($isOwner)
                             <span style="background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">

@@ -69,11 +69,7 @@ class LoginController extends Controller
         }
 
         if ($invite) {
-            $invite->update([
-                'member_id' => $user->id,
-                'status' => 'accepted',
-                'accepted_at' => now(),
-            ]);
+            \App\Http\Controllers\TeamController::completeInviteAcceptance($invite, $user);
             session()->forget(['pending_team_invite_token', 'pending_team_invite_email']);
 
             return redirect()->route('team.index')->with('status', 'Welcome back! You have joined the collaborative research team workspace.');

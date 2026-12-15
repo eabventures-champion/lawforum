@@ -19,7 +19,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
-        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used'
+        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used',
+        'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
     ];
 
     /**
@@ -42,6 +43,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'demo_started_at' => 'datetime',
         'demo_extended' => 'boolean',
         'demo_used' => 'boolean',
+        'demo_expiry_notified_at' => 'datetime',
+        'demo_extension_started_notified_at' => 'datetime',
+        'demo_extension_notified_at' => 'datetime',
+        'demo_final_expired_notified_at' => 'datetime',
     ];
 
     public function setExpiry(){
@@ -229,15 +234,78 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Check if user is the primary owner of a multi-user team plan.
+     * Personal notifications for this user (team invite acceptances, demo expiry alerts, etc.).
+     */
+    public function userNotifications()
+    {
+        return $this->hasMany(UserNotification::class, 'user_id');
+    }
+
+    /**
+     * Check whether this user is currently on an active Demo or Extension period.
+     */
+    public function isActiveDemoAccount(): bool
+    {
+        return (bool) ($this->is_demo_mode && $this->demo_started_at && ($this->isDemoActive() || $this->isDemoExtensionActive()));
+    }
+
+    /**
+     * Check whether this user's demo + extension window has ended and awaits Premium subscription (not suspended).
+     */
+    public function hasExpiredDemoAwaitingSubscription(): bool
+    {
+        if ($this->isAdmin() || $this->hasActiveSubscription() || $this->isActiveDemoAccount()) {
+            return false;
+        }
+        if (!$this->demo_used || !$this->demo_started_at) {
+            return false;
+        }
+
+        $demoDays = max(1, (int) DemoSetting::get('demo_duration_days', 60));
+        $extensionDays = max(1, (int) DemoSetting::get('demo_extension_days', 15));
+
+        return $this->demo_started_at->copy()->addDays($demoDays + $extensionDays)->isPast();
+    }
+
+    /**
+     * Effective maximum team seat limit for this user's workspace (3 users for Demo accounts).
+     */
+    public function getTeamSeatLimit(): int
+    {
+        if ($this->check_subscription && $this->subscription_id) {
+            $sub = Subscription::find($this->subscription_id);
+            return $sub ? max(1, (int) $sub->max_users) : 1;
+        }
+
+        if ($this->isActiveDemoAccount() && !$this->isTeamMember()) {
+            return max(1, (int) DemoSetting::get('demo_max_team_users', 3));
+        }
+
+        if ($this->isTeamMember()) {
+            $owner = $this->getTeamOwner();
+            return $owner ? $owner->getTeamSeatLimit() : 1;
+        }
+
+        return 1;
+    }
+
+    /**
+     * Check if user is the primary owner of a multi-user team plan (paid or active 3-seat demo).
      */
     public function isTeamOwner(): bool
     {
-        if (!$this->check_subscription || !$this->subscription_id) {
-            return false;
+        if ($this->check_subscription && $this->subscription_id) {
+            $sub = Subscription::find($this->subscription_id);
+            if ($sub && (int) $sub->max_users > 1) {
+                return true;
+            }
         }
-        $sub = Subscription::find($this->subscription_id);
-        return $sub && (int) $sub->max_users > 1;
+
+        if ($this->isActiveDemoAccount() && !$this->isTeamMember() && $this->getTeamSeatLimit() > 1) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -307,7 +375,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Check if user has full platform access (Admin, Active Paid Subscription, or Active Demo).
+     * Check if user has full platform access (Admin, Active Paid Subscription, Active Demo, or Team Collaboration).
      */
     public function hasFullAccess()
     {
@@ -317,7 +385,17 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->hasActiveSubscription()) {
             return true;
         }
-        return $this->isDemoActive() || $this->isDemoExtensionActive();
+        if ($this->isDemoActive() || $this->isDemoExtensionActive()) {
+            return true;
+        }
+
+        // Accepted invitees on a team whose owner is on an active Demo/Extension also get active collaboration access
+        $membership = $this->teamMembership()->with('owner')->first();
+        if ($membership && $membership->owner && $membership->owner->isActiveDemoAccount()) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -374,6 +452,39 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Remaining whole days (rounded up) in the main Demo Duration window.
+     */
+    public function demoMainRemainingDays(): int
+    {
+        if (!$this->is_demo_mode || !$this->demo_started_at) {
+            return 0;
+        }
+        $demoDays = max(1, (int) DemoSetting::get('demo_duration_days', 60));
+        $endDate = $this->demo_started_at->copy()->addDays($demoDays);
+        if ($endDate->isPast()) {
+            return 0;
+        }
+        return max(1, (int) ceil(now()->diffInSeconds($endDate, false) / 86400));
+    }
+
+    /**
+     * Remaining whole days (rounded up) in the Demo Extension Duration window.
+     */
+    public function demoExtensionRemainingDays(): int
+    {
+        if (!$this->is_demo_mode || !$this->demo_started_at || !$this->demo_extended) {
+            return 0;
+        }
+        $demoDays = max(1, (int) DemoSetting::get('demo_duration_days', 60));
+        $extensionDays = max(1, (int) DemoSetting::get('demo_extension_days', 15));
+        $endDate = $this->demo_started_at->copy()->addDays($demoDays + $extensionDays);
+        if ($endDate->isPast()) {
+            return 0;
+        }
+        return max(1, (int) ceil(now()->diffInSeconds($endDate, false) / 86400));
+    }
+
+    /**
      * Activate demo mode for this user.
      */
     public function startDemo()
@@ -381,18 +492,24 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->update([
             'is_demo_mode' => true,
             'demo_started_at' => now(),
+            'demo_extended' => false,
             'demo_used' => true,
+            'demo_expiry_notified_at' => null,
+            'demo_extension_started_notified_at' => null,
+            'demo_extension_notified_at' => null,
+            'demo_final_expired_notified_at' => null,
         ]);
     }
 
     /**
-     * Expire demo and downgrade user to guest access.
+     * Mark demo + extension as expired without suspending the account or wiping its role.
      */
     public function expireDemoToGuest()
     {
         $this->update([
             'is_demo_mode' => false,
-            'user_type' => null,
+            'demo_extended' => true,
+            'demo_used' => true,
         ]);
     }
 

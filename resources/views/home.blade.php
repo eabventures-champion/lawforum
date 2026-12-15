@@ -2896,15 +2896,25 @@
                         <span>Subscription</span>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->is('team*') ? 'active' : '' }}">
+                @php
+                    $sidebarUser = auth()->user();
+                    $sidebarSeats = $sidebarUser ? $sidebarUser->getTeamSeatLimit() : 1;
+                @endphp
+                <li class="menu-item {{ request()->is('team/invite*') ? 'active' : '' }}">
+                    <a href="{{ route('team.invite.index') }}">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Invite Members</span>
+                        @if($sidebarUser && $sidebarUser->isTeamOwner() && $sidebarSeats > 1)
+                            <span class="menu-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4); font-size: 10px; padding: 2px 7px;">
+                                {{ $sidebarSeats }} Max
+                            </span>
+                        @endif
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->is('team') ? 'active' : '' }}">
                     <a href="/team">
                         <i class="fa-solid fa-users-rectangle"></i>
                         <span>Team Workspace</span>
-                        @php
-                            $sidebarUser = auth()->user();
-                            $sidebarTeamSub = $sidebarUser ? $sidebarUser->getTeamSubscription() : null;
-                            $sidebarSeats = $sidebarTeamSub ? (int)$sidebarTeamSub->max_users : 1;
-                        @endphp
                         @if($sidebarUser && $sidebarUser->isInTeam() && $sidebarSeats > 1)
                             <span class="menu-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.4); font-size: 10px; padding: 2px 7px;">
                                 {{ $sidebarSeats }} Seats
@@ -3283,6 +3293,7 @@
                             <button type="button" class="lf-flash-banner-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
                         </div>
                     @endif
+                    @include('partials._demo_lifecycle_banner')
                     <!-- Unified Welcome & Account Header (No Card Frame) -->
                     <div class="welcome-account-card">
                         <!-- Left: Welcome Info -->

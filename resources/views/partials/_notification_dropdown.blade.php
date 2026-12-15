@@ -9,7 +9,7 @@
         <div class="notification-menu-header">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-bullhorn" style="color: #60a5fa; font-size: 14px;"></i>
-                <span style="font-size: 14px; font-weight: 700; color: #fff;">Platform Updates</span>
+                <span style="font-size: 14px; font-weight: 700; color: #fff;">Notifications &amp; Alerts</span>
                 <span class="notification-count-pill" id="notificationCountBadge" style="display: none;">0 New</span>
             </div>
             <button type="button" class="btn-mark-all-read" onclick="markAllNotificationsAsRead(event)">
@@ -231,6 +231,24 @@
 .btn-notif-read:hover {
     color: #cbd5e1;
 }
+.btn-notif-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(15, 118, 110, 0.22);
+    border: 1px solid rgba(20, 184, 166, 0.45);
+    color: #5eead4 !important;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+}
+.btn-notif-action:hover {
+    background: #0f766e;
+    color: #ffffff !important;
+}
 
 .notification-loading-state,
 .notification-empty-state {
@@ -355,9 +373,10 @@ function renderNotificationList(updates) {
         const unreadClass = !up.is_read ? 'unread' : '';
 
         const hasTour = up.tour_steps && Array.isArray(up.tour_steps) && up.tour_steps.length > 0;
+        const safeId = String(up.id);
 
         html += `
-            <div class="notification-item ${unreadClass}" id="notif-item-${up.id}">
+            <div class="notification-item ${unreadClass}" id="notif-item-${safeId}">
                 <div class="notification-item-top">
                     <span class="notif-badge ${badgeClass}">${badgeLabel}</span>
                     <span class="notif-time">${up.time_ago}</span>
@@ -365,14 +384,20 @@ function renderNotificationList(updates) {
                 <h4 class="notif-title">${up.title}</h4>
                 <p class="notif-summary">${up.summary || ''}</p>
                 <div class="notif-actions-row">
+                    ${up.action_url ? `
+                        <a href="${up.action_url}" class="btn-notif-action" onclick="markSingleNotificationRead('${safeId}')">
+                            <span>${up.action_label || 'View Details'}</span>
+                            <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                        </a>
+                    ` : ''}
                     ${hasTour ? `
-                        <button type="button" class="btn-notif-tour" onclick="triggerUpdateTour(${up.id})">
+                        <button type="button" class="btn-notif-tour" onclick="triggerUpdateTour('${safeId}')">
                             <i class="fa-solid fa-compass"></i>
                             <span>Take Feature Tour</span>
                         </button>
                     ` : ''}
                     ${!up.is_read ? `
-                        <button type="button" class="btn-notif-read" onclick="markSingleNotificationRead(${up.id})">
+                        <button type="button" class="btn-notif-read" onclick="markSingleNotificationRead('${safeId}')">
                             Mark as read
                         </button>
                     ` : ''}
@@ -385,7 +410,7 @@ function renderNotificationList(updates) {
 }
 
 function triggerUpdateTour(updateId) {
-    const update = cachedPlatformUpdates.find(u => u.id === updateId);
+    const update = cachedPlatformUpdates.find(u => String(u.id) === String(updateId));
     
     // Close notification dropdown
     const menu = document.getElementById('notificationMenuDropdown');
@@ -420,7 +445,7 @@ function markSingleNotificationRead(updateId) {
                 if (readBtn) readBtn.remove();
             }
             // Update cached
-            const up = cachedPlatformUpdates.find(u => u.id === updateId);
+            const up = cachedPlatformUpdates.find(u => String(u.id) === String(updateId));
             if (up) up.is_read = true;
 
             const unread = cachedPlatformUpdates.filter(u => !u.is_read).length;
@@ -467,7 +492,19 @@ function startFullTourFromMenu(e) {
     }
 }
 
-// Global click outside to dismiss notification dropdown
+// Auto-fetch unread notifications badge on load & dismiss dropdown on outside click
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/accounts/platform-updates')
+        .then(res => res.json())
+        .then(data => {
+            if (data && data.success) {
+                cachedPlatformUpdates = data.updates || [];
+                updateNotificationBellBadge(data.unread_count, cachedPlatformUpdates);
+            }
+        })
+        .catch(() => {});
+});
+
 document.addEventListener('click', function(e) {
     const container = document.getElementById('notificationDropdownContainer');
     const menu = document.getElementById('notificationMenuDropdown');

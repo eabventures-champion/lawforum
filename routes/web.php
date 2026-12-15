@@ -141,6 +141,7 @@ Route::get('/alexpay/callback/{subscription}', 'AlexpayPaymentController@handleC
 
 //-------------------------------------------------------TEAM COLLABORATION & SHARED WORKSPACE------------
 Route::get('/team', 'TeamController@index')->name('team.index');
+Route::get('/team/invite', 'TeamController@invitePage')->name('team.invite.index');
 Route::post('/team/invite', 'TeamController@invite')->name('team.invite');
 Route::post('/team/invites/{id}/resend', 'TeamController@resendInvite')->name('team.invite.resend');
 Route::delete('/team/members/{id}', 'TeamController@removeMember')->name('team.member.remove');

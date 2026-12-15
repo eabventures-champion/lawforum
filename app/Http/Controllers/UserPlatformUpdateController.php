@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\PlatformUpdate;
+use App\UserNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -55,6 +56,36 @@ class UserPlatformUpdateController extends Controller
             ];
         });
 
+        $userNotifications = UserNotification::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+
+        $personalData = $userNotifications->map(function ($n) use (&$unreadCount) {
+            $isRead = !is_null($n->read_at);
+            if (!$isRead) {
+                $unreadCount++;
+            }
+
+            return [
+                'id' => 'un_' . $n->id,
+                'is_user_notification' => true,
+                'title' => $n->title,
+                'slug' => null,
+                'badge_text' => $n->badge_text ?: 'Alert',
+                'target_role' => 'personal',
+                'summary' => $n->message,
+                'content' => $n->message,
+                'action_url' => $n->action_url,
+                'action_label' => $n->action_label,
+                'tour_steps' => null,
+                'is_read' => $isRead,
+                'time_ago' => $n->created_at ? $n->created_at->diffForHumans() : 'just now',
+            ];
+        });
+
+        $mergedUpdates = $personalData->concat($updatesData)->values();
+
         // Fetch active onboarding tour steps from DB
         $tourSteps = \App\OnboardingTourStep::active()->get();
         $totalSteps = $tourSteps->count();
@@ -76,7 +107,7 @@ class UserPlatformUpdateController extends Controller
             'success' => true,
             'unread_count' => $unreadCount,
             'has_completed_onboarding_tour' => (bool) $user->has_completed_onboarding_tour,
-            'updates' => $updatesData,
+            'updates' => $mergedUpdates,
             'onboarding_tour_steps' => $tourStepsData,
             'onboarding_tour_settings' => [
                 'welcome_title' => $tourSettings->welcome_title,
@@ -94,6 +125,21 @@ class UserPlatformUpdateController extends Controller
     public function markAsRead($id)
     {
         $user = Auth::user();
+
+        if (strpos((string) $id, 'un_') === 0) {
+            $numericId = (int) substr((string) $id, 3);
+            $notif = UserNotification::where('user_id', $user->id)->findOrFail($numericId);
+            if (is_null($notif->read_at)) {
+                $notif->read_at = now();
+                $notif->save();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Notification marked as read',
+            ]);
+        }
+
         $update = PlatformUpdate::findOrFail($id);
 
         DB::table('user_platform_updates')->updateOrInsert(
@@ -114,6 +160,10 @@ class UserPlatformUpdateController extends Controller
     {
         $user = Auth::user();
         $userRole = $user->user_type ?? 'all';
+
+        UserNotification::where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
 
         $updates = PlatformUpdate::active()
             ->forUserRole($userRole)

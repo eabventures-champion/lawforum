@@ -1362,15 +1362,29 @@
         ];
 
         $defaultTierIndex = 0;
-        $foundActiveTier = false;
-        foreach ($subscriptions as $tIdx => $tSub) {
-            if ($userHasActiveSub && ($userCurrentSubId === (int) $tSub->id)) {
-                $defaultTierIndex = $tIdx;
-                $foundActiveTier = true;
-                break;
+        $foundPreferredTier = false;
+        $preferPremiumTier = (strtolower((string) request()->query('plan')) === 'premium')
+            || ($currentUser && $currentUser->hasExpiredDemoAwaitingSubscription());
+
+        if ($preferPremiumTier) {
+            foreach ($subscriptions as $tIdx => $tSub) {
+                if (stripos($tSub->type, 'premium') !== false) {
+                    $defaultTierIndex = $tIdx;
+                    $foundPreferredTier = true;
+                    break;
+                }
             }
         }
-        if (!$foundActiveTier) {
+        if (!$foundPreferredTier) {
+            foreach ($subscriptions as $tIdx => $tSub) {
+                if ($userHasActiveSub && ($userCurrentSubId === (int) $tSub->id)) {
+                    $defaultTierIndex = $tIdx;
+                    $foundPreferredTier = true;
+                    break;
+                }
+            }
+        }
+        if (!$foundPreferredTier) {
             foreach ($subscriptions as $tIdx => $tSub) {
                 if ((bool) $tSub->is_popular) {
                     $defaultTierIndex = $tIdx;
