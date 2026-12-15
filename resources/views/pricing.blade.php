@@ -1459,7 +1459,6 @@
 
         <div class="mobile-drawer-body">
             @if(auth()->check() || request()->cookie('guest_access'))
-                <div class="mobile-drawer-section-label">Navigation</div>
                 @include('partials._nav_mobile_menu')
             @endif
 
@@ -1472,13 +1471,15 @@
                     </span>
                     <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
                 </a>
-                <a href="{{ route('pricing') }}" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open');">
-                    <span class="mobile-drawer-link-left">
-                        <span class="mobile-drawer-link-icon"><i class="fa-solid fa-tags"></i></span>
-                        <span>Pricing</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
-                </a>
+                @if(!auth()->check() && !request()->cookie('guest_access'))
+                    <a href="{{ route('pricing') }}" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open');">
+                        <span class="mobile-drawer-link-left">
+                            <span class="mobile-drawer-link-icon"><i class="fa-solid fa-tags"></i></span>
+                            <span>Pricing</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
+                    </a>
+                @endif
                 <a href="/#section-why" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open');">
                     <span class="mobile-drawer-link-left">
                         <span class="mobile-drawer-link-icon"><i class="fa-solid fa-award"></i></span>
@@ -1496,13 +1497,15 @@
                     <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
                 </a>
             @endif
-            <a href="/blog" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open');">
-                <span class="mobile-drawer-link-left">
-                    <span class="mobile-drawer-link-icon"><i class="fa-solid fa-feather-pointed"></i></span>
-                    <span>Legal Blog</span>
-                </span>
-                <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
-            </a>
+            @if(!auth()->check() && !request()->cookie('guest_access'))
+                <a href="/blog" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open');">
+                    <span class="mobile-drawer-link-left">
+                        <span class="mobile-drawer-link-icon"><i class="fa-solid fa-feather-pointed"></i></span>
+                        <span>Legal Blog</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #94a3b8;"></i>
+                </a>
+            @endif
             @if(!auth()->check() && !request()->cookie('guest_access'))
                 <form action="{{ route('set-guest-access') }}" method="POST" class="mobile-drawer-guest-form">
                     @csrf
@@ -1717,6 +1720,10 @@
             color: #94a3b8 !important;
             padding: 2px 4px 2px !important;
             text-align: left !important;
+        }
+
+        #mobileNav .mobile-drawer-section-label:not(:first-child) {
+            margin-top: 8px !important;
         }
 
         #mobileNav .mobile-nav-group {

@@ -1825,18 +1825,22 @@
         </div>
 
         <div class="mobile-drawer-body">
-            <div class="mobile-drawer-section-label">Navigation</div>
             @include('partials._nav_mobile_menu')
-            @guest
+            <div class="mobile-drawer-section-label">Explore</div>
+            <a href="/#section-resources" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
+                <span>Legal Resources</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
+            </a>
+            @if(!auth()->check() && !request()->cookie('guest_access'))
                 <a href="/pricing" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
                     <span>Pricing</span>
                     <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
                 </a>
-                <a href="/#section-why" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
-                    <span>Why Choose Us</span>
-                    <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
-                </a>
-            @endguest
+            @endif
+            <a href="/#section-why" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
+                <span>Why Choose Us</span>
+                <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
+            </a>
         </div>
 
         <div class="mobile-drawer-footer">

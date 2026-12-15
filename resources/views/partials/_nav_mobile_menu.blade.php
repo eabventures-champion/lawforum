@@ -38,6 +38,10 @@
     $canShowAdditionalMenusMob = !$isAdminMob && (!$isResearcherMob || $navbarResearcherAllowedMob);
 @endphp
 
+@if(!$isDashboard)
+<div class="mobile-drawer-section-label">Main</div>
+@endif
+
 @foreach($headerMenus as $menu)
     @php
         $titleLower = strtolower(trim($menu->title));
@@ -191,19 +195,47 @@
         </div>
     @endif
 
+    @if($isConstitution && !$isDashboard)
+        <div class="mobile-nav-group" id="mobileGroup_pricing">
+            <a href="{{ route('pricing') }}" class="mobile-nav-card-link {{ request()->is('pricing*') ? 'active' : '' }}" onclick="document.getElementById('mobileNav').classList.remove('open');">
+                <i class="fa-solid fa-tags mobile-menu-icon" style="color: #0f766e;"></i>
+                <span class="mobile-menu-label-wrap">
+                    <span>Pricing</span>
+                    <i class="fa-solid fa-chevron-right mobile-link-chevron" aria-hidden="true"></i>
+                </span>
+            </a>
+        </div>
+    @endif
+
     @if($isConstitution && !$isDashboard && $canShowAdditionalMenusMob)
-        {{-- Additional Menus in Mobile Drawer (Chatroom, Marketplace, Jobs) --}}
+        {{-- Navigation Section in Mobile Drawer (Blog, Chatroom, Marketplace, Jobs) --}}
         @php
+            $blogEnabledMob = \App\AdditionalMenuSetting::isEnabled('blog_enabled', true);
             $chatroomEnabledMob = \App\AdditionalMenuSetting::isEnabled('chatroom_enabled', true);
             $marketplaceEnabledMob = \App\AdditionalMenuSetting::isEnabled('marketplace_enabled', true);
             $jobsEnabledMob = \App\AdditionalMenuSetting::isEnabled('jobs_enabled', true);
-            $blogEnabledMob = \App\AdditionalMenuSetting::isEnabled('blog_enabled', true);
-            
+
+            $isBlogActiveMob = ($activeSection === 'blog') || (strpos($currentPath, 'blog') === 0);
             $isChatroomActiveMob = ($activeSection === 'chatroom') || (strpos($currentPath, 'chatroom') === 0);
             $isMarketplaceActiveMob = ($activeSection === 'marketplace') || (strpos($currentPath, 'marketplace') === 0);
             $isJobsActiveMob = ($activeSection === 'jobs') || (strpos($currentPath, 'jobs') === 0);
-            $isBlogActiveMob = ($activeSection === 'blog') || (strpos($currentPath, 'blog') === 0);
         @endphp
+
+        @if($blogEnabledMob || $chatroomEnabledMob || $marketplaceEnabledMob || $jobsEnabledMob)
+            <div class="mobile-drawer-section-label">Navigation</div>
+        @endif
+
+        @if($blogEnabledMob)
+            <div class="mobile-nav-group" id="mobileGroup_blog">
+                <a href="/blog" class="mobile-nav-card-link {{ $isBlogActiveMob ? 'active' : '' }}">
+                    <i class="fa-solid fa-feather-pointed mobile-menu-icon" style="color: #3b82f6;"></i>
+                    <span class="mobile-menu-label-wrap">
+                        <span>Blog</span>
+                        <i class="fa-solid fa-chevron-right mobile-link-chevron" aria-hidden="true"></i>
+                    </span>
+                </a>
+            </div>
+        @endif
 
         @if($chatroomEnabledMob)
             <div class="mobile-nav-group mobile-nav-dropdown-wrap" id="mobileGroup_chatroom">
@@ -264,18 +296,6 @@
                     <i class="fa-solid fa-briefcase mobile-menu-icon" style="color: #0f766e;"></i>
                     <span class="mobile-menu-label-wrap">
                         <span>Jobs</span>
-                        <i class="fa-solid fa-chevron-right mobile-link-chevron" aria-hidden="true"></i>
-                    </span>
-                </a>
-            </div>
-        @endif
-
-        @if($blogEnabledMob)
-            <div class="mobile-nav-group" id="mobileGroup_blog">
-                <a href="/blog" class="mobile-nav-card-link {{ $isBlogActiveMob ? 'active' : '' }}">
-                    <i class="fa-solid fa-feather-pointed mobile-menu-icon" style="color: #3b82f6;"></i>
-                    <span class="mobile-menu-label-wrap">
-                        <span>Blog</span>
                         <i class="fa-solid fa-chevron-right mobile-link-chevron" aria-hidden="true"></i>
                     </span>
                 </a>
@@ -399,6 +419,10 @@
         padding: 6px 4px 2px !important;
         text-align: left !important;
         margin-top: 2px !important;
+    }
+
+    html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-section-label:not(:first-child) {
+        margin-top: 8px !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-nav-group {
@@ -681,19 +705,25 @@
             var footer = document.createElement('div');
             footer.className = 'lf-drawer-footer';
 
-            var navGroups = [];
+            var navNodes = [];
+            var hasSectionLabels = false;
+            var hasPricingGroup = !!panel.querySelector('#mobileGroup_pricing');
             var exploreLinks = [];
             var footerLinks = [];
 
             Array.from(panel.children).forEach(function(child) {
                 if (child === topbar || child.tagName === 'STYLE' || child.tagName === 'SCRIPT') return;
-                if (child.classList.contains('mobile-nav-group')) {
-                    navGroups.push(child);
+                if (child.classList.contains('mobile-drawer-section-label')) {
+                    child.classList.add('lf-drawer-section-label');
+                    hasSectionLabels = true;
+                    navNodes.push(child);
+                } else if (child.classList.contains('mobile-nav-group')) {
+                    navNodes.push(child);
                 } else if (child.tagName === 'A') {
                     var txt = (child.textContent || '').trim().toLowerCase();
                     if (txt.indexOf('sign up') !== -1 || txt.indexOf('dashboard') !== -1 || txt.indexOf('sign out') !== -1 || txt.indexOf('admin') !== -1) {
                         footerLinks.push(child);
-                    } else if (txt.indexOf('guest user') !== -1) {
+                    } else if (txt.indexOf('guest user') !== -1 || (hasPricingGroup && txt === 'pricing')) {
                         child.remove();
                     } else {
                         exploreLinks.push(child);
@@ -703,15 +733,27 @@
                 }
             });
 
-            if (navGroups.length > 0) {
-                var navLabel = document.createElement('div');
-                navLabel.className = 'lf-drawer-section-label';
-                navLabel.textContent = 'Navigation';
-                body.appendChild(navLabel);
-                navGroups.forEach(function(grp) { body.appendChild(grp); });
+            if (navNodes.length > 0) {
+                if (!hasSectionLabels) {
+                    var navLabel = document.createElement('div');
+                    navLabel.className = 'lf-drawer-section-label';
+                    navLabel.textContent = 'Navigation';
+                    body.appendChild(navLabel);
+                }
+                navNodes.forEach(function(node) { body.appendChild(node); });
             }
 
             if (exploreLinks.length > 0) {
+                var hasResources = exploreLinks.some(function(lnk) {
+                    return (lnk.textContent || '').trim().toLowerCase().indexOf('legal resources') !== -1;
+                });
+                if (!hasResources) {
+                    var resLink = document.createElement('a');
+                    resLink.href = '/#section-resources';
+                    resLink.textContent = 'Legal Resources';
+                    exploreLinks.unshift(resLink);
+                }
+
                 var expLabel = document.createElement('div');
                 expLabel.className = 'lf-drawer-section-label';
                 expLabel.textContent = 'Explore';
