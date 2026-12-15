@@ -669,22 +669,6 @@
             text-align: center;
         }
 
-        .pricing-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 14px;
-            border-radius: 999px;
-            background: #142c2a;
-            border: 1px solid #1d4542;
-            color: #34d399;
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-        }
-
         .pricing-banner h1 {
             font-family: var(--font-display);
             font-size: clamp(28px, 3.6vw, 42px);
@@ -699,34 +683,8 @@
             font-size: 15.5px;
             color: #b4bcd0;
             max-width: 650px;
-            margin: 0 auto 20px;
+            margin: 0 auto;
             line-height: 1.6;
-        }
-
-        .pricing-pay-chips {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .pricing-pay-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #e2e8f0;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .pricing-pay-chip i {
-            color: #34d399;
-            font-size: 11.5px;
         }
 
         /* ====== MAIN 3-CARD PRICING GRID ====== */
@@ -1175,13 +1133,6 @@
             }
             .nav-inner {
                 padding: 12px 16px !important;
-            }
-            .pricing-eyebrow,
-            .pricing-pay-chips {
-                display: none;
-            }
-            .pricing-banner p {
-                margin-bottom: 0;
             }
             .pricing-carousel-shell {
                 --shell-accent: #2563eb;
@@ -1828,16 +1779,8 @@
     <!-- Executive Dark-Ink Banner -->
     <section class="pricing-banner" style="background-image: url('{{ $bannerImg }}');">
         <div class="pricing-banner-inner">
-            <div class="pricing-eyebrow">
-                <i class="fa-solid fa-tags"></i> Transparent Plans
-            </div>
             <h1>Pricing Built for Every Legal Path</h1>
             <p>Compare subscription pricing for Students, Researchers, and Practicing Lawyers — instant access to Ghana's constitutions, legislation, and court judgments.</p>
-            <div class="pricing-pay-chips">
-                <span class="pricing-pay-chip"><i class="fa-solid fa-shield-halved"></i> SSL Secured</span>
-                <span class="pricing-pay-chip"><i class="fa-solid fa-mobile-screen"></i> MTN MoMo &amp; Telecel</span>
-                <span class="pricing-pay-chip"><i class="fa-regular fa-credit-card"></i> Visa / Mastercard</span>
-            </div>
         </div>
     </section>
 
