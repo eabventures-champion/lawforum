@@ -646,6 +646,60 @@
         color: #fde68a !important;
     }
 
+    html body .lf-demo-account-pill.is-paid-plan {
+        background: #ecfdf5 !important;
+        border-color: #6ee7b7 !important;
+        color: #047857 !important;
+    }
+
+    html body .lf-demo-account-pill.is-paid-plan:hover {
+        background: #d1fae5 !important;
+        border-color: #10b981 !important;
+        color: #065f46 !important;
+    }
+
+    html[data-theme="dark"] body .lf-demo-account-pill.is-paid-plan {
+        background: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(52, 211, 153, 0.38) !important;
+        color: #34d399 !important;
+    }
+
+    html body .lf-demo-account-pill.is-extension-plan {
+        background: #ffedd5 !important;
+        border-color: #fdba74 !important;
+        color: #c2410c !important;
+    }
+
+    html body .lf-demo-account-pill.is-extension-plan:hover {
+        background: #fed7aa !important;
+        border-color: #f97316 !important;
+        color: #9a3412 !important;
+    }
+
+    html[data-theme="dark"] body .lf-demo-account-pill.is-extension-plan {
+        background: rgba(249, 115, 22, 0.18) !important;
+        border-color: rgba(251, 146, 60, 0.4) !important;
+        color: #fb923c !important;
+    }
+
+    html body .lf-demo-account-pill.is-expired-plan {
+        background: #fee2e2 !important;
+        border-color: #fca5a5 !important;
+        color: #b91c1c !important;
+    }
+
+    html body .lf-demo-account-pill.is-expired-plan:hover {
+        background: #fecaca !important;
+        border-color: #ef4444 !important;
+        color: #991b1b !important;
+    }
+
+    html[data-theme="dark"] body .lf-demo-account-pill.is-expired-plan {
+        background: rgba(239, 68, 68, 0.18) !important;
+        border-color: rgba(248, 113, 113, 0.4) !important;
+        color: #f87171 !important;
+    }
+
     html body .welcome-meta-divider {
         background: var(--lf-border) !important;
     }
@@ -2385,6 +2439,17 @@
             background: var(--lf-surface) !important;
             border: 1px solid var(--lf-border-mid) !important;
             color: var(--lf-text) !important;
+            text-decoration: none !important;
+        }
+
+        html body .lf-mobile-trial-top a.type-badge.trial-badge.is-sub-badge {
+            background: rgba(16, 185, 129, 0.12) !important;
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+
+        html body .lf-mobile-trial-top a.type-badge.trial-badge.is-upgrade-badge {
+            background: rgba(15, 118, 110, 0.1) !important;
+            border-color: rgba(15, 118, 110, 0.32) !important;
         }
 
         html body .lf-mobile-trial-top .lf-trial-days-text {

@@ -2717,6 +2717,7 @@
         $subExpiryDate = $user->subscription_expiry ? \Carbon\Carbon::parse($user->subscription_expiry) : ($user->getTeamSubscription() && $user->getTeamOwner() ? \Carbon\Carbon::parse($user->getTeamOwner()->subscription_expiry) : null);
         $subDaysRemaining = $subExpiryDate ? max(0, (int) ceil(now()->diffInDays($subExpiryDate, false))) : 0;
 
+        $hasRealSubscription = $hasSubscription && (!$user->isAdmin() || $activeSub);
         $isDemo = $hasSubscription ? false : $user->is_demo_mode;
         $demoStarted = $user->demo_started_at;
         $demoUsed = $user->demo_used;
@@ -2726,6 +2727,10 @@
         $remaining = $user->demoRemainingDays();
         $demoActive = $hasSubscription ? false : $user->isDemoActive();
         $extensionActive = $hasSubscription ? false : $user->isDemoExtensionActive();
+        $demoExpired = !$hasSubscription && $user->isDemoExpired();
+        $demoMainRemaining = $user->demoMainRemainingDays();
+        $demoExtRemaining = $user->demoExtensionRemainingDays();
+        $displayDemoDays = $extensionActive ? $demoExtRemaining : ($demoActive ? $demoMainRemaining : 0);
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
         $canSwitchToDemo = !$isResearcherEvent && !$hasSubscription && !$user->demo_used && !$user->is_demo_mode;
         $researcherTypeLabel = $user->researcher_type === 'Other' ? $user->researcher_type_other : $user->researcher_type;
@@ -2993,13 +2998,19 @@
                                                 stroke-dashoffset="{{ (2 * 3.14159 * 28) - ($progressPct / 100) * (2 * 3.14159 * 28) }}"></circle>
                                         </svg>
                                         <div class="ring-text">
-                                            <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $remaining }}</span>
-                                            <span class="ring-label" style="font-size: 6px;">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
+                                            <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $displayDemoDays }}</span>
+                                            <span class="ring-label" style="font-size: 6px;">{{ $displayDemoDays === 1 ? 'DAY' : 'DAYS' }}</span>
                                         </div>
                                     </div>
                                     <div style="display: flex; flex-direction: column; gap: 2px;">
-                                        <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">Trial Validity</span>
-                                        <span style="font-size: 11px; font-weight: 700; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-flask" style="font-size: 9px;"></i> Demo Account</span>
+                                        <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">{{ $extensionActive ? 'Extension Period' : ($demoActive ? 'Trial Validity' : 'Subscription') }}</span>
+                                        @if($extensionActive)
+                                            <span style="font-size: 11px; font-weight: 700; color: #fb923c; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-clock" style="font-size: 9px;"></i> Demo Extension</span>
+                                        @elseif($demoActive)
+                                            <span style="font-size: 11px; font-weight: 700; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-flask" style="font-size: 9px;"></i> Demo Account</span>
+                                        @else
+                                            <span style="font-size: 11px; font-weight: 700; color: #f87171; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-crown" style="font-size: 9px;"></i> Trial Ended</span>
+                                        @endif
                                     </div>
                                 </div>
                                 <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}" style="font-size: 10px; padding: 2px 7px; white-space: nowrap;">
@@ -3187,13 +3198,19 @@
                                                         stroke-dashoffset="{{ (2 * 3.14159 * 28) - ($progressPct / 100) * (2 * 3.14159 * 28) }}"></circle>
                                                 </svg>
                                                 <div class="ring-text">
-                                                    <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $remaining }}</span>
-                                                    <span class="ring-label" style="font-size: 6px;">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
+                                                    <span class="ring-days" style="font-size: 10.5px; color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $displayDemoDays }}</span>
+                                                    <span class="ring-label" style="font-size: 6px;">{{ $displayDemoDays === 1 ? 'DAY' : 'DAYS' }}</span>
                                                 </div>
                                             </div>
                                             <div style="display: flex; flex-direction: column; gap: 2px;">
-                                                <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">Trial Validity</span>
-                                                <span style="font-size: 11px; font-weight: 700; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-flask" style="font-size: 9px;"></i> Demo Account</span>
+                                                <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">{{ $extensionActive ? 'Extension Period' : ($demoActive ? 'Trial Validity' : 'Subscription') }}</span>
+                                                @if($extensionActive)
+                                                    <span style="font-size: 11px; font-weight: 700; color: #fb923c; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-clock" style="font-size: 9px;"></i> Demo Extension</span>
+                                                @elseif($demoActive)
+                                                    <span style="font-size: 11px; font-weight: 700; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-flask" style="font-size: 9px;"></i> Demo Account</span>
+                                                @else
+                                                    <span style="font-size: 11px; font-weight: 700; color: #f87171; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-crown" style="font-size: 9px;"></i> Trial Ended</span>
+                                                @endif
                                             </div>
                                         </div>
                                         <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}" style="font-size: 10px; padding: 2px 7px; white-space: nowrap;">
@@ -3296,16 +3313,37 @@
                     @include('partials._demo_lifecycle_banner')
                     <!-- Unified Welcome & Account Header (No Card Frame) -->
                     <div class="welcome-account-card">
-                        @if(!$hasSubscription && $isDemo && $demoStarted)
+                        @if($hasRealSubscription)
                         <div class="lf-mobile-trial-top">
-                            <span class="meta-label">Trial Validity</span>
+                            <span class="meta-label">Subscription</span>
+                            <a href="{{ url('/subscription') }}" class="type-badge trial-badge is-sub-badge" title="View active subscription plan">
+                                <i class="fa-solid fa-crown" style="color: #10b981; font-size: 11px;"></i>
+                                <span class="lf-trial-days-text">{{ $planName }} ({{ $subDaysRemaining }}d left)</span>
+                                <span class="demo-status-badge active">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Active
+                                </span>
+                            </a>
+                        </div>
+                        @elseif($isDemo && $demoStarted && ($demoActive || $extensionActive))
+                        <div class="lf-mobile-trial-top">
+                            <span class="meta-label">{{ $extensionActive ? 'Extension Period' : 'Trial Validity' }}</span>
                             <span class="type-badge trial-badge">
-                                <span class="lf-trial-days-text">{{ $remaining }} {{ $remaining === 1 ? 'Day' : 'Days' }} Left</span>
-                                <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}">
-                                    <i class="fa-solid {{ $extensionActive ? 'fa-clock' : ($demoActive ? 'fa-circle-play' : 'fa-circle-xmark') }}"></i>
-                                    {{ $extensionActive ? 'Extension' : ($demoActive ? 'Active' : 'Expired') }}
+                                <span class="lf-trial-days-text">{{ $displayDemoDays }} {{ $displayDemoDays === 1 ? 'Day' : 'Days' }} Left</span>
+                                <span class="demo-status-badge {{ $extensionActive ? 'extension' : 'active' }}">
+                                    <i class="fa-solid {{ $extensionActive ? 'fa-clock' : 'fa-circle-play' }}"></i>
+                                    {{ $extensionActive ? 'Extension' : 'Active' }}
                                 </span>
                             </span>
+                        </div>
+                        @elseif(!$user->isAdmin() && ($demoExpired || ($isDemo && $demoStarted)))
+                        <div class="lf-mobile-trial-top">
+                            <span class="meta-label">Subscription</span>
+                            <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="type-badge trial-badge is-upgrade-badge" title="Subscribe to Premium Plan">
+                                <i class="fa-solid fa-crown" style="color: #0f766e; font-size: 11px;"></i>
+                                <span class="lf-trial-days-text">Subscribe to Premium</span>
+                                <span class="demo-status-badge expired">Ended</span>
+                            </a>
                         </div>
                         @endif
 
@@ -3315,11 +3353,31 @@
                                 <h2>Welcome back, {{ auth()->user()->name }} {{ auth()->user()->lname }}!</h2>
                                 <div class="lf-welcome-email-row">
                                     <p class="lf-welcome-email-text">{{ auth()->user()->email }}</p>
-                                    @if(!$hasSubscription && $isDemo && $demoStarted)
+                                    @if($hasRealSubscription)
+                                        <a href="{{ url('/subscription') }}" class="lf-demo-account-pill is-paid-plan" title="Active {{ $planName }} Subscription">
+                                            <i class="fa-solid fa-crown"></i>
+                                            <span>{{ $planName }} Plan</span>
+                                        </a>
+                                    @elseif($isDemo && $demoStarted && $demoActive)
                                         <a href="{{ url('/subscription') }}" class="lf-demo-account-pill" title="You are using a Demo Account — view subscription plans">
                                             <i class="fa-solid fa-flask"></i>
                                             <span>Demo Account</span>
                                         </a>
+                                    @elseif($isDemo && $demoStarted && $extensionActive)
+                                        <a href="{{ url('/subscription') }}" class="lf-demo-account-pill is-extension-plan" title="Demo Extension Period Active — subscribe before it ends">
+                                            <i class="fa-solid fa-clock"></i>
+                                            <span>Demo Extension</span>
+                                        </a>
+                                    @elseif(!$user->isAdmin() && ($demoExpired || ($isDemo && $demoStarted)))
+                                        <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="lf-demo-account-pill is-expired-plan" title="Demo &amp; extension ended — subscribe to Premium">
+                                            <i class="fa-solid fa-crown"></i>
+                                            <span>Trial Ended</span>
+                                        </a>
+                                    @elseif($user->isAdmin())
+                                        <span class="lf-demo-account-pill is-paid-plan">
+                                            <i class="fa-solid fa-shield-halved"></i>
+                                            <span>Admin</span>
+                                        </span>
                                     @endif
                                 </div>
                                 <button type="button" class="btn-become-publisher" id="openPublisherModalBtn">
@@ -3363,9 +3421,9 @@
                             </div>
                             @endif
 
-                            @if($hasSubscription)
+                            @if($hasRealSubscription)
                             <div class="welcome-meta-divider"></div>
-                            <div class="welcome-meta-item">
+                            <div class="welcome-meta-item lf-meta-trial-item">
                                 <span class="meta-label">Subscription</span>
                                 <div class="meta-value">
                                     <span class="type-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 100px; font-weight: 700;">
@@ -3378,17 +3436,25 @@
                             @elseif($isDemo && $demoStarted)
                             <div class="welcome-meta-divider"></div>
                             <div class="welcome-meta-item lf-meta-trial-item">
-                                <span class="meta-label">Trial Validity</span>
+                                <span class="meta-label">{{ $extensionActive ? 'Extension Period' : ($demoActive ? 'Trial Validity' : 'Subscription') }}</span>
                                 <div class="meta-value">
-                                    <span class="type-badge trial-badge" style="background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 100px;">
-                                        <span class="lf-trial-days-text" style="font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap;">
-                                            {{ $remaining }} {{ $remaining === 1 ? 'Day' : 'Days' }} Left
+                                    @if($demoActive || $extensionActive)
+                                        <span class="type-badge trial-badge" style="background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 100px;">
+                                            <span class="lf-trial-days-text" style="font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap;">
+                                                {{ $displayDemoDays }} {{ $displayDemoDays === 1 ? 'Day' : 'Days' }} Left
+                                            </span>
+                                            <span class="demo-status-badge {{ $extensionActive ? 'extension' : 'active' }}" style="font-size: 9px; padding: 2px 6px; white-space: nowrap; margin-left: 2px;">
+                                                <i class="fa-solid {{ $extensionActive ? 'fa-clock' : 'fa-circle-play' }}"></i>
+                                                {{ $extensionActive ? 'Extension' : 'Active' }}
+                                            </span>
                                         </span>
-                                        <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}" style="font-size: 9px; padding: 2px 6px; white-space: nowrap; margin-left: 2px;">
-                                            <i class="fa-solid {{ $extensionActive ? 'fa-clock' : ($demoActive ? 'fa-circle-play' : 'fa-circle-xmark') }}"></i>
-                                            {{ $extensionActive ? 'Extension' : ($demoActive ? 'Active' : 'Expired') }}
-                                        </span>
-                                    </span>
+                                    @else
+                                        <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="type-badge trial-badge is-upgrade-badge" style="display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 100px; text-decoration: none;">
+                                            <i class="fa-solid fa-crown" style="color: #0f766e; font-size: 11px;"></i>
+                                            <span class="lf-trial-days-text" style="font-size: 12px; font-weight: 700; white-space: nowrap;">Subscribe to Premium</span>
+                                            <span class="demo-status-badge expired" style="font-size: 9px; padding: 2px 6px; white-space: nowrap; margin-left: 2px;">Ended</span>
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
                             @elseif(!$user->isAdmin())
