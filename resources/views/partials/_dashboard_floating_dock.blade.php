@@ -25,6 +25,10 @@
         padding-bottom: 96px !important;
     }
 
+    body.lf-dock-is-hidden .dashboard-content {
+        padding-bottom: 36px !important;
+    }
+
     .lf-dash-dock {
         position: fixed;
         bottom: 14px;
@@ -33,15 +37,106 @@
         z-index: 180;
         width: auto;
         max-width: calc(100vw - 24px);
-        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.25s ease;
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+    }
+
+    .lf-dash-dock.is-dock-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-50%) translateY(120%);
+    }
+
+    .lf-dash-dock-hide-btn {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        height: 18px;
+        padding: 0 14px;
+        border-radius: 10px 10px 0 0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-bottom: none;
+        background: rgba(22, 25, 37, 0.94);
+        color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.22);
+        transition: color 0.15s ease, background-color 0.15s ease, padding 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .lf-dash-dock-hide-btn:hover {
+        background: #0f766e;
+        color: #ffffff;
+        padding: 0 18px;
+    }
+
+    .lf-dash-dock-restore {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%) translateY(120%);
+        z-index: 180;
+        height: 30px;
+        padding: 0 16px;
+        border-radius: 14px 14px 0 0;
+        border: 1px solid rgba(45, 212, 191, 0.35);
+        border-bottom: none;
+        background: linear-gradient(135deg, rgba(22, 25, 37, 0.96) 0%, rgba(15, 29, 36, 0.96) 100%);
+        color: #f0fdfa;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.3);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background-color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .lf-dash-dock-restore i {
+        color: #5eead4;
+        font-size: 0.7rem;
+    }
+
+    .lf-dash-dock-restore.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .lf-dash-dock-restore:hover {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+        color: #ffffff;
+    }
+
+    .lf-dash-dock-restore:hover i {
+        color: #ffffff;
     }
 
     @media (min-width: 992px) {
-        .lf-dash-dock {
+        .lf-dash-dock,
+        .lf-dash-dock-restore {
             left: calc(50% + 130px);
         }
 
-        .lf-dash-dock.sidebar-is-collapsed {
+        .lf-dash-dock.sidebar-is-collapsed,
+        .lf-dash-dock-restore.sidebar-is-collapsed {
             left: calc(50% + 36px);
         }
     }
@@ -191,6 +286,15 @@
             font-size: 0.68rem;
         }
 
+        .lf-dash-dock.is-dock-hidden {
+            transform: translateY(120%);
+        }
+
+        .lf-dash-dock-restore {
+            padding-bottom: env(safe-area-inset-bottom);
+            height: calc(30px + env(safe-area-inset-bottom));
+        }
+
         .lf-dash-dock-divider,
         .lf-dash-dock-report {
             display: none !important;
@@ -205,6 +309,14 @@
         #lfReportConcernRestoreTab {
             bottom: calc(max(10px, env(safe-area-inset-bottom)) + 122px) !important;
             z-index: 185 !important;
+        }
+
+        body.lf-dock-is-hidden #lfReportConcernDock {
+            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 34px) !important;
+        }
+
+        body.lf-dock-is-hidden #lfReportConcernRestoreTab {
+            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 38px) !important;
         }
     }
 
@@ -231,12 +343,15 @@
     }
 
     body.is-embedded .lf-dash-dock,
-    .lf-dash-dock.is-hidden-embed {
+    body.is-embedded .lf-dash-dock-restore,
+    .lf-dash-dock.is-hidden-embed,
+    .lf-dash-dock-restore.is-hidden-embed {
         display: none !important;
     }
 
     @media print {
         .lf-dash-dock,
+        .lf-dash-dock-restore,
         .lf-docs-modal-backdrop {
             display: none !important;
         }
@@ -819,6 +934,14 @@
 </style>
 
 <nav id="lfDashboardFloatingDock" class="lf-dash-dock" aria-label="Quick dashboard navigation">
+    <button type="button"
+            id="lfDockHideBtn"
+            class="lf-dash-dock-hide-btn"
+            onclick="toggleDashboardFloatingDock(true)"
+            title="Hide navigation bar"
+            aria-label="Hide navigation bar">
+        <i class="fa-solid fa-chevron-down"></i>
+    </button>
     <div class="lf-dash-dock-inner">
         <a href="{{ url('/home') }}" class="lf-dash-dock-item {{ $isDockHome ? 'is-active' : '' }}" title="Dashboard Home">
             <i class="fa-solid fa-house"></i>
@@ -865,6 +988,16 @@
         </button>
     </div>
 </nav>
+
+<button type="button"
+        id="lfDockRestoreBtn"
+        class="lf-dash-dock-restore"
+        onclick="toggleDashboardFloatingDock(false)"
+        title="Show navigation bar"
+        aria-label="Show navigation bar">
+    <i class="fa-solid fa-chevron-up"></i>
+    <span>Menu</span>
+</button>
 
 <div id="lfDockDocumentsModal"
      class="lf-docs-modal-backdrop"
@@ -1109,18 +1242,45 @@
 
     (function () {
         var dock = document.getElementById('lfDashboardFloatingDock');
+        var restoreBtn = document.getElementById('lfDockRestoreBtn');
+        var storageKey = 'lf_dashboard_dock_hidden';
         if (!dock) return;
 
         if (window.self !== window.top) {
             dock.classList.add('is-hidden-embed');
+            if (restoreBtn) restoreBtn.classList.add('is-hidden-embed');
             return;
         }
+
+        function applyDockVisibility(hidden) {
+            dock.classList.toggle('is-dock-hidden', !!hidden);
+            if (restoreBtn) restoreBtn.classList.toggle('is-visible', !!hidden);
+            if (document.body) {
+                document.body.classList.toggle('lf-dock-is-hidden', !!hidden);
+            }
+        }
+
+        window.toggleDashboardFloatingDock = function (shouldHide) {
+            var hidden = typeof shouldHide === 'boolean' ? shouldHide : !dock.classList.contains('is-dock-hidden');
+            applyDockVisibility(hidden);
+            try {
+                localStorage.setItem(storageKey, hidden ? '1' : '0');
+            } catch (e) {}
+        };
+
+        try {
+            if (localStorage.getItem(storageKey) === '1') {
+                applyDockVisibility(true);
+            }
+        } catch (e) {}
 
         var sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
         if (!sidebar) return;
 
         function syncSidebarCenter() {
-            dock.classList.toggle('sidebar-is-collapsed', sidebar.classList.contains('collapsed'));
+            var isCollapsed = sidebar.classList.contains('collapsed');
+            dock.classList.toggle('sidebar-is-collapsed', isCollapsed);
+            if (restoreBtn) restoreBtn.classList.toggle('sidebar-is-collapsed', isCollapsed);
         }
 
         syncSidebarCenter();
