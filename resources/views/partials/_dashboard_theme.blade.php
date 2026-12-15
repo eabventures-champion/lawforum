@@ -2350,7 +2350,7 @@
         html body .lf-mobile-trial-top {
             display: flex !important;
             align-items: center !important;
-            justify-content: space-between !important;
+            justify-content: center !important;
             gap: 8px !important;
             width: 100% !important;
             margin-bottom: 6px !important;
@@ -2458,11 +2458,7 @@
     }
 
     @media (max-width: 480px) {
-        html body .lf-mobile-trial-top {
-        display: none !important;
-    }
-
-    html body .welcome-text .lf-welcome-email-row {
+        html body .welcome-text .lf-welcome-email-row {
             gap: 6px !important;
         }
 
