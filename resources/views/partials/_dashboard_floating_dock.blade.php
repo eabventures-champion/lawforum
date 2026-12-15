@@ -302,12 +302,19 @@
 
         #lfReportConcernDock {
             right: 14px !important;
-            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 118px) !important;
+            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px) !important;
             z-index: 185 !important;
         }
 
+        #lfReportConcernDock .lf-rc-trigger {
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 13px !important;
+            font-size: 15px !important;
+        }
+
         #lfReportConcernRestoreTab {
-            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 122px) !important;
+            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 78px) !important;
             z-index: 185 !important;
         }
 
