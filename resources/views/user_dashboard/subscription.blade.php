@@ -907,6 +907,256 @@
             border-color: rgba(255, 255, 255, 0.15);
             color: #94a3b8;
         }
+
+        /* ── Unified Single-Card Fused Pricing Layout ── */
+        html body .sub-fused-card {
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto 28px;
+            background: var(--lf-white, #ffffff);
+            border: 1px solid var(--lf-border, #e2e8f0);
+            border-top: 4px solid var(--lf-teal, #0f766e);
+            border-radius: 18px;
+            padding: 24px 24px 22px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+        }
+
+        html[data-theme="dark"] body .sub-fused-card {
+            background: #131926;
+            border-color: #232b3e;
+            border-top-color: var(--lf-teal, #0f766e);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+        }
+
+        .sub-fused-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .sub-fused-role-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .sub-fused-role-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--lf-teal-tint, rgba(15, 118, 110, 0.1));
+            border: 1px solid var(--lf-teal-border, rgba(15, 118, 110, 0.28));
+            color: var(--lf-teal, #0f766e);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .sub-fused-role-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--lf-text, #0f172a);
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .sub-fused-role-sub {
+            font-size: 12.5px;
+            color: var(--lf-muted, #64748b);
+            margin: 2px 0 0;
+            line-height: 1.35;
+        }
+
+        html[data-theme="dark"] body .sub-fused-role-title {
+            color: #f8fafc;
+        }
+
+        html[data-theme="dark"] body .sub-fused-role-sub {
+            color: #94a3b8;
+        }
+
+        .sub-fused-role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: var(--lf-teal-tint, rgba(15, 118, 110, 0.1));
+            border: 1px solid var(--lf-teal-border, rgba(15, 118, 110, 0.28));
+            color: var(--lf-teal, #0f766e);
+            white-space: nowrap;
+        }
+
+        .sub-tier-switcher {
+            display: grid;
+            grid-template-columns: repeat(var(--sub-tier-count, 3), minmax(0, 1fr));
+            gap: 6px;
+            padding: 5px;
+            border-radius: 12px;
+            background: var(--lf-surface, #f1f5f9);
+            border: 1px solid var(--lf-border, #e2e8f0);
+            margin-bottom: 20px;
+        }
+
+        html[data-theme="dark"] body .sub-tier-switcher {
+            background: rgba(15, 23, 42, 0.65);
+            border-color: #232b3e;
+        }
+
+        .sub-tier-tab {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            background: transparent;
+            color: var(--lf-body, #475569);
+            border-radius: 9px;
+            padding: 9px 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            text-align: center;
+            transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+            min-width: 0;
+        }
+
+        html[data-theme="dark"] body .sub-tier-tab {
+            color: #cbd5e1;
+        }
+
+        .sub-tier-tab:hover:not(.is-active) {
+            background: rgba(15, 23, 42, 0.05);
+            color: var(--lf-text, #0f172a);
+        }
+
+        html[data-theme="dark"] body .sub-tier-tab:hover:not(.is-active) {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        .sub-tier-tab.is-active {
+            background: var(--lf-teal, #0f766e);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+        }
+
+        .sub-tier-tab-name {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .sub-tier-tab-price {
+            font-size: 11.5px;
+            font-weight: 600;
+            opacity: 0.85;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .sub-tier-tab.is-active .sub-tier-tab-price {
+            opacity: 0.96;
+            color: #ffffff;
+        }
+
+        @keyframes subTierFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sub-tier-panel {
+            display: none;
+        }
+
+        .sub-tier-panel.is-active {
+            display: block;
+            animation: subTierFadeIn 0.18s ease;
+        }
+
+        .sub-fused-status-row {
+            margin-bottom: 10px;
+        }
+
+        .sub-fused-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            background: var(--lf-teal-tint, rgba(15, 118, 110, 0.1));
+            color: var(--lf-teal, #0f766e);
+            border: 1px solid var(--lf-teal-border, rgba(15, 118, 110, 0.28));
+        }
+
+        .sub-fused-status-pill.is-current {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #86efac;
+        }
+
+        html[data-theme="dark"] body .sub-fused-status-pill.is-current {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .sub-fused-price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--lf-border, #e2e8f0);
+        }
+
+        html[data-theme="dark"] body .sub-fused-price-row {
+            border-bottom-color: #232b3e;
+        }
+
+        .sub-fused-price-row .plan-price-wrap {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 520px) {
+            html body .sub-fused-card {
+                padding: 18px 15px 18px;
+                border-radius: 16px;
+            }
+            .sub-tier-tab {
+                padding: 9px 6px;
+            }
+            .sub-tier-tab-name {
+                font-size: 12.5px;
+            }
+            .sub-tier-tab-price {
+                font-size: 11px;
+            }
+        }
     </style>
 @endsection
 
@@ -1086,96 +1336,159 @@
         @endif
     @endif
 
-    <!-- Dynamic Pricing Cards Grid -->
-    <div class="pricing-grid">
-        @php
-            $userHasActiveSub = false;
-            $userCurrentSubId = 0;
-            $currentPlan = null;
+    <!-- Unified Tabbed Subscription Card -->
+    @php
+        $userHasActiveSub = false;
+        $userCurrentSubId = 0;
+        $currentPlan = null;
 
-            if ($currentUser) {
-                if ($currentUser->check_subscription && $currentUser->subscription_expiry && \Carbon\Carbon::parse($currentUser->subscription_expiry)->isFuture()) {
-                    $userHasActiveSub = true;
-                    $userCurrentSubId = (int) $currentUser->subscription_id;
-                    $currentPlan = \App\Subscription::find($userCurrentSubId);
-                } elseif ($currentUser->teamMembership && $currentUser->teamMembership->owner && $currentUser->teamMembership->owner->hasActiveSubscription()) {
-                    $userHasActiveSub = true;
-                    $userCurrentSubId = (int) $currentUser->teamMembership->owner->subscription_id;
-                    $currentPlan = \App\Subscription::find($userCurrentSubId);
+        if ($currentUser) {
+            if ($currentUser->check_subscription && $currentUser->subscription_expiry && \Carbon\Carbon::parse($currentUser->subscription_expiry)->isFuture()) {
+                $userHasActiveSub = true;
+                $userCurrentSubId = (int) $currentUser->subscription_id;
+                $currentPlan = \App\Subscription::find($userCurrentSubId);
+            } elseif ($currentUser->teamMembership && $currentUser->teamMembership->owner && $currentUser->teamMembership->owner->hasActiveSubscription()) {
+                $userHasActiveSub = true;
+                $userCurrentSubId = (int) $currentUser->teamMembership->owner->subscription_id;
+                $currentPlan = \App\Subscription::find($userCurrentSubId);
+            }
+        }
+
+        $tierRanks = [
+            'starter' => 1,
+            'essential' => 2,
+            'premium' => 3,
+            'unlimited' => 4,
+        ];
+
+        $defaultTierIndex = 0;
+        $foundActiveTier = false;
+        foreach ($subscriptions as $tIdx => $tSub) {
+            if ($userHasActiveSub && ($userCurrentSubId === (int) $tSub->id)) {
+                $defaultTierIndex = $tIdx;
+                $foundActiveTier = true;
+                break;
+            }
+        }
+        if (!$foundActiveTier) {
+            foreach ($subscriptions as $tIdx => $tSub) {
+                if ((bool) $tSub->is_popular) {
+                    $defaultTierIndex = $tIdx;
+                    break;
                 }
             }
+        }
+    @endphp
 
-            $tierRanks = [
-                'starter' => 1,
-                'essential' => 2,
-                'premium' => 3,
-                'unlimited' => 4,
-            ];
-        @endphp
+    @if($subscriptions->isNotEmpty())
+        <div class="sub-fused-card" id="subFusedPricingCard">
+            <div class="sub-fused-head">
+                <div class="sub-fused-role-left">
+                    <div class="sub-fused-role-icon">
+                        <i class="{{ $roleMeta['icon'] }}"></i>
+                    </div>
+                    <div>
+                        <h3 class="sub-fused-role-title">{{ $roleMeta['label'] }} Plans</h3>
+                        <p class="sub-fused-role-sub">Choose your tier below to compare features &amp; subscribe</p>
+                    </div>
+                </div>
+                <span class="sub-fused-role-badge">{{ $roleMeta['badge'] }}</span>
+            </div>
 
-        @forelse($subscriptions as $subscription)
-            @php
-                $isCurrentPlan = $userHasActiveSub && ($userCurrentSubId === (int)$subscription->id);
-                $isPopular = (bool) $subscription->is_popular;
-                $hasBadge = !empty($subscription->badge);
-                $badgeText = $hasBadge ? $subscription->badge : ($isPopular ? 'Most Popular' : null);
-                $currency = $subscription->currency ?? 'GHS';
-                $durationLabel = $subscription->display_duration;
-                $highlightText = $subscription->display_highlight;
+            <div class="sub-tier-switcher" role="tablist" aria-label="{{ $roleMeta['label'] }} subscription tiers" style="--sub-tier-count: {{ max(1, min(4, $subscriptions->count())) }};">
+                @foreach($subscriptions as $tIdx => $subscription)
+                    @php
+                        $isTabActive = ($tIdx === $defaultTierIndex);
+                        $tabCurrency = $subscription->currency ?? 'GHS';
+                        $isTabCurrent = $userHasActiveSub && ($userCurrentSubId === (int) $subscription->id);
+                    @endphp
+                    <button type="button"
+                            role="tab"
+                            class="sub-tier-tab {{ $isTabActive ? 'is-active' : '' }}"
+                            aria-selected="{{ $isTabActive ? 'true' : 'false' }}"
+                            data-sub-tier-tab="{{ $tIdx }}"
+                            onclick="selectSubscriptionTier({{ $tIdx }})">
+                        <span class="sub-tier-tab-name">
+                            @if($isTabCurrent)
+                                <i class="fa-solid fa-circle-check" style="font-size: 11px;"></i>
+                            @elseif($subscription->is_popular)
+                                <i class="fa-solid fa-star" style="font-size: 10px;"></i>
+                            @endif
+                            <span>{{ $subscription->type }}</span>
+                        </span>
+                        <span class="sub-tier-tab-price">{{ $tabCurrency }} {{ number_format($subscription->price, 0) }}</span>
+                    </button>
+                @endforeach
+            </div>
 
-                $isDowngrade = false;
-                $isUpgrade = false;
+            @foreach($subscriptions as $tIdx => $subscription)
+                @php
+                    $isCurrentPlan = $userHasActiveSub && ($userCurrentSubId === (int)$subscription->id);
+                    $isPopular = (bool) $subscription->is_popular;
+                    $hasBadge = !empty($subscription->badge);
+                    $badgeText = $hasBadge ? $subscription->badge : ($isPopular ? 'Most Popular' : null);
+                    $currency = $subscription->currency ?? 'GHS';
+                    $durationLabel = $subscription->display_duration;
+                    $highlightText = $subscription->display_highlight;
 
-                if ($isCurrentPlan) {
-                    $btnText = 'Current Active Plan';
-                } elseif ($userHasActiveSub && $currentPlan) {
-                    $subKey = strtolower(trim($subscription->type));
-                    $curKey = strtolower(trim($currentPlan->type));
+                    $isDowngrade = false;
+                    $isUpgrade = false;
 
-                    if (isset($tierRanks[$subKey]) && isset($tierRanks[$curKey])) {
-                        $isLower = $tierRanks[$subKey] < $tierRanks[$curKey];
-                    } else {
-                        if ((float)$subscription->price != (float)$currentPlan->price) {
-                            $isLower = (float)$subscription->price < (float)$currentPlan->price;
-                        } elseif ((int)$subscription->max_users != (int)$currentPlan->max_users) {
-                            $isLower = (int)$subscription->max_users < (int)$currentPlan->max_users;
+                    if ($isCurrentPlan) {
+                        $btnText = 'Current Active Plan';
+                    } elseif ($userHasActiveSub && $currentPlan) {
+                        $subKey = strtolower(trim($subscription->type));
+                        $curKey = strtolower(trim($currentPlan->type));
+
+                        if (isset($tierRanks[$subKey]) && isset($tierRanks[$curKey])) {
+                            $isLower = $tierRanks[$subKey] < $tierRanks[$curKey];
                         } else {
-                            $isLower = (int)$subscription->duration < (int)$currentPlan->duration;
+                            if ((float)$subscription->price != (float)$currentPlan->price) {
+                                $isLower = (float)$subscription->price < (float)$currentPlan->price;
+                            } elseif ((int)$subscription->max_users != (int)$currentPlan->max_users) {
+                                $isLower = (int)$subscription->max_users < (int)$currentPlan->max_users;
+                            } else {
+                                $isLower = (int)$subscription->duration < (int)$currentPlan->duration;
+                            }
                         }
-                    }
 
-                    if ($isLower) {
-                        $isDowngrade = true;
-                        $btnText = 'Downgrade to ' . $subscription->type;
+                        if ($isLower) {
+                            $isDowngrade = true;
+                            $btnText = 'Downgrade to ' . $subscription->type;
+                        } else {
+                            $isUpgrade = true;
+                            $btnText = 'Upgrade to ' . $subscription->type;
+                        }
                     } else {
-                        $isUpgrade = true;
-                        $btnText = 'Upgrade to ' . $subscription->type;
+                        $btnText = $subscription->display_button_text;
                     }
-                } else {
-                    $btnText = $subscription->display_button_text;
-                }
 
-                $features = $subscription->feature_list;
-            @endphp
+                    $features = $subscription->feature_list;
+                    $isPanelActive = ($tIdx === $defaultTierIndex);
+                @endphp
 
-            <div class="pricing-card {{ $isCurrentPlan ? 'is-current' : ($isPopular ? 'is-popular' : '') }}">
-                @if($isCurrentPlan)
-                    <div class="popular-badge-wrapper">
-                        <span class="popular-badge badge-current-plan">
-                            <i class="fa-solid fa-circle-check"></i> Current Active Plan
-                        </span>
-                    </div>
-                @elseif($badgeText)
-                    <div class="popular-badge-wrapper">
-                        <span class="popular-badge">
-                            <i class="fa-solid fa-star"></i> {{ $badgeText }}
-                        </span>
-                    </div>
-                @endif
+                <div class="sub-tier-panel {{ $isPanelActive ? 'is-active' : '' }}" role="tabpanel" data-sub-tier-panel="{{ $tIdx }}">
+                    @if($isCurrentPlan)
+                        <div class="sub-fused-status-row">
+                            <span class="sub-fused-status-pill is-current">
+                                <i class="fa-solid fa-circle-check"></i> Current Active Plan
+                            </span>
+                        </div>
+                    @elseif($badgeText)
+                        <div class="sub-fused-status-row">
+                            <span class="sub-fused-status-pill">
+                                <i class="fa-solid fa-star"></i> {{ $badgeText }}
+                            </span>
+                        </div>
+                    @endif
 
-                <div class="pricing-header">
-                    <div class="plan-head-top-row">
-                        <div class="plan-name">{{ $subscription->type }}</div>
+                    <div class="sub-fused-price-row">
+                        <div class="plan-price-wrap">
+                            <span class="plan-currency">{{ $currency }}</span>
+                            <span class="plan-amount">{{ number_format($subscription->price, 0) }}</span>
+                            <span class="plan-duration">/ {{ $durationLabel }}</span>
+                        </div>
+
                         @if((int)($subscription->max_users ?: 1) === 1)
                             <span class="plan-seat-pill is-solo">
                                 <i class="fa-solid fa-user"></i> 1 User
@@ -1187,66 +1500,62 @@
                         @endif
                     </div>
 
-                    <div class="plan-price-wrap">
-                        <span class="plan-currency">{{ $currency }}</span>
-                        <span class="plan-amount">{{ number_format($subscription->price, 0) }}</span>
-                        <span class="plan-duration">/ {{ $durationLabel }}</span>
+                    <!-- Highlight Box -->
+                    <div class="feature-highlight-box">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>{{ $highlightText }}</span>
                     </div>
-                </div>
 
-                <!-- Highlight Box -->
-                <div class="feature-highlight-box">
-                    <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>{{ $highlightText }}</span>
-                </div>
+                    <!-- Feature Bullet Points -->
+                    <ul class="plan-features">
+                        @foreach($features as $feature)
+                            <li>
+                                <i class="fa-solid fa-circle-check icon-check"></i>
+                                <span>{{ $feature }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
 
-                <!-- Feature Bullet Points -->
-                <ul class="plan-features">
-                    @foreach($features as $feature)
-                        <li>
-                            <i class="fa-solid fa-circle-check icon-check"></i>
-                            <span>{{ $feature }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-
-                @if($isCurrentPlan)
-                    <button type="button" class="btn-purchase is-current-plan" disabled title="This plan is currently active on your account.">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <span>Current Active Plan</span>
-                    </button>
-                @elseif($subscription->is_button_disabled)
-                    <button type="button" class="btn-purchase is-disabled" disabled title="Subscription checkout for this tier is temporarily paused by administration.">
-                        <i class="fa-solid fa-lock" style="font-size: 13px; opacity: 0.7;"></i>
-                        <span>{{ $btnText }}</span>
-                    </button>
-                @elseif($isCollaborator && !$canManageBilling)
-                    @if($pendingRequestedPlanId === (int)$subscription->id)
-                        <button type="button" class="btn-purchase btn-pending-request" onclick="openRequestPlanModal({{ $subscription->id }}, '{{ addslashes($subscription->type) }}', '{{ number_format($subscription->price, 0) }}', '{{ addslashes($currency) }}', '{{ addslashes($durationLabel) }}', true, '{{ addslashes($membership->billing_request_note ?? '') }}')" title="Your upgrade request for this plan is currently under review by {{ $teamOwnerName }}">
-                            <i class="fa-solid fa-hourglass-half"></i>
-                            <span>Request Pending Approval</span>
+                    @if($isCurrentPlan)
+                        <button type="button" class="btn-purchase is-current-plan" disabled title="This plan is currently active on your account.">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Current Active Plan</span>
                         </button>
+                    @elseif($subscription->is_button_disabled)
+                        <button type="button" class="btn-purchase is-disabled" disabled title="Subscription checkout for this tier is temporarily paused by administration.">
+                            <i class="fa-solid fa-lock" style="font-size: 13px; opacity: 0.7;"></i>
+                            <span>{{ $btnText }}</span>
+                        </button>
+                    @elseif($isCollaborator && !$canManageBilling)
+                        @if($pendingRequestedPlanId === (int)$subscription->id)
+                            <button type="button" class="btn-purchase btn-pending-request" onclick="openRequestPlanModal({{ $subscription->id }}, '{{ addslashes($subscription->type) }}', '{{ number_format($subscription->price, 0) }}', '{{ addslashes($currency) }}', '{{ addslashes($durationLabel) }}', true, '{{ addslashes($membership->billing_request_note ?? '') }}')" title="Your upgrade request for this plan is currently under review by {{ $teamOwnerName }}">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                                <span>Request Pending Approval</span>
+                            </button>
+                        @else
+                            <button type="button" class="btn-purchase btn-request-plan" onclick="openRequestPlanModal({{ $subscription->id }}, '{{ addslashes($subscription->type) }}', '{{ number_format($subscription->price, 0) }}', '{{ addslashes($currency) }}', '{{ addslashes($durationLabel) }}', false, '')" title="Send a formal plan change request to {{ $teamOwnerName }}">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Request {{ $isDowngrade ? 'Change' : 'Upgrade' }}</span>
+                            </button>
+                        @endif
                     @else
-                        <button type="button" class="btn-purchase btn-request-plan" onclick="openRequestPlanModal({{ $subscription->id }}, '{{ addslashes($subscription->type) }}', '{{ number_format($subscription->price, 0) }}', '{{ addslashes($currency) }}', '{{ addslashes($durationLabel) }}', false, '')" title="Send a formal plan change request to {{ $teamOwnerName }}">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>Request {{ $isDowngrade ? 'Change' : 'Upgrade' }}</span>
+                        <button type="button" class="btn-purchase {{ $isUpgrade ? 'btn-upgrade' : ($isDowngrade ? 'btn-downgrade' : ($userHasActiveSub ? 'btn-upgrade' : '')) }}" onclick="makePayment({{ $subscription->id }}, {{ $subscription->price }}, '{{ addslashes($subscription->type) }}', '{{ addslashes($currency) }}')">
+                            <span>{{ $btnText }}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     @endif
-                @else
-                    <button type="button" class="btn-purchase {{ $isUpgrade ? 'btn-upgrade' : ($isDowngrade ? 'btn-downgrade' : ($userHasActiveSub ? 'btn-upgrade' : '')) }}" onclick="makePayment({{ $subscription->id }}, {{ $subscription->price }}, '{{ addslashes($subscription->type) }}', '{{ addslashes($currency) }}')">
-                        <span>{{ $btnText }}</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                @endif
-            </div>
-        @empty
+                </div>
+            @endforeach
+        </div>
+    @else
+        <div class="pricing-grid">
             <div class="sub-empty-role-card">
                 <i class="{{ $roleMeta['icon'] }}" style="font-size: 28px; margin-bottom: 12px; display: block; opacity: 0.55;"></i>
                 <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">No Active {{ $roleMeta['label'] }} Plans Available</h4>
                 <p style="font-size: 13.5px; margin: 0;">Subscription packages for {{ $roleMeta['label'] }} are currently being updated. Please check back shortly or contact support.</p>
             </div>
-        @endforelse
-    </div>
+        </div>
+    @endif
 
     <!-- Trust / Assurance Row -->
     <div class="sub-trust-bar">
@@ -1521,5 +1830,19 @@
                 closeRequestPlanModal();
             }
         });
+
+        window.selectSubscriptionTier = function(idx) {
+            var card = document.getElementById('subFusedPricingCard');
+            if (!card) return;
+            card.querySelectorAll('.sub-tier-tab').forEach(function(tab) {
+                var active = parseInt(tab.getAttribute('data-sub-tier-tab'), 10) === idx;
+                tab.classList.toggle('is-active', active);
+                tab.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            card.querySelectorAll('.sub-tier-panel').forEach(function(panel) {
+                var active = parseInt(panel.getAttribute('data-sub-tier-panel'), 10) === idx;
+                panel.classList.toggle('is-active', active);
+            });
+        };
     </script>
 @endsection
