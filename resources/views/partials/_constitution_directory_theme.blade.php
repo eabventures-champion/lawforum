@@ -47,7 +47,7 @@
     body.is-embedded > .container-fluid,
     body.is-embedded .main-wrapper-scrollable > .container-fluid {
         margin-top: 0 !important;
-        padding-top: 0 !important;
+        padding-top: 8px !important;
     }
 
     /* Solid White Fixed Navbar */
@@ -1152,6 +1152,7 @@
             align-items: center !important;
             justify-content: space-between !important;
             gap: 10px !important;
+            margin-top: 16px !important;
             margin-bottom: 6px !important;
         }
         .lf-mobile-title-row.lf-rp-title-md h1,
