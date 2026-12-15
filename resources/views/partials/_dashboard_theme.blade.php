@@ -138,6 +138,13 @@
         -webkit-font-smoothing: antialiased;
     }
 
+    html:not([data-theme="dark"]) body,
+    html:not([data-theme="dark"]) body .main-content-area,
+    html:not([data-theme="dark"]) body .dashboard-content {
+        background-color: var(--lf-textile-color, #e4ecef) !important;
+        background-image: var(--lf-textile-image) !important;
+    }
+
     /* Preserve Font Awesome glyph font-family (fixes any * { font-family } override) */
     .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands {
         font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;

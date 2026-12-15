@@ -92,7 +92,8 @@
 
         body {
             font-family: var(--font-sans);
-            background-color: var(--surface-white);
+            background-color: var(--lf-textile-color, #e4ecef);
+            background-image: var(--lf-textile-image);
             color: var(--text-dark);
             line-height: 1.6;
             padding-top: 65px;
@@ -1499,13 +1500,15 @@
            LIGHT CONTENT SECTIONS (IMAGE 3 INSPIRED)
            ============================================ */
         .section-light-muted {
-            background: var(--surface-muted);
+            background-color: var(--lf-textile-color, #e4ecef);
+            background-image: var(--lf-textile-image);
             padding: 80px 0;
             border-bottom: 1px solid var(--border-light);
         }
 
         .section-light-white {
-            background: var(--surface-white);
+            background-color: var(--lf-textile-color-soft, #ebf1f3);
+            background-image: var(--lf-textile-image);
             padding: 80px 0;
             border-bottom: 1px solid var(--border-light);
         }
@@ -1808,11 +1811,12 @@
         .stats-strip {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            background: var(--surface-muted);
+            background: var(--surface-white);
             border: 1px solid var(--border-light);
             border-radius: var(--radius-lg);
             margin-bottom: 64px;
             overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
         }
 
         .stat-cell {
@@ -1878,7 +1882,7 @@
             position: relative;
             overflow: hidden;
             cursor: default;
-            background: var(--surface-muted);
+            background: var(--surface-white);
             border: 1px solid var(--border-light);
             border-radius: var(--radius-lg);
             padding: 26px 24px;
@@ -1888,6 +1892,7 @@
             column-gap: 14px;
             row-gap: 12px;
             align-items: center;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
         }
 
@@ -2192,7 +2197,8 @@
            CUSTOM ADMIN SLIDES (SOLID CARDS)
            ============================================ */
         .custom-slide-section {
-            background: var(--surface-white);
+            background-color: var(--lf-textile-color-soft, #ebf1f3);
+            background-image: var(--lf-textile-image);
             padding: 72px 0;
             border-bottom: 1px solid var(--border-light);
         }
@@ -2230,7 +2236,8 @@
            BOTTOM CTA BAND (SOLID DEEP INK CARD)
            ============================================ */
         .cta-band {
-            background: var(--surface-white);
+            background-color: var(--lf-textile-color, #e4ecef);
+            background-image: var(--lf-textile-image);
             padding: 72px 0;
         }
 

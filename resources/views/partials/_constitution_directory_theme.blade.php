@@ -22,7 +22,8 @@
     }
 
     html, body {
-        background-color: #f8fafc !important;
+        background-color: var(--lf-textile-color, #e4ecef) !important;
+        background-image: var(--lf-textile-image) !important;
         color: #0f172a !important;
         font-family: var(--font) !important;
         -webkit-font-smoothing: antialiased;

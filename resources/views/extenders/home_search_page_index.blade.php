@@ -76,7 +76,8 @@
 
         body {
             font-family: var(--font);
-            background: var(--surface-muted);
+            background-color: var(--lf-textile-color, #e4ecef);
+            background-image: var(--lf-textile-image);
             color: var(--text-primary);
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
@@ -1610,6 +1611,7 @@
         }
         html[data-theme="dark"] body {
             background: #0b0f1a !important;
+            background-image: none !important;
             color: #f8fafc !important;
         }
         html[data-theme="dark"] .search-header {

@@ -62,7 +62,8 @@
 
         body {
             font-family: var(--font-sans);
-            background-color: var(--surface-muted);
+            background-color: var(--lf-textile-color, #e4ecef);
+            background-image: var(--lf-textile-image);
             color: var(--text-dark);
             min-height: 100vh;
             padding-top: 65px;

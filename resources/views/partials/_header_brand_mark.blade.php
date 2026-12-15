@@ -150,6 +150,42 @@
 
 @if(!request()->is('admin*'))
 <style id="lf-unified-mobile-navbar-styles">
+    :root {
+        --lf-textile-color: #e4ecef;
+        --lf-textile-color-soft: #ebf1f3;
+        --lf-textile-image:
+            repeating-linear-gradient(
+                45deg,
+                rgba(15, 118, 110, 0.045) 0px,
+                rgba(15, 118, 110, 0.045) 1px,
+                transparent 1px,
+                transparent 7px
+            ),
+            repeating-linear-gradient(
+                -45deg,
+                rgba(15, 23, 42, 0.04) 0px,
+                rgba(15, 23, 42, 0.04) 1px,
+                transparent 1px,
+                transparent 7px
+            ),
+            repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.32) 0px,
+                rgba(255, 255, 255, 0.32) 1px,
+                transparent 1px,
+                transparent 4px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                rgba(15, 23, 42, 0.025) 0px,
+                rgba(15, 23, 42, 0.025) 1px,
+                transparent 1px,
+                transparent 4px
+            ),
+            radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.11) 0%, transparent 45%),
+            radial-gradient(circle at 88% 82%, rgba(22, 25, 37, 0.08) 0%, transparent 48%);
+    }
+
     .nav-wrap .nav-mobile-toggle,
     nav#mainNav .nav-mobile-toggle,
     .srp-header .mobile-menu-toggle {

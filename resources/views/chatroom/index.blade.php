@@ -31,7 +31,8 @@
        NEW SOLID-COLOR LEGALS FORUM UI (CHATROOM)
        ============================================ */
     body:not(.is-embedded) {
-        background: #f8fafc !important;
+        background-color: var(--lf-textile-color, #e4ecef) !important;
+        background-image: var(--lf-textile-image) !important;
         color: #0f172a !important;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
     }
