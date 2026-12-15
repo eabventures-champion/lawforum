@@ -3659,37 +3659,72 @@
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: #f8fafc;
-            border: 1px solid #f1f5f9;
+            padding: 11px 13px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #e0f7f1 100%);
+            border: 1px solid #a7f3d0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .lf-welcome-feature:nth-child(1) {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-color: #a7f3d0;
+        }
+
+        .lf-welcome-feature:nth-child(2) {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: #bfdbfe;
+        }
+
+        .lf-welcome-feature:nth-child(3) {
+            background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+            border-color: #fde68a;
         }
 
         .lf-welcome-feature-icon {
-            width: 30px;
-            height: 30px;
-            min-width: 30px;
-            border-radius: 8px;
-            background: #f0fdfa;
-            border: 1px solid #ccfbf1;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 9px;
+            background: #ffffff;
+            border: 1px solid #99f6e4;
             color: #0f766e;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 12.5px;
+            font-size: 13px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+
+        .lf-welcome-feature:nth-child(2) .lf-welcome-feature-icon {
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .lf-welcome-feature:nth-child(3) .lf-welcome-feature-icon {
+            border-color: #fcd34d;
+            color: #b45309;
         }
 
         .lf-welcome-feature-title {
             font-size: 12.5px;
             font-weight: 700;
-            color: #0f172a;
+            color: #064e3b;
             line-height: 1.3;
             margin-bottom: 2px;
         }
 
+        .lf-welcome-feature:nth-child(2) .lf-welcome-feature-title {
+            color: #1e3a8a;
+        }
+
+        .lf-welcome-feature:nth-child(3) .lf-welcome-feature-title {
+            color: #78350f;
+        }
+
         .lf-welcome-feature-text {
             font-size: 11.5px;
-            color: #64748b;
+            color: #334155;
             line-height: 1.4;
         }
 
