@@ -154,24 +154,6 @@
         justify-content: center !important;
     }
 
-    /* Mobile Drawer Light Override */
-    body:not(.is-embedded) #mobileNav.mobile-nav-panel {
-        background: #ffffff !important;
-        border-left: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
-    }
-    body:not(.is-embedded) #mobileNav .mobile-nav-close {
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-        border: 1px solid #e2e8f0 !important;
-        width: 36px !important;
-        height: 36px !important;
-        border-radius: 8px !important;
-    }
-    body:not(.is-embedded) #mobileNav a {
-        color: #0f172a !important;
-    }
-
     /* ====== EDITORIAL DARK-INK BLOG BANNER (SOLID SCRIM, ZERO GRADIENTS) ====== */
     .blog-banner {
         position: relative;

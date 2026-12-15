@@ -24,6 +24,8 @@ class GuestAccessClick extends Model
         'get_started'            => 'Get Started Page',
         'homepage_mobile_drawer' => 'Homepage Mobile Menu',
         'pricing_mobile_drawer'  => 'Pricing Mobile Menu',
+        'blog_mobile_drawer'     => 'Blog Mobile Menu',
+        'interior_mobile_drawer' => 'Interior Mobile Menu',
         'homepage'               => 'Homepage',
         'other'                  => 'Other / Direct',
     ];
@@ -75,6 +77,9 @@ class GuestAccessClick extends Model
             }
             if (Str::contains($referer, '/pricing')) {
                 return 'pricing_mobile_drawer';
+            }
+            if (Str::contains($referer, '/blog')) {
+                return 'blog_mobile_drawer';
             }
             $path = parse_url($referer, PHP_URL_PATH);
             if ($path === null || $path === '' || $path === '/') {
