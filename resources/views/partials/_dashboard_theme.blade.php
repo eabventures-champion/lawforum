@@ -2337,6 +2337,15 @@
     }
 
     @media (max-width: 767px) {
+        html body .lf-dash-section-head,
+        html body .lf-quick-library-grid {
+            display: none !important;
+        }
+
+        html body .dashboard-chatroom-card {
+            margin-top: 12px !important;
+        }
+
         html body .welcome-meta-row {
             display: flex !important;
             flex-wrap: nowrap !important;
