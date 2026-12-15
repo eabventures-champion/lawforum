@@ -247,9 +247,9 @@
         position: fixed;
         inset: 0;
         z-index: 99990;
-        background: rgba(15, 23, 42, 0.58);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(7px);
+        -webkit-backdrop-filter: blur(7px);
         display: none;
         align-items: center;
         justify-content: center;
@@ -266,20 +266,19 @@
 
     .lf-docs-modal-card {
         width: 100%;
-        max-width: 560px;
-        max-height: 85vh;
-        max-height: 85dvh;
+        max-width: 580px;
+        max-height: 86vh;
+        max-height: 86dvh;
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-top: 3px solid #0f766e;
-        border-radius: 20px;
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        border: 1px solid rgba(15, 118, 110, 0.25);
+        border-radius: 22px;
+        box-shadow: 0 28px 68px rgba(15, 23, 42, 0.34);
         display: flex;
         flex-direction: column;
         overflow: hidden;
         color: #0f172a;
         font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        transform: translateY(10px) scale(0.98);
+        transform: translateY(12px) scale(0.98);
         transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -289,26 +288,21 @@
 
     html[data-theme="dark"] .lf-docs-modal-card {
         background: #0f172a;
-        border-color: rgba(148, 163, 184, 0.2);
-        border-top-color: #14b8a6;
+        border-color: rgba(45, 212, 191, 0.25);
         color: #f8fafc;
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 30px 76px rgba(0, 0, 0, 0.72);
     }
 
     .lf-docs-modal-header {
-        padding: 16px 18px 14px;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        padding: 16px 18px;
+        background: linear-gradient(135deg, #0d3b38 0%, #0f524c 52%, #115e59 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
         flex-shrink: 0;
-    }
-
-    html[data-theme="dark"] .lf-docs-modal-header {
-        background: #161d31;
-        border-bottom-color: rgba(148, 163, 184, 0.16);
+        color: #ffffff;
     }
 
     .lf-docs-header-title-wrap {
@@ -318,86 +312,78 @@
         min-width: 0;
     }
 
-    .lf-docs-header-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: rgba(15, 118, 110, 0.12);
-        border: 1px solid rgba(15, 118, 110, 0.28);
-        color: #0f766e;
+    .lf-docs-header-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.05rem;
         flex-shrink: 0;
     }
 
-    html[data-theme="dark"] .lf-docs-header-icon {
-        background: rgba(20, 184, 166, 0.16);
-        border-color: rgba(45, 212, 191, 0.3);
+    .lf-docs-header-text {
+        min-width: 0;
+    }
+
+    .lf-docs-header-eyebrow {
+        display: block;
+        font-size: 0.64rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: #5eead4;
+        margin-bottom: 2px;
     }
 
     .lf-docs-header-text h3 {
         margin: 0;
-        font-size: 1rem;
+        font-size: 1.04rem;
         font-weight: 800;
-        line-height: 1.25;
-        color: inherit;
+        line-height: 1.2;
+        color: #ffffff;
     }
 
     .lf-docs-header-text p {
         margin: 2px 0 0;
-        font-size: 0.76rem;
-        color: #64748b;
-        line-height: 1.35;
-    }
-
-    html[data-theme="dark"] .lf-docs-header-text p {
-        color: #94a3b8;
+        font-size: 0.74rem;
+        color: rgba(226, 232, 240, 0.88);
+        line-height: 1.3;
     }
 
     .lf-docs-close-btn {
         width: 34px;
         height: 34px;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #475569;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         flex-shrink: 0;
-        transition: all 0.15s ease;
+        transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
     .lf-docs-close-btn:hover {
-        background: #fee2e2;
-        border-color: #fecaca;
-        color: #dc2626;
-    }
-
-    html[data-theme="dark"] .lf-docs-close-btn {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: rgba(148, 163, 184, 0.22);
-        color: #cbd5e1;
-    }
-
-    html[data-theme="dark"] .lf-docs-close-btn:hover {
-        background: rgba(239, 68, 68, 0.2);
-        border-color: rgba(248, 113, 113, 0.4);
-        color: #fca5a5;
+        background: rgba(255, 255, 255, 0.26);
+        transform: rotate(90deg);
     }
 
     .lf-docs-search-bar {
-        padding: 12px 18px 10px;
-        border-bottom: 1px solid #f1f5f9;
+        padding: 12px 16px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
         flex-shrink: 0;
     }
 
     html[data-theme="dark"] .lf-docs-search-bar {
-        border-bottom-color: rgba(148, 163, 184, 0.12);
+        background: #0f172a;
+        border-bottom-color: rgba(148, 163, 184, 0.16);
     }
 
     .lf-docs-search-input-wrap {
@@ -406,19 +392,19 @@
         align-items: center;
     }
 
-    .lf-docs-search-input-wrap i {
+    .lf-docs-search-input-wrap > i {
         position: absolute;
-        left: 12px;
-        color: #94a3b8;
+        left: 13px;
+        color: #64748b;
         font-size: 0.85rem;
         pointer-events: none;
     }
 
     .lf-docs-search-input {
         width: 100%;
-        padding: 9px 12px 9px 34px;
-        border-radius: 11px;
-        border: 1px solid #e2e8f0;
+        padding: 9px 36px 9px 36px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
         background: #f8fafc;
         color: #0f172a;
         font-size: 0.84rem;
@@ -435,48 +421,92 @@
 
     html[data-theme="dark"] .lf-docs-search-input {
         background: #1e293b;
-        border-color: rgba(148, 163, 184, 0.22);
+        border-color: rgba(148, 163, 184, 0.24);
         color: #f8fafc;
     }
 
     html[data-theme="dark"] .lf-docs-search-input:focus {
         border-color: #14b8a6;
         background: #161d31;
-        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+    }
+
+    .lf-docs-search-clear {
+        position: absolute;
+        right: 9px;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: none;
+        background: #e2e8f0;
+        color: #475569;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .lf-docs-search-clear.is-visible {
+        display: inline-flex;
+    }
+
+    html[data-theme="dark"] .lf-docs-search-clear {
+        background: rgba(148, 163, 184, 0.22);
+        color: #e2e8f0;
     }
 
     .lf-docs-modal-body {
-        padding: 12px 18px 16px;
+        padding: 14px 16px 16px;
+        background: #f1f5f9;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         display: flex;
         flex-direction: column;
         gap: 10px;
         flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    html[data-theme="dark"] .lf-docs-modal-body {
+        background: #0b1120;
     }
 
     .lf-docs-section {
+        flex-shrink: 0;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
+        border-radius: 16px;
         background: #ffffff;
         overflow: hidden;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .lf-docs-section:hover,
     .lf-docs-section.is-expanded {
-        border-color: rgba(15, 118, 110, 0.35);
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        border-color: rgba(15, 118, 110, 0.42);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .lf-docs-section.is-cat-cases {
+        background: linear-gradient(135deg, rgba(15, 118, 110, 0.06) 0%, #ffffff 65%);
+        border-color: rgba(15, 118, 110, 0.3);
     }
 
     html[data-theme="dark"] .lf-docs-section {
         background: #161d31;
         border-color: rgba(148, 163, 184, 0.18);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    html[data-theme="dark"] .lf-docs-section:hover,
     html[data-theme="dark"] .lf-docs-section.is-expanded {
-        border-color: rgba(45, 212, 191, 0.38);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+        border-color: rgba(45, 212, 191, 0.45);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-theme="dark"] .lf-docs-section.is-cat-cases {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.14) 0%, #161d31 65%);
+        border-color: rgba(45, 212, 191, 0.32);
     }
 
     .lf-docs-section-trigger {
@@ -485,7 +515,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 12px 14px;
+        padding: 13px 14px;
         background: transparent;
         border: none;
         color: inherit;
@@ -496,7 +526,7 @@
     }
 
     .lf-docs-section-trigger:hover {
-        background: #f8fafc;
+        background: rgba(248, 250, 252, 0.85);
         text-decoration: none;
         color: inherit;
     }
@@ -508,33 +538,85 @@
     .lf-docs-section-left {
         display: flex;
         align-items: center;
-        gap: 11px;
+        gap: 12px;
         min-width: 0;
+        flex: 1 1 auto;
     }
 
     .lf-docs-section-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: rgba(15, 118, 110, 0.1);
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(15, 118, 110, 0.12);
         color: #0f766e;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.95rem;
+        font-size: 1rem;
         flex-shrink: 0;
     }
 
+    .is-cat-existing .lf-docs-section-icon {
+        background: rgba(37, 99, 235, 0.12);
+        color: #2563eb;
+    }
+
+    .is-cat-new .lf-docs-section-icon {
+        background: rgba(124, 58, 237, 0.12);
+        color: #7c3aed;
+    }
+
+    .is-cat-cases .lf-docs-section-icon {
+        background: #0f766e;
+        color: #ffffff;
+    }
+
     html[data-theme="dark"] .lf-docs-section-icon {
-        background: rgba(20, 184, 166, 0.14);
+        background: rgba(20, 184, 166, 0.16);
         color: #5eead4;
     }
 
+    html[data-theme="dark"] .is-cat-existing .lf-docs-section-icon {
+        background: rgba(59, 130, 246, 0.18);
+        color: #60a5fa;
+    }
+
+    html[data-theme="dark"] .is-cat-new .lf-docs-section-icon {
+        background: rgba(139, 92, 246, 0.18);
+        color: #c084fc;
+    }
+
+    html[data-theme="dark"] .is-cat-cases .lf-docs-section-icon {
+        background: #0d9488;
+        color: #ffffff;
+    }
+
+    .lf-docs-section-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
     .lf-docs-section-title {
-        font-size: 0.9rem;
-        font-weight: 700;
+        font-size: 0.92rem;
+        font-weight: 800;
         color: inherit;
+        line-height: 1.2;
+    }
+
+    .lf-docs-section-sub {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #64748b;
         line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    html[data-theme="dark"] .lf-docs-section-sub {
+        color: #94a3b8;
     }
 
     .lf-docs-section-right {
@@ -546,16 +628,30 @@
 
     .lf-docs-count-pill {
         font-size: 0.7rem;
-        font-weight: 700;
+        font-weight: 800;
         padding: 3px 8px;
         border-radius: 999px;
         background: #f1f5f9;
-        color: #475569;
+        color: #334155;
+        border: 1px solid #e2e8f0;
     }
 
     html[data-theme="dark"] .lf-docs-count-pill {
-        background: rgba(148, 163, 184, 0.15);
-        color: #cbd5e1;
+        background: rgba(148, 163, 184, 0.14);
+        border-color: rgba(148, 163, 184, 0.22);
+        color: #e2e8f0;
+    }
+
+    .lf-docs-open-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #0f766e;
+        color: #ffffff;
     }
 
     .lf-docs-lock-pill {
@@ -566,7 +662,7 @@
         font-weight: 700;
         padding: 3px 8px;
         border-radius: 999px;
-        background: rgba(239, 68, 68, 0.12);
+        background: rgba(239, 68, 68, 0.1);
         color: #dc2626;
         border: 1px solid rgba(239, 68, 68, 0.25);
     }
@@ -580,7 +676,7 @@
     .lf-docs-chevron {
         color: #64748b;
         font-size: 0.78rem;
-        transition: transform 0.2s ease;
+        transition: transform 0.2s ease, color 0.2s ease;
     }
 
     .lf-docs-section.is-expanded .lf-docs-chevron {
@@ -594,33 +690,38 @@
 
     .lf-docs-submenu {
         display: none;
-        padding: 4px 12px 12px;
+        padding: 10px 12px 12px;
         border-top: 1px solid #f1f5f9;
-        background: #fcfdfe;
-        flex-direction: column;
-        gap: 4px;
+        background: #f8fafc;
     }
 
     .lf-docs-section.is-expanded .lf-docs-submenu {
-        display: flex;
+        display: block;
     }
 
     html[data-theme="dark"] .lf-docs-submenu {
-        border-top-color: rgba(148, 163, 184, 0.12);
-        background: rgba(15, 23, 42, 0.45);
+        border-top-color: rgba(148, 163, 184, 0.14);
+        background: rgba(15, 23, 42, 0.55);
+    }
+
+    .lf-docs-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
     }
 
     .lf-docs-unlock-banner {
+        grid-column: 1 / -1;
         display: flex;
         align-items: center;
         gap: 8px;
-        margin: 6px 0 4px;
-        padding: 8px 10px;
+        margin-bottom: 2px;
+        padding: 8px 11px;
         border-radius: 10px;
         background: rgba(239, 68, 68, 0.08);
         border: 1px solid rgba(239, 68, 68, 0.22);
         color: #dc2626;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
         text-decoration: none;
     }
@@ -631,12 +732,13 @@
     }
 
     .lf-docs-group-label {
-        font-size: 0.72rem;
+        grid-column: 1 / -1;
+        font-size: 0.68rem;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
         color: #64748b;
-        padding: 8px 8px 2px;
+        padding: 6px 4px 0;
     }
 
     html[data-theme="dark"] .lf-docs-group-label {
@@ -646,51 +748,96 @@
     .lf-docs-link {
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 8px 10px;
-        border-radius: 10px;
-        color: #334155;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 11px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
         text-decoration: none;
-        font-size: 0.83rem;
-        font-weight: 600;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        font-size: 0.79rem;
+        font-weight: 700;
+        min-width: 0;
+        transition: all 0.15s ease;
     }
 
-    .lf-docs-link.is-grandchild {
-        padding-left: 24px;
-        font-size: 0.8rem;
+    .lf-docs-link-main {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .lf-docs-link-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .lf-docs-link:hover {
-        background: rgba(15, 118, 110, 0.09);
+        background: rgba(15, 118, 110, 0.07);
+        border-color: rgba(15, 118, 110, 0.45);
         color: #0f766e;
         text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+    .is-cat-existing .lf-docs-link:hover {
+        background: rgba(37, 99, 235, 0.07);
+        border-color: rgba(37, 99, 235, 0.42);
+        color: #2563eb;
+    }
+
+    .is-cat-new .lf-docs-link:hover {
+        background: rgba(124, 58, 237, 0.07);
+        border-color: rgba(124, 58, 237, 0.42);
+        color: #7c3aed;
     }
 
     html[data-theme="dark"] .lf-docs-link {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.18);
         color: #e2e8f0;
     }
 
     html[data-theme="dark"] .lf-docs-link:hover {
         background: rgba(20, 184, 166, 0.14);
+        border-color: rgba(45, 212, 191, 0.45);
         color: #5eead4;
     }
 
     .lf-docs-link-dot {
-        font-size: 0.65rem;
-        color: #0f766e;
-        opacity: 0.8;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #0f766e;
         flex-shrink: 0;
     }
 
+    .is-cat-existing .lf-docs-link-dot {
+        background: #2563eb;
+    }
+
+    .is-cat-new .lf-docs-link-dot {
+        background: #7c3aed;
+    }
+
     html[data-theme="dark"] .lf-docs-link-dot {
-        color: #5eead4;
+        background: #5eead4;
+    }
+
+    .lf-docs-link-arrow {
+        font-size: 0.68rem;
+        color: #94a3b8;
+        flex-shrink: 0;
     }
 
     .lf-docs-empty {
         display: none;
         text-align: center;
-        padding: 26px 14px;
+        padding: 28px 14px;
         color: #64748b;
         font-size: 0.85rem;
     }
@@ -703,8 +850,8 @@
     }
 
     .lf-docs-modal-footer {
-        padding: 12px 18px;
-        background: #f8fafc;
+        padding: 12px 16px;
+        background: #ffffff;
         border-top: 1px solid #e2e8f0;
         display: flex;
         align-items: center;
@@ -722,8 +869,8 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        padding: 8px 13px;
-        border-radius: 10px;
+        padding: 9px 14px;
+        border-radius: 11px;
         background: #0f766e;
         color: #ffffff;
         font-size: 0.8rem;
@@ -739,13 +886,13 @@
     }
 
     .lf-docs-footer-close-btn {
-        padding: 8px 14px;
-        border-radius: 10px;
+        padding: 9px 16px;
+        border-radius: 11px;
         border: 1px solid #cbd5e1;
         background: #ffffff;
         color: #334155;
         font-size: 0.8rem;
-        font-weight: 600;
+        font-weight: 700;
         font-family: inherit;
         cursor: pointer;
     }
@@ -759,11 +906,11 @@
     @media (max-width: 640px) {
         .lf-docs-modal-backdrop {
             align-items: flex-end;
-            padding: 12px 10px;
+            padding: 10px 8px;
         }
 
         .lf-docs-modal-card {
-            max-height: 82dvh;
+            max-height: 84dvh;
             border-radius: 20px;
         }
     }
@@ -826,10 +973,11 @@
     <div class="lf-docs-modal-card">
         <div class="lf-docs-modal-header">
             <div class="lf-docs-header-title-wrap">
-                <span class="lf-docs-header-icon">
-                    <i class="fa-solid fa-landmark"></i>
+                <span class="lf-docs-header-logo">
+                    @include('partials._header_brand_mark', ['forceStyle' => 'gavel', 'size' => 'sm'])
                 </span>
                 <div class="lf-docs-header-text">
+                    <span class="lf-docs-header-eyebrow">Legals Forum Repository</span>
                     <h3 id="lfDockDocsTitle">Legal Library</h3>
                     <p>Constitutions, statutes, legislation &amp; case laws</p>
                 </div>
@@ -850,6 +998,12 @@
                        class="lf-docs-search-input"
                        placeholder="Filter legal library documents..."
                        autocomplete="off">
+                <button type="button"
+                        id="lfDockDocsSearchClear"
+                        class="lf-docs-search-clear"
+                        aria-label="Clear filter">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
         </div>
 
@@ -862,16 +1016,28 @@
                         $isMenuLocked = !$dockCanAccess && !$isConstitution;
 
                         $menuIcon = 'fa-book-bookmark';
+                        $catClass = 'is-cat-constitution';
+                        $menuSubtitle = 'Curated Legal Collection';
                         if ($isConstitution) {
                             $menuIcon = 'fa-landmark';
+                            $catClass = 'is-cat-constitution';
+                            $menuSubtitle = 'Ghana & International Constitutions';
                         } elseif (strpos($titleLower, 'existing') !== false || strpos($titleLower, 'pre-1992') !== false || strpos($titleLower, 'pre 1992') !== false) {
                             $menuIcon = 'fa-scroll';
+                            $catClass = 'is-cat-existing';
+                            $menuSubtitle = 'Pre-1992 Ordinances & Republic Acts';
                         } elseif (strpos($titleLower, 'new') !== false || strpos($titleLower, 'post-1992') !== false || strpos($titleLower, 'post 1992') !== false) {
                             $menuIcon = 'fa-scale-balanced';
+                            $catClass = 'is-cat-new';
+                            $menuSubtitle = 'Post-1992 Acts & Legislative Instruments';
                         } elseif (strpos($titleLower, 'case') !== false || strpos($titleLower, 'judgement') !== false || strpos($titleLower, 'report') !== false) {
                             $menuIcon = 'fa-gavel';
+                            $catClass = 'is-cat-cases';
+                            $menuSubtitle = 'Supreme, Appeal & High Court Judgments';
                         } elseif (strpos($titleLower, 'news') !== false) {
                             $menuIcon = 'fa-newspaper';
+                            $catClass = 'is-cat-new';
+                            $menuSubtitle = 'Legal Updates & Gazettes';
                         }
 
                         $hasChildren = $menu->is_dropdown && $menu->children && $menu->children->count() > 0;
@@ -889,7 +1055,7 @@
                     @endphp
 
                     @if($hasChildren)
-                        <div class="lf-docs-section {{ $menuIndex === 0 ? 'is-expanded' : '' }}" data-section-title="{{ strtolower($menu->title) }}">
+                        <div class="lf-docs-section {{ $catClass }} {{ $menuIndex === 0 ? 'is-expanded' : '' }}" data-section-title="{{ strtolower($menu->title) }}">
                             <button type="button"
                                     class="lf-docs-section-trigger"
                                     onclick="toggleDockDocsSection(this)">
@@ -897,7 +1063,10 @@
                                     <span class="lf-docs-section-icon">
                                         <i class="fa-solid {{ $menuIcon }}"></i>
                                     </span>
-                                    <span class="lf-docs-section-title">{{ $menu->title }}</span>
+                                    <span class="lf-docs-section-meta">
+                                        <span class="lf-docs-section-title">{{ $menu->title }}</span>
+                                        <span class="lf-docs-section-sub">{{ $menuSubtitle }}</span>
+                                    </span>
                                 </span>
                                 <span class="lf-docs-section-right">
                                     @if($isMenuLocked)
@@ -911,60 +1080,76 @@
                             </button>
 
                             <div class="lf-docs-submenu">
-                                @if($isMenuLocked)
-                                    <a href="{{ url('/subscription') }}" class="lf-docs-unlock-banner">
-                                        <i class="fa-solid fa-lock"></i>
-                                        <span>Subscribe to Unlock {{ $menu->title }}</span>
-                                    </a>
-                                @endif
-
-                                @foreach($menu->children as $child)
-                                    @php
-                                        $childUrl = $isMenuLocked ? url('/subscription') : ($child->custom_content ? route('dynamic.page', $child->slug) : ($child->url ?? '#'));
-                                        $hasGrandChildren = $child->is_dropdown && $child->children && $child->children->count() > 0;
-                                    @endphp
-                                    @if($hasGrandChildren)
-                                        <div class="lf-docs-group-label" data-group-label="{{ strtolower($child->title) }}">{{ $child->title }}</div>
-                                        @foreach($child->children as $grandchild)
-                                            @php
-                                                $gcUrl = $isMenuLocked ? url('/subscription') : ($grandchild->custom_content ? route('dynamic.page', $grandchild->slug) : ($grandchild->url ?? '#'));
-                                            @endphp
-                                            <a href="{{ $gcUrl }}" class="lf-docs-link is-grandchild" data-link-text="{{ strtolower($child->title . ' ' . $grandchild->title) }}">
-                                                <i class="fa-solid fa-circle-dot lf-docs-link-dot"></i>
-                                                <span>{{ $grandchild->title }}</span>
-                                                @if($isMenuLocked)
-                                                    <i class="fa-solid fa-lock" style="font-size: 10px; color: #f87171; margin-left: auto;"></i>
-                                                @endif
-                                            </a>
-                                        @endforeach
-                                    @else
-                                        <a href="{{ $childUrl }}" class="lf-docs-link" data-link-text="{{ strtolower($child->title) }}">
-                                            <i class="fa-solid fa-angle-right lf-docs-link-dot"></i>
-                                            <span>{{ $child->title }}</span>
-                                            @if($isMenuLocked)
-                                                <i class="fa-solid fa-lock" style="font-size: 10px; color: #f87171; margin-left: auto;"></i>
-                                            @endif
+                                <div class="lf-docs-grid">
+                                    @if($isMenuLocked)
+                                        <a href="{{ url('/subscription') }}" class="lf-docs-unlock-banner">
+                                            <i class="fa-solid fa-lock"></i>
+                                            <span>Subscribe to Unlock {{ $menu->title }}</span>
                                         </a>
                                     @endif
-                                @endforeach
+
+                                    @foreach($menu->children as $child)
+                                        @php
+                                            $childUrl = $isMenuLocked ? url('/subscription') : ($child->custom_content ? route('dynamic.page', $child->slug) : ($child->url ?? '#'));
+                                            $hasGrandChildren = $child->is_dropdown && $child->children && $child->children->count() > 0;
+                                        @endphp
+                                        @if($hasGrandChildren)
+                                            <div class="lf-docs-group-label" data-group-label="{{ strtolower($child->title) }}">{{ $child->title }}</div>
+                                            @foreach($child->children as $grandchild)
+                                                @php
+                                                    $gcUrl = $isMenuLocked ? url('/subscription') : ($grandchild->custom_content ? route('dynamic.page', $grandchild->slug) : ($grandchild->url ?? '#'));
+                                                @endphp
+                                                <a href="{{ $gcUrl }}" class="lf-docs-link" data-link-text="{{ strtolower($child->title . ' ' . $grandchild->title) }}" title="{{ $grandchild->title }}">
+                                                    <span class="lf-docs-link-main">
+                                                        <span class="lf-docs-link-dot"></span>
+                                                        <span class="lf-docs-link-text">{{ $grandchild->title }}</span>
+                                                    </span>
+                                                    @if($isMenuLocked)
+                                                        <i class="fa-solid fa-lock" style="font-size: 10px; color: #f87171;"></i>
+                                                    @else
+                                                        <i class="fa-solid fa-chevron-right lf-docs-link-arrow"></i>
+                                                    @endif
+                                                </a>
+                                            @endforeach
+                                        @else
+                                            <a href="{{ $childUrl }}" class="lf-docs-link" data-link-text="{{ strtolower($child->title) }}" title="{{ $child->title }}">
+                                                <span class="lf-docs-link-main">
+                                                    <span class="lf-docs-link-dot"></span>
+                                                    <span class="lf-docs-link-text">{{ $child->title }}</span>
+                                                </span>
+                                                @if($isMenuLocked)
+                                                    <i class="fa-solid fa-lock" style="font-size: 10px; color: #f87171;"></i>
+                                                @else
+                                                    <i class="fa-solid fa-chevron-right lf-docs-link-arrow"></i>
+                                                @endif
+                                            </a>
+                                        @endif
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     @else
-                        <div class="lf-docs-section" data-section-title="{{ strtolower($menu->title) }}">
+                        <div class="lf-docs-section {{ $catClass }}" data-section-title="{{ strtolower($menu->title) }}">
                             <a href="{{ $menuUrl }}" class="lf-docs-section-trigger">
                                 <span class="lf-docs-section-left">
                                     <span class="lf-docs-section-icon">
                                         <i class="fa-solid {{ $menuIcon }}"></i>
                                     </span>
-                                    <span class="lf-docs-section-title">{{ $menu->title }}</span>
+                                    <span class="lf-docs-section-meta">
+                                        <span class="lf-docs-section-title">{{ $menu->title }}</span>
+                                        <span class="lf-docs-section-sub">{{ $menuSubtitle }}</span>
+                                    </span>
                                 </span>
                                 <span class="lf-docs-section-right">
                                     @if($isMenuLocked)
                                         <span class="lf-docs-lock-pill">
                                             <i class="fa-solid fa-lock"></i> Lock
                                         </span>
+                                    @else
+                                        <span class="lf-docs-open-pill">
+                                            Open <i class="fa-solid fa-arrow-right"></i>
+                                        </span>
                                     @endif
-                                    <i class="fa-solid fa-arrow-right lf-docs-chevron"></i>
                                 </span>
                             </a>
                         </div>
@@ -993,12 +1178,18 @@
         var modal = document.getElementById('lfDockDocumentsModal');
         var docsBtn = document.getElementById('lfDockDocumentsBtn');
         var searchInput = document.getElementById('lfDockDocsSearch');
+        var searchClearBtn = document.getElementById('lfDockDocsSearchClear');
         var emptyState = document.getElementById('lfDockDocsEmpty');
         var previousOverflow = '';
 
         function filterDockDocuments(query) {
             if (!modal) return;
-            var term = (query || '').trim().toLowerCase();
+            var raw = query || '';
+            var term = raw.trim().toLowerCase();
+            if (searchClearBtn) {
+                searchClearBtn.classList.toggle('is-visible', raw.length > 0);
+            }
+
             var sections = modal.querySelectorAll('.lf-docs-section');
             var visibleSections = 0;
 
@@ -1072,14 +1263,27 @@
 
         window.toggleDockDocsSection = function (btn) {
             var section = btn ? btn.closest('.lf-docs-section') : null;
-            if (section) {
-                section.classList.toggle('is-expanded');
-            }
+            if (!section || !modal) return;
+            var willExpand = !section.classList.contains('is-expanded');
+            modal.querySelectorAll('.lf-docs-section.is-expanded').forEach(function (openSec) {
+                if (openSec !== section) {
+                    openSec.classList.remove('is-expanded');
+                }
+            });
+            section.classList.toggle('is-expanded', willExpand);
         };
 
         if (searchInput) {
             searchInput.addEventListener('input', function () {
                 filterDockDocuments(searchInput.value);
+            });
+        }
+
+        if (searchClearBtn && searchInput) {
+            searchClearBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                filterDockDocuments('');
+                searchInput.focus();
             });
         }
 
