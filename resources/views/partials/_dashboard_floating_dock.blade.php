@@ -374,89 +374,6 @@
         transform: rotate(90deg);
     }
 
-    .lf-docs-search-bar {
-        padding: 12px 16px;
-        background: #ffffff;
-        border-bottom: 1px solid #e2e8f0;
-        flex-shrink: 0;
-    }
-
-    html[data-theme="dark"] .lf-docs-search-bar {
-        background: #0f172a;
-        border-bottom-color: rgba(148, 163, 184, 0.16);
-    }
-
-    .lf-docs-search-input-wrap {
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-
-    .lf-docs-search-input-wrap > i {
-        position: absolute;
-        left: 13px;
-        color: #64748b;
-        font-size: 0.85rem;
-        pointer-events: none;
-    }
-
-    .lf-docs-search-input {
-        width: 100%;
-        padding: 9px 36px 9px 36px;
-        border-radius: 12px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        color: #0f172a;
-        font-size: 0.84rem;
-        font-family: inherit;
-        outline: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-
-    .lf-docs-search-input:focus {
-        border-color: #0f766e;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-    }
-
-    html[data-theme="dark"] .lf-docs-search-input {
-        background: #1e293b;
-        border-color: rgba(148, 163, 184, 0.24);
-        color: #f8fafc;
-    }
-
-    html[data-theme="dark"] .lf-docs-search-input:focus {
-        border-color: #14b8a6;
-        background: #161d31;
-        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
-    }
-
-    .lf-docs-search-clear {
-        position: absolute;
-        right: 9px;
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
-        border: none;
-        background: #e2e8f0;
-        color: #475569;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.72rem;
-        cursor: pointer;
-        padding: 0;
-    }
-
-    .lf-docs-search-clear.is-visible {
-        display: inline-flex;
-    }
-
-    html[data-theme="dark"] .lf-docs-search-clear {
-        background: rgba(148, 163, 184, 0.22);
-        color: #e2e8f0;
-    }
-
     .lf-docs-modal-body {
         padding: 14px 16px 16px;
         background: #f1f5f9;
@@ -834,21 +751,6 @@
         flex-shrink: 0;
     }
 
-    .lf-docs-empty {
-        display: none;
-        text-align: center;
-        padding: 28px 14px;
-        color: #64748b;
-        font-size: 0.85rem;
-    }
-
-    .lf-docs-empty i {
-        display: block;
-        font-size: 1.5rem;
-        margin-bottom: 8px;
-        opacity: 0.6;
-    }
-
     .lf-docs-modal-footer {
         padding: 12px 16px;
         background: #ffffff;
@@ -988,23 +890,6 @@
                     aria-label="Close Legal Library modal">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-        </div>
-
-        <div class="lf-docs-search-bar">
-            <div class="lf-docs-search-input-wrap">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text"
-                       id="lfDockDocsSearch"
-                       class="lf-docs-search-input"
-                       placeholder="Filter legal library documents..."
-                       autocomplete="off">
-                <button type="button"
-                        id="lfDockDocsSearchClear"
-                        class="lf-docs-search-clear"
-                        aria-label="Clear filter">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
         </div>
 
         <div class="lf-docs-modal-body" id="lfDockDocsBody">
@@ -1157,10 +1042,6 @@
                 @endforeach
             @endif
 
-            <div class="lf-docs-empty" id="lfDockDocsEmpty">
-                <i class="fa-solid fa-folder-open"></i>
-                No legal library documents match your filter.
-            </div>
         </div>
 
         <div class="lf-docs-modal-footer">
@@ -1177,80 +1058,18 @@
     (function () {
         var modal = document.getElementById('lfDockDocumentsModal');
         var docsBtn = document.getElementById('lfDockDocumentsBtn');
-        var searchInput = document.getElementById('lfDockDocsSearch');
-        var searchClearBtn = document.getElementById('lfDockDocsSearchClear');
-        var emptyState = document.getElementById('lfDockDocsEmpty');
         var previousOverflow = '';
-
-        function filterDockDocuments(query) {
-            if (!modal) return;
-            var raw = query || '';
-            var term = raw.trim().toLowerCase();
-            if (searchClearBtn) {
-                searchClearBtn.classList.toggle('is-visible', raw.length > 0);
-            }
-
-            var sections = modal.querySelectorAll('.lf-docs-section');
-            var visibleSections = 0;
-
-            sections.forEach(function (sec, idx) {
-                var sectionTitle = sec.getAttribute('data-section-title') || '';
-                var sectionMatch = term === '' || sectionTitle.indexOf(term) !== -1;
-                var links = sec.querySelectorAll('.lf-docs-link');
-                var groupLabels = sec.querySelectorAll('.lf-docs-group-label');
-
-                if (!links.length) {
-                    sec.style.display = sectionMatch ? '' : 'none';
-                    if (sectionMatch) visibleSections++;
-                    return;
-                }
-
-                var matchedLinks = 0;
-                links.forEach(function (link) {
-                    var text = link.getAttribute('data-link-text') || (link.textContent || '').toLowerCase();
-                    var isMatch = term === '' || sectionMatch || text.indexOf(term) !== -1;
-                    link.style.display = isMatch ? '' : 'none';
-                    if (isMatch) matchedLinks++;
-                });
-
-                groupLabels.forEach(function (lbl) {
-                    var labelText = lbl.getAttribute('data-group-label') || '';
-                    lbl.style.display = (term === '' || sectionMatch || labelText.indexOf(term) !== -1 || matchedLinks > 0) ? '' : 'none';
-                });
-
-                var showSection = sectionMatch || matchedLinks > 0;
-                sec.style.display = showSection ? '' : 'none';
-                if (term !== '' && matchedLinks > 0) {
-                    sec.classList.add('is-expanded');
-                } else if (term === '') {
-                    sec.classList.toggle('is-expanded', idx === 0);
-                }
-
-                if (showSection) visibleSections++;
-            });
-
-            if (emptyState) {
-                emptyState.style.display = visibleSections === 0 ? 'block' : 'none';
-            }
-        }
 
         window.openDockDocumentsModal = function () {
             if (!modal) return;
             previousOverflow = document.body.style.overflow || '';
+            modal.querySelectorAll('.lf-docs-section').forEach(function (sec, idx) {
+                sec.classList.toggle('is-expanded', idx === 0);
+            });
             modal.classList.add('is-open');
             modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             if (docsBtn) docsBtn.classList.add('is-active');
-
-            if (searchInput) {
-                searchInput.value = '';
-                filterDockDocuments('');
-                if (window.innerWidth >= 992) {
-                    setTimeout(function () {
-                        try { searchInput.focus(); } catch (e) {}
-                    }, 80);
-                }
-            }
         };
 
         window.closeDockDocumentsModal = function () {
@@ -1272,20 +1091,6 @@
             });
             section.classList.toggle('is-expanded', willExpand);
         };
-
-        if (searchInput) {
-            searchInput.addEventListener('input', function () {
-                filterDockDocuments(searchInput.value);
-            });
-        }
-
-        if (searchClearBtn && searchInput) {
-            searchClearBtn.addEventListener('click', function () {
-                searchInput.value = '';
-                filterDockDocuments('');
-                searchInput.focus();
-            });
-        }
 
         if (modal) {
             modal.addEventListener('click', function (e) {
