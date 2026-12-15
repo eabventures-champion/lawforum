@@ -289,6 +289,58 @@
             letter-spacing: -0.02em !important;
             line-height: 1 !important;
         }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner.lf-has-back-btn {
+            position: relative !important;
+            min-height: 60px !important;
+        }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo {
+            position: absolute !important;
+            left: 50% !important;
+            top: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            gap: 7px !important;
+            margin: 0 !important;
+            max-width: calc(100% - 116px) !important;
+            z-index: 1 !important;
+        }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .lf-brand-mark.is-gavel,
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .lf-brand-mark.is-gavel .lf-header-gavel-svg,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .lf-brand-mark.is-gavel,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .lf-brand-mark.is-gavel .lf-header-gavel-svg {
+            width: 32px !important;
+            height: 29px !important;
+            min-width: 32px !important;
+            min-height: 29px !important;
+        }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .lf-brand-mark.is-logo,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .lf-brand-mark.is-logo {
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
+            min-height: 28px !important;
+            border-radius: 7px !important;
+        }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .nav-logo-text,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner.lf-has-back-btn .lf-nav-brand-group > a.nav-logo .nav-logo-text {
+            font-size: 15.5px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.02em !important;
+            white-space: nowrap !important;
+        }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .lf-nav-back-btn,
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .mobile-nav-right,
+        html body:not(.is-embedded) .nav-wrap .nav-inner.lf-has-back-btn .nav-mobile-toggle {
+            position: relative !important;
+            z-index: 2 !important;
+        }
     }
 
     @media (max-width: 480px) {
@@ -351,6 +403,11 @@
             logo.parentNode.insertBefore(group, logo);
             group.appendChild(backBtn);
             group.appendChild(logo);
+
+            var navInner = logo.closest('.nav-inner');
+            if (navInner) {
+                navInner.classList.add('lf-has-back-btn');
+            }
         }
 
         if (document.readyState === 'loading') {
