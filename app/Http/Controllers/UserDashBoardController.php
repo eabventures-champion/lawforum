@@ -238,7 +238,7 @@ class UserDashBoardController extends Controller
             return response()->json([
                 'success' => false,
                 'guest'   => true,
-                'message' => 'Please sign in or create a free account to bookmark sections.'
+                'message' => 'Please sign in or create an account to bookmark sections.'
             ], 401);
         }
 

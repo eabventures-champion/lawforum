@@ -133,11 +133,11 @@
         @endauth
 
         if (typeof window.openPremiumGateModal === 'function') {
-            window.openPremiumGateModal('Sign In to Bookmark', 'Create a free account or log in to bookmark sections and organize your legal research.');
+            window.openPremiumGateModal('Sign In to Bookmark', 'Create an account or log in to bookmark sections and organize your legal research.');
             return;
         }
         if (window.top && window.top !== window && typeof window.top.openPremiumGateModal === 'function') {
-            window.top.openPremiumGateModal('Sign In to Bookmark', 'Create a free account or log in to bookmark sections and organize your legal research.');
+            window.top.openPremiumGateModal('Sign In to Bookmark', 'Create an account or log in to bookmark sections and organize your legal research.');
             return;
         }
         if (typeof openLoginModal === 'function') {

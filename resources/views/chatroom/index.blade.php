@@ -1437,7 +1437,7 @@
 
             <a href="/get-started"
                style="width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                <i class="fa-solid fa-user-plus"></i> Create Free Account
+                <i class="fa-solid fa-user-plus"></i> Create Account
             </a>
         </div>
 

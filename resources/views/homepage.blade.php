@@ -4333,7 +4333,7 @@
                 <div class="cta-buttons">
                     <a href="{{ route('register') }}" class="btn-hero-primary">
                         <i class="fa-solid fa-user-plus"></i>
-                        {{ homepage_setting('slide_2_cta_btn1_text', 'Create Free Account') }}
+                        {{ homepage_setting('slide_2_cta_btn1_text', 'Create Account') }}
                     </a>
                     <a href="{{ route('login') }}" class="btn-hero-secondary">
                         <i class="fa-solid fa-arrow-right-to-bracket"></i>

@@ -538,7 +538,7 @@ return new class extends Migration
             ],
             [
                 'key' => 'slide_2_cta_btn1_text',
-                'value' => 'Create Free Account',
+                'value' => 'Create Account',
                 'label' => 'Bottom CTA Button 1 (Sign Up)',
                 'type' => 'text',
                 'group' => 'slide_2',
