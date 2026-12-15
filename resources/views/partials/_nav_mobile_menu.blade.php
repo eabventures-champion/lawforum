@@ -308,6 +308,7 @@
 <style>
     /* ================================================================
        MODERN INTERIOR MOBILE DRAWER REDESIGN (.lf-modern-drawer)
+       Matches Image 2 Dark Executive Mobile Drawer Standard
        ================================================================ */
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer {
         position: fixed !important;
@@ -315,10 +316,12 @@
         width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
-        background: #ffffff !important;
+        background: radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 42%),
+                    radial-gradient(circle at 10% 100%, rgba(245, 158, 11, 0.10) 0%, transparent 45%),
+                    linear-gradient(180deg, #0f172a 0%, #131c31 55%, #0b1120 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        color: #0f172a !important;
+        color: #f8fafc !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
@@ -328,6 +331,7 @@
         overflow: hidden !important;
         z-index: 100005 !important;
         text-align: left !important;
+        border-left: none !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-topbar {
@@ -336,8 +340,8 @@
         align-items: center !important;
         justify-content: space-between !important;
         padding: 14px 18px !important;
-        background: #ffffff !important;
-        border-bottom: 1px solid #e2e8f0 !important;
+        background: rgba(15, 23, 42, 0.78) !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
         flex-shrink: 0 !important;
         box-sizing: border-box !important;
     }
@@ -345,6 +349,7 @@
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-brand {
         display: inline-flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
         gap: 10px !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -353,6 +358,7 @@
         text-decoration: none !important;
         transform: none !important;
         opacity: 1 !important;
+        line-height: 1 !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-brand img {
@@ -364,10 +370,12 @@
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-brand span {
         font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        font-size: 17px !important;
+        font-size: 18px !important;
         font-weight: 800 !important;
         letter-spacing: -0.02em !important;
-        color: #0f172a !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        background: none !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-nav-close {
@@ -376,10 +384,10 @@
         right: auto !important;
         width: 38px !important;
         height: 38px !important;
-        border-radius: 10px !important;
-        background: #f1f5f9 !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
+        border-radius: 9px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        color: #e2e8f0 !important;
         font-size: 16px !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -388,22 +396,24 @@
         opacity: 1 !important;
         padding: 0 !important;
         margin: 0 !important;
-        transition: background-color 0.15s ease, color 0.15s ease !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-nav-close:hover {
-        background: #fee2e2 !important;
-        color: #e11d48 !important;
-        border-color: #fecdd3 !important;
+        background: rgba(244, 63, 94, 0.18) !important;
+        color: #fda4af !important;
+        border-color: rgba(244, 63, 94, 0.35) !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-body {
         flex: 1 1 auto !important;
+        min-height: 0 !important;
         width: 100% !important;
-        padding: 16px 18px 24px !important;
+        padding: 14px 18px 16px !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
+        justify-content: flex-start !important;
         gap: 8px !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
@@ -414,9 +424,9 @@
         font-size: 11px !important;
         font-weight: 700 !important;
         text-transform: uppercase !important;
-        letter-spacing: 0.08em !important;
-        color: #64748b !important;
-        padding: 6px 4px 2px !important;
+        letter-spacing: 0.1em !important;
+        color: #94a3b8 !important;
+        padding: 2px 4px 2px !important;
         text-align: left !important;
         margin-top: 2px !important;
     }
@@ -442,11 +452,11 @@
         max-width: 100% !important;
         min-width: 0 !important;
         margin: 0 !important;
-        padding: 12px 14px !important;
+        padding: 11px 14px !important;
         border-radius: 12px !important;
-        background: #f8fafc !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
+        background: rgba(30, 41, 59, 0.72) !important;
+        border: 1px solid rgba(148, 163, 184, 0.16) !important;
+        color: #f1f5f9 !important;
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
@@ -460,28 +470,29 @@
         text-decoration: none !important;
         transform: none !important;
         opacity: 1 !important;
-        transition: background-color 0.15s ease, border-color 0.15s ease !important;
+        transition: background-color 0.18s ease, border-color 0.18s ease !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer a.mobile-nav-card-link:hover,
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer a.lf-drawer-explore-link:hover {
-        background: #f1f5f9 !important;
-        border-color: #cbd5e1 !important;
+        background: rgba(30, 41, 59, 0.96) !important;
+        border-color: rgba(16, 185, 129, 0.42) !important;
         transform: none !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer a.mobile-nav-card-link.active {
-        background: #f0fdfa !important;
-        border-color: #99f6e4 !important;
+        background: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(52, 211, 153, 0.42) !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-menu-icon,
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-explore-icon {
-        width: 34px !important;
-        height: 34px !important;
-        border-radius: 9px !important;
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 8px !important;
+        background: rgba(16, 185, 129, 0.14) !important;
+        border: 1px solid rgba(16, 185, 129, 0.28) !important;
+        color: #34d399 !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -491,9 +502,14 @@
         line-height: 1 !important;
     }
 
+    html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-explore-icon i {
+        color: #34d399 !important;
+    }
+
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer a.mobile-nav-card-link.active .mobile-menu-icon {
-        border-color: #99f6e4 !important;
-        background: #ffffff !important;
+        border-color: rgba(52, 211, 153, 0.48) !important;
+        background: rgba(16, 185, 129, 0.22) !important;
+        color: #6ee7b7 !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-menu-label-wrap,
@@ -505,12 +521,12 @@
         gap: 8px !important;
         font-size: 14.5px !important;
         font-weight: 600 !important;
-        color: #0f172a !important;
+        color: #f1f5f9 !important;
         line-height: 1.3 !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer a.mobile-nav-card-link.active .mobile-menu-label-wrap {
-        color: #0f766e !important;
+        color: #6ee7b7 !important;
         font-weight: 700 !important;
     }
 
@@ -530,7 +546,7 @@
         width: calc(100% - 14px) !important;
         margin: 6px 0 4px 14px !important;
         padding: 2px 0 2px 12px !important;
-        border-left: 2px solid #e2e8f0 !important;
+        border-left: 2px solid rgba(148, 163, 184, 0.22) !important;
         text-align: left !important;
         animation: fadeInSubmenu 0.2s ease forwards !important;
     }
@@ -540,11 +556,11 @@
         max-width: 100% !important;
         min-width: 0 !important;
         margin: 0 !important;
-        padding: 10px 12px !important;
-        border-radius: 9px !important;
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #334155 !important;
+        padding: 10px 14px !important;
+        border-radius: 8px !important;
+        background: rgba(15, 23, 42, 0.72) !important;
+        border: 1px solid rgba(148, 163, 184, 0.14) !important;
+        color: #cbd5e1 !important;
         font-size: 13.5px !important;
         font-weight: 500 !important;
         display: flex !important;
@@ -560,24 +576,24 @@
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-submenu-list a.mobile-submenu-item:hover {
-        background: #f8fafc !important;
-        border-color: #cbd5e1 !important;
-        color: #0f172a !important;
+        background: rgba(30, 41, 59, 0.92) !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+        color: #f8fafc !important;
         transform: none !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .mobile-submenu-list a.mobile-submenu-item.active {
-        background: #f0fdfa !important;
-        border-color: #99f6e4 !important;
-        color: #0f766e !important;
+        background: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(52, 211, 153, 0.42) !important;
+        color: #6ee7b7 !important;
         font-weight: 700 !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-footer {
         width: 100% !important;
         padding: 14px 18px 20px !important;
-        border-top: 1px solid #e2e8f0 !important;
-        background: #f8fafc !important;
+        border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+        background: rgba(11, 17, 32, 0.72) !important;
         display: flex !important;
         flex-direction: column !important;
         gap: 10px !important;
@@ -593,16 +609,49 @@
         gap: 8px !important;
         padding: 12px 16px !important;
         border-radius: 10px !important;
-        background: #10b981 !important;
-        border: 1px solid #059669 !important;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        border: 1px solid rgba(52, 211, 153, 0.45) !important;
         color: #ffffff !important;
         font-size: 14.5px !important;
         font-weight: 700 !important;
         text-decoration: none !important;
-        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24) !important;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32) !important;
         transform: none !important;
         opacity: 1 !important;
         box-sizing: border-box !important;
+    }
+
+    html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-cta-primary:hover {
+        background: #059669 !important;
+        border-color: #047857 !important;
+    }
+
+    html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-cta-signin {
+        width: auto !important;
+        min-width: 170px !important;
+        max-width: 220px !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        padding: 11px 28px !important;
+        border-radius: 10px !important;
+        background: #0f766e !important;
+        border: 1px solid #0d645d !important;
+        color: #ffffff !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24) !important;
+        transform: none !important;
+        opacity: 1 !important;
+        box-sizing: border-box !important;
+    }
+
+    html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-cta-signin:hover {
+        background: #0d645d !important;
+        border-color: #0b534d !important;
     }
 
     html body #mobileNav.mobile-nav-panel.lf-modern-drawer .lf-drawer-cta-danger {
@@ -613,9 +662,9 @@
         gap: 8px !important;
         padding: 12px 16px !important;
         border-radius: 10px !important;
-        background: #fef2f2 !important;
-        border: 1px solid #fecaca !important;
-        color: #dc2626 !important;
+        background: rgba(239, 68, 68, 0.14) !important;
+        border: 1px solid rgba(239, 68, 68, 0.32) !important;
+        color: #fca5a5 !important;
         font-size: 14px !important;
         font-weight: 700 !important;
         text-decoration: none !important;
@@ -678,6 +727,9 @@
             return document.getElementById('mobileNav') || document.querySelector('.mobile-nav-panel');
         }
 
+        var isGuestAccessDrawer = {{ (!auth()->check() && request()->cookie('guest_access')) ? 'true' : 'false' }};
+        var loginUrlDrawer = @json(route('login'));
+
         function enhanceInteriorMobileDrawer() {
             var panel = document.getElementById('mobileNav');
             if (!panel || panel.classList.contains('lf-modern-drawer') || panel.querySelector('.mobile-drawer-body')) {
@@ -693,7 +745,21 @@
             var brandLink = document.createElement('a');
             brandLink.href = '/';
             brandLink.className = 'lf-drawer-brand';
-            brandLink.innerHTML = '<img src="/images/gavel-logo.png" alt="Legals Forum"><span>Legals Forum</span>';
+            var headerMark = document.querySelector('nav#mainNav .lf-brand-mark, header .lf-brand-mark');
+            if (headerMark) {
+                var clonedMark = headerMark.cloneNode(true);
+                clonedMark.style.width = '';
+                clonedMark.style.height = '';
+                brandLink.appendChild(clonedMark);
+            } else {
+                var fallbackImg = document.createElement('img');
+                fallbackImg.src = '/images/gavel-logo.png';
+                fallbackImg.alt = 'Legals Forum';
+                brandLink.appendChild(fallbackImg);
+            }
+            var brandSpan = document.createElement('span');
+            brandSpan.textContent = 'Legals Forum';
+            brandLink.appendChild(brandSpan);
             topbar.appendChild(brandLink);
             if (closeBtn) {
                 topbar.appendChild(closeBtn);
@@ -721,7 +787,7 @@
                     navNodes.push(child);
                 } else if (child.tagName === 'A') {
                     var txt = (child.textContent || '').trim().toLowerCase();
-                    if (txt.indexOf('sign up') !== -1 || txt.indexOf('dashboard') !== -1 || txt.indexOf('sign out') !== -1 || txt.indexOf('admin') !== -1) {
+                    if (txt.indexOf('sign up') !== -1 || txt.indexOf('sign in') !== -1 || txt.indexOf('dashboard') !== -1 || txt.indexOf('sign out') !== -1 || txt.indexOf('admin') !== -1) {
                         footerLinks.push(child);
                     } else if (txt.indexOf('guest user') !== -1 || (hasPricingGroup && txt === 'pricing')) {
                         child.remove();
@@ -762,7 +828,6 @@
                     var labelText = (lnk.textContent || '').trim();
                     var lower = labelText.toLowerCase();
                     var iconCls = 'fa-compass';
-                    var iconColor = '#0f766e';
                     if (lower.indexOf('pricing') !== -1) {
                         iconCls = 'fa-tags';
                     } else if (lower.indexOf('why') !== -1) {
@@ -771,22 +836,41 @@
                     lnk.classList.add('lf-drawer-explore-link');
                     lnk.removeAttribute('style');
                     lnk.innerHTML =
-                        '<span class="lf-drawer-explore-icon" style="color:' + iconColor + ';"><i class="fa-solid ' + iconCls + '"></i></span>' +
+                        '<span class="lf-drawer-explore-icon"><i class="fa-solid ' + iconCls + '"></i></span>' +
                         '<span class="lf-drawer-explore-label"><span>' + labelText + '</span><i class="fa-solid fa-chevron-right mobile-link-chevron" aria-hidden="true"></i></span>';
                     body.appendChild(lnk);
                 });
             }
 
+            var hasSignInFooter = false;
             footerLinks.forEach(function(lnk) {
                 var lower = (lnk.textContent || '').trim().toLowerCase();
                 lnk.removeAttribute('style');
                 if (lower.indexOf('sign out') !== -1) {
                     lnk.classList.add('lf-drawer-cta-danger');
+                } else if (lower.indexOf('sign in') !== -1) {
+                    hasSignInFooter = true;
+                    lnk.classList.add('lf-drawer-cta-signin');
                 } else {
                     lnk.classList.add('lf-drawer-cta-primary');
                 }
                 footer.appendChild(lnk);
             });
+
+            if (isGuestAccessDrawer && !hasSignInFooter) {
+                var signInLink = document.createElement('a');
+                signInLink.href = loginUrlDrawer;
+                signInLink.className = 'lf-drawer-cta-signin';
+                signInLink.textContent = 'Sign In';
+                signInLink.addEventListener('click', function(e) {
+                    if (typeof window.openLoginModal === 'function') {
+                        e.preventDefault();
+                        panel.classList.remove('open');
+                        window.openLoginModal();
+                    }
+                });
+                footer.appendChild(signInLink);
+            }
 
             panel.insertBefore(topbar, panel.firstChild);
             panel.insertBefore(body, topbar.nextSibling);

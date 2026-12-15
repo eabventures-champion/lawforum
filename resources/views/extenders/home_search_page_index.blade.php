@@ -1828,17 +1828,26 @@
             @include('partials._nav_mobile_menu')
             <div class="mobile-drawer-section-label">Explore</div>
             <a href="/#section-resources" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
-                <span>Legal Resources</span>
+                <span class="mobile-drawer-link-left">
+                    <span class="mobile-drawer-link-icon"><i class="fa-solid fa-compass"></i></span>
+                    <span>Legal Resources</span>
+                </span>
                 <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
             </a>
             @if(!auth()->check() && !request()->cookie('guest_access'))
                 <a href="/pricing" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
-                    <span>Pricing</span>
+                    <span class="mobile-drawer-link-left">
+                        <span class="mobile-drawer-link-icon"><i class="fa-solid fa-tags"></i></span>
+                        <span>Pricing</span>
+                    </span>
                     <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
                 </a>
             @endif
             <a href="/#section-why" class="mobile-drawer-link" onclick="document.getElementById('mobileNav').classList.remove('open')">
-                <span>Why Choose Us</span>
+                <span class="mobile-drawer-link-left">
+                    <span class="mobile-drawer-link-icon"><i class="fa-solid fa-award"></i></span>
+                    <span>Why Choose Us</span>
+                </span>
                 <i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>
             </a>
         </div>
@@ -1869,11 +1878,14 @@
     </div>
 
     <style>
-        /* Override dark inline styles injected by _nav_mobile_menu */
+        /* Executive Dark-Navy Mobile Drawer (Matches Image 2 Standard) */
         #mobileNav.mobile-nav-panel {
-            background: #ffffff !important;
+            background: radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 42%),
+                        radial-gradient(circle at 10% 100%, rgba(245, 158, 11, 0.10) 0%, transparent 45%),
+                        linear-gradient(180deg, #0f172a 0%, #131c31 55%, #0b1120 100%) !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
+            color: #f8fafc !important;
             padding: 0 !important;
             gap: 0 !important;
             align-items: stretch !important;
@@ -1885,8 +1897,8 @@
             align-items: center !important;
             justify-content: space-between !important;
             padding: 14px 18px !important;
-            background: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
+            background: rgba(15, 23, 42, 0.78) !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
             flex-shrink: 0 !important;
         }
 
@@ -1903,24 +1915,34 @@
             line-height: 1 !important;
             text-align: left !important;
         }
+        #mobileNav .mobile-drawer-header .brand-name {
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+        }
         #mobileNav .mobile-nav-close {
             position: static !important;
             width: 38px !important;
             height: 38px !important;
             border-radius: 9px !important;
-            background: #f1f5f9 !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            color: #e2e8f0 !important;
             font-size: 16px !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
             cursor: pointer !important;
         }
+        #mobileNav .mobile-nav-close:hover {
+            background: rgba(244, 63, 94, 0.18) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
+            color: #fda4af !important;
+        }
         #mobileNav .mobile-drawer-body {
             flex: 1 1 auto !important;
+            min-height: 0 !important;
             width: 100% !important;
-            padding: 16px 18px !important;
+            padding: 14px 18px 16px !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 8px !important;
@@ -1930,10 +1952,13 @@
             font-size: 11px !important;
             font-weight: 700 !important;
             text-transform: uppercase !important;
-            letter-spacing: 0.08em !important;
-            color: #64748b !important;
-            padding: 4px 4px 2px !important;
+            letter-spacing: 0.1em !important;
+            color: #94a3b8 !important;
+            padding: 2px 4px 2px !important;
             text-align: left !important;
+        }
+        #mobileNav .mobile-drawer-section-label:not(:first-child) {
+            margin-top: 8px !important;
         }
         #mobileNav .mobile-nav-group {
             width: 100% !important;
@@ -1948,11 +1973,11 @@
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 12px 14px !important;
-            border-radius: 10px !important;
-            background: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
+            padding: 11px 14px !important;
+            border-radius: 12px !important;
+            background: rgba(30, 41, 59, 0.72) !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            color: #f1f5f9 !important;
             display: flex !important;
             flex-direction: row !important;
             align-items: center !important;
@@ -1963,13 +1988,20 @@
             opacity: 1 !important;
             transform: none !important;
         }
+        #mobileNav .mobile-drawer-link-left {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+        #mobileNav .mobile-drawer-link-icon,
         #mobileNav a.mobile-nav-card-link .mobile-menu-icon {
             font-size: 15px !important;
             width: 30px !important;
             height: 30px !important;
             border-radius: 8px !important;
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
+            background: rgba(16, 185, 129, 0.14) !important;
+            border: 1px solid rgba(16, 185, 129, 0.28) !important;
+            color: #34d399 !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -1983,7 +2015,7 @@
             justify-content: space-between !important;
             font-size: 14.5px !important;
             font-weight: 600 !important;
-            color: #0f172a !important;
+            color: #f1f5f9 !important;
         }
         #mobileNav .mobile-submenu-list {
             width: 100% !important;
@@ -1999,9 +2031,9 @@
             margin: 0 !important;
             padding: 10px 14px !important;
             border-radius: 8px !important;
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #334155 !important;
+            background: rgba(15, 23, 42, 0.72) !important;
+            border: 1px solid rgba(148, 163, 184, 0.14) !important;
+            color: #cbd5e1 !important;
             font-size: 13.5px !important;
             font-weight: 500 !important;
             justify-content: flex-start !important;
@@ -2015,19 +2047,25 @@
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            padding: 12px 14px !important;
-            border-radius: 10px !important;
-            background: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
+            padding: 11px 14px !important;
+            border-radius: 12px !important;
+            background: rgba(30, 41, 59, 0.72) !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            color: #f1f5f9 !important;
             font-size: 14.5px !important;
             font-weight: 600 !important;
+        }
+        #mobileNav .mobile-drawer-link:hover,
+        #mobileNav a.mobile-nav-card-link:hover,
+        #mobileNav #mobileGroup_menu_1 a.mobile-nav-card-link:hover {
+            background: rgba(30, 41, 59, 0.96) !important;
+            border-color: rgba(16, 185, 129, 0.42) !important;
         }
         #mobileNav .mobile-drawer-footer {
             width: 100% !important;
             padding: 14px 18px 20px !important;
-            border-top: 1px solid #e2e8f0 !important;
-            background: #f8fafc !important;
+            border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+            background: rgba(11, 17, 32, 0.72) !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 10px !important;
@@ -2041,10 +2079,12 @@
             gap: 8px !important;
             padding: 12px 16px !important;
             border-radius: 10px !important;
-            background: #0f766e !important;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            border: 1px solid rgba(52, 211, 153, 0.45) !important;
             color: #ffffff !important;
-            font-size: 14px !important;
+            font-size: 14.5px !important;
             font-weight: 700 !important;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32) !important;
         }
         #mobileNav .mobile-drawer-btn-secondary {
             width: 100% !important;
@@ -2054,9 +2094,9 @@
             gap: 8px !important;
             padding: 12px 16px !important;
             border-radius: 10px !important;
-            background: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
-            color: #0f172a !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            color: #f8fafc !important;
             font-size: 14px !important;
             font-weight: 600 !important;
         }
@@ -2084,9 +2124,9 @@
             gap: 8px !important;
             padding: 12px 16px !important;
             border-radius: 10px !important;
-            background: #fef2f2 !important;
-            border: 1px solid #fecaca !important;
-            color: #dc2626 !important;
+            background: rgba(239, 68, 68, 0.14) !important;
+            border: 1px solid rgba(239, 68, 68, 0.32) !important;
+            color: #fca5a5 !important;
             font-size: 14px !important;
             font-weight: 700 !important;
         }
