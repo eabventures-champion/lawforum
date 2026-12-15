@@ -38,9 +38,9 @@
 
     /* Sticky Solid-White Top Navbar (Full Workspace Width) */
     html body.standalone-view nav.content-nav {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
-        border-bottom: 1px solid #e2e8f0 !important;
+        background-color: var(--lf-textile-color, #e4ecef) !important;
+        background-image: var(--lf-textile-image) !important;
+        border-bottom: 1px solid #cbd5e1 !important;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;

@@ -46,6 +46,7 @@
     html[data-theme="dark"] body .tools-header {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #f8fafc !important;
     }
@@ -141,6 +142,7 @@
     html[data-theme="dark"] body .constitution-content-card {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #e2e8f0 !important;
     }
@@ -150,6 +152,7 @@
     html[data-theme="dark"] body #bodyPanelB .nav-links {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         box-shadow: 0 -14px 0 0 #0b0f1a, 0 4px 14px rgba(0, 0, 0, 0.35) !important;
     }
@@ -369,6 +372,7 @@
     html[data-theme="dark"] body #audioPlayerBanner.audio-floating-pane {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #f8fafc !important;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
@@ -414,6 +418,7 @@
     html[data-theme="dark"] body .tools-header {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #f8fafc !important;
     }
@@ -554,6 +559,7 @@
     html[data-theme="dark"] body .continent-tabs {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #f8fafc !important;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
@@ -601,6 +607,7 @@
     html[data-theme="dark"] body #datatable.table {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #e2e8f0 !important;
     }
@@ -728,6 +735,7 @@
     html[data-theme="dark"] body .col-lg-3 .card {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #e2e8f0 !important;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
@@ -815,6 +823,7 @@
     html[data-theme="dark"] body #viewCases .modal-body {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #e2e8f0 !important;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
@@ -1004,6 +1013,7 @@
     html[data-theme="dark"] body.standalone-view .lf-mobile-tools-head {
         background: #131926 !important;
         background-color: #131926 !important;
+        background-image: none !important;
         border-color: #232b3e !important;
         color: #e2e8f0 !important;
     }

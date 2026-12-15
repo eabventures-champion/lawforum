@@ -186,6 +186,26 @@
             radial-gradient(circle at 88% 82%, rgba(22, 25, 37, 0.08) 0%, transparent 48%);
     }
 
+    /* Woven Textile Navbar Background (Desktop & Mobile, Light Theme) */
+    html:not([data-theme="dark"]) body:not(.is-embedded) nav#mainNav.nav-wrap,
+    html:not([data-theme="dark"]) body:not(.is-embedded) .nav-wrap,
+    html:not([data-theme="dark"]) body:not(.is-embedded) .nav-wrap.scrolled,
+    html:not([data-theme="dark"]) body:not(.is-embedded) header.top-bar,
+    html:not([data-theme="dark"]) body:not(.is-embedded) header.search-header,
+    html:not([data-theme="dark"]) body:not(.is-embedded) header.srp-header,
+    html:not([data-theme="dark"]) body:not(.is-embedded) header.news-header-wrapper,
+    html:not([data-theme="dark"]) body:not(.is-embedded) header.gate-header,
+    html:not([data-theme="dark"]) body:not(.is-embedded) .top-header,
+    html:not([data-theme="dark"]) body.standalone-view nav.content-nav,
+    html:not([data-theme="dark"]) body:not(.is-embedded) nav.navbar.navbar-light.bg-white {
+        background-color: var(--lf-textile-color, #e4ecef) !important;
+        background-image: var(--lf-textile-image) !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
     .nav-wrap .nav-mobile-toggle,
     nav#mainNav .nav-mobile-toggle,
     .srp-header .mobile-menu-toggle {
@@ -238,8 +258,8 @@
         width: 34px !important;
         height: 34px !important;
         border-radius: 9px !important;
-        background: #f1f5f9 !important;
-        border: 1px solid #e2e8f0 !important;
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(15, 23, 42, 0.14) !important;
         color: #0f172a !important;
         font-size: 14px !important;
         line-height: 1 !important;
@@ -265,10 +285,10 @@
     @media (max-width: 820px) {
         html:not([data-theme="dark"]) body:not(.is-embedded) .nav-wrap,
         html:not([data-theme="dark"]) body:not(.is-embedded) nav#mainNav.nav-wrap {
-            background: #ffffff !important;
-            background-color: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
         }

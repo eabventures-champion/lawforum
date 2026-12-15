@@ -37,6 +37,9 @@
     }
 
     html[data-theme="dark"] body .top-header {
+        background: #131926 !important;
+        background-color: #131926 !important;
+        background-image: none !important;
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
     }
 
@@ -332,7 +335,8 @@
         position: sticky !important;
         top: 0 !important;
         z-index: 95 !important;
-        background: var(--lf-white) !important;
+        background-color: var(--lf-textile-color, #e4ecef) !important;
+        background-image: var(--lf-textile-image) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid var(--lf-border) !important;
