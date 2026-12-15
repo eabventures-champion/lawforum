@@ -180,7 +180,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 9px 16px;
+        padding: 7px 16px 7px 12px;
         border-radius: 999px;
         background: #161925;
         border: 1px solid #2d3348;
@@ -212,10 +212,67 @@
         color: #10b981;
     }
 
-    .sf-dock-reopen-wig,
     .sf-dock-reopen-arrow,
     .sf-mobile-radial-backdrop {
         display: none;
+    }
+
+    .sf-dock-reopen-wig {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        pointer-events: none;
+        filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.3));
+        transition: transform 0.14s ease;
+    }
+
+    .sf-dock-reopen-wig .sf-wig-svg {
+        width: 22px;
+        height: 22px;
+        overflow: visible;
+    }
+
+    .sf-wig-body {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: sfWigFloat 2.8s ease-in-out infinite;
+    }
+
+    .sf-wig-tail-left {
+        transform-box: fill-box;
+        transform-origin: 65% 5%;
+        animation: sfWigTailLeft 2.8s ease-in-out infinite;
+    }
+
+    .sf-wig-tail-right {
+        transform-box: fill-box;
+        transform-origin: 35% 5%;
+        animation: sfWigTailRight 2.8s ease-in-out infinite;
+    }
+
+    .sf-wig-curls-left {
+        transform-box: fill-box;
+        transform-origin: 100% 50%;
+        animation: sfWigCurlsLeft 2.8s ease-in-out infinite;
+    }
+
+    .sf-wig-curls-right {
+        transform-box: fill-box;
+        transform-origin: 0% 50%;
+        animation: sfWigCurlsRight 2.8s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sf-wig-body,
+        .sf-wig-tail-left,
+        .sf-wig-tail-right,
+        .sf-wig-curls-left,
+        .sf-wig-curls-right {
+            animation: none !important;
+        }
     }
 
     /* ======================================================
@@ -754,7 +811,6 @@
             border-color: rgba(255, 255, 255, 0.45);
         }
 
-        .sf-dock-reopen-crown,
         .sf-dock-reopen-text,
         .sf-dock-reopen-arrow {
             display: none;
@@ -781,48 +837,10 @@
             overflow: visible;
         }
 
-        .sf-wig-body {
-            transform-box: fill-box;
-            transform-origin: 50% 50%;
-            animation: sfWigFloat 2.8s ease-in-out infinite;
-        }
-
-        .sf-wig-tail-left {
-            transform-box: fill-box;
-            transform-origin: 65% 5%;
-            animation: sfWigTailLeft 2.8s ease-in-out infinite;
-        }
-
-        .sf-wig-tail-right {
-            transform-box: fill-box;
-            transform-origin: 35% 5%;
-            animation: sfWigTailRight 2.8s ease-in-out infinite;
-        }
-
-        .sf-wig-curls-left {
-            transform-box: fill-box;
-            transform-origin: 100% 50%;
-            animation: sfWigCurlsLeft 2.8s ease-in-out infinite;
-        }
-
-        .sf-wig-curls-right {
-            transform-box: fill-box;
-            transform-origin: 0% 50%;
-            animation: sfWigCurlsRight 2.8s ease-in-out infinite;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .sf-dock-reopen.is-visible::before {
                 animation: none;
                 display: none;
-            }
-
-            .sf-wig-body,
-            .sf-wig-tail-left,
-            .sf-wig-tail-right,
-            .sf-wig-curls-left,
-            .sf-wig-curls-right {
-                animation: none !important;
             }
         }
 
@@ -934,7 +952,6 @@
 
 <!-- Slim Reopen Pill / Mobile Bottom-Left Trigger -->
 <button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom, Audio &amp; Support">
-    <i class="fa-solid fa-crown sf-dock-reopen-crown" aria-hidden="true"></i>
     <span class="sf-dock-reopen-wig" aria-hidden="true">
         <svg class="sf-wig-svg" viewBox="8 8 116 122" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g class="sf-wig-body">
