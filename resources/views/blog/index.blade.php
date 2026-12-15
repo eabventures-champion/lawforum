@@ -143,11 +143,14 @@
     }
 
     body:not(.is-embedded) .nav-mobile-toggle {
-        background: #f1f5f9 !important;
-        border: 1px solid #e2e8f0 !important;
+        background: transparent !important;
+        border: none !important;
         color: #0f172a !important;
-        width: 38px !important;
-        height: 38px !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 6px 8px !important;
+        font-size: 22px !important;
+        line-height: 1 !important;
         border-radius: 8px !important;
         display: inline-flex !important;
         align-items: center !important;

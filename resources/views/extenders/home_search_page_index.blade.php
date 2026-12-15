@@ -468,24 +468,25 @@
 
         /* Mobile Menu Toggle Button (Hidden on Desktop, shown on Mobile <= 768px) */
         .mobile-menu-toggle {
-            width: 40px;
-            height: 40px;
-            border-radius: 9px;
-            background: var(--surface-muted);
-            border: 1px solid var(--border-color);
+            width: auto;
+            height: auto;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
             color: var(--text-primary);
             display: none;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
+            font-size: 22px;
+            line-height: 1;
             cursor: pointer;
             transition: var(--transition);
             flex-shrink: 0;
         }
         .mobile-menu-toggle:hover {
-            background: var(--surface-subtle);
+            background: rgba(15, 23, 42, 0.05);
             color: var(--brand-primary);
-            border-color: var(--border-hover);
         }
 
         /* Mobile Navigation Drawer (Crisp Solid White Sheet) */
@@ -1409,10 +1410,12 @@
             }
 
             .mobile-menu-toggle {
-                width: 38px !important;
-                height: 38px !important;
-                border-radius: 9px !important;
-                font-size: 16px !important;
+                width: auto !important;
+                height: auto !important;
+                padding: 6px 8px !important;
+                border-radius: 8px !important;
+                font-size: 22px !important;
+                line-height: 1 !important;
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;

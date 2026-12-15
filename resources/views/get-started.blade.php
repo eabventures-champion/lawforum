@@ -537,9 +537,9 @@
                 <span class="brand-text">Legals Forum</span>
             </a>
             <div class="top-bar-actions">
-                <a href="/" class="btn-outline">
+                <a href="/" class="btn-outline" onclick="event.preventDefault(); if (typeof window.lfNavigateBack === 'function') { window.lfNavigateBack(); } else { try { var r = document.referrer || ''; if (window.history.length > 1 && r && new URL(r, window.location.origin).origin === window.location.origin && r !== window.location.href) { window.history.back(); return; } } catch (e) {} window.location.href = '/'; }" title="Go back to previous page">
                     <i class="fa-solid fa-arrow-left" style="font-size: 12px;"></i>
-                    <span>Back to Home</span>
+                    <span>Back</span>
                 </a>
                 <button type="button" onclick="openLoginModal()" class="btn-solid-ink">
                     Sign In <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>

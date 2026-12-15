@@ -486,13 +486,15 @@
         }
 
         .nav-mobile-toggle {
-            background: var(--surface-subtle);
-            border: 1px solid var(--border-light);
+            background: transparent;
+            border: none;
             color: var(--text-dark);
-            width: 38px;
-            height: 38px;
+            width: auto;
+            height: auto;
+            padding: 6px 8px;
             border-radius: 8px;
-            font-size: 17px;
+            font-size: 22px;
+            line-height: 1;
             cursor: pointer;
             display: inline-flex;
             align-items: center;

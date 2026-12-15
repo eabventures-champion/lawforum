@@ -426,13 +426,15 @@
         }
 
         .nav-mobile-toggle {
-            background: var(--surface-subtle);
-            border: 1px solid var(--border-light);
+            background: transparent;
+            border: none;
             color: var(--text-dark);
-            width: 38px;
-            height: 38px;
+            width: auto;
+            height: auto;
+            padding: 6px 8px;
             border-radius: 8px;
-            font-size: 17px;
+            font-size: 22px;
+            line-height: 1;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -1555,14 +1557,15 @@
     <style>
         /* High-specificity overrides placed AFTER _nav_mobile_menu / _nav_master_styles */
         html body .nav-mobile-toggle {
-            background: #f1f5f9 !important;
-            border: 1px solid #e2e8f0 !important;
+            background: transparent !important;
+            border: none !important;
             color: #0f172a !important;
-            width: 38px !important;
-            height: 38px !important;
+            width: auto !important;
+            height: auto !important;
             border-radius: 8px !important;
-            font-size: 17px !important;
-            padding: 0 !important;
+            font-size: 22px !important;
+            line-height: 1 !important;
+            padding: 6px 8px !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;

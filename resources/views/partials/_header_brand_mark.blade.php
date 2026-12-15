@@ -147,6 +147,185 @@
         }
     }
 </style>
+
+@if(!request()->is('admin*'))
+<style id="lf-unified-mobile-navbar-styles">
+    .nav-wrap .nav-mobile-toggle,
+    nav#mainNav .nav-mobile-toggle,
+    .srp-header .mobile-menu-toggle {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: #0f172a !important;
+        font-size: 22px !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 6px 8px !important;
+        border-radius: 8px !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+    }
+
+    .nav-wrap .nav-mobile-toggle:hover,
+    nav#mainNav .nav-mobile-toggle:hover,
+    .srp-header .mobile-menu-toggle:hover {
+        background: rgba(15, 23, 42, 0.05) !important;
+        background-color: rgba(15, 23, 42, 0.05) !important;
+    }
+
+    html[data-theme="dark"] .nav-wrap .nav-mobile-toggle,
+    html[data-theme="dark"] nav#mainNav .nav-mobile-toggle,
+    html[data-theme="dark"] .srp-header .mobile-menu-toggle {
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] .nav-wrap .nav-mobile-toggle:hover,
+    html[data-theme="dark"] nav#mainNav .nav-mobile-toggle:hover,
+    html[data-theme="dark"] .srp-header .mobile-menu-toggle:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .lf-nav-brand-group {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+        flex-shrink: 0 !important;
+    }
+
+    .lf-nav-back-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 9px !important;
+        background: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
+        font-size: 14px !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        flex-shrink: 0 !important;
+        padding: 0 !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
+    }
+
+    .lf-nav-back-btn:hover {
+        background: #e6f4f1 !important;
+        border-color: #99f6e4 !important;
+        color: #0f766e !important;
+        transform: translateX(-1px) !important;
+    }
+
+    html[data-theme="dark"] .lf-nav-back-btn {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        color: #f8fafc !important;
+    }
+
+    @media (max-width: 820px) {
+        html:not([data-theme="dark"]) body:not(.is-embedded) .nav-wrap,
+        html:not([data-theme="dark"]) body:not(.is-embedded) nav#mainNav.nav-wrap {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        html body:not(.is-embedded) .nav-wrap .nav-inner,
+        html body:not(.is-embedded) nav#mainNav.nav-wrap .nav-inner {
+            padding: 12px 16px !important;
+            gap: 10px !important;
+        }
+
+        html:not([data-theme="dark"]) body:not(.is-embedded) .nav-wrap .nav-logo-text,
+        html:not([data-theme="dark"]) body:not(.is-embedded) nav#mainNav.nav-wrap .nav-logo-text {
+            font-size: 18px !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+            -webkit-text-fill-color: #0f172a !important;
+            background: none !important;
+            letter-spacing: -0.02em !important;
+            line-height: 1 !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .lf-nav-brand-group {
+            gap: 8px !important;
+        }
+
+        .lf-nav-back-btn {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 13px !important;
+        }
+    }
+</style>
+
+@if(!request()->is('/') && !request()->is('home*') && !request()->is('accounts*') && !request()->is('get-started*'))
+<script id="lf-nav-back-script">
+    (function() {
+        window.lfNavigateBack = function() {
+            try {
+                var ref = document.referrer || '';
+                if (window.history.length > 1 && ref) {
+                    var refUrl = new URL(ref, window.location.origin);
+                    if (refUrl.origin === window.location.origin && refUrl.href !== window.location.href) {
+                        window.history.back();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            window.location.href = '/';
+        };
+
+        function attachNavbarBackButton() {
+            if (window.location.pathname === '/' || window.self !== window.top) {
+                return;
+            }
+            if (document.documentElement.classList.contains('is-embedded') ||
+                (document.body && document.body.classList.contains('is-embedded'))) {
+                return;
+            }
+
+            var logo = document.querySelector('nav.nav-wrap .nav-inner > a.nav-logo, nav#mainNav .nav-inner > a.nav-logo, header.srp-header .brand-link');
+            if (!logo || !logo.parentNode) {
+                return;
+            }
+            if (logo.closest('.lf-nav-brand-group') || logo.parentNode.querySelector('.lf-nav-back-btn')) {
+                return;
+            }
+
+            var backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'lf-nav-back-btn';
+            backBtn.setAttribute('aria-label', 'Go back to previous page');
+            backBtn.setAttribute('title', 'Back to previous page');
+            backBtn.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
+            backBtn.addEventListener('click', window.lfNavigateBack);
+
+            var group = document.createElement('div');
+            group.className = 'lf-nav-brand-group';
+            logo.parentNode.insertBefore(group, logo);
+            group.appendChild(backBtn);
+            group.appendChild(logo);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', attachNavbarBackButton);
+        } else {
+            attachNavbarBackButton();
+        }
+    })();
+</script>
+@endif
+@endif
 @endonce
 
 <span class="lf-brand-mark {{ $lfBrandStyle === 'logo' ? 'is-logo' : 'is-gavel' }} {{ $lfSizeClass }} {{ $extraClass ?? '' }}" aria-hidden="true">
