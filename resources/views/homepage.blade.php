@@ -3336,6 +3336,20 @@
             flex-shrink: 0 !important;
         }
 
+        #mobileNav .mobile-drawer-header a.nav-logo {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            line-height: 1 !important;
+            text-align: left !important;
+        }
+
         #mobileNav .mobile-nav-close {
             position: static !important;
             top: auto !important;
