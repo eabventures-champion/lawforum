@@ -3368,19 +3368,6 @@
                                 <span class="meta-label">Trial Validity</span>
                                 <div class="meta-value">
                                     <span class="type-badge trial-badge" style="background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 100px;">
-                                        <div class="countdown-ring ring-sm" style="flex-shrink: 0;">
-                                            <svg viewBox="0 0 64 64" style="transform: rotate(-90deg);">
-                                                <circle class="ring-bg" cx="32" cy="32" r="28"></circle>
-                                                <circle class="ring-progress" cx="32" cy="32" r="28"
-                                                    stroke="{{ $extensionActive ? '#0f766e' : '#3b82f6' }}"
-                                                    stroke-dasharray="{{ 2 * 3.14159 * 28 }}"
-                                                    stroke-dashoffset="{{ (2 * 3.14159 * 28) - ($progressPct / 100) * (2 * 3.14159 * 28) }}"></circle>
-                                            </svg>
-                                            <div class="ring-text">
-                                                <span class="ring-days" style="color: {{ $extensionActive ? '#10b981' : '#60a5fa' }};">{{ $remaining }}</span>
-                                                <span class="ring-label">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
-                                            </div>
-                                        </div>
                                         <span class="lf-trial-days-text" style="font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap;">
                                             {{ $remaining }} {{ $remaining === 1 ? 'Day' : 'Days' }} Left
                                         </span>
