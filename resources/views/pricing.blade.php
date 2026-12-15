@@ -1781,7 +1781,9 @@
 
         #mobileNav .mobile-drawer-guest-form {
             width: 100% !important;
-            margin: 6px 0 0 0 !important;
+            margin: 22px 0 0 0 !important;
+            padding-top: 18px !important;
+            border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
         }
 
         #mobileNav .mobile-drawer-guest-spotlight {
@@ -1922,6 +1924,11 @@
             flex-direction: column !important;
             gap: 10px !important;
             flex-shrink: 0 !important;
+        }
+
+        #mobileNav .mobile-drawer-body:has(.mobile-drawer-guest-form) + .mobile-drawer-footer {
+            border-top: none !important;
+            padding-top: 4px !important;
         }
 
         #mobileNav .mobile-drawer-btn-primary,
