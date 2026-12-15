@@ -578,7 +578,7 @@
         .blog-container { padding: 24px 16px 56px; }
         .blog-grid { grid-template-columns: 1fr; gap: 18px; }
         .blog-filter-bar { padding: 10px; }
-        .blog-sort-group { width: 100%; justify-content: flex-end; }
+        .blog-sort-group { width: 100%; justify-content: center; }
     }
 </style>
 @endpush
