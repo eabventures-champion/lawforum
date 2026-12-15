@@ -2651,7 +2651,8 @@
         }
 
         html, body {
-            background-color: #f8fafc !important;
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
             color: #0f172a !important;
             font-family: var(--font) !important;
             -webkit-font-smoothing: antialiased;
@@ -2836,7 +2837,8 @@
         .workspace-wrapper {
             top: 64px !important;
             height: calc(100vh - 64px) !important;
-            background: #f8fafc !important;
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
         }
 
         html body nav#mainNav {
@@ -3234,7 +3236,8 @@
 
         /* Center Reading Toolbar */
         .workspace-main {
-            background: #f8fafc !important;
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
         }
 
         .reading-toolbar {
@@ -3431,7 +3434,8 @@
 
         /* Reader Body & Redesigned Welcome Card */
         html body .workspace-body {
-            background: #f8fafc !important;
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
             padding: 0 18px 88px !important;
         }
 
@@ -3763,7 +3767,12 @@
             max-width: 100% !important;
             margin: 0 !important;
             padding: 12px 0 0 0 !important;
-            background: #f8fafc !important;
+            background-color: #ffffff !important;
+        }
+
+        html body #display_content .content-header-wrap {
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
         }
 
         html body #display_content .content-meta-header,
@@ -4023,7 +4032,7 @@
             padding: 18px 32px !important;
             margin-top: 12px !important;
             margin-bottom: 0 !important;
-            box-shadow: 0 -14px 0 0 #f8fafc, 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+            box-shadow: 0 -14px 0 0 var(--lf-textile-color, #e4ecef), 0 4px 12px rgba(15, 23, 42, 0.04) !important;
         }
 
         #display_content .nav-links span,

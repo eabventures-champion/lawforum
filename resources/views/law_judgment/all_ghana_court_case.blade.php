@@ -1428,7 +1428,8 @@
     <style id="lf-case-law-reader-theme">
         html body.has-scrollable-wrapper,
         html body .main-wrapper-scrollable {
-            background: #f8fafc !important;
+            background-color: var(--lf-textile-color, #e4ecef) !important;
+            background-image: var(--lf-textile-image) !important;
             color: #0f172a !important;
         }
 

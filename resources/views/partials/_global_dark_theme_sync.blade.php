@@ -4,7 +4,7 @@
         function applyGlobalTheme(theme) {
             var resolved = theme === 'dark' ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', resolved);
-            document.documentElement.style.backgroundColor = resolved === 'dark' ? '#0b0f1a' : '#f8fafc';
+            document.documentElement.style.backgroundColor = resolved === 'dark' ? '#0b0f1a' : '#e4ecef';
         }
         applyGlobalTheme(localStorage.getItem('theme') || 'light');
         window.addEventListener('storage', function (e) {
@@ -21,12 +21,18 @@
     html[data-theme="dark"],
     html[data-theme="dark"] body,
     html[data-theme="dark"] body.standalone-view,
+    html[data-theme="dark"] body.has-scrollable-wrapper,
+    html[data-theme="dark"] .main-wrapper-scrollable,
+    html[data-theme="dark"] .workspace-wrapper,
+    html[data-theme="dark"] .workspace-main,
     html[data-theme="dark"] .workspace-body,
     html[data-theme="dark"] .reader-workspace,
     html[data-theme="dark"] .main-content-wrapper,
-    html[data-theme="dark"] .main-content-area {
+    html[data-theme="dark"] .main-content-area,
+    html[data-theme="dark"] body #display_content .content-header-wrap {
         background-color: #0b0f1a !important;
         background: #0b0f1a !important;
+        background-image: none !important;
         color: #f8fafc !important;
     }
 
@@ -120,7 +126,6 @@
     html[data-theme="dark"] body #bodyPanelB > .content,
     html[data-theme="dark"] body #acts_expanded_view,
     html[data-theme="dark"] body #display_content .article-card,
-    html[data-theme="dark"] body #display_content .content-header-wrap,
     html[data-theme="dark"] body #display_content .content-meta-header,
     html[data-theme="dark"] body .split-panel,
     html[data-theme="dark"] body .split-panel-header,
