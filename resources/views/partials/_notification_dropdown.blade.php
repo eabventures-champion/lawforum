@@ -7,9 +7,9 @@
 
     <div class="notification-menu-dropdown" id="notificationMenuDropdown">
         <div class="notification-menu-header">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-bullhorn" style="color: #60a5fa; font-size: 14px;"></i>
-                <span style="font-size: 14px; font-weight: 700; color: #fff;">Notifications &amp; Alerts</span>
+            <div class="notification-header-left">
+                <i class="fa-solid fa-bullhorn" style="color: #60a5fa; font-size: 14px; flex-shrink: 0;"></i>
+                <span class="notification-header-title">Notifications &amp; Alerts</span>
                 <span class="notification-count-pill" id="notificationCountBadge" style="display: none;">0 New</span>
             </div>
             <button type="button" class="btn-mark-all-read" onclick="markAllNotificationsAsRead(event)">
@@ -89,9 +89,28 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
     padding: 14px 16px;
     background: rgba(255, 255, 255, 0.02);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.notification-header-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.notification-header-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .notification-count-pill {
@@ -102,6 +121,9 @@
     border: 1px solid rgba(239, 68, 68, 0.35);
     padding: 2px 7px;
     border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.25;
 }
 
 .btn-mark-all-read {
@@ -113,6 +135,8 @@
     cursor: pointer;
     padding: 4px 6px;
     border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s ease;
 }
 .btn-mark-all-read:hover {
@@ -291,8 +315,32 @@
 
 @media (max-width: 768px) {
     .notification-menu-dropdown {
-        right: -50px !important;
-        width: 320px !important;
+        position: fixed !important;
+        top: 64px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: 420px !important;
+        margin: 0 auto !important;
+    }
+
+    .notification-menu-header {
+        padding: 12px 14px;
+        gap: 6px;
+    }
+
+    .notification-header-title {
+        font-size: 13px;
+    }
+
+    .notification-count-pill {
+        font-size: 10px;
+        padding: 2px 7px;
+    }
+
+    .btn-mark-all-read {
+        font-size: 11px;
+        padding: 4px 6px;
     }
 }
 </style>
