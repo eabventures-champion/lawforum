@@ -40,7 +40,13 @@
         background: #131926 !important;
         background-color: #131926 !important;
         background-image: none !important;
+        border-bottom: 1px solid #232b3e !important;
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    html[data-theme="dark"] body .top-header .header-avatar-btn {
+        background: #0f766e !important;
+        border-color: rgba(20, 184, 166, 0.55) !important;
     }
 
     html[data-theme="dark"] body .btn-dash-start-discussion,
@@ -335,15 +341,19 @@
         position: sticky !important;
         top: 0 !important;
         z-index: 95 !important;
-        background-color: var(--lf-textile-color, #e4ecef) !important;
-        background-image: var(--lf-textile-image) !important;
+        background-color: #0f645d !important;
+        background-image: linear-gradient(135deg, #0d544f 0%, #0f6e67 52%, #0c5953 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        border-bottom: 1px solid var(--lf-border) !important;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.16) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12) !important;
         min-height: 64px !important;
         height: 64px !important;
         padding: 0 24px !important;
+    }
+
+    html body .top-header .mobile-brand-header span {
+        color: #ffffff !important;
     }
 
     html body .top-header .nav-menu-links-premium > a,
@@ -351,7 +361,7 @@
     html body .top-header .nav-menu-links-premium .nav-dropdown > button,
     html body .top-header .top-header-nav a,
     html body .top-header .top-header-nav button {
-        color: var(--lf-body) !important;
+        color: #f0fdfa !important;
         font-weight: 600 !important;
         font-size: 13.5px !important;
         border-radius: 8px !important;
@@ -362,8 +372,8 @@
     html body .top-header .nav-menu-links-premium .nav-dropdown > a:hover,
     html body .top-header .nav-menu-links-premium .nav-dropdown > button:hover,
     html body .top-header .top-header-nav > a:hover {
-        background: var(--lf-teal-tint) !important;
-        color: var(--lf-teal) !important;
+        background: rgba(255, 255, 255, 0.15) !important;
+        color: #ffffff !important;
     }
 
     /* Header Dropdown Menus (Constitution, Existing Laws, New Laws) */
@@ -391,9 +401,9 @@
 
     /* Quick Search Header Pill */
     html body .quick-search-header-btn {
-        background: var(--lf-surface) !important;
-        border: 1px solid var(--lf-border-mid) !important;
-        color: var(--lf-text) !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        color: #ffffff !important;
         border-radius: 10px !important;
         padding: 8px 14px !important;
         font-size: 13px !important;
@@ -403,13 +413,13 @@
     }
 
     html body .quick-search-header-btn i {
-        color: var(--lf-teal) !important;
+        color: #99f6e4 !important;
     }
 
     html body .quick-search-header-btn:hover {
-        background: var(--lf-teal-tint) !important;
-        border-color: var(--lf-teal) !important;
-        color: var(--lf-teal) !important;
+        background: rgba(255, 255, 255, 0.24) !important;
+        border-color: rgba(255, 255, 255, 0.48) !important;
+        color: #ffffff !important;
         transform: none !important;
     }
 
@@ -417,9 +427,9 @@
     html body .top-header .header-icon-btn,
     html body .top-header .notif-bell-btn,
     html body .top-header #notifDropdownBtn {
-        background: var(--lf-white) !important;
-        border: 1px solid var(--lf-border) !important;
-        color: var(--lf-body) !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.26) !important;
+        color: #ffffff !important;
         border-radius: 10px !important;
         box-shadow: none !important;
     }
@@ -427,23 +437,23 @@
     html body .top-header .header-icon-btn:hover,
     html body .top-header .notif-bell-btn:hover,
     html body .top-header #notifDropdownBtn:hover {
-        background: var(--lf-teal-tint) !important;
-        border-color: var(--lf-teal) !important;
-        color: var(--lf-teal) !important;
+        background: rgba(255, 255, 255, 0.24) !important;
+        border-color: rgba(255, 255, 255, 0.46) !important;
+        color: #ffffff !important;
     }
 
     /* Header Avatar Button */
     html body .header-avatar-btn {
-        background: var(--lf-teal) !important;
-        border: 2px solid var(--lf-teal-border) !important;
+        background: #161925 !important;
+        border: 2px solid rgba(255, 255, 255, 0.65) !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25) !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.24) !important;
         font-weight: 800 !important;
     }
 
     html body .header-avatar-btn:hover {
-        background: var(--lf-ink) !important;
-        border-color: var(--lf-ink) !important;
+        background: #0b1120 !important;
+        border-color: #ffffff !important;
     }
 
     /* Profile Dropdown Menu (Light Solid White) */

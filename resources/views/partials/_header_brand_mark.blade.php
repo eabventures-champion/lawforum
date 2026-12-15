@@ -195,7 +195,6 @@
     html:not([data-theme="dark"]) body:not(.is-embedded) header.srp-header,
     html:not([data-theme="dark"]) body:not(.is-embedded) header.news-header-wrapper,
     html:not([data-theme="dark"]) body:not(.is-embedded) header.gate-header,
-    html:not([data-theme="dark"]) body:not(.is-embedded) .top-header,
     html:not([data-theme="dark"]) body.standalone-view nav.content-nav,
     html:not([data-theme="dark"]) body:not(.is-embedded) nav.navbar.navbar-light.bg-white {
         background-color: var(--lf-textile-color, #e4ecef) !important;

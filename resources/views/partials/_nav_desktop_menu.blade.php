@@ -140,7 +140,7 @@
             </div>
         </div>
     @elseif($titleLower === 'news' || strpos($titleLower, 'news') !== false)
-        <a href="{{ $isMenuLocked ? url('/subscription') : ((!empty($menuUrl) && $menuUrl !== '#') ? $menuUrl : '/News/Ghana-News/1') }}" class="nav-link-btn nav-link-news {{ $isMenuActive ? 'active' : '' }}" style="color: #0f766e !important; font-weight: 700; text-decoration: none !important;" @if($isMenuLocked) data-locked="true" title="Subscribe to unlock News & Articles" @endif>
+        <a href="{{ $isMenuLocked ? url('/subscription') : ((!empty($menuUrl) && $menuUrl !== '#') ? $menuUrl : '/News/Ghana-News/1') }}" class="nav-link-btn nav-link-news {{ $isMenuActive ? 'active' : '' }}" style="{{ $isDashboard ? '' : 'color: #0f766e !important; ' }}font-weight: 700; text-decoration: none !important;" @if($isMenuLocked) data-locked="true" title="Subscribe to unlock News & Articles" @endif>
             {{ $menu->title }}
             @if($isMenuLocked)
                 <i class="fa-solid fa-lock" style="font-size: 10px; margin-left: 4px; color: #f87171;"></i>
