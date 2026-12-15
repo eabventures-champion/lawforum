@@ -581,6 +581,10 @@
         letter-spacing: 0.06em !important;
     }
 
+    html body .lf-mobile-trial-top {
+        display: none !important;
+    }
+
     html body .welcome-text .lf-welcome-email-row {
         display: flex !important;
         align-items: center !important;
@@ -2338,8 +2342,53 @@
 
     @media (max-width: 767px) {
         html body .lf-dash-section-head,
-        html body .lf-quick-library-grid {
+        html body .lf-quick-library-grid,
+        html body .welcome-meta-item.lf-meta-trial-item {
             display: none !important;
+        }
+
+        html body .lf-mobile-trial-top {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+            width: 100% !important;
+            margin-bottom: 6px !important;
+        }
+
+        html body .lf-mobile-trial-top .meta-label {
+            font-size: 10px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            color: var(--lf-muted) !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        html body .lf-mobile-trial-top .type-badge.trial-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            padding: 4px 10px !important;
+            border-radius: 999px !important;
+            background: var(--lf-surface) !important;
+            border: 1px solid var(--lf-border-mid) !important;
+            color: var(--lf-text) !important;
+        }
+
+        html body .lf-mobile-trial-top .lf-trial-days-text {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            color: var(--lf-text) !important;
+            white-space: nowrap !important;
+        }
+
+        html body .lf-mobile-trial-top .demo-status-badge {
+            font-size: 9.5px !important;
+            padding: 2px 7px !important;
+            margin-left: 0 !important;
+            white-space: nowrap !important;
         }
 
         html body .dashboard-chatroom-card {
@@ -2350,8 +2399,8 @@
             display: flex !important;
             flex-wrap: nowrap !important;
             align-items: flex-start !important;
-            justify-content: space-between !important;
-            gap: 6px !important;
+            justify-content: flex-start !important;
+            gap: 14px !important;
             width: 100% !important;
             overflow-x: auto !important;
             scrollbar-width: none;
@@ -2369,14 +2418,14 @@
         }
 
         html body .welcome-meta-item .meta-label {
-            font-size: 9px !important;
-            letter-spacing: 0.35px !important;
+            font-size: 9.5px !important;
+            letter-spacing: 0.45px !important;
         }
 
         html body .welcome-meta-item .type-badge {
-            padding: 4px 7px !important;
-            font-size: 10.5px !important;
-            gap: 4px !important;
+            padding: 4px 10px !important;
+            font-size: 11.5px !important;
+            gap: 5px !important;
         }
 
         html body .welcome-meta-item .type-badge.trial-badge {
@@ -2409,7 +2458,11 @@
     }
 
     @media (max-width: 480px) {
-        html body .welcome-text .lf-welcome-email-row {
+        html body .lf-mobile-trial-top {
+        display: none !important;
+    }
+
+    html body .welcome-text .lf-welcome-email-row {
             gap: 6px !important;
         }
 

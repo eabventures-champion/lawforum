@@ -3296,6 +3296,19 @@
                     @include('partials._demo_lifecycle_banner')
                     <!-- Unified Welcome & Account Header (No Card Frame) -->
                     <div class="welcome-account-card">
+                        @if(!$hasSubscription && $isDemo && $demoStarted)
+                        <div class="lf-mobile-trial-top">
+                            <span class="meta-label">Trial Validity</span>
+                            <span class="type-badge trial-badge">
+                                <span class="lf-trial-days-text">{{ $remaining }} {{ $remaining === 1 ? 'Day' : 'Days' }} Left</span>
+                                <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}">
+                                    <i class="fa-solid {{ $extensionActive ? 'fa-clock' : ($demoActive ? 'fa-circle-play' : 'fa-circle-xmark') }}"></i>
+                                    {{ $extensionActive ? 'Extension' : ($demoActive ? 'Active' : 'Expired') }}
+                                </span>
+                            </span>
+                        </div>
+                        @endif
+
                         <!-- Left: Welcome Info -->
                         <div class="welcome-info-main">
                             <div class="welcome-text">
@@ -3364,7 +3377,7 @@
                             </div>
                             @elseif($isDemo && $demoStarted)
                             <div class="welcome-meta-divider"></div>
-                            <div class="welcome-meta-item">
+                            <div class="welcome-meta-item lf-meta-trial-item">
                                 <span class="meta-label">Trial Validity</span>
                                 <div class="meta-value">
                                     <span class="type-badge trial-badge" style="background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 100px;">
