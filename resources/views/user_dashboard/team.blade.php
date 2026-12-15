@@ -606,7 +606,7 @@
                 <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
             </a>
         @elseif($isOwner)
-            <a href="{{ route('team.invite.page') }}" class="team-hero-action-btn">
+            <a href="{{ route('team.invite.index') }}" class="team-hero-action-btn">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Invite Members</span>
             </a>
