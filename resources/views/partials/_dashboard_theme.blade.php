@@ -2347,13 +2347,23 @@
             display: none !important;
         }
 
+        html body .dashboard-content {
+            padding-top: 8px !important;
+        }
+
+        html body .welcome-account-card {
+            padding-top: 4px !important;
+            padding-bottom: 12px !important;
+        }
+
         html body .lf-mobile-trial-top {
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
             width: 100% !important;
-            margin-bottom: 6px !important;
+            margin-top: 0 !important;
+            margin-bottom: 8px !important;
         }
 
         html body .lf-mobile-trial-top .meta-label {
