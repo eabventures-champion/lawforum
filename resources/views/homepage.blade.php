@@ -655,6 +655,14 @@
             flex-shrink: 0;
         }
 
+        .mobile-drawer-auth-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            align-items: stretch;
+        }
+
         .mobile-drawer-btn-primary {
             display: flex !important;
             align-items: center;
@@ -3226,12 +3234,14 @@
                         Sign In
                     </a>
                 @else
-                    <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="mobile-drawer-btn-primary">
-                        Sign Up Free <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i>
-                    </a>
-                    <a href="javascript:void(0)" onclick="document.getElementById('mobileNav').classList.remove('open'); openLoginModal();" class="mobile-drawer-btn-secondary">
-                        Sign In to Account
-                    </a>
+                    <div class="mobile-drawer-auth-row">
+                        <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="mobile-drawer-btn-primary">
+                            Sign Up <i class="fa-solid fa-arrow-right" style="font-size: 12px;"></i>
+                        </a>
+                        <a href="javascript:void(0)" onclick="document.getElementById('mobileNav').classList.remove('open'); openLoginModal();" class="mobile-drawer-btn-secondary">
+                            Sign In
+                        </a>
+                    </div>
                 @endif
             @else
                 <a href="/home" class="mobile-drawer-btn-primary">
@@ -3518,6 +3528,24 @@
             border: 1px solid #cbd5e1 !important;
             color: #0f172a !important;
             font-weight: 600 !important;
+        }
+
+        #mobileNav .mobile-drawer-auth-row {
+            width: 100% !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+            align-items: stretch !important;
+        }
+
+        #mobileNav .mobile-drawer-auth-row a.mobile-drawer-btn-primary,
+        #mobileNav .mobile-drawer-auth-row a.mobile-drawer-btn-secondary {
+            width: 100% !important;
+            min-width: 0 !important;
+            padding: 12px 10px !important;
+            font-size: 14px !important;
+            line-height: 1.25 !important;
+            margin: 0 !important;
         }
 
         #mobileNav a.mobile-drawer-btn-signin {
