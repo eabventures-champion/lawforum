@@ -906,7 +906,7 @@
 
         .plan-price-block {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
             gap: 10px;
             flex-wrap: wrap;
