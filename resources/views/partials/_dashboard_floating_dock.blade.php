@@ -14,11 +14,13 @@
 @endphp
 
 <style>
-    /* Move Report Concern trigger into the floating horizontal dock on dashboard pages */
-    #lfReportConcernDock,
-    #lfReportConcernRestoreTab,
-    #lfReportConcernModal .lf-rc-hide-btn {
-        display: none !important;
+    /* Move Report Concern trigger into the floating horizontal dock on desktop dashboard pages */
+    @media (min-width: 992px) {
+        #lfReportConcernDock,
+        #lfReportConcernRestoreTab,
+        #lfReportConcernModal .lf-rc-hide-btn {
+            display: none !important;
+        }
     }
 
     /* Ensure scrolled dashboard content clears the bottom floating dock */
@@ -192,9 +194,20 @@
             font-size: 0.68rem;
         }
 
-        .lf-dash-dock-divider {
-            height: 26px;
-            margin: 0 1px;
+        .lf-dash-dock-divider,
+        .lf-dash-dock-report {
+            display: none !important;
+        }
+
+        #lfReportConcernDock {
+            right: 14px !important;
+            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px) !important;
+            z-index: 185 !important;
+        }
+
+        #lfReportConcernRestoreTab {
+            bottom: calc(max(10px, env(safe-area-inset-bottom)) + 78px) !important;
+            z-index: 185 !important;
         }
     }
 
