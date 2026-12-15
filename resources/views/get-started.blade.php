@@ -54,7 +54,38 @@
 
         body {
             font-family: var(--font-sans);
-            background-color: var(--surface-muted);
+            background-color: #e4ecef;
+            background-image:
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(15, 118, 110, 0.045) 0px,
+                    rgba(15, 118, 110, 0.045) 1px,
+                    transparent 1px,
+                    transparent 7px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(15, 23, 42, 0.04) 0px,
+                    rgba(15, 23, 42, 0.04) 1px,
+                    transparent 1px,
+                    transparent 7px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.32) 0px,
+                    rgba(255, 255, 255, 0.32) 1px,
+                    transparent 1px,
+                    transparent 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(15, 23, 42, 0.025) 0px,
+                    rgba(15, 23, 42, 0.025) 1px,
+                    transparent 1px,
+                    transparent 4px
+                ),
+                radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(22, 25, 37, 0.08) 0%, transparent 48%);
             color: var(--text-dark);
             min-height: 100vh;
             padding-top: 65px;
@@ -246,7 +277,7 @@
 
         .role-card {
             background: var(--surface-white);
-            border: 1px solid var(--border-light);
+            border: 1px solid rgba(15, 23, 42, 0.10);
             border-radius: 16px;
             padding: 28px;
             display: flex;
@@ -257,6 +288,7 @@
             cursor: pointer;
             font-family: inherit;
             color: var(--text-dark);
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
             transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
             position: relative;
         }
@@ -396,9 +428,9 @@
 
         /* Coming Soon Disabled Card */
         .role-card.card-disabled {
-            background: #fcfdff;
-            border-color: #e2e8f0;
-            opacity: 0.68;
+            background: rgba(255, 255, 255, 0.84);
+            border-color: rgba(15, 23, 42, 0.08);
+            opacity: 0.78;
             cursor: not-allowed;
         }
 
@@ -409,7 +441,7 @@
         /* ====== TRUST STRIP & SIGN-IN FOOTER ====== */
         .trust-strip {
             background: var(--surface-white);
-            border: 1px solid var(--border-light);
+            border: 1px solid rgba(15, 23, 42, 0.10);
             border-radius: 14px;
             padding: 20px 24px;
             display: flex;
@@ -418,6 +450,7 @@
             flex-wrap: wrap;
             gap: 16px;
             margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
         }
 
         .trust-item {
