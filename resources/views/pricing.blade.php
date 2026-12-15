@@ -1272,6 +1272,33 @@
                 min-width: 30px;
                 text-align: center;
             }
+            .plan-price-block {
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+            .plan-price-main {
+                gap: 4px;
+                flex-wrap: nowrap;
+                min-width: 0;
+            }
+            .plan-currency {
+                font-size: 12.5px;
+            }
+            .plan-amount {
+                font-size: clamp(24px, 7.2vw, 31px);
+            }
+            .plan-duration {
+                font-size: 12px;
+                white-space: nowrap;
+            }
+            .plan-seat-pill {
+                font-size: 11px;
+                padding: 3px 8px;
+            }
+            .plan-badge-tag {
+                font-size: 10px;
+                padding: 2px 7px;
+            }
         }
 
         @media (max-width: 768px) {
