@@ -2997,9 +2997,9 @@
                                             <span class="ring-label" style="font-size: 6px;">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
                                         </div>
                                     </div>
-                                    <div style="display: flex; flex-direction: column; gap: 1px;">
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
                                         <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">Trial Validity</span>
-                                        <!-- <span style="font-size: 11.5px; font-weight: 600; color: #fff;">{{ $remaining }} {{ $remaining === 1 ? 'day' : 'days' }} left</span> -->
+                                        <span style="font-size: 11px; font-weight: 700; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-flask" style="font-size: 9px;"></i> Demo Account</span>
                                     </div>
                                 </div>
                                 <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}" style="font-size: 10px; padding: 2px 7px; white-space: nowrap;">
@@ -3191,9 +3191,9 @@
                                                     <span class="ring-label" style="font-size: 6px;">{{ $remaining === 1 ? 'DAY' : 'DAYS' }}</span>
                                                 </div>
                                             </div>
-                                            <div style="display: flex; flex-direction: column; gap: 1px;">
+                                            <div style="display: flex; flex-direction: column; gap: 2px;">
                                                 <span style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">Trial Validity</span>
-                                                <!-- <span style="font-size: 11.5px; font-weight: 600; color: #fff;">{{ $remaining }} {{ $remaining === 1 ? 'day' : 'days' }} left</span> -->
+                                                <span style="font-size: 11px; font-weight: 700; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-flask" style="font-size: 9px;"></i> Demo Account</span>
                                             </div>
                                         </div>
                                         <span class="demo-status-badge {{ $extensionActive ? 'extension' : ($demoActive ? 'active' : 'expired') }}" style="font-size: 10px; padding: 2px 7px; white-space: nowrap;">
@@ -3357,7 +3357,13 @@
                             @elseif($isDemo && $demoStarted)
                             <div class="welcome-meta-divider"></div>
                             <div class="welcome-meta-item">
-                                <span class="meta-label">Trial Validity</span>
+                                <div class="lf-meta-label-row">
+                                    <span class="meta-label">Trial Validity</span>
+                                    <a href="{{ url('/subscription') }}" class="lf-demo-account-pill" title="You are using a Demo Account — view subscription plans">
+                                        <i class="fa-solid fa-flask"></i>
+                                        <span>Demo Account</span>
+                                    </a>
+                                </div>
                                 <div class="meta-value">
                                     <span class="type-badge trial-badge" style="background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 100px;">
                                         <div class="countdown-ring ring-sm" style="flex-shrink: 0;">
