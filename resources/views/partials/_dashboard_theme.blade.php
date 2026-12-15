@@ -1818,16 +1818,19 @@
 
     html body .sub-header-hero {
         display: flex !important;
-        align-items: flex-end !important;
-        justify-content: space-between !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
         flex-wrap: wrap !important;
         gap: 14px !important;
-        text-align: left !important;
-        margin-bottom: 22px !important;
+        text-align: center !important;
+        margin-bottom: 26px !important;
     }
 
     html body .sub-hero-left {
-        max-width: 640px !important;
+        max-width: 680px !important;
+        margin: 0 auto !important;
+        text-align: center !important;
     }
 
     html body .sub-pill-badge {
@@ -1857,13 +1860,14 @@
     html body .sub-hero-desc {
         color: var(--lf-muted) !important;
         font-size: 13.5px !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         line-height: 1.5 !important;
     }
 
     html body .sub-hero-payments {
         display: flex !important;
         align-items: center !important;
+        justify-content: center !important;
         flex-wrap: wrap !important;
         gap: 8px !important;
     }
