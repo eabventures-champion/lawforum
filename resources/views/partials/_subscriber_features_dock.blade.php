@@ -127,22 +127,6 @@
         color: #38bdf8;
     }
 
-    .sf-dock-btn.sf-dock-support-btn .sf-dock-icon {
-        background: rgba(244, 63, 94, 0.18);
-        color: #fb7185;
-    }
-
-    body.feedback-modal-open .sf-dock-support-btn {
-        background: #0f766e;
-        border-color: #14b8a6;
-        color: #ffffff;
-    }
-
-    body.feedback-modal-open .sf-dock-support-btn .sf-dock-icon {
-        background: rgba(255, 255, 255, 0.2) !important;
-        color: #ffffff !important;
-    }
-
     .sf-dock-btn.is-active .sf-dock-icon {
         background: rgba(255, 255, 255, 0.2) !important;
         color: #ffffff !important;
@@ -719,13 +703,6 @@
             border-color: rgba(56, 189, 248, 0.55);
         }
 
-        .sf-dock-btn.sf-dock-support-btn {
-            --rx: 198px;
-            --ry: -14px;
-            --rdelay: 180ms;
-            border-color: rgba(251, 113, 133, 0.55);
-        }
-
         .sf-dock-icon {
             width: 30px;
             height: 30px;
@@ -901,7 +878,6 @@
         .sf-dock-btn[data-feature="workspace"] { --rx: 24px; --ry: -174px; }
         .sf-dock-btn[data-feature="chatroom"] { --rx: 98px; --ry: -146px; }
         .sf-dock-btn[data-feature="audio"] { --rx: 152px; --ry: -88px; }
-        .sf-dock-btn.sf-dock-support-btn { --rx: 176px; --ry: -12px; }
     }
 </style>
 
@@ -939,10 +915,6 @@
             <span class="sf-dock-icon"><i class="fa-solid fa-volume-high"></i></span>
             <span class="sf-dock-label">Audio</span>
         </button>
-        <button type="button" class="sf-dock-btn sf-dock-support-btn" id="sfDockSupportBtn" aria-haspopup="dialog" aria-label="Support" title="Support — Contact our team or send feedback">
-            <span class="sf-dock-icon"><i class="fa-solid fa-headset"></i></span>
-            <span class="sf-dock-label">Support</span>
-        </button>
     </div>
 
     <button type="button" class="sf-dock-collapse" id="sfDockCollapseBtn" title="Hide subscriber features bar" aria-label="Hide subscriber features bar">
@@ -951,7 +923,7 @@
 </aside>
 
 <!-- Slim Reopen Pill / Mobile Bottom-Left Trigger -->
-<button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom, Audio &amp; Support">
+<button type="button" class="sf-dock-reopen is-visible" id="sfDockReopenBtn" aria-label="Explore Subscriber Features" title="Explore Bookmarks, Notes, Library, Workspace, Chatroom &amp; Audio">
     <span class="sf-dock-reopen-wig" aria-hidden="true">
         <svg class="sf-wig-svg" viewBox="8 8 116 122" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g class="sf-wig-body">
@@ -1141,7 +1113,6 @@
     const prevBtn = document.getElementById('sfSpotlightPrevBtn');
     const nextBtn = document.getElementById('sfSpotlightNextBtn');
     const dockBtns = Array.from(document.querySelectorAll('.sf-dock-btn[data-feature]'));
-    const supportBtn = document.getElementById('sfDockSupportBtn');
     const tabBtns = Array.from(document.querySelectorAll('.sf-spotlight-tab'));
 
     if (!dockShell || !backdrop || !card) return;
@@ -1240,21 +1211,6 @@
             openFeature(featureKey);
         });
     });
-
-    if (supportBtn) {
-        supportBtn.addEventListener('click', function () {
-            if (mobileQuery.matches) {
-                setCollapsed(true, false);
-            }
-            closeSpotlight();
-            if (typeof window.openFeedbackModal === 'function') {
-                window.openFeedbackModal();
-            } else {
-                const fallbackTrigger = document.getElementById('feedback-trigger-btn');
-                if (fallbackTrigger) fallbackTrigger.click();
-            }
-        });
-    }
 
     tabBtns.forEach(tab => {
         tab.addEventListener('click', function () {

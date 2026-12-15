@@ -118,7 +118,8 @@
         .quick-search-back-btn {
             position: fixed;
             bottom: 24px;
-            left: 24px;
+            left: 50%;
+            transform: translateX(-50%);
             z-index: 9998;
             display: inline-flex;
             align-items: center;
@@ -130,12 +131,13 @@
             border-radius: 10px;
             font-size: 13.5px;
             font-weight: 600;
+            white-space: nowrap;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
             transition: background-color 0.2s ease, transform 0.2s ease;
         }
         .quick-search-back-btn:hover {
             background: var(--brand-primary);
-            transform: translateY(-2px);
+            transform: translate(-50%, -2px);
         }
 
         /* ============================================
@@ -2364,34 +2366,6 @@
             color: #ffffff;
         }
 
-        /* ============================================
-           SUPPORT FLOATING BUTTON & SOLID MODAL
-           ============================================ */
-        .feedback-fab {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 9990;
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            padding: 12px 18px;
-            border-radius: 999px;
-            background: var(--brand-primary);
-            color: #ffffff;
-            border: 1px solid #0d645d;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
-            transition: background-color 0.15s ease, transform 0.15s ease;
-        }
-
-        .feedback-fab:hover {
-            background: var(--brand-primary-hover);
-            transform: translateY(-2px);
-        }
-
         /* Back to Top Floating Button (Solid Deep Ink, Zero Gradients) */
         .back-to-top-btn {
             position: fixed;
@@ -2417,10 +2391,6 @@
             transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .back-to-top-btn.has-feedback-fab {
-            bottom: 80px;
-        }
-
         .back-to-top-btn.visible {
             opacity: 1;
             visibility: visible;
@@ -2438,120 +2408,6 @@
             opacity: 0 !important;
             visibility: hidden !important;
             pointer-events: none !important;
-        }
-
-        .feedback-modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 10000;
-            background: rgba(15, 23, 42, 0.65);
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-            padding: 20px;
-        }
-
-        .feedback-modal-card {
-            background: #ffffff;
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-lg);
-            width: 480px;
-            max-width: 100%;
-            max-height: calc(100vh - 48px);
-            overflow-y: auto;
-            padding: 28px;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
-            transform: translateY(18px);
-            transition: transform 0.2s ease;
-        }
-
-        .feedback-modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-light);
-        }
-
-        .feedback-modal-header h3 {
-            font-family: var(--font-display);
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--text-dark);
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .feedback-modal-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            border: 1px solid var(--border-light);
-            background: var(--surface-muted);
-            color: var(--text-body);
-            font-size: 18px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .feedback-field {
-            margin-bottom: 14px;
-        }
-
-        .feedback-field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 6px;
-        }
-
-        .feedback-field input,
-        .feedback-field select,
-        .feedback-field textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-light);
-            background: var(--surface-white);
-            color: var(--text-dark);
-            font-size: 13.5px;
-            font-family: var(--font-sans);
-            outline: none;
-            transition: border-color 0.15s ease;
-        }
-
-        .feedback-field input:focus,
-        .feedback-field select:focus,
-        .feedback-field textarea:focus {
-            border-color: var(--brand-primary);
-        }
-
-        .feedback-submit-btn {
-            width: 100%;
-            padding: 12px 16px;
-            border-radius: 9px;
-            border: none;
-            background: var(--ink-900);
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background-color 0.15s ease;
-        }
-
-        .feedback-submit-btn:hover {
-            background: var(--brand-primary);
         }
 
         /* ============================================
@@ -3036,25 +2892,11 @@
                 grid-template-columns: 1fr;
                 gap: 24px;
             }
-            .feedback-fab span {
-                display: none;
-            }
-            .feedback-fab {
-                width: 46px;
-                height: 46px;
-                padding: 0;
-                justify-content: center;
-                bottom: 16px;
-                right: 16px;
-            }
             .back-to-top-btn {
                 width: 44px;
                 height: 44px;
                 bottom: 20px;
                 right: 17px;
-            }
-            .back-to-top-btn.has-feedback-fab {
-                bottom: 72px;
             }
         }
 
@@ -4413,140 +4255,9 @@
     </footer>
 
     <!-- ====== BACK TO TOP BUTTON ====== -->
-    @php
-        $showStandaloneSupportFab = auth()->check() && auth()->user()->hasFullAccess();
-    @endphp
-
-    <button type="button" id="backToTopBtn" class="back-to-top-btn{{ $showStandaloneSupportFab ? ' has-feedback-fab' : '' }}" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top" title="Back to top">
+    <button type="button" id="backToTopBtn" class="back-to-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top" title="Back to top">
         <i class="fa-solid fa-arrow-up"></i>
     </button>
-
-    <!-- ====== SUPPORT / FEEDBACK FLOATING BUTTON & MODAL ====== -->
-    @if($showStandaloneSupportFab)
-    <button type="button" onclick="openFeedbackModal()" id="feedback-trigger-btn" class="feedback-fab" aria-label="Support & Feedback">
-        <i class="fa-solid fa-comments" id="feedback-icon"></i>
-        <span>Support</span>
-    </button>
-    @endif
-
-    <div id="feedback-modal" class="feedback-modal-overlay">
-        <div id="feedback-modal-card" class="feedback-modal-card">
-            <div class="feedback-modal-header">
-                <h3><i class="fa-solid fa-headset" style="color: var(--brand-primary);"></i> Support</h3>
-                <button type="button" onclick="closeFeedbackModal()" class="feedback-modal-close" aria-label="Close">&times;</button>
-            </div>
-
-            <div id="feedback-form-container">
-                <form id="ajax-feedback-form" onsubmit="submitFeedbackForm(event)">
-                    @csrf
-                    <div class="feedback-field">
-                        <label for="feedback-name">Your Name (Optional)</label>
-                        <input id="feedback-name" type="text" name="name" value="{{ auth()->user() ? auth()->user()->name . ' ' . auth()->user()->lname : '' }}" placeholder="John Doe">
-                    </div>
-                    <div class="feedback-field">
-                        <label for="feedback-email">Email Address <span style="color: var(--brand-rose);">*</span></label>
-                        <input id="feedback-email" type="email" name="email" value="{{ auth()->user() ? auth()->user()->email : '' }}" placeholder="john@example.com" required>
-                    </div>
-                    <div class="feedback-field">
-                        <label for="feedback-type">Feedback Type</label>
-                        <select id="feedback-type" name="type" required>
-                            <option value="complaint">Complaint</option>
-                            <option value="suggestion">Suggestion</option>
-                        </select>
-                    </div>
-                    <div class="feedback-field">
-                        <label for="feedback-subject">Subject</label>
-                        <input id="feedback-subject" type="text" name="subject" required placeholder="Brief topic summary">
-                    </div>
-                    <div class="feedback-field" style="margin-bottom: 18px;">
-                        <label for="feedback-message">Message Description</label>
-                        <textarea id="feedback-message" name="message" rows="4" required placeholder="Describe your issue or suggestion in detail..."></textarea>
-                    </div>
-
-                    <button type="submit" id="feedback-submit-btn" class="feedback-submit-btn">
-                        <i class="fa-solid fa-paper-plane"></i> Submit Feedback
-                    </button>
-                </form>
-            </div>
-
-            <div id="feedback-success-container" style="display: none; text-align: center; padding: 32px 0;">
-                <div style="width: 60px; height: 60px; background: #dcfce7; color: #15803d; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 16px;">
-                    <i class="fa-solid fa-check"></i>
-                </div>
-                <h4 style="font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px;">Submission Successful!</h4>
-                <p style="font-size: 14px; color: var(--text-body); line-height: 1.55;">Thank you for your feedback. Our administrative team will review it and reply via email shortly.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ====== FEEDBACK MODAL SCRIPT ====== -->
-    <script>
-        function openFeedbackModal() {
-            const modal = document.getElementById('feedback-modal');
-            const card = document.getElementById('feedback-modal-card');
-            document.body.classList.add('feedback-modal-open');
-            modal.style.display = 'flex';
-            setTimeout(() => {
-                modal.style.opacity = '1';
-                card.style.transform = 'translateY(0)';
-            }, 10);
-        }
-
-        function closeFeedbackModal() {
-            const modal = document.getElementById('feedback-modal');
-            const card = document.getElementById('feedback-modal-card');
-            document.body.classList.remove('feedback-modal-open');
-            modal.style.opacity = '0';
-            card.style.transform = 'translateY(18px)';
-            setTimeout(() => {
-                modal.style.display = 'none';
-                document.getElementById('feedback-form-container').style.display = 'block';
-                document.getElementById('feedback-success-container').style.display = 'none';
-                document.getElementById('ajax-feedback-form').reset();
-            }, 220);
-        }
-
-        function submitFeedbackForm(event) {
-            event.preventDefault();
-            const form = document.getElementById('ajax-feedback-form');
-            const formData = new FormData(form);
-            const submitBtn = document.getElementById('feedback-submit-btn');
-
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Submitting...`;
-
-            fetch('{{ route("complaints.store") }}', {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: formData
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('feedback-form-container').style.display = 'none';
-                    document.getElementById('feedback-success-container').style.display = 'block';
-                    setTimeout(() => closeFeedbackModal(), 3000);
-                } else {
-                    const errorMsg = (data.errors && data.errors.email ? data.errors.email[0] : null)
-                                  || (data.errors ? Object.values(data.errors).flat().join('\n') : null)
-                                  || data.message
-                                  || 'An error occurred during submission. Sender email is compulsory.';
-                    alert(errorMsg);
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Submit Feedback`;
-                }
-            })
-            .catch(err => {
-                console.error('Error submitting feedback:', err);
-                document.getElementById('feedback-form-container').style.display = 'none';
-                document.getElementById('feedback-success-container').style.display = 'block';
-                setTimeout(() => closeFeedbackModal(), 3000);
-            });
-        }
-    </script>
 
     <!-- ====== MAIN INTERACTIVITY, STATS COUNTER, AUTOCOMPLETE & SEARCH HISTORY ====== -->
     <script>
