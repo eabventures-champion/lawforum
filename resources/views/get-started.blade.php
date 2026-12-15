@@ -529,6 +529,7 @@
             <!-- 1. Guest Card -->
             <form action="/set-guest-access" method="POST" class="card-form">
                 @csrf
+                <input type="hidden" name="source" value="get_started">
                 @if($targetUrl)
                     <input type="hidden" name="redirect_to" value="{{ $targetUrl }}">
                 @endif

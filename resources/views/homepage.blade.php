@@ -3216,6 +3216,7 @@
             @if(!auth()->check() && !request()->cookie('guest_access'))
                 <form action="{{ route('set-guest-access') }}" method="POST" class="mobile-drawer-guest-form">
                     @csrf
+                    <input type="hidden" name="source" value="homepage_mobile_drawer">
                     <button type="submit" class="mobile-drawer-link mobile-drawer-guest-btn">
                         <span class="mobile-drawer-link-left">
                             <span class="mobile-drawer-link-icon"><i class="fa-solid fa-user-secret"></i></span>

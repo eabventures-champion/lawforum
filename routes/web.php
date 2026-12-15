@@ -68,6 +68,12 @@ Route::post('/set-guest-access', function (\Illuminate\Http\Request $request) {
         $redirectTo = '/';
     }
 
+    try {
+        \App\GuestAccessClick::recordFromRequest($request, $redirectTo);
+    } catch (\Throwable $e) {
+        \Illuminate\Support\Facades\Log::warning('Failed to record guest access click: ' . $e->getMessage());
+    }
+
     return redirect($redirectTo)->withCookie(cookie('guest_access', '1', 60 * 24 * 30)); // 30 days
 })->name('set-guest-access');
 
@@ -777,6 +783,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     // Guest Reading Limits & Scroll Gate Management
     Route::get('reading-limits', 'Admin\ReadingLimitSettingController@index')->name('admin.reading-limits.index');
     Route::post('reading-limits/update', 'Admin\ReadingLimitSettingController@update')->name('admin.reading-limits.update');
+
+    // Guest Access Click Monitoring
+    Route::get('guest-clicks', 'Admin\GuestClickMonitorController@index')->name('admin.guest-clicks.index');
+    Route::get('guest-clicks/export', 'Admin\GuestClickMonitorController@export')->name('admin.guest-clicks.export');
 
     // Subscription Plans Management
     Route::resource('subscriptions', 'Admin\SubscriptionController', ['as' => 'admin']);

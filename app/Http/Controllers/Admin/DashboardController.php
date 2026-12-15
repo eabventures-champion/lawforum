@@ -9,9 +9,11 @@ use App\Post1992Act;
 use App\Pre1992LegislationAct;
 use App\ConstitutionalAct;
 use App\ExecutiveAct;
+use App\GuestAccessClick;
 use App\RegistrationSetting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -38,6 +40,21 @@ class DashboardController extends Controller
         // Current system operating mode ('standard' or 'researcher_event')
         $systemMode = RegistrationSetting::get('system_mode', 'standard') ?: 'standard';
 
+        $totalGuestClicks = 0;
+        $todayGuestClicks = 0;
+        $uniqueGuestVisitors = 0;
+        try {
+            if (Schema::hasTable('guest_access_clicks')) {
+                $totalGuestClicks = GuestAccessClick::count();
+                $todayGuestClicks = GuestAccessClick::whereDate('created_at', Carbon::today())->count();
+                $uniqueGuestVisitors = GuestAccessClick::whereNotNull('ip_address')
+                    ->distinct('ip_address')
+                    ->count('ip_address');
+            }
+        } catch (\Throwable $e) {
+            // Keep dashboard resilient if analytics table is unavailable
+        }
+
         return view('admin.dashboard', compact(
             'totalUsers', 
             'activeSubscriptions', 
@@ -46,7 +63,10 @@ class DashboardController extends Controller
             'totalLaws', 
             'recentUsers',
             'recentNews',
-            'systemMode'
+            'systemMode',
+            'totalGuestClicks',
+            'todayGuestClicks',
+            'uniqueGuestVisitors'
         ));
     }
 

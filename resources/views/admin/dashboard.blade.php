@@ -83,7 +83,7 @@
 </div>
 
 <!-- Stats Grid -->
-<div class="grid-stats">
+<div class="grid-stats" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
     <div class="stat-card">
         <div class="stat-header">
             <span class="stat-title">Total Users</span>
@@ -118,6 +118,20 @@
         </div>
         <div class="stat-value">{{ $totalLaws }}</div>
     </div>
+
+    <a href="{{ route('admin.guest-clicks.index') }}" class="stat-card clickable-card" style="text-decoration: none; color: inherit; cursor: pointer; transition: transform 0.2s, border-color 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(16,185,129,0.35)';" onmouseout="this.style.transform='none'; this.style.borderColor='';" title="Click to open Guest Access Monitor">
+        <div class="stat-header">
+            <span class="stat-title">Guest Access Clicks</span>
+            <div class="stat-icon" style="color: #10b981;"><i class="fa-solid fa-user-secret"></i></div>
+        </div>
+        <div class="stat-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>{{ number_format($totalGuestClicks ?? 0) }}</span>
+            <span style="font-size: 11px; font-weight: 600; color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 10px;">+{{ number_format($todayGuestClicks ?? 0) }} today</span>
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            {{ number_format($uniqueGuestVisitors ?? 0) }} unique IPs &middot; View Monitor &rarr;
+        </div>
+    </a>
 </div>
 
 <style>

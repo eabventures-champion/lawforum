@@ -96,6 +96,27 @@
                     <span>Users Management</span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/guest-clicks*') ? 'active' : '' }}">
+                <a href="{{ route('admin.guest-clicks.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fa-solid fa-user-secret"></i>
+                        <span>Guest Access Monitor</span>
+                    </div>
+                    @php
+                        $todayGuestClicksCount = 0;
+                        try {
+                            if (\Illuminate\Support\Facades\Schema::hasTable('guest_access_clicks')) {
+                                $todayGuestClicksCount = \App\GuestAccessClick::whereDate('created_at', \Carbon\Carbon::today())->count();
+                            }
+                        } catch (\Throwable $e) {
+                            $todayGuestClicksCount = 0;
+                        }
+                    @endphp
+                    @if($todayGuestClicksCount > 0)
+                        <span style="background-color: #10b981; color: #052e16; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; line-height: 1;">{{ $todayGuestClicksCount }}</span>
+                    @endif
+                </a>
+            </li>
             <li class="menu-item {{ Request::is('admin/bulk-emails*') ? 'active' : '' }}">
                 <a href="{{ route('admin.bulk-emails.index') }}">
                     <i class="fa-solid fa-envelopes-bulk"></i>
