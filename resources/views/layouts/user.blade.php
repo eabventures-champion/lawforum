@@ -2376,6 +2376,7 @@
 
     @include('partials._platform_tour_modal')
     @include('partials._report_concern_widget')
+    @include('partials._dashboard_floating_dock')
     @include('partials._advertise_modal')
     @yield('scripts')
     @include('partials._bookmark_script')

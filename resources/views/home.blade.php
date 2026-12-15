@@ -4141,6 +4141,7 @@
 
 @include('partials._platform_tour_modal')
 @include('partials._report_concern_widget')
+@include('partials._dashboard_floating_dock')
 @include('partials._bookmark_script')
 @include('partials._premium_guest_gate')
 
