@@ -3313,37 +3313,70 @@
                     @include('partials._demo_lifecycle_banner')
                     <!-- Unified Welcome & Account Header (No Card Frame) -->
                     <div class="welcome-account-card">
-                        @if($hasRealSubscription)
+                        @if($hasRealSubscription || ($isDemo && $demoStarted) || $user->isAdmin())
                         <div class="lf-mobile-trial-top">
-                            <span class="meta-label">Subscription</span>
-                            <a href="{{ url('/subscription') }}" class="type-badge trial-badge is-sub-badge" title="View active subscription plan">
-                                <i class="fa-solid fa-crown" style="color: #10b981; font-size: 11px;"></i>
-                                <span class="lf-trial-days-text">{{ $planName }} ({{ $subDaysRemaining }}d left)</span>
-                                <span class="demo-status-badge active">
-                                    <i class="fa-solid fa-circle-check"></i>
-                                    Active
-                                </span>
-                            </a>
-                        </div>
-                        @elseif($isDemo && $demoStarted && ($demoActive || $extensionActive))
-                        <div class="lf-mobile-trial-top">
-                            <span class="meta-label">{{ $extensionActive ? 'Extension Period' : 'Trial Validity' }}</span>
-                            <span class="type-badge trial-badge">
-                                <span class="lf-trial-days-text">{{ $displayDemoDays }} {{ $displayDemoDays === 1 ? 'Day' : 'Days' }} Left</span>
-                                <span class="demo-status-badge {{ $extensionActive ? 'extension' : 'active' }}">
-                                    <i class="fa-solid {{ $extensionActive ? 'fa-clock' : 'fa-circle-play' }}"></i>
-                                    {{ $extensionActive ? 'Extension' : 'Active' }}
-                                </span>
-                            </span>
-                        </div>
-                        @elseif(!$user->isAdmin() && ($demoExpired || ($isDemo && $demoStarted)))
-                        <div class="lf-mobile-trial-top">
-                            <span class="meta-label">Subscription</span>
-                            <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="type-badge trial-badge is-upgrade-badge" title="Subscribe to Premium Plan">
-                                <i class="fa-solid fa-crown" style="color: #0f766e; font-size: 11px;"></i>
-                                <span class="lf-trial-days-text">Subscribe to Premium</span>
-                                <span class="demo-status-badge expired">Ended</span>
-                            </a>
+                            @if($hasRealSubscription)
+                                <div class="lf-mobile-trial-row">
+                                    <span class="meta-label">Subscription</span>
+                                    <a href="{{ url('/subscription') }}" class="type-badge trial-badge is-sub-badge" title="View active subscription plan">
+                                        <i class="fa-solid fa-crown" style="color: #10b981; font-size: 11px;"></i>
+                                        <span class="lf-trial-days-text">{{ $planName }} ({{ $subDaysRemaining }}d left)</span>
+                                        <span class="demo-status-badge active">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            Active
+                                        </span>
+                                    </a>
+                                </div>
+                            @elseif($isDemo && $demoStarted && ($demoActive || $extensionActive))
+                                <div class="lf-mobile-trial-row">
+                                    <span class="meta-label">{{ $extensionActive ? 'Extension Period' : 'Trial Validity' }}</span>
+                                    <span class="type-badge trial-badge">
+                                        <span class="lf-trial-days-text">{{ $displayDemoDays }} {{ $displayDemoDays === 1 ? 'Day' : 'Days' }} Left</span>
+                                        <span class="demo-status-badge {{ $extensionActive ? 'extension' : 'active' }}">
+                                            <i class="fa-solid {{ $extensionActive ? 'fa-clock' : 'fa-circle-play' }}"></i>
+                                            {{ $extensionActive ? 'Extension' : 'Active' }}
+                                        </span>
+                                    </span>
+                                </div>
+                            @elseif(!$user->isAdmin() && ($demoExpired || ($isDemo && $demoStarted)))
+                                <div class="lf-mobile-trial-row">
+                                    <span class="meta-label">Subscription</span>
+                                    <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="type-badge trial-badge is-upgrade-badge" title="Subscribe to Premium Plan">
+                                        <i class="fa-solid fa-crown" style="color: #0f766e; font-size: 11px;"></i>
+                                        <span class="lf-trial-days-text">Subscribe to Premium</span>
+                                        <span class="demo-status-badge expired">Ended</span>
+                                    </a>
+                                </div>
+                            @endif
+
+                            <div class="lf-mobile-tier-row">
+                                @if($hasRealSubscription)
+                                    <a href="{{ url('/subscription') }}" class="lf-demo-account-pill is-paid-plan" title="Active {{ $planName }} Subscription">
+                                        <i class="fa-solid fa-crown"></i>
+                                        <span>{{ $planName }} Plan</span>
+                                    </a>
+                                @elseif($isDemo && $demoStarted && $demoActive)
+                                    <a href="{{ url('/subscription') }}" class="lf-demo-account-pill" title="You are using a Demo Account — view subscription plans">
+                                        <i class="fa-solid fa-flask"></i>
+                                        <span>Demo Account</span>
+                                    </a>
+                                @elseif($isDemo && $demoStarted && $extensionActive)
+                                    <a href="{{ url('/subscription') }}" class="lf-demo-account-pill is-extension-plan" title="Demo Extension Period Active — subscribe before it ends">
+                                        <i class="fa-solid fa-clock"></i>
+                                        <span>Demo Extension</span>
+                                    </a>
+                                @elseif(!$user->isAdmin() && ($demoExpired || ($isDemo && $demoStarted)))
+                                    <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="lf-demo-account-pill is-expired-plan" title="Demo &amp; extension ended — subscribe to Premium">
+                                        <i class="fa-solid fa-crown"></i>
+                                        <span>Trial Ended</span>
+                                    </a>
+                                @elseif($user->isAdmin())
+                                    <span class="lf-demo-account-pill is-paid-plan">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                        <span>Admin</span>
+                                    </span>
+                                @endif
+                            </div>
                         </div>
                         @endif
 

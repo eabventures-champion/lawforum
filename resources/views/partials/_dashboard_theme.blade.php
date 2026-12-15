@@ -2412,12 +2412,32 @@
 
         html body .lf-mobile-trial-top {
             display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            width: 100% !important;
+            margin-top: 0 !important;
+            margin-bottom: 10px !important;
+        }
+
+        html body .lf-mobile-trial-row {
+            display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
+            flex-wrap: wrap !important;
+        }
+
+        html body .lf-mobile-tier-row {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
             width: 100% !important;
-            margin-top: 0 !important;
-            margin-bottom: 8px !important;
+        }
+
+        html body .lf-welcome-email-row .lf-demo-account-pill {
+            display: none !important;
         }
 
         html body .lf-mobile-trial-top .meta-label {
