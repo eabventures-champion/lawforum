@@ -268,38 +268,307 @@
         text-decoration: none;
     }
     .btn-action-icon.btn-action-grant {
-        background: rgba(59, 130, 246, 0.12);
-        color: #60a5fa;
-        border-color: rgba(59, 130, 246, 0.3);
+        background: rgba(15, 118, 110, 0.1);
+        color: #0f766e;
+        border-color: rgba(15, 118, 110, 0.28);
     }
     .btn-action-icon.btn-action-grant:hover {
-        background: rgba(59, 130, 246, 0.25);
-        color: #93c5fd;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-    }
-    .btn-action-icon.btn-action-revoke {
-        background: rgba(15, 118, 110, 0.12);
-        color: #10b981;
-        border-color: rgba(15, 118, 110, 0.3);
-    }
-    .btn-action-icon.btn-action-revoke:hover {
-        background: rgba(15, 118, 110, 0.25);
-        color: #a7f3d0;
+        background: #0f766e;
+        color: #ffffff;
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
     }
+    .btn-action-icon.btn-action-revoke {
+        background: rgba(5, 150, 105, 0.1);
+        color: #047857;
+        border-color: rgba(5, 150, 105, 0.28);
+    }
+    .btn-action-icon.btn-action-revoke:hover {
+        background: #047857;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
     .btn-action-icon.btn-action-danger {
-        background: rgba(239, 68, 68, 0.12);
-        color: #f87171;
-        border-color: rgba(239, 68, 68, 0.28);
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+        border-color: rgba(220, 38, 38, 0.28);
     }
     .btn-action-icon.btn-action-danger:hover {
-        background: rgba(239, 68, 68, 0.25);
-        color: #fca5a5;
+        background: #dc2626;
+        color: #ffffff;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
     }
+
+    html[data-theme="dark"] body .btn-action-icon.btn-action-grant {
+        background: rgba(20, 184, 166, 0.15);
+        color: #5eead4;
+        border-color: rgba(45, 212, 191, 0.32);
+    }
+    html[data-theme="dark"] body .btn-action-icon.btn-action-revoke {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border-color: rgba(52, 211, 153, 0.32);
+    }
+    html[data-theme="dark"] body .btn-action-icon.btn-action-danger {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+        border-color: rgba(248, 113, 113, 0.32);
+    }
+
+    /* Theme-Aware Workspace Elements (Light + Dark Parity) */
+    .team-hero-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 10px;
+        background: var(--lf-white, #ffffff);
+        border: 1px solid var(--lf-border-mid, #cbd5e1);
+        color: var(--lf-text, #0f172a);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .team-hero-action-btn:hover {
+        border-color: var(--lf-teal, #0f766e);
+        color: var(--lf-teal, #0f766e);
+        text-decoration: none;
+    }
+    .team-hero-action-btn i {
+        color: var(--lf-teal, #0f766e);
+    }
+
+    html[data-theme="dark"] body .team-hero-action-btn {
+        background: #131926;
+        border-color: #2d3852;
+        color: #f8fafc;
+    }
+    html[data-theme="dark"] body .team-hero-action-btn i {
+        color: #2dd4bf;
+    }
+
+    .team-flash-success,
+    .team-flash-error {
+        border-radius: 12px;
+        padding: 14px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .team-flash-success {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.32);
+        color: #047857;
+    }
+    .team-flash-error {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.32);
+        color: #dc2626;
+    }
+    html[data-theme="dark"] body .team-flash-success { color: #34d399; }
+    html[data-theme="dark"] body .team-flash-error { color: #fca5a5; }
+
+    .team-card-title i {
+        color: var(--lf-teal, #0f766e);
+    }
+    html[data-theme="dark"] body .team-card-title i {
+        color: #2dd4bf;
+    }
+
+    .team-card-meta {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #475569;
+    }
+    html[data-theme="dark"] body .team-card-meta {
+        color: #94a3b8;
+    }
+
+    .team-card-link {
+        font-size: 12.5px;
+        color: var(--lf-teal, #0f766e);
+        text-decoration: none;
+        font-weight: 700;
+    }
+    .team-card-link:hover {
+        text-decoration: underline;
+    }
+    html[data-theme="dark"] body .team-card-link {
+        color: #2dd4bf;
+    }
+
+    .team-member-name {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 14.5px;
+    }
+    .team-member-email {
+        font-size: 12.5px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+    html[data-theme="dark"] body .team-member-name { color: #f8fafc; }
+    html[data-theme="dark"] body .team-member-email { color: #94a3b8; }
+
+    .team-badge-owner,
+    .team-badge-collab,
+    .team-badge-invitee {
+        padding: 3px 10px;
+        border-radius: 100px;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .team-badge-owner {
+        background: rgba(15, 118, 110, 0.12);
+        color: #0f766e;
+        border: 1px solid rgba(15, 118, 110, 0.28);
+    }
+    .team-badge-collab {
+        background: rgba(16, 185, 129, 0.12);
+        color: #047857;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .team-badge-invitee {
+        background: rgba(245, 158, 11, 0.14);
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+    html[data-theme="dark"] body .team-badge-owner { color: #5eead4; border-color: rgba(45, 212, 191, 0.35); }
+    html[data-theme="dark"] body .team-badge-collab { color: #34d399; border-color: rgba(52, 211, 153, 0.35); }
+    html[data-theme="dark"] body .team-badge-invitee { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+
+    .team-badge-billing-on,
+    .team-badge-billing-off {
+        font-size: 10.5px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .team-badge-billing-on {
+        background: rgba(16, 185, 129, 0.12);
+        color: #047857;
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        font-weight: 700;
+    }
+    .team-badge-billing-off {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+    }
+    html[data-theme="dark"] body .team-badge-billing-on { color: #34d399; }
+    html[data-theme="dark"] body .team-badge-billing-off {
+        background: rgba(148, 163, 184, 0.12);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .team-status-active,
+    .team-status-pending {
+        font-weight: 600;
+        font-size: 12.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .team-status-active { color: #047857; }
+    .team-status-pending { color: #b45309; }
+    html[data-theme="dark"] body .team-status-active { color: #34d399; }
+    html[data-theme="dark"] body .team-status-pending { color: #fbbf24; }
+
+    .team-billing-req-pill {
+        background: rgba(15, 118, 110, 0.12);
+        color: #0f766e;
+        border: 1px solid rgba(15, 118, 110, 0.28);
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .team-billing-req-box {
+        background: #f0fdfa;
+        border: 1px solid #ccfbf1;
+        border-left: 3px solid #0f766e;
+        border-radius: 6px;
+        padding: 8px 12px;
+        max-width: 320px;
+    }
+    .team-billing-req-note {
+        font-size: 11px;
+        color: #334155;
+        font-style: italic;
+        line-height: 1.4;
+        margin-bottom: 8px;
+    }
+    html[data-theme="dark"] body .team-billing-req-pill { color: #5eead4; }
+    html[data-theme="dark"] body .team-billing-req-box {
+        background: rgba(15, 118, 110, 0.12);
+        border-color: rgba(45, 212, 191, 0.25);
+        border-left-color: #14b8a6;
+    }
+    html[data-theme="dark"] body .team-billing-req-note { color: #cbd5e1; }
+
+    .team-empty-note {
+        font-size: 13.5px;
+        color: #64748b;
+        margin: 0;
+        text-align: center;
+        padding: 24px 0;
+    }
+    html[data-theme="dark"] body .team-empty-note { color: #94a3b8; }
+
+    .team-activity-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+    .team-activity-author {
+        font-size: 12px;
+        font-weight: 700;
+        color: #047857;
+    }
+    .team-activity-author.is-me {
+        color: #0f766e;
+    }
+    .team-activity-time {
+        font-size: 11px;
+        color: #64748b;
+    }
+    .team-activity-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 3px;
+    }
+    .team-activity-body {
+        font-size: 12.5px;
+        color: #475569;
+        line-height: 1.5;
+    }
+    html[data-theme="dark"] body .team-activity-item {
+        background: rgba(15, 23, 42, 0.55);
+        border-color: #232b3e;
+    }
+    html[data-theme="dark"] body .team-activity-author { color: #34d399; }
+    html[data-theme="dark"] body .team-activity-author.is-me { color: #5eead4; }
+    html[data-theme="dark"] body .team-activity-title { color: #f8fafc; }
+    html[data-theme="dark"] body .team-activity-body { color: #cbd5e1; }
 </style>
 @endsection
 
@@ -308,13 +577,13 @@
 
     <!-- Flash Messages -->
     @if(session('status'))
-        <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; color: #34d399; font-size: 14px; font-weight: 600;">
+        <div class="team-flash-success">
             <i class="fa-solid fa-circle-check" style="font-size: 18px;"></i>
             <span>{{ session('status') }}</span>
         </div>
     @endif
     @if(session('error'))
-        <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; color: #fca5a5; font-size: 14px; font-weight: 600;">
+        <div class="team-flash-error">
             <i class="fa-solid fa-circle-exclamation" style="font-size: 18px;"></i>
             <span>{{ session('error') }}</span>
         </div>
@@ -332,9 +601,14 @@
             </p>
         </div>
         @if(!$hasTeam)
-            <a href="/subscription" style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,0.04);">
+            <a href="/subscription" class="team-hero-action-btn">
                 <span>Compare All Plans</span>
-                <i class="fa-solid fa-arrow-right" style="font-size: 11px; color: #0f766e;"></i>
+                <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+            </a>
+        @elseif($isOwner)
+            <a href="{{ route('team.invite.page') }}" class="team-hero-action-btn">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Invite Members</span>
             </a>
         @endif
     </div>
@@ -396,84 +670,14 @@
 
     @else
         <!-- Active Team Workspace -->
-        
-        <!-- Seats & Status Banner -->
-        <div class="team-card">
-            <div class="seats-meter-wrap">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                        <span style="font-size: 18px; font-weight: 800; color: #fff;">
-                            {{ $planLabel ?? ($subscription->type ?? 'Team') }} Workspace
-                        </span>
-                        @if($isOwner)
-                            <span style="background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">
-                                <i class="fa-solid fa-crown" style="font-size: 10px;"></i> Primary Owner
-                            </span>
-                        @else
-                            <span style="background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">
-                                <i class="fa-solid fa-user-check" style="font-size: 10px;"></i> Collaborator
-                            </span>
-                        @endif
-                    </div>
-                    <div style="font-size: 13.5px; color: #94a3b8;">
-                        @if($isOwner)
-                            You manage this subscription. You can invite up to {{ $maxUsers - 1 }} additional team members.
-                        @else
-                            Managed by <strong>{{ $owner->name }} {{ $owner->lname }}</strong> ({{ $owner->email }}).
-                        @endif
-                    </div>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 8px; min-width: 260px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
-                        <span style="color: #cbd5e1;">Seats Utilized</span>
-                        <span style="color: #60a5fa;">{{ $usedSeats }} of {{ $maxUsers }} Seats</span>
-                    </div>
-                    @php
-                        $percent = min(100, round(($usedSeats / max(1, $maxUsers)) * 100));
-                    @endphp
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width: {{ $percent }}%;"></div>
-                    </div>
-                    <div style="font-size: 11.5px; color: var(--text-secondary); text-align: right;">
-                        @if($availableSeats > 0)
-                            <span style="color: #34d399;"><i class="fa-solid fa-check"></i> {{ $availableSeats }} {{ $availableSeats === 1 ? 'seat' : 'seats' }} available</span>
-                        @else
-                            <span style="color: #10b981;"><i class="fa-solid fa-lock"></i> All seats occupied</span>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            @if($isOwner && $availableSeats > 0)
-                <!-- Invite Form -->
-                <div style="background: rgba(59, 130, 246, 0.04); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 14px; padding: 22px; margin-top: 20px;">
-                    <h4 style="font-size: 15px; font-weight: 700; color: #fff; margin: 0 0 8px; display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-paper-plane" style="color: #60a5fa;"></i> Invite New Team Member
-                    </h4>
-                    <p style="font-size: 13px; color: #94a3b8; margin: 0 0 16px;">
-                        Enter their email address. If they have an existing account, they will be instantly linked; otherwise, an invitation email with a secure join link will be dispatched.
-                    </p>
-                    <form action="{{ route('team.invite') }}" method="POST" style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        @csrf
-                        <div style="flex: 1; min-width: 260px;">
-                            <input type="email" name="email" required placeholder="colleague@example.com" style="width: 100%; padding: 11px 16px; background: rgba(13, 20, 38, 0.9); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; color: #fff; font-size: 14px; outline: none;">
-                        </div>
-                        <button type="submit" class="btn-team-action" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #fff; padding: 11px 22px; font-size: 14px;">
-                            <i class="fa-solid fa-user-plus"></i> Send Invitation
-                        </button>
-                    </form>
-                </div>
-            @endif
-        </div>
 
         <!-- Team Members List -->
         <div class="team-card">
             <div class="team-card-header">
                 <h3 class="team-card-title">
-                    <i class="fa-solid fa-users-gear" style="color: #60a5fa;"></i> Team Members & Collaborators
+                    <i class="fa-solid fa-users-gear"></i> Team Members & Collaborators
                 </h3>
-                <span style="font-size: 12.5px; color: #94a3b8;">
+                <span class="team-card-meta">
                     {{ 1 + $acceptedMembers->count() }} Active Users &bull; {{ $pendingInvites->count() }} Pending
                 </span>
             </div>
@@ -495,17 +699,17 @@
                         <tr>
                             <td style="white-space: nowrap;">
                                 <div>
-                                    <div style="font-weight: 700; color: #fff; font-size: 14.5px;">{{ $owner->name }} {{ $owner->lname }}</div>
-                                    <div style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">{{ $owner->email }}</div>
+                                    <div class="team-member-name">{{ $owner->name }} {{ $owner->lname }}</div>
+                                    <div class="team-member-email">{{ $owner->email }}</div>
                                 </div>
                             </td>
                             <td style="white-space: nowrap;">
-                                <span style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                                <span class="team-badge-owner">
                                     <i class="fa-solid fa-crown" style="font-size: 10px;"></i> Team Owner
                                 </span>
                             </td>
                             <td style="white-space: nowrap;">
-                                <span style="color: #34d399; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+                                <span class="team-status-active">
                                     <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span> Primary Subscriber
                                 </span>
                             </td>
@@ -523,21 +727,21 @@
                             <tr>
                                 <td style="white-space: nowrap;">
                                     <div>
-                                        <div style="font-weight: 700; color: #fff; font-size: 14.5px;">{{ $name }}</div>
-                                        <div style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">{{ $member->email }}</div>
+                                        <div class="team-member-name">{{ $name }}</div>
+                                        <div class="team-member-email">{{ $member->email }}</div>
                                     </div>
                                 </td>
                                 <td style="white-space: nowrap;">
                                     <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-start;">
-                                        <span style="background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
+                                        <span class="team-badge-collab">
                                             Collaborator
                                         </span>
                                         @if($member->can_manage_billing)
-                                            <span style="background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="This collaborator has permission to purchase/modify subscriptions">
+                                            <span class="team-badge-billing-on" title="This collaborator has permission to purchase/modify subscriptions">
                                                 <i class="fa-solid fa-credit-card"></i> Billing Permitted
                                             </span>
                                         @else
-                                            <span style="background: rgba(148, 163, 184, 0.1); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;" title="This collaborator cannot purchase subscriptions without Account Holder approval">
+                                            <span class="team-badge-billing-off" title="This collaborator cannot purchase subscriptions without Account Holder approval">
                                                 <i class="fa-solid fa-lock"></i> Billing Restricted
                                             </span>
                                         @endif
@@ -546,20 +750,20 @@
                                 <td>
                                     <div style="display: flex; flex-direction: column; gap: 8px;">
                                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                            <span style="color: #34d399; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+                                            <span class="team-status-active">
                                                 <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span> Active
                                             </span>
                                             @if($isOwner && $member->billing_request_status === 'pending' && $member->requestedPlan)
-                                                <span style="background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                                <span class="team-billing-req-pill">
                                                     <i class="fa-solid fa-bell"></i> Requested: {{ $member->requestedPlan->type }}
                                                 </span>
                                             @endif
                                         </div>
 
                                         @if($isOwner && $member->billing_request_status === 'pending' && $member->requestedPlan)
-                                            <div style="background: rgba(15, 118, 110, 0.08); border: 1px solid rgba(15, 118, 110, 0.25); border-left: 3px solid #10b981; border-radius: 6px; padding: 8px 12px; max-width: 320px;">
+                                            <div class="team-billing-req-box">
                                                 @if($member->billing_request_note)
-                                                    <div style="font-size: 11px; color: #cbd5e1; font-style: italic; line-height: 1.4; margin-bottom: 8px;">
+                                                    <div class="team-billing-req-note">
                                                         "{{ $member->billing_request_note }}"
                                                     </div>
                                                 @endif
@@ -567,17 +771,17 @@
                                                     <form action="{{ route('team.member.respond_billing_request', $member->id) }}" method="POST" style="display: inline; margin: 0;">
                                                         @csrf
                                                         <input type="hidden" name="action" value="grant_and_approve">
-                                                        <button type="submit" class="btn-team-action" style="padding: 3px 8px; font-size: 10.5px; background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 6px;" title="Grant billing permission and approve upgrade">
+                                                        <button type="submit" class="btn-team-action" style="padding: 4px 9px; font-size: 11px; background: #047857; color: #ffffff; border-radius: 6px;" title="Grant billing permission and approve upgrade">
                                                             <i class="fa-solid fa-check"></i> Grant Permission
                                                         </button>
                                                     </form>
-                                                    <a href="/subscription" class="btn-team-action" style="padding: 3px 8px; font-size: 10.5px; background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px; text-decoration: none;" title="Upgrade workspace subscription">
+                                                    <a href="/subscription" class="btn-team-action btn-team-secondary" style="padding: 4px 9px; font-size: 11px; border-radius: 6px; text-decoration: none;" title="Upgrade workspace subscription">
                                                         Upgrade Plan
                                                     </a>
                                                     <form action="{{ route('team.member.respond_billing_request', $member->id) }}" method="POST" style="display: inline; margin: 0;">
                                                         @csrf
                                                         <input type="hidden" name="action" value="dismiss">
-                                                        <button type="submit" class="btn-team-action" style="padding: 3px 8px; font-size: 10.5px; background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px;" title="Dismiss request">
+                                                        <button type="submit" class="btn-team-action btn-team-secondary" style="padding: 4px 9px; font-size: 11px; border-radius: 6px;" title="Dismiss request">
                                                             Dismiss
                                                         </button>
                                                     </form>
@@ -610,20 +814,20 @@
 
                         <!-- Pending Invites -->
                         @foreach($pendingInvites as $invite)
-                            <tr style="opacity: 0.85;">
+                            <tr>
                                 <td style="white-space: nowrap;">
                                     <div>
-                                        <div style="font-weight: 600; color: #cbd5e1; font-size: 14px;">Pending Invite</div>
-                                        <div style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">{{ $invite->email }}</div>
+                                        <div class="team-member-name">Pending Invite</div>
+                                        <div class="team-member-email">{{ $invite->email }}</div>
                                     </div>
                                 </td>
                                 <td style="white-space: nowrap;">
-                                    <span style="background: rgba(15, 118, 110, 0.14); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.3); padding: 3px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 700;">
+                                    <span class="team-badge-invitee">
                                         Invitee
                                     </span>
                                 </td>
                                 <td>
-                                    <span style="color: #10b981; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <span class="team-status-pending">
                                         <i class="fa-solid fa-clock" style="font-size: 10px;"></i> Awaiting Acceptance
                                     </span>
                                 </td>
@@ -659,15 +863,15 @@
             <div class="team-card">
                 <div class="team-card-header">
                     <h3 class="team-card-title">
-                        <i class="fa-solid fa-pen-to-square" style="color: #60a5fa;"></i> Recent Team Notes
+                        <i class="fa-solid fa-pen-to-square"></i> Recent Team Notes
                     </h3>
-                    <a href="/accounts/notes/{{ auth()->id() }}" style="font-size: 12.5px; color: #60a5fa; text-decoration: none; font-weight: 600;">
+                    <a href="/accounts/notes/{{ auth()->id() }}" class="team-card-link">
                         View All Notes &rarr;
                     </a>
                 </div>
 
                 @if($recentNotes->isEmpty())
-                    <p style="font-size: 13.5px; color: #94a3b8; margin: 0; text-align: center; padding: 24px 0;">
+                    <p class="team-empty-note">
                         No team notes created yet. When any team member annotates laws, they will appear here.
                     </p>
                 @else
@@ -677,17 +881,17 @@
                                 $author = $n->user ? trim($n->user->name . ' ' . $n->user->lname) : 'Researcher';
                                 $isMe = $n->user_id === auth()->id();
                             @endphp
-                            <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 14px 16px;">
+                            <div class="team-activity-item">
                                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                                    <span style="font-size: 12px; font-weight: 700; color: {{ $isMe ? '#60a5fa' : '#34d399' }};">
+                                    <span class="team-activity-author {{ $isMe ? 'is-me' : '' }}">
                                         {{ $isMe ? 'You' : $author }}
                                     </span>
-                                    <span style="font-size: 11px; color: #64748b;">{{ $n->created_at->diffForHumans() }}</span>
+                                    <span class="team-activity-time">{{ $n->created_at->diffForHumans() }}</span>
                                 </div>
-                                <div style="font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px;">
+                                <div class="team-activity-title">
                                     {{ $n->document_title }} &bull; {{ $n->article_section }}
                                 </div>
-                                <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.5;">
+                                <div class="team-activity-body">
                                     "{{ Str::limit($n->note_content, 110) }}"
                                 </div>
                             </div>
@@ -700,15 +904,15 @@
             <div class="team-card">
                 <div class="team-card-header">
                     <h3 class="team-card-title">
-                        <i class="fa-solid fa-bookmark" style="color: #10b981;"></i> Recent Team Bookmarks
+                        <i class="fa-solid fa-bookmark"></i> Recent Team Bookmarks
                     </h3>
-                    <a href="/accounts/bookmarks/{{ auth()->id() }}" style="font-size: 12.5px; color: #10b981; text-decoration: none; font-weight: 600;">
+                    <a href="/accounts/bookmarks/{{ auth()->id() }}" class="team-card-link">
                         View All Bookmarks &rarr;
                     </a>
                 </div>
 
                 @if($recentBookmarks->isEmpty())
-                    <p style="font-size: 13.5px; color: #94a3b8; margin: 0; text-align: center; padding: 24px 0;">
+                    <p class="team-empty-note">
                         No team bookmarks saved yet. Bookmarks saved by team members sync here automatically.
                     </p>
                 @else
@@ -718,17 +922,17 @@
                                 $bAuthor = $b->user ? trim($b->user->name . ' ' . $b->user->lname) : 'Researcher';
                                 $isMe = $b->user_id === auth()->id();
                             @endphp
-                            <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 14px 16px;">
+                            <div class="team-activity-item">
                                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                                    <span style="font-size: 12px; font-weight: 700; color: {{ $isMe ? '#60a5fa' : '#34d399' }};">
+                                    <span class="team-activity-author {{ $isMe ? 'is-me' : '' }}">
                                         {{ $isMe ? 'You' : $bAuthor }}
                                     </span>
-                                    <span style="font-size: 11px; color: #64748b;">{{ $b->created_at->diffForHumans() }}</span>
+                                    <span class="team-activity-time">{{ $b->created_at->diffForHumans() }}</span>
                                 </div>
-                                <div style="font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 2px;">
+                                <div class="team-activity-title">
                                     {{ $b->act_title }}
                                 </div>
-                                <div style="font-size: 12px; color: #94a3b8;">
+                                <div class="team-activity-body">
                                     Section: {{ $b->act_section }}
                                 </div>
                             </div>
