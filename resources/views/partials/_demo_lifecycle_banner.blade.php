@@ -47,19 +47,171 @@
             $bannerBtn = 'Subscribe to Premium Plan';
         }
     @endphp
-    <div style="background: {{ $bannerBg }}; border: 1px solid {{ $bannerBorder }}; border-left: 4px solid {{ $bannerAccent }}; border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);">
-        <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1 1 320px; min-width: 0;">
-            <div style="width: 38px; height: 38px; border-radius: 10px; background: #ffffff; border: 1px solid {{ $bannerBorder }}; color: {{ $bannerAccent }}; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+
+    @once
+        <style id="lf-demo-lifecycle-banner-styles">
+            .lf-dl-banner {
+                background: var(--dl-bg, #f0fdfa);
+                border: 1px solid var(--dl-border, #99f6e4);
+                border-left: 4px solid var(--dl-accent, #0f766e);
+                border-radius: 14px;
+                padding: 14px 18px;
+                margin-bottom: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 16px;
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            }
+
+            .lf-dl-content {
+                display: grid;
+                grid-template-columns: 38px minmax(0, 1fr);
+                column-gap: 12px;
+                row-gap: 2px;
+                align-items: start;
+                flex: 1 1 320px;
+                min-width: 0;
+            }
+
+            .lf-dl-icon {
+                grid-column: 1;
+                grid-row: 1 / span 2;
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: #ffffff;
+                border: 1px solid var(--dl-border, #99f6e4);
+                color: var(--dl-accent, #0f766e);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+                flex-shrink: 0;
+            }
+
+            .lf-dl-title {
+                grid-column: 2;
+                grid-row: 1;
+                font-size: 14px;
+                font-weight: 800;
+                color: #0f172a;
+                line-height: 1.3;
+            }
+
+            .lf-dl-text {
+                grid-column: 2;
+                grid-row: 2;
+                font-size: 13px;
+                color: #334155;
+                line-height: 1.5;
+            }
+
+            .lf-dl-cta {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                padding: 10px 18px;
+                border-radius: 10px;
+                background: var(--dl-accent, #0f766e);
+                color: #ffffff !important;
+                font-size: 13px;
+                font-weight: 700;
+                text-decoration: none !important;
+                white-space: nowrap;
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+                transition: transform 0.15s ease, filter 0.15s ease;
+            }
+
+            .lf-dl-cta:hover {
+                filter: brightness(1.06);
+                transform: translateY(-1px);
+            }
+
+            .lf-dl-cta i {
+                font-size: 11px;
+            }
+
+            html[data-theme="dark"] .lf-dl-banner {
+                background: #131926;
+                border-color: rgba(148, 163, 184, 0.24);
+                border-left-color: var(--dl-accent, #14b8a6);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            }
+
+            html[data-theme="dark"] .lf-dl-icon {
+                background: rgba(255, 255, 255, 0.06);
+                border-color: rgba(148, 163, 184, 0.22);
+            }
+
+            html[data-theme="dark"] .lf-dl-title {
+                color: #f8fafc;
+            }
+
+            html[data-theme="dark"] .lf-dl-text {
+                color: #cbd5e1;
+            }
+
+            @media (max-width: 767px) {
+                .lf-dl-banner {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 9px;
+                    padding: 11px 13px;
+                    margin-bottom: 12px;
+                    border-radius: 13px;
+                }
+
+                .lf-dl-content {
+                    grid-template-columns: 30px minmax(0, 1fr);
+                    column-gap: 9px;
+                    row-gap: 6px;
+                    align-items: center;
+                    flex: none;
+                }
+
+                .lf-dl-icon {
+                    grid-row: 1;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 8px;
+                    font-size: 13px;
+                }
+
+                .lf-dl-title {
+                    font-size: 13px;
+                    line-height: 1.25;
+                }
+
+                .lf-dl-text {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                    font-size: 12px;
+                    line-height: 1.42;
+                }
+
+                .lf-dl-cta {
+                    width: 100%;
+                    padding: 9px 14px;
+                    font-size: 12.5px;
+                }
+            }
+        </style>
+    @endonce
+
+    <div class="lf-dl-banner" style="--dl-bg: {{ $bannerBg }}; --dl-border: {{ $bannerBorder }}; --dl-accent: {{ $bannerAccent }};">
+        <div class="lf-dl-content">
+            <div class="lf-dl-icon">
                 <i class="fa-solid {{ $dlPhase === 'extension_expired' ? 'fa-crown' : 'fa-clock-rotate-left' }}"></i>
             </div>
-            <div>
-                <div style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 2px;">{{ $bannerTitle }}</div>
-                <div style="font-size: 13px; color: #334155; line-height: 1.5;">{{ $bannerText }}</div>
-            </div>
+            <div class="lf-dl-title">{{ $bannerTitle }}</div>
+            <div class="lf-dl-text">{{ $bannerText }}</div>
         </div>
-        <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" style="display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 10px; background: {{ $bannerAccent }}; color: #ffffff !important; font-size: 13px; font-weight: 700; text-decoration: none !important; white-space: nowrap; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);">
+        <a href="{{ route('subscription.index', ['plan' => 'premium']) }}" class="lf-dl-cta">
             <span>{{ $bannerBtn }}</span>
-            <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+            <i class="fa-solid fa-arrow-right"></i>
         </a>
     </div>
 @endif
