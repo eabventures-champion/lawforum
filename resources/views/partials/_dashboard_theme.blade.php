@@ -2530,9 +2530,19 @@
             padding: 2px 5px !important;
             margin-left: 0 !important;
         }
+
+        html body .sub-hero-title {
+            font-size: 19px !important;
+            line-height: 1.25 !important;
+        }
     }
 
     @media (max-width: 480px) {
+        html body .sub-hero-title {
+            font-size: 17.5px !important;
+            line-height: 1.25 !important;
+        }
+
         html body .welcome-text .lf-welcome-email-row {
             gap: 6px !important;
         }
