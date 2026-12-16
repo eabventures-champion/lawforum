@@ -247,11 +247,6 @@
                         <td>
                             <div style="font-weight: 700; color: #fff; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span>{{ $adminUser->name }} {{ $adminUser->lname }}</span>
-                                @if($isSuper)
-                                    <span class="super-admin-pill">
-                                        <i class="fa-solid fa-crown" style="font-size: 10px;"></i> Main Super Admin
-                                    </span>
-                                @endif
                             </div>
                             <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 3px;">{{ $adminUser->email }}</div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px; font-size: 11px; color: var(--text-secondary);">
@@ -292,8 +287,8 @@
                         </td>
                         <td>
                             @if($isSuper)
-                                <span class="badge" style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 11.5px; padding: 4px 10px;">
-                                    <i class="fa-solid fa-infinity"></i> Full Unrestricted Access (All {{ count($privileges) }} Modules + Admin Management)
+                                <span class="badge" style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 11.5px; padding: 4px 10px; white-space: nowrap;">
+                                    <i class="fa-solid fa-infinity"></i> Full Access
                                 </span>
                             @elseif(empty($perms))
                                 <span style="font-size: 12px; color: #f87171;">No module privileges assigned</span>
@@ -312,8 +307,8 @@
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
                             @if($isSuper)
-                                <a href="{{ route('admin.profile.index') }}" class="btn btn-secondary btn-action" style="height: 32px; padding: 0 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
-                                    <i class="fa-solid fa-user-pen"></i> Edit Profile
+                                <a href="{{ route('admin.profile.index') }}" class="btn btn-secondary btn-action" title="Edit Profile" aria-label="Edit Profile" style="width: 34px; height: 34px; padding: 0; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-user-pen"></i>
                                 </a>
                             @else
                                 <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
