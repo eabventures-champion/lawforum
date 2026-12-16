@@ -1255,6 +1255,198 @@
             border-color: rgba(15, 118, 110, 0.3);
         }
 
+        /* ── Welcome Action Pills & Mobile Demo Plan Modal ── */
+        .lf-welcome-action-pills {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            max-width: 100%;
+        }
+        html body .lf-welcome-action-pills .btn-become-publisher {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .btn-demo-plan-toggle {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #0f766e;
+            border: 1px solid rgba(45, 212, 191, 0.45);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+        .btn-demo-plan-toggle:hover {
+            background: #0d645d;
+            border-color: #0d645d;
+        }
+        [data-theme="light"] .btn-demo-plan-toggle {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+        }
+        .badge-demo-toggle-pill {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1.5px 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .lf-demo-plan-modal-card {
+            background: #131926;
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            padding: 24px 20px;
+            max-width: 460px;
+            width: 100%;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-card {
+            background: #ffffff;
+            border-color: #99f6e4;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+        }
+        [data-theme="light"] .lf-demo-plan-modal-card .publisher-modal-close {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-card .publisher-modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .lf-demo-plan-modal-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding-right: 34px;
+            margin-bottom: 14px;
+        }
+        .lf-demo-plan-modal-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(20, 184, 166, 0.16);
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            color: #2dd4bf;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-icon {
+            background: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+        }
+        .lf-demo-plan-modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.3;
+            margin: 0 0 6px 0;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-title {
+            color: #0f172a;
+        }
+        .lf-demo-plan-modal-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            background: rgba(20, 184, 166, 0.16);
+            color: #2dd4bf;
+            border: 1px solid rgba(20, 184, 166, 0.35);
+        }
+        [data-theme="light"] .lf-demo-plan-modal-badge {
+            background: #f0fdfa;
+            color: #0f766e;
+            border-color: #99f6e4;
+        }
+        .lf-demo-plan-modal-desc {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #cbd5e1;
+            margin: 0 0 18px 0;
+        }
+        .lf-demo-plan-modal-desc strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-desc {
+            color: #334155;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-desc strong {
+            color: #0f172a;
+        }
+        .lf-demo-plan-modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        .lf-demo-plan-modal-actions a.lf-plan-btn-primary,
+        .lf-demo-plan-modal-actions a.lf-plan-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+        .lf-demo-plan-modal-actions a.lf-plan-btn-primary {
+            background: #0f766e;
+            border: 1px solid #0f766e;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28);
+        }
+        .lf-demo-plan-modal-actions a.lf-plan-btn-primary:hover {
+            background: #0d645d;
+            border-color: #0d645d;
+        }
+        .lf-demo-plan-modal-actions a.lf-plan-btn-secondary {
+            background: #1a2234;
+            border: 1px solid #334155;
+            color: #f8fafc;
+        }
+        .lf-demo-plan-modal-actions a.lf-plan-btn-secondary i {
+            color: #10b981;
+        }
+        .lf-demo-plan-modal-actions a.lf-plan-btn-secondary:hover {
+            background: #232e44;
+            border-color: #475569;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-actions a.lf-plan-btn-secondary {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #0f172a;
+        }
+        [data-theme="light"] .lf-demo-plan-modal-actions a.lf-plan-btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+
         .demo-info-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -2347,14 +2539,31 @@
                 margin-bottom: 6px !important;
                 color: #94a3b8 !important;
             }
-            .btn-become-publisher {
-                padding: 5px 12px !important;
-                font-size: 12px !important;
+            .lf-welcome-action-pills {
+                display: flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                flex-wrap: nowrap !important;
                 margin-top: 6px !important;
                 margin-bottom: 2px !important;
+                width: 100% !important;
+                max-width: 100% !important;
             }
-            .badge-publisher-pill {
-                font-size: 9.5px !important;
+            html body .lf-welcome-action-pills .btn-become-publisher {
+                padding: 5px 10px !important;
+                font-size: 11px !important;
+                gap: 5px !important;
+                line-height: 1.2 !important;
+                white-space: nowrap !important;
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+            }
+            .lf-welcome-action-pills .badge-publisher-pill {
+                font-size: 9px !important;
+                padding: 1.5px 6px !important;
+            }
+            .btn-demo-plan-toggle {
+                display: inline-flex !important;
             }
             .welcome-meta-row {
                 width: 100% !important;
@@ -2812,6 +3021,14 @@
             .lf-plan-banner--active .lf-plan-banner-link {
                 align-self: flex-start;
                 margin-left: 26px;
+            }
+            .lf-plan-banner-wrap--demo {
+                display: none !important;
+            }
+        }
+        @media (max-width: 345px) {
+            .lf-welcome-action-pills {
+                flex-wrap: wrap !important;
             }
         }
     </style>
@@ -3525,11 +3742,20 @@
                                         </span>
                                     @endif
                                 </div>
-                                <button type="button" class="btn-become-publisher" id="openPublisherModalBtn">
-                                    <i class="fa-solid fa-feather-pointed"></i>
-                                    <span>Become a Publisher</span>
-                                    <span class="badge-publisher-pill">PRO</span>
-                                </button>
+                                <div class="lf-welcome-action-pills">
+                                    <button type="button" class="btn-become-publisher" id="openPublisherModalBtn">
+                                        <i class="fa-solid fa-feather-pointed"></i>
+                                        <span>Become a Publisher</span>
+                                        <span class="badge-publisher-pill">PRO</span>
+                                    </button>
+                                    @if(!$hasSubscription && !$extensionActive && !$demoActive && !$user->isAdmin() && $canSwitchToDemo)
+                                    <button type="button" class="btn-demo-plan-toggle" id="openDemoPlanModalBtn" aria-haspopup="dialog" aria-controls="demoPlanModalOverlay">
+                                        <i class="fa-solid fa-rocket"></i>
+                                        <span>Free Demo</span>
+                                        <span class="badge-demo-toggle-pill">{{ $demoDays }}D</span>
+                                    </button>
+                                    @endif
+                                </div>
                             </div>
                         </div>
 
@@ -3645,7 +3871,7 @@
                         @elseif($demoActive)
                             {{-- Active demo trial --}}
                         @elseif(!$user->isAdmin())
-                            <div style="width: 100%; margin-top: 14px; display: flex;">
+                            <div class="lf-plan-banner-wrap{{ $canSwitchToDemo ? ' lf-plan-banner-wrap--demo' : '' }}" style="width: 100%; margin-top: 14px; display: flex;">
                                 @if($canSwitchToDemo)
                                     <div class="lf-plan-banner lf-plan-banner--demo">
                                         <div class="lf-plan-banner-lead">
@@ -3859,6 +4085,39 @@
                         </button>
                     </div>
                 </div>
+
+                @if(!$hasSubscription && !$extensionActive && !$demoActive && !$user->isAdmin() && $canSwitchToDemo)
+                <!-- Free Demo / Subscribe Modal (Mobile Toggle) -->
+                <div class="publisher-modal-overlay" id="demoPlanModalOverlay" role="dialog" aria-modal="true" aria-labelledby="demoPlanModalTitle">
+                    <div class="publisher-modal-card lf-demo-plan-modal-card">
+                        <button type="button" class="publisher-modal-close" id="closeDemoPlanModalBtn" aria-label="Close">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div class="lf-demo-plan-modal-header">
+                            <div class="lf-demo-plan-modal-icon">
+                                <i class="fa-solid fa-rocket"></i>
+                            </div>
+                            <div>
+                                <h3 class="lf-demo-plan-modal-title" id="demoPlanModalTitle">Switch to Free Demo Package or Subscribe</h3>
+                                <span class="lf-demo-plan-modal-badge">{{ $demoDays }} Days Free</span>
+                            </div>
+                        </div>
+                        <p class="lf-demo-plan-modal-desc">
+                            You haven't completed payment yet. Activate your <strong>{{ $demoDays }}-Day Free Demo</strong> to unlock all laws, case judgments, bookmarks, and notes immediately — or complete your subscription now.
+                        </p>
+                        <div class="lf-demo-plan-modal-actions">
+                            <a href="{{ route('register.choose-plan') }}" class="lf-plan-btn-primary">
+                                <i class="fa-solid fa-rocket" style="font-size: 12px;"></i>
+                                <span>Switch to Demo Package</span>
+                            </a>
+                            <a href="{{ url('/subscription') }}" class="lf-plan-btn-secondary">
+                                <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
+                                <span>Make Payment</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                @endif
 
             </div>
         </div>
@@ -4325,6 +4584,35 @@
             publisherModalOverlay.addEventListener('click', function(e) {
                 if (e.target === publisherModalOverlay) {
                     publisherModalOverlay.classList.remove('show');
+                }
+            });
+        }
+
+        // Mobile Demo Plan Modal Toggle
+        const openDemoPlanModalBtn = document.getElementById('openDemoPlanModalBtn');
+        const demoPlanModalOverlay = document.getElementById('demoPlanModalOverlay');
+        const closeDemoPlanModalBtn = document.getElementById('closeDemoPlanModalBtn');
+
+        if (openDemoPlanModalBtn && demoPlanModalOverlay) {
+            openDemoPlanModalBtn.addEventListener('click', function() {
+                demoPlanModalOverlay.classList.add('show');
+            });
+
+            if (closeDemoPlanModalBtn) {
+                closeDemoPlanModalBtn.addEventListener('click', function() {
+                    demoPlanModalOverlay.classList.remove('show');
+                });
+            }
+
+            demoPlanModalOverlay.addEventListener('click', function(e) {
+                if (e.target === demoPlanModalOverlay) {
+                    demoPlanModalOverlay.classList.remove('show');
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && demoPlanModalOverlay.classList.contains('show')) {
+                    demoPlanModalOverlay.classList.remove('show');
                 }
             });
         }
