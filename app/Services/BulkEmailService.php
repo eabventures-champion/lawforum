@@ -63,6 +63,10 @@ class BulkEmailService
             });
         }
 
+        if ($audienceType === 'custom') {
+            return $query->whereRaw('1 = 0');
+        }
+
         if ($audienceType === 'selected') {
             $selectedIds = $this->normalizeIdArray($filters['selected_ids'] ?? []);
             if (empty($selectedIds)) {
@@ -225,18 +229,146 @@ class BulkEmailService
     }
 
     /**
+     * Parse raw custom recipient text (newline, comma, or semicolon separated) into [['name' => ..., 'email' => ...], ...].
+     *
+     * @return array<int, array{name: string, email: string}>
+     */
+    public function parseCustomRecipients(string $raw): array
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return [];
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+        $parsed = [];
+
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+
+            // Support two-column CSV/paste on a single line: "Name, email@domain.com" or "email@domain.com, Name"
+            $commaCount = substr_count($line, ',');
+            if ($commaCount === 1 && strpos($line, ';') === false && strpos($line, '<') === false) {
+                [$partA, $partB] = array_map('trim', explode(',', $line, 2));
+                $aHasAt = strpos($partA, '@') !== false;
+                $bHasAt = strpos($partB, '@') !== false;
+                if ($aHasAt xor $bHasAt) {
+                    $parsed[] = $bHasAt
+                        ? ['name' => trim($partA, " \t\"'"), 'email' => trim($partB, " \t\"'")]
+                        : ['name' => trim($partB, " \t\"'"), 'email' => trim($partA, " \t\"'")];
+                    continue;
+                }
+            }
+
+            $tokens = preg_split('/[,;]+/', $line) ?: [];
+            foreach ($tokens as $token) {
+                $token = trim($token);
+                if ($token === '') {
+                    continue;
+                }
+
+                if (preg_match('/^(.*?)<\s*([^<>]+?)\s*>$/', $token, $m)) {
+                    $name = trim($m[1], " \t\"'");
+                    $email = trim($m[2], " \t\"'");
+                    $parsed[] = ['name' => $name, 'email' => $email];
+                } else {
+                    $parsed[] = ['name' => '', 'email' => trim($token, " \t\"'")];
+                }
+            }
+        }
+
+        return $parsed;
+    }
+
+    /**
+     * Extract normalized custom recipient entries from campaign audience filters.
+     *
+     * @return array<int, array{name: string, email: string}>
+     */
+    public function extractCustomRecipientsFromFilters(array $filters): array
+    {
+        if (array_key_exists('custom_recipients_raw', $filters) && is_string($filters['custom_recipients_raw'])) {
+            return $this->parseCustomRecipients($filters['custom_recipients_raw']);
+        }
+
+        $entries = $filters['custom_recipients'] ?? [];
+        if (!is_array($entries)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($entries as $item) {
+            if (is_array($item)) {
+                $name = trim((string) ($item['name'] ?? ''));
+                $email = trim((string) ($item['email'] ?? ''));
+                if ($email !== '' || $name !== '') {
+                    $normalized[] = ['name' => $name, 'email' => $email];
+                }
+            } elseif (is_string($item) && trim($item) !== '') {
+                foreach ($this->parseCustomRecipients($item) as $parsed) {
+                    $normalized[] = $parsed;
+                }
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
      * Preview matched audience counts, flagged emails, and sample rows.
      */
     public function previewAudience(string $audienceType, array $filters = []): array
     {
-        $query = $this->buildAudienceQuery($audienceType, $filters);
-
         $totalMatched = 0;
         $validCount = 0;
         $flaggedCount = 0;
         $duplicateCount = 0;
         $seenEmails = [];
         $sample = [];
+
+        if ($audienceType === 'custom') {
+            foreach ($this->extractCustomRecipientsFromFilters($filters) as $entry) {
+                $totalMatched++;
+                $rawEmail = $entry['email'];
+                $issue = $this->validateEmailPreSend($rawEmail, false);
+
+                if ($issue !== null) {
+                    $flaggedCount++;
+                } else {
+                    $norm = strtolower(trim($rawEmail));
+                    if (isset($seenEmails[$norm])) {
+                        $duplicateCount++;
+                    } else {
+                        $seenEmails[$norm] = true;
+                        $validCount++;
+                    }
+                }
+
+                if (count($sample) < 5) {
+                    $sample[] = [
+                        'id' => null,
+                        'name' => $entry['name'] !== '' ? $entry['name'] : 'External Recipient',
+                        'email' => $rawEmail !== '' ? $rawEmail : '(no email)',
+                        'country' => 'External',
+                        'is_flagged' => $issue !== null,
+                        'flag_reason' => $issue['message'] ?? null,
+                    ];
+                }
+            }
+
+            return [
+                'total_matched' => $totalMatched,
+                'valid_count' => $validCount,
+                'flagged_count' => $flaggedCount,
+                'duplicate_count' => $duplicateCount,
+                'sample' => $sample,
+            ];
+        }
+
+        $query = $this->buildAudienceQuery($audienceType, $filters);
 
         (clone $query)
             ->select(['id', 'name', 'lname', 'email', 'country'])
@@ -306,6 +438,52 @@ class BulkEmailService
         }
 
         $now = now()->toDateTimeString();
+
+        if ($campaign->audience_type === 'custom') {
+            $entries = $this->extractCustomRecipientsFromFilters($filters);
+            foreach (array_chunk($entries, 500) as $chunk) {
+                $batch = [];
+                foreach ($chunk as $entry) {
+                    $rawEmail = trim((string) ($entry['email'] ?? ''));
+                    $cleanName = trim((string) ($entry['name'] ?? ''));
+                    $issue = $this->validateEmailPreSend($rawEmail, false);
+
+                    if ($issue !== null) {
+                        if ($skipInvalid) {
+                            continue;
+                        }
+                    } else {
+                        $norm = strtolower($rawEmail);
+                        if (isset($seenValidEmails[$norm])) {
+                            continue;
+                        }
+                        $seenValidEmails[$norm] = true;
+                    }
+
+                    $batch[] = [
+                        'campaign_id' => $campaign->id,
+                        'user_id' => null,
+                        'name' => $cleanName !== '' ? Str::limit($cleanName, 250, '') : null,
+                        'email' => $rawEmail !== '' ? Str::limit($rawEmail, 250, '') : null,
+                        'status' => BulkEmailRecipient::STATUS_PENDING,
+                        'rejection_category' => null,
+                        'error_message' => null,
+                        'attempts' => 0,
+                        'sent_at' => null,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+
+                if (!empty($batch)) {
+                    BulkEmailRecipient::insert($batch);
+                }
+            }
+
+            $campaign->recalculateCounts();
+
+            return (int) $campaign->total_recipients;
+        }
 
         (clone $query)
             ->select(['id', 'name', 'lname', 'email'])
@@ -842,13 +1020,14 @@ class BulkEmailService
         $firstNamePart = $user && !empty($user->name) ? trim((string) $user->name) : '';
         $lastNamePart = $user && !empty($user->lname) ? trim((string) $user->lname) : '';
         $fullName = trim($firstNamePart . ' ' . $lastNamePart);
+        $fallbackClean = trim((string) ($fallbackName ?? ''));
 
         if ($fullName === '') {
-            $fullName = trim((string) ($fallbackName ?: 'Valued Member'));
+            $fullName = $fallbackClean !== '' ? $fallbackClean : 'Valued Member';
         }
 
-        $firstSource = $firstNamePart !== '' ? $firstNamePart : $fullName;
-        $tokens = preg_split('/\s+/', $firstSource, -1, PREG_SPLIT_NO_EMPTY);
+        $firstSource = $firstNamePart !== '' ? $firstNamePart : $fallbackClean;
+        $tokens = $firstSource !== '' ? preg_split('/\s+/', $firstSource, -1, PREG_SPLIT_NO_EMPTY) : [];
         $firstName = $tokens[0] ?? 'Member';
 
         return [
@@ -883,17 +1062,19 @@ class BulkEmailService
 
         $user = $recipient->user;
         $mergeVars = $this->extractMergeVarsFromUser($user, $recipient->name, $recipient->email);
-        $fullName = $mergeVars['full_name'];
-
-        $rendered = $this->renderEmailHtml($campaign, $mergeVars);
         $toEmail = trim((string) $recipient->email);
-        $toName = $fullName;
+        $hasRecipientName = $user !== null || trim((string) ($recipient->name ?? '')) !== '';
+        $toName = $hasRecipientName ? $mergeVars['full_name'] : null;
         $embedImages = (bool) $campaign->embed_images;
 
         try {
             Mail::send([], [], function ($message) use ($toEmail, $toName, $rendered, $embedImages) {
-                $message->to($toEmail, $toName)
-                    ->subject($rendered['subject']);
+                if ($toName !== null && $toName !== '') {
+                    $message->to($toEmail, $toName);
+                } else {
+                    $message->to($toEmail);
+                }
+                $message->subject($rendered['subject']);
 
                 $finalHtml = $rendered['html'];
                 if ($embedImages) {

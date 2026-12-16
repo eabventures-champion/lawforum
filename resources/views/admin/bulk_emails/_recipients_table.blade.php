@@ -13,7 +13,12 @@
             @forelse($recipients as $r)
                 <tr>
                     <td>
-                        <div style="font-weight: 600; color: #fff; font-size: 13.5px;">{{ $r->name ?: 'User' }}</div>
+                        <div style="font-weight: 600; color: #fff; font-size: 13.5px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                            <span>{{ $r->name ?: ($r->user_id ? 'User' : 'External Recipient') }}</span>
+                            @if(!$r->user_id)
+                                <span style="font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35);">External</span>
+                            @endif
+                        </div>
                         <div style="font-size: 12.5px; color: {{ $r->email ? '#93c5fd' : '#f87171' }};">
                             {{ $r->email ?: '(missing email)' }}
                         </div>

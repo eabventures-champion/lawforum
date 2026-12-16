@@ -199,7 +199,7 @@
     /* Audience Modes */
     .be-aud-tabs {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 8px;
         margin-bottom: 14px;
     }
@@ -446,6 +446,9 @@
                     <button type="button" class="be-aud-tab {{ $audienceType === 'segment' ? 'active' : '' }}" data-aud="segment">
                         <i class="fa-solid fa-filter"></i><br>Segment
                     </button>
+                    <button type="button" class="be-aud-tab {{ $audienceType === 'custom' ? 'active' : '' }}" data-aud="custom">
+                        <i class="fa-solid fa-envelope-open-text"></i><br>Custom Emails
+                    </button>
                 </div>
 
                 <!-- Selected Users Panel -->
@@ -517,13 +520,32 @@
                     </div>
                 </div>
 
+                <!-- Custom External Emails Panel -->
+                <div id="bePanelCustom" style="{{ $audienceType === 'custom' ? '' : 'display:none;' }} margin-bottom: 14px;">
+                    <label class="be-label">Quick Add Recipient <small>optional name</small></label>
+                    <div style="display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 6px; margin-bottom: 10px;">
+                        <input type="text" id="beQuickCustomName" class="be-input" placeholder="Name (optional)" style="padding: 8px 10px; font-size: 12.5px;">
+                        <input type="email" id="beQuickCustomEmail" class="be-input" placeholder="email@domain.com" style="padding: 8px 10px; font-size: 12.5px;">
+                        <button type="button" id="beQuickAddCustomBtn" class="btn btn-secondary btn-action" style="padding: 0 12px; border-radius: 9px; background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); cursor: pointer; font-weight: 600; font-size: 12.5px; white-space: nowrap;">
+                            + Add
+                        </button>
+                    </div>
+                    <label class="be-label" for="beCustomRecipientsRaw">Email Addresses <small>one per line or comma-separated</small></label>
+                    <textarea name="custom_recipients_raw" id="beCustomRecipientsRaw" class="be-input" rows="5" style="resize: vertical; line-height: 1.5; font-family: inherit;" placeholder="john@gmail.com&#10;Kwame Mensah &lt;kwame@lawfirm.com&gt;&#10;ama@example.org">{{ old('custom_recipients_raw', $filters['custom_recipients_raw'] ?? '') }}</textarea>
+                    <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; margin-top: 6px;">
+                        Send to any registered or unregistered email address. Supports plain emails or <code>Name &lt;email@domain.com&gt;</code>.
+                    </div>
+                </div>
+
                 <!-- Common Audience Toggles -->
                 <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color);">
-                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #cbd5e1; cursor: pointer;">
-                        <input type="hidden" name="exclude_admins" value="0">
-                        <input type="checkbox" name="exclude_admins" id="beExcludeAdmins" value="1" {{ $excludeAdmins === '1' ? 'checked' : '' }} style="width: 15px; height: 15px;">
-                        Exclude Admin accounts
-                    </label>
+                    <div id="beExcludeAdminsWrap" style="{{ $audienceType === 'custom' ? 'display:none;' : '' }}">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #cbd5e1; cursor: pointer;">
+                            <input type="hidden" name="exclude_admins" value="0">
+                            <input type="checkbox" name="exclude_admins" id="beExcludeAdmins" value="1" {{ $excludeAdmins === '1' ? 'checked' : '' }} style="width: 15px; height: 15px;">
+                            Exclude Admin accounts
+                        </label>
+                    </div>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #cbd5e1; cursor: pointer;" title="Leave unchecked so invalid/dummy addresses are logged as Rejected in your delivery report.">
                         <input type="hidden" name="skip_invalid" value="0">
                         <input type="checkbox" name="skip_invalid" id="beSkipInvalid" value="1" {{ $skipInvalid === '1' ? 'checked' : '' }} style="width: 15px; height: 15px;">
@@ -538,7 +560,7 @@
                         <span id="beAudLoading" style="display: none; font-size: 11px; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> Updating...</span>
                     </div>
                     <div class="be-summary-row">
-                        <span style="color: var(--text-secondary);">Matched Accounts</span>
+                        <span style="color: var(--text-secondary);">Matched Recipients</span>
                         <strong id="beSumTotal" style="color: #fff;">{{ number_format($initialPreview['total_matched']) }}</strong>
                     </div>
                     <div class="be-summary-row">
@@ -654,7 +676,7 @@
                 <strong id="beConfirmSubject" style="color: #fff; text-align: right; max-width: 70%;">—</strong>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0;">
-                <span style="color: var(--text-secondary);">Matched Users:</span>
+                <span style="color: var(--text-secondary);">Matched Recipients:</span>
                 <strong id="beConfirmTotal" style="color: #fff;">0</strong>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0;">
@@ -953,6 +975,12 @@
     const audTabs = document.querySelectorAll('.be-aud-tab');
     const panelSelected = document.getElementById('bePanelSelected');
     const panelSegment = document.getElementById('bePanelSegment');
+    const panelCustom = document.getElementById('bePanelCustom');
+    const excludeAdminsWrap = document.getElementById('beExcludeAdminsWrap');
+    const customRecipientsRaw = document.getElementById('beCustomRecipientsRaw');
+    const quickCustomName = document.getElementById('beQuickCustomName');
+    const quickCustomEmail = document.getElementById('beQuickCustomEmail');
+    const quickAddCustomBtn = document.getElementById('beQuickAddCustomBtn');
 
     function syncSelectedInputsAndChips() {
         const hiddenContainer = document.getElementById('beSelectedIdsContainer');
@@ -1031,17 +1059,67 @@
         .finally(() => { loading.style.display = 'none'; });
     }
 
+    function switchAudienceMode(mode) {
+        audienceTypeInput.value = mode;
+        audTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-aud') === mode));
+        panelSelected.style.display = mode === 'selected' ? 'block' : 'none';
+        panelSegment.style.display = mode === 'segment' ? 'flex' : 'none';
+        panelCustom.style.display = mode === 'custom' ? 'block' : 'none';
+        if (excludeAdminsWrap) {
+            excludeAdminsWrap.style.display = mode === 'custom' ? 'none' : '';
+        }
+        document.getElementById('beExcludeAdmins').checked = (mode !== 'selected' && mode !== 'custom');
+        refreshAudienceSummary();
+    }
+
+    function appendCustomRecipientLine(name, email) {
+        const cleanEmail = String(email || '').trim();
+        const cleanName = String(name || '').trim();
+        if (!cleanEmail) return;
+        const entry = cleanName ? `${cleanName} <${cleanEmail}>` : cleanEmail;
+        const current = customRecipientsRaw.value.trim();
+        customRecipientsRaw.value = current ? `${current}\n${entry}` : entry;
+    }
+
     audTabs.forEach(tab => {
         tab.addEventListener('click', function () {
-            const mode = this.getAttribute('data-aud');
-            audienceTypeInput.value = mode;
-            audTabs.forEach(t => t.classList.toggle('active', t === this));
-            panelSelected.style.display = mode === 'selected' ? 'block' : 'none';
-            panelSegment.style.display = mode === 'segment' ? 'flex' : 'none';
-            document.getElementById('beExcludeAdmins').checked = (mode !== 'selected');
-            refreshAudienceSummary();
+            switchAudienceMode(this.getAttribute('data-aud'));
         });
     });
+
+    if (quickAddCustomBtn) {
+        quickAddCustomBtn.addEventListener('click', function () {
+            const emailVal = quickCustomEmail.value.trim();
+            if (!emailVal) {
+                alert('Please enter an email address to add.');
+                quickCustomEmail.focus();
+                return;
+            }
+            appendCustomRecipientLine(quickCustomName.value, emailVal);
+            quickCustomName.value = '';
+            quickCustomEmail.value = '';
+            quickCustomEmail.focus();
+            refreshAudienceSummary();
+        });
+    }
+
+    if (quickCustomEmail) {
+        quickCustomEmail.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                quickAddCustomBtn.click();
+            }
+        });
+    }
+
+    let customTimer;
+    if (customRecipientsRaw) {
+        customRecipientsRaw.addEventListener('input', () => {
+            clearTimeout(customTimer);
+            customTimer = setTimeout(refreshAudienceSummary, 350);
+        });
+        customRecipientsRaw.addEventListener('change', refreshAudienceSummary);
+    }
 
     let segTimer;
     document.querySelectorAll('.be-seg-field').forEach(el => {
@@ -1071,7 +1149,25 @@
                 .then(r => r.json())
                 .then(data => {
                     if (!data.users || data.users.length === 0) {
-                        userSearchResults.innerHTML = '<div style="padding:10px;color:#94a3b8;font-size:12px;">No users found</div>';
+                        userSearchResults.innerHTML = '';
+                        const emptyMsg = document.createElement('div');
+                        emptyMsg.style.cssText = 'padding:10px;color:#94a3b8;font-size:12px;';
+                        emptyMsg.textContent = 'No registered users found';
+                        userSearchResults.appendChild(emptyMsg);
+
+                        if (q.includes('@')) {
+                            const extRow = document.createElement('div');
+                            extRow.className = 'be-search-item';
+                            extRow.innerHTML = `<div><strong style="color:#c4b5fd;">Add "${escapeHtml(q)}" as external email</strong><div style="color:#94a3b8;font-size:11px;">Switch to Custom Emails and add recipient</div></div>
+                                <span style="font-size:11px;color:#34d399;">+ Use Custom</span>`;
+                            extRow.onclick = () => {
+                                appendCustomRecipientLine('', q);
+                                userSearchResults.style.display = 'none';
+                                userSearchInput.value = '';
+                                switchAudienceMode('custom');
+                            };
+                            userSearchResults.appendChild(extRow);
+                        }
                         userSearchResults.style.display = 'block';
                         return;
                     }
@@ -1238,7 +1334,7 @@
             return;
         }
         if ((latestAudienceData.total_matched || 0) <= 0) {
-            alert('No users matched the selected target audience.');
+            alert('No recipients matched the selected target audience. Please select users or enter at least one email address.');
             return;
         }
         document.getElementById('beConfirmSubject').textContent = subjectInput.value.trim();

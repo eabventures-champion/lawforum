@@ -253,6 +253,11 @@
                 <i class="fa-solid fa-envelopes-bulk"></i> Bulk Email
             </button>
 
+            <!-- Email Unregistered / Custom Addresses Button -->
+            <a href="{{ route('admin.bulk-emails.create', ['audience_type' => 'custom']) }}" class="btn btn-secondary btn-action" style="height: 38px; padding: 0 16px; gap: 7px; text-decoration: none; display: inline-flex; align-items: center; font-weight: 500; font-size: 13px; border-radius: 8px; background: rgba(139, 92, 246, 0.12); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35);">
+                <i class="fa-solid fa-envelope-open-text"></i> Email Anyone
+            </a>
+
             <!-- Continents Preview Button -->
             <a href="{{ route('admin.users.continents-preview') }}" class="btn btn-secondary btn-action" style="height: 38px; padding: 0 16px; gap: 7px; text-decoration: none; display: inline-flex; align-items: center; font-weight: 500; font-size: 13px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-color); color: #e2e8f0;">
                 <i class="fa-solid fa-earth-americas" style="color: #60a5fa;"></i> Continents Preview

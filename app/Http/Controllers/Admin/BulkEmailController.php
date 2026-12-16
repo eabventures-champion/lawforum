@@ -87,6 +87,14 @@ class BulkEmailController extends Controller
             $preselectedUsers = User::whereIn('id', $selectedIds)
                 ->select(['id', 'name', 'lname', 'email', 'country'])
                 ->get();
+        } elseif ($request->query('audience_type') === 'custom' || $request->filled('email')) {
+            $audienceType = 'custom';
+            $filters['exclude_admins'] = false;
+            if ($request->filled('email')) {
+                $rawEmailParam = trim((string) $request->query('email'));
+                $filters['custom_recipients_raw'] = $rawEmailParam;
+                $filters['custom_recipients'] = $this->service->parseCustomRecipients($rawEmailParam);
+            }
         } elseif ($request->filled('filter') || $request->filled('country') || $request->filled('search')) {
             $audienceType = 'segment';
             if ($request->filled('country')) {
@@ -184,7 +192,8 @@ class BulkEmailController extends Controller
             'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
             'uploaded_banner_path' => 'nullable|string|max:500',
             'remove_banner' => 'nullable|boolean',
-            'audience_type' => 'required|in:all,selected,segment',
+            'audience_type' => 'required|in:all,selected,segment,custom',
+            'custom_recipients_raw' => 'nullable|string|max:500000',
             'embed_images' => 'nullable|boolean',
             'action' => 'required|in:draft,send',
         ];
@@ -250,7 +259,7 @@ class BulkEmailController extends Controller
             return redirect()
                 ->route('admin.bulk-emails.edit', $campaign->id)
                 ->withInput()
-                ->with('error', 'No users matched the selected audience. Please adjust your target audience.');
+                ->with('error', 'No recipients matched the selected audience. Please adjust your target audience or add at least one email address.');
         }
 
         $campaign->status = BulkEmailCampaign::STATUS_SENDING;
@@ -588,7 +597,7 @@ class BulkEmailController extends Controller
     public function previewAudience(Request $request)
     {
         $audienceType = $request->input('audience_type', 'all');
-        if (!in_array($audienceType, ['all', 'selected', 'segment'], true)) {
+        if (!in_array($audienceType, ['all', 'selected', 'segment', 'custom'], true)) {
             $audienceType = 'all';
         }
 
@@ -639,16 +648,24 @@ class BulkEmailController extends Controller
         ]);
 
         $audienceType = $request->input('audience_type', 'all');
-        if (!in_array($audienceType, ['all', 'selected', 'segment'], true)) {
+        if (!in_array($audienceType, ['all', 'selected', 'segment', 'custom'], true)) {
             $audienceType = 'all';
         }
         $filters = $this->extractAudienceFilters($request);
 
-        $sampleUser = $this->service->buildAudienceQuery($audienceType, $filters)
-            ->orderBy('id')
-            ->first() ?: auth()->user();
+        if ($audienceType === 'custom') {
+            $custom = $this->service->extractCustomRecipientsFromFilters($filters);
+            $first = $custom[0] ?? null;
+            $mergeVars = $first
+                ? $this->service->extractMergeVarsFromUser(null, $first['name'], $first['email'])
+                : $this->service->extractMergeVarsFromUser(auth()->user());
+        } else {
+            $sampleUser = $this->service->buildAudienceQuery($audienceType, $filters)
+                ->orderBy('id')
+                ->first() ?: auth()->user();
+            $mergeVars = $this->service->extractMergeVarsFromUser($sampleUser);
+        }
 
-        $mergeVars = $this->service->extractMergeVarsFromUser($sampleUser);
         $rendered = $this->service->renderEmailHtml($temp, $mergeVars);
 
         return response()->json([
@@ -677,13 +694,13 @@ class BulkEmailController extends Controller
 
         try {
             $audienceType = $request->input('audience_type', 'all');
-            if (!in_array($audienceType, ['all', 'selected', 'segment'], true)) {
+            if (!in_array($audienceType, ['all', 'selected', 'segment', 'custom'], true)) {
                 $audienceType = 'all';
             }
             $filters = $this->extractAudienceFilters($request);
-            $sampleUser = $this->service->buildAudienceQuery($audienceType, $filters)
-                ->orderBy('id')
-                ->first() ?: auth()->user();
+            $sampleUser = $audienceType === 'custom'
+                ? null
+                : ($this->service->buildAudienceQuery($audienceType, $filters)->orderBy('id')->first() ?: auth()->user());
 
             $this->service->sendTestEmail([
                 'subject' => $request->input('subject'),
@@ -730,6 +747,11 @@ class BulkEmailController extends Controller
 
         if ($audienceType === 'selected') {
             $filters['selected_ids'] = $this->service->normalizeIdArray($request->input('selected_ids', []));
+        } elseif ($audienceType === 'custom') {
+            $filters['exclude_admins'] = false;
+            $rawCustom = (string) $request->input('custom_recipients_raw', '');
+            $filters['custom_recipients_raw'] = $rawCustom;
+            $filters['custom_recipients'] = $this->service->parseCustomRecipients($rawCustom);
         } elseif ($audienceType === 'segment') {
             foreach (['user_type', 'subscription_status', 'verification_status', 'region', 'country', 'quick_filter', 'search'] as $key) {
                 $val = trim((string) $request->input($key, ''));

@@ -112,6 +112,11 @@ class BulkEmailCampaign extends Model
             return "Selected Users ({$count})";
         }
 
+        if ($this->audience_type === 'custom') {
+            $count = is_array($filters['custom_recipients'] ?? null) ? count($filters['custom_recipients']) : $this->total_recipients;
+            return "Custom Emails ({$count})";
+        }
+
         if ($this->audience_type === 'segment') {
             $parts = [];
             if (!empty($filters['user_type'])) {

@@ -116,9 +116,14 @@
         <h1 class="page-title">Bulk Email Campaigns</h1>
         <p class="page-subtitle">Send rich announcements with text &amp; images to users and track delivery vs rejections.</p>
     </div>
-    <a href="{{ route('admin.bulk-emails.create') }}" class="btn btn-primary btn-action" style="height: 42px; padding: 0 20px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600;">
-        <i class="fa-solid fa-paper-plane"></i> Compose Bulk Email
-    </a>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ route('admin.bulk-emails.create', ['audience_type' => 'custom']) }}" class="btn btn-secondary btn-action" style="height: 42px; padding: 0 18px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; background: rgba(139, 92, 246, 0.14); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35);">
+            <i class="fa-solid fa-envelope-open-text"></i> Email External
+        </a>
+        <a href="{{ route('admin.bulk-emails.create') }}" class="btn btn-primary btn-action" style="height: 42px; padding: 0 20px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600;">
+            <i class="fa-solid fa-paper-plane"></i> Compose Bulk Email
+        </a>
+    </div>
 </div>
 
 <div class="be-kpi-grid">
