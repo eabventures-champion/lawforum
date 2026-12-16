@@ -123,6 +123,12 @@
                     <span>Bulk Emails</span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/sent-emails*') ? 'active' : '' }}">
+                <a href="{{ route('admin.sent-emails.index') }}">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Sent Emails</span>
+                </a>
+            </li>
             <li class="menu-item {{ Request::is('admin/profile*') ? 'active' : '' }}">
                 <a href="{{ route('admin.profile.index') }}">
                     <i class="fa-solid fa-user-shield"></i>

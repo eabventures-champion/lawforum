@@ -666,6 +666,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('bulk-emails/{id}/retry-rejected', 'Admin\BulkEmailController@retryRejected')->name('admin.bulk-emails.retry-rejected');
     Route::get('bulk-emails/{id}/export', 'Admin\BulkEmailController@exportReport')->name('admin.bulk-emails.export');
     Route::post('bulk-emails/{id}/duplicate', 'Admin\BulkEmailController@duplicate')->name('admin.bulk-emails.duplicate');
+    Route::get('sent-emails', 'Admin\SentEmailController@index')->name('admin.sent-emails.index');
+    Route::get('sent-emails/{id}', 'Admin\SentEmailController@show')->name('admin.sent-emails.show');
+    Route::delete('sent-emails/{id}', 'Admin\SentEmailController@destroy')->name('admin.sent-emails.destroy');
     Route::delete('news/destroy-all', 'Admin\NewsController@destroyAll')->name('admin.news.destroy-all');
     Route::delete('news/bulk-destroy', 'Admin\NewsController@bulkDestroy')->name('admin.news.bulk-destroy');
     Route::delete('news/launch-invitations/{id}', 'Admin\NewsController@destroyLaunchInvitation')->name('admin.news.launch-invitations.destroy');

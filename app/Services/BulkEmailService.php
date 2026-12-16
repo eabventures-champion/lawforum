@@ -42,6 +42,10 @@ class BulkEmailService
     /** @var array<string, string> */
     protected array $preparedBodyCache = [];
 
+    public static ?int $activeCampaignId = null;
+
+    public static ?string $activeMailSource = null;
+
     /**
      * Build the User Eloquent query matching the target audience configuration.
      */
@@ -1096,6 +1100,9 @@ class BulkEmailService
         $embedImages = (bool) $campaign->embed_images;
 
         try {
+            self::$activeMailSource = 'bulk_campaign';
+            self::$activeCampaignId = $campaign->id;
+
             Mail::send([], [], function ($message) use ($toEmail, $toName, $rendered, $embedImages) {
                 if ($toName !== null && $toName !== '') {
                     $message->to($toEmail, $toName);
@@ -1145,6 +1152,9 @@ class BulkEmailService
             $recipient->error_message = Str::limit($msg, 1000, '...');
             $recipient->sent_at = null;
             $recipient->save();
+        } finally {
+            self::$activeMailSource = null;
+            self::$activeCampaignId = null;
         }
 
         return [
@@ -1420,15 +1430,23 @@ class BulkEmailService
         $rendered = $this->renderEmailHtml($temp, $mergeVars);
         $embedImages = (bool) $temp->embed_images;
 
-        Mail::send([], [], function ($message) use ($testEmail, $rendered, $embedImages) {
-            $message->to($testEmail)
-                ->subject($rendered['subject']);
+        try {
+            self::$activeMailSource = 'test_email';
+            self::$activeCampaignId = null;
 
-            $finalHtml = $this->embedLocalCampaignImages($rendered['html'], $message, $embedImages);
+            Mail::send([], [], function ($message) use ($testEmail, $rendered, $embedImages) {
+                $message->to($testEmail)
+                    ->subject($rendered['subject']);
 
-            $message->html($finalHtml)
-                ->text($rendered['text']);
-        });
+                $finalHtml = $this->embedLocalCampaignImages($rendered['html'], $message, $embedImages);
+
+                $message->html($finalHtml)
+                    ->text($rendered['text']);
+            });
+        } finally {
+            self::$activeMailSource = null;
+            self::$activeCampaignId = null;
+        }
     }
 
     /**
