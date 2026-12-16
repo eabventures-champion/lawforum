@@ -92,6 +92,7 @@
             display: inline-flex;
             align-items: center;
             gap: 11px;
+            flex-shrink: 0;
         }
 
         .brand-text {
@@ -100,12 +101,14 @@
             font-weight: 800;
             color: var(--text-dark);
             letter-spacing: -0.02em;
+            white-space: nowrap;
         }
 
         .top-bar-actions {
             display: flex;
             align-items: center;
             gap: 10px;
+            min-width: 0;
         }
 
         .user-chip {
@@ -119,6 +122,7 @@
             color: var(--text-body);
             font-size: 13px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .user-chip i {
@@ -137,6 +141,7 @@
             color: var(--text-dark);
             font-size: 13px;
             font-weight: 600;
+            white-space: nowrap;
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
@@ -598,7 +603,32 @@
         /* Responsive Mobile */
         @media (max-width: 780px) {
             .top-bar-inner {
-                padding: 10px 16px;
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .brand {
+                gap: 7px;
+            }
+            .brand-text {
+                font-size: 15px;
+                white-space: nowrap;
+            }
+            .top-bar-actions {
+                gap: 6px;
+                min-width: 0;
+                flex-shrink: 1;
+            }
+            .btn-outline {
+                padding: 6px 10px;
+                font-size: 12px;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+            .user-chip {
+                padding: 6px 9px;
+                font-size: 12px;
+                gap: 5px;
+                min-width: 0;
             }
             .page-wrapper {
                 padding: 16px 14px 28px;
@@ -616,10 +646,23 @@
                 padding: 18px 18px 16px;
             }
             .user-chip span {
-                max-width: 110px;
+                max-width: 72px;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .brand-text {
+                font-size: 14px;
+            }
+            .btn-outline,
+            .user-chip {
+                padding: 5px 8px;
+            }
+            .user-chip span {
+                max-width: 48px;
             }
         }
     </style>
