@@ -2550,6 +2550,8 @@
             align-items: center;
             gap: 12px;
             flex-shrink: 0;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .btn-dash-start-discussion {
@@ -2685,13 +2687,17 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 gap: 10px !important;
                 width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
                 margin-top: 2px !important;
             }
 
             .btn-dash-start-discussion {
                 width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
                 height: 40px !important;
-                padding: 0 6px !important;
+                padding: 0 8px !important;
                 font-size: 12px !important;
                 justify-content: center !important;
                 border-radius: 10px !important;
@@ -2701,13 +2707,29 @@
 
             .btn-dash-open-chatroom {
                 width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
                 height: 40px !important;
-                padding: 0 6px !important;
+                padding: 0 8px !important;
                 font-size: 12px !important;
                 justify-content: center !important;
                 border-radius: 10px !important;
                 white-space: nowrap !important;
                 box-sizing: border-box !important;
+            }
+
+            .dash-chatroom-actions > :only-child {
+                grid-column: 1 / -1 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                height: auto !important;
+                min-height: 42px !important;
+                padding: 10px 14px !important;
+                font-size: 13px !important;
+                line-height: 1.3 !important;
+                white-space: normal !important;
+                text-align: center !important;
             }
 
             .lf-plan-banner {
