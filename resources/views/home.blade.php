@@ -1281,13 +1281,33 @@
             font-weight: 700;
             line-height: 1.2;
             white-space: nowrap;
-            cursor: pointer;
+            cursor: pointer !important;
+            pointer-events: auto !important;
+            position: relative;
+            z-index: 2;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
             flex-shrink: 0;
-            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .btn-demo-plan-toggle > * {
+            pointer-events: none;
         }
         .btn-demo-plan-toggle:hover {
             background: #0d645d;
             border-color: #0d645d;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
+        }
+        .btn-demo-plan-toggle:active {
+            transform: scale(0.97);
+        }
+        .lf-demo-toggle-chevron {
+            font-size: 8.5px;
+            opacity: 0.85;
+            margin-left: 1px;
         }
         [data-theme="light"] .btn-demo-plan-toggle {
             background: #0f766e;
@@ -1303,6 +1323,12 @@
             color: #ffffff;
             letter-spacing: 0.4px;
             text-transform: uppercase;
+        }
+        .lf-demo-plan-modal-overlay {
+            z-index: 999999 !important;
+        }
+        .lf-demo-plan-modal-overlay.show {
+            display: flex !important;
         }
 
         .lf-demo-plan-modal-card {
@@ -3749,10 +3775,11 @@
                                         <span class="badge-publisher-pill">PRO</span>
                                     </button>
                                     @if(!$hasSubscription && !$extensionActive && !$demoActive && !$user->isAdmin() && $canSwitchToDemo)
-                                    <button type="button" class="btn-demo-plan-toggle" id="openDemoPlanModalBtn" aria-haspopup="dialog" aria-controls="demoPlanModalOverlay">
+                                    <button type="button" class="btn-demo-plan-toggle" id="openDemoPlanModalBtn" onclick="window.openDemoPlanModal && window.openDemoPlanModal(event)" aria-haspopup="dialog" aria-controls="demoPlanModalOverlay">
                                         <i class="fa-solid fa-rocket"></i>
                                         <span>Free Demo</span>
                                         <span class="badge-demo-toggle-pill">{{ $demoDays }}D</span>
+                                        <i class="fa-solid fa-chevron-right lf-demo-toggle-chevron" aria-hidden="true"></i>
                                     </button>
                                     @endif
                                 </div>
@@ -4085,39 +4112,6 @@
                         </button>
                     </div>
                 </div>
-
-                @if(!$hasSubscription && !$extensionActive && !$demoActive && !$user->isAdmin() && $canSwitchToDemo)
-                <!-- Free Demo / Subscribe Modal (Mobile Toggle) -->
-                <div class="publisher-modal-overlay" id="demoPlanModalOverlay" role="dialog" aria-modal="true" aria-labelledby="demoPlanModalTitle">
-                    <div class="publisher-modal-card lf-demo-plan-modal-card">
-                        <button type="button" class="publisher-modal-close" id="closeDemoPlanModalBtn" aria-label="Close">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                        <div class="lf-demo-plan-modal-header">
-                            <div class="lf-demo-plan-modal-icon">
-                                <i class="fa-solid fa-rocket"></i>
-                            </div>
-                            <div>
-                                <h3 class="lf-demo-plan-modal-title" id="demoPlanModalTitle">Switch to Free Demo Package or Subscribe</h3>
-                                <span class="lf-demo-plan-modal-badge">{{ $demoDays }} Days Free</span>
-                            </div>
-                        </div>
-                        <p class="lf-demo-plan-modal-desc">
-                            You haven't completed payment yet. Activate your <strong>{{ $demoDays }}-Day Free Demo</strong> to unlock all laws, case judgments, bookmarks, and notes immediately — or complete your subscription now.
-                        </p>
-                        <div class="lf-demo-plan-modal-actions">
-                            <a href="{{ route('register.choose-plan') }}" class="lf-plan-btn-primary">
-                                <i class="fa-solid fa-rocket" style="font-size: 12px;"></i>
-                                <span>Switch to Demo Package</span>
-                            </a>
-                            <a href="{{ url('/subscription') }}" class="lf-plan-btn-secondary">
-                                <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
-                                <span>Make Payment</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                @endif
 
             </div>
         </div>
@@ -4588,35 +4582,6 @@
             });
         }
 
-        // Mobile Demo Plan Modal Toggle
-        const openDemoPlanModalBtn = document.getElementById('openDemoPlanModalBtn');
-        const demoPlanModalOverlay = document.getElementById('demoPlanModalOverlay');
-        const closeDemoPlanModalBtn = document.getElementById('closeDemoPlanModalBtn');
-
-        if (openDemoPlanModalBtn && demoPlanModalOverlay) {
-            openDemoPlanModalBtn.addEventListener('click', function() {
-                demoPlanModalOverlay.classList.add('show');
-            });
-
-            if (closeDemoPlanModalBtn) {
-                closeDemoPlanModalBtn.addEventListener('click', function() {
-                    demoPlanModalOverlay.classList.remove('show');
-                });
-            }
-
-            demoPlanModalOverlay.addEventListener('click', function(e) {
-                if (e.target === demoPlanModalOverlay) {
-                    demoPlanModalOverlay.classList.remove('show');
-                }
-            });
-
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && demoPlanModalOverlay.classList.contains('show')) {
-                    demoPlanModalOverlay.classList.remove('show');
-                }
-            });
-        }
-
         // Handle initial load with ?view= query parameter or back/forward navigation
         window.addEventListener('popstate', function(e) {
             const urlParams = new URLSearchParams(window.location.search);
@@ -4666,6 +4631,71 @@
 </script>
 <!-- Chatroom Create Modal -->
 @include('chatroom.create_modal')
+
+@if(!$hasSubscription && !$extensionActive && !$demoActive && !$user->isAdmin() && $canSwitchToDemo)
+<!-- Free Demo / Subscribe Modal (Mobile Toggle) -->
+<div class="publisher-modal-overlay lf-demo-plan-modal-overlay" id="demoPlanModalOverlay" role="dialog" aria-modal="true" aria-labelledby="demoPlanModalTitle" onclick="if (event.target === this && window.closeDemoPlanModal) window.closeDemoPlanModal(event)">
+    <div class="publisher-modal-card lf-demo-plan-modal-card">
+        <button type="button" class="publisher-modal-close" id="closeDemoPlanModalBtn" onclick="window.closeDemoPlanModal && window.closeDemoPlanModal(event)" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="lf-demo-plan-modal-header">
+            <div class="lf-demo-plan-modal-icon">
+                <i class="fa-solid fa-rocket"></i>
+            </div>
+            <div>
+                <h3 class="lf-demo-plan-modal-title" id="demoPlanModalTitle">Switch to Free Demo Package or Subscribe</h3>
+                <span class="lf-demo-plan-modal-badge">{{ $demoDays }} Days Free</span>
+            </div>
+        </div>
+        <p class="lf-demo-plan-modal-desc">
+            You haven't completed payment yet. Activate your <strong>{{ $demoDays }}-Day Free Demo</strong> to unlock all laws, case judgments, bookmarks, and notes immediately — or complete your subscription now.
+        </p>
+        <div class="lf-demo-plan-modal-actions">
+            <a href="{{ route('register.choose-plan') }}" class="lf-plan-btn-primary">
+                <i class="fa-solid fa-rocket" style="font-size: 12px;"></i>
+                <span>Switch to Demo Package</span>
+            </a>
+            <a href="{{ url('/subscription') }}" class="lf-plan-btn-secondary">
+                <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
+                <span>Make Payment</span>
+            </a>
+        </div>
+    </div>
+</div>
+<script>
+    window.openDemoPlanModal = function(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        var overlay = document.getElementById('demoPlanModalOverlay');
+        if (!overlay) return;
+        overlay.classList.add('show');
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeDemoPlanModal = function(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        var overlay = document.getElementById('demoPlanModalOverlay');
+        if (!overlay) return;
+        overlay.classList.remove('show');
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+    };
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            var overlay = document.getElementById('demoPlanModalOverlay');
+            if (overlay && (overlay.classList.contains('show') || overlay.style.display === 'flex')) {
+                window.closeDemoPlanModal();
+            }
+        }
+    });
+</script>
+@endif
 
 </body>
 </html>

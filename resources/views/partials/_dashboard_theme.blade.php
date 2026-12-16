@@ -2388,6 +2388,9 @@
         html body .dashboard-chatroom-card {
             padding: 18px 16px !important;
         }
+        html body .dashboard-chatroom-card {
+            margin-top: 32px !important;
+        }
         .lf-quick-library-grid {
             grid-template-columns: 1fr;
             gap: 12px;
@@ -2487,7 +2490,7 @@
         }
 
         html body .dashboard-chatroom-card {
-            margin-top: 12px !important;
+            margin-top: 32px !important;
         }
 
         html body .welcome-meta-row {
