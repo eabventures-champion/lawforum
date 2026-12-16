@@ -286,6 +286,39 @@
             padding-right: 44px;
         }
 
+        .form-control.has-status-icon {
+            padding-right: 38px;
+        }
+
+        .email-valid-tick {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%) scale(0.85);
+            color: #16a34a;
+            font-size: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .email-valid-tick.is-visible {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .form-control.is-email-valid {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
+
+        .input-wrapper.is-email-valid .input-icon {
+            color: #16a34a;
+        }
+
         .form-control::placeholder {
             color: #94a3b8;
             font-weight: 400;
@@ -963,7 +996,8 @@
                         <label for="email" class="form-label">E-Mail Address</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-envelope input-icon"></i>
-                            <input id="email" type="email" class="form-control" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
+                            <input id="email" type="email" class="form-control has-status-icon" name="email" value="{{ old('email', request('email', session('pending_team_invite_email'))) }}" placeholder="john.doe@example.com" required autocomplete="email">
+                            <span id="emailValidTick" class="email-valid-tick" aria-hidden="true" title="Email available"><i class="fa-solid fa-circle-check"></i></span>
                         </div>
                     </div>
 
@@ -1455,14 +1489,41 @@
                 toggleOtherField();
             }
 
+            const emailValidTick = document.getElementById('emailValidTick');
             let emailTimeout = null;
             let phoneTimeout = null;
             let emailValid = true;
             let phoneValid = true;
+            let emailCheckSeq = 0;
+
+            function setEmailValidState() {
+                if (!emailInput) return;
+                emailInput.classList.add('is-email-valid');
+                if (emailInput.parentElement) {
+                    emailInput.parentElement.classList.add('is-email-valid');
+                }
+                if (emailValidTick) {
+                    emailValidTick.classList.add('is-visible');
+                }
+            }
+
+            function clearEmailValidState() {
+                if (!emailInput) return;
+                emailInput.classList.remove('is-email-valid');
+                if (emailInput.parentElement) {
+                    emailInput.parentElement.classList.remove('is-email-valid');
+                }
+                if (emailValidTick) {
+                    emailValidTick.classList.remove('is-visible');
+                }
+            }
 
             function setInputError(inputElement, errorMessage) {
                 // Clear any existing error first
                 clearInputError(inputElement);
+                if (emailInput && inputElement === emailInput) {
+                    clearEmailValidState();
+                }
 
                 const wrapper = inputElement.parentElement;
                 if (phoneLocalInput && inputElement === phoneLocalInput && phoneInputWrapper) {
@@ -1528,16 +1589,20 @@
             }
 
             function checkEmail(emailValue) {
+                const seq = ++emailCheckSeq;
+
                 if (!emailValue) {
+                    clearEmailValidState();
                     setInputError(emailInput, 'Email address is required.');
                     emailValid = false;
                     updateSubmitBtnState();
                     return;
                 }
 
-                // Simple regex pre-check
-                if (!emailValue.includes('@') || !emailValue.includes('.')) {
+                // Require basic valid email format before checking availability
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
                     clearInputError(emailInput);
+                    clearEmailValidState();
                     emailValid = true;
                     updateSubmitBtnState();
                     return;
@@ -1546,14 +1611,25 @@
                 fetch(`/register/check-duplicate?email=${encodeURIComponent(emailValue)}`)
                     .then(res => res.json())
                     .then(data => {
+                        if (seq !== emailCheckSeq) return;
+
                         if (data.email_taken) {
+                            clearEmailValidState();
                             setInputError(emailInput, 'This email address is already registered.');
                             emailValid = false;
                         } else {
                             clearInputError(emailInput);
+                            setEmailValidState();
                             emailValid = true;
                         }
                         updateSubmitBtnState();
+
+                        if (phoneLocalInput && phoneLocalInput.value.trim()) {
+                            const synced = typeof syncPhoneValue === 'function' ? syncPhoneValue() : { fullPhone: '' };
+                            if (synced.fullPhone) {
+                                checkPhone(synced.fullPhone, true);
+                            }
+                        }
                     })
                     .catch(err => console.error('Error checking email:', err));
             }
@@ -1591,7 +1667,8 @@
                     }
                 }
 
-                fetch(`/register/check-duplicate?phone=${encodeURIComponent(fullPhone)}&country=${encodeURIComponent(selectedCountry)}`)
+                const currentEmail = emailInput ? emailInput.value.trim() : '';
+                fetch(`/register/check-duplicate?phone=${encodeURIComponent(fullPhone)}&country=${encodeURIComponent(selectedCountry)}&email=${encodeURIComponent(currentEmail)}`)
                     .then(res => res.json())
                     .then(data => {
                         if (data.phone_taken) {
@@ -1926,6 +2003,10 @@
                     clearTimeout(emailTimeout);
                     checkEmail(this.value.trim());
                 });
+
+                if (emailInput.value.trim()) {
+                    checkEmail(emailInput.value.trim());
+                }
             }
 
             let isSubmitting = false;

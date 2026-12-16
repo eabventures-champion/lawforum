@@ -156,22 +156,41 @@ class RegisterController extends Controller
      */
     protected function validator(array $data)
     {
+        User::ensureRegistrationLockColumn();
+
         $country = $data['country'] ?? null;
         $normalizedPhone = $this->normalizePhone($data['phone'] ?? '', $country);
         $data['phone'] = $normalizedPhone;
+
+        $rawEmail = trim((string) ($data['email'] ?? ''));
+        $existingByEmail = $rawEmail !== '' ? User::findByNormalizedEmail($rawEmail) : null;
+        $reclaimableUser = User::canReclaimForRegistration($existingByEmail) ? $existingByEmail : null;
+
+        $uniqueEmailRule = function ($attribute, $value, $fail) {
+            $existing = User::findByNormalizedEmail((string) $value);
+            if ($existing && $existing->isRegistrationLocked()) {
+                $fail('This email address is already registered.');
+            }
+        };
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'lname' => ['required', 'string', 'max:255'],
             'country' => ['nullable', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', $uniqueEmailRule],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
 
-        $uniquePhoneRule = function ($attribute, $value, $fail) use ($country) {
+        $uniquePhoneRule = function ($attribute, $value, $fail) use ($country, $reclaimableUser) {
             $candidates = $this->phoneDuplicateCandidates((string) $value, $country);
-            if (!empty($candidates) && User::whereIn('phone', $candidates)->exists()) {
-                $fail('The phone has already been taken.');
+            if (!empty($candidates)) {
+                $query = User::whereIn('phone', $candidates);
+                if ($reclaimableUser) {
+                    $query->where('id', '!=', $reclaimableUser->id);
+                }
+                if ($query->exists()) {
+                    $fail('The phone has already been taken.');
+                }
             }
         };
 
@@ -215,24 +234,41 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
+        User::ensureRegistrationLockColumn();
+
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
         $userType = $isResearcherEvent ? 'researcher' : ($data['user_type'] ?? null);
         $normalizedPhone = $this->normalizePhone($data['phone'] ?? '', $data['country'] ?? null);
+        $cleanEmail = trim((string) ($data['email'] ?? ''));
 
-        $user = User::create([
+        $attributes = [
             'name' => $data['name'],
             'lname' => $data['lname'],
-            'country' => $data['country'],
-            'email' => $data['email'],
+            'country' => $data['country'] ?? null,
+            'email' => $cleanEmail,
             'phone' => $normalizedPhone,
             'password' => Hash::make($data['password']),
             'user_type' => $userType,
-            'researcher_type' => $data['researcher_type'] ?? null,
-            'researcher_type_other' => $data['researcher_type_other'] ?? null,
+            'researcher_type' => $userType === 'researcher' ? ($data['researcher_type'] ?? null) : null,
+            'researcher_type_other' => ($userType === 'researcher' && ($data['researcher_type'] ?? null) === 'Other')
+                ? ($data['researcher_type_other'] ?? null)
+                : null,
             'id_card_no' => $userType === 'student' ? (isset($data['id_card_no']) ? trim($data['id_card_no']) : null) : null,
             'year_of_completion' => $userType === 'student' ? ($data['year_of_completion'] ?? null) : null,
             'institution' => $userType === 'student' ? (isset($data['institution']) ? trim($data['institution']) : null) : null,
-        ]);
+            'registration_locked' => true,
+        ];
+
+        $existingUser = User::findByNormalizedEmail($cleanEmail);
+        if ($existingUser && User::canReclaimForRegistration($existingUser)) {
+            $existingUser->fill($attributes);
+            $existingUser->email_verified_at = null;
+            $existingUser->remember_token = null;
+            $existingUser->save();
+            $user = $existingUser;
+        } else {
+            $user = User::create($attributes);
+        }
 
         \App\AdminNotification::create([
             'type' => 'signup',
@@ -356,22 +392,36 @@ class RegisterController extends Controller
 
     public function checkDuplicate(\Illuminate\Http\Request $request)
     {
+        User::ensureRegistrationLockColumn();
+
         $email = $request->input('email');
         $phone = $request->input('phone');
         $country = $request->input('country');
         
         $emailExists = false;
         $phoneExists = false;
+        $reclaimableUser = null;
 
         if ($email) {
-            $emailExists = User::where('email', $email)->exists();
+            $existingByEmail = User::findByNormalizedEmail((string) $email);
+            if ($existingByEmail) {
+                if ($existingByEmail->isRegistrationLocked()) {
+                    $emailExists = true;
+                } else {
+                    $reclaimableUser = $existingByEmail;
+                }
+            }
         }
 
         if ($phone) {
             $normalizedPhone = $this->normalizePhone($phone, $country);
             $candidates = $this->phoneDuplicateCandidates($normalizedPhone, $country);
             if (!empty($candidates)) {
-                $phoneExists = User::whereIn('phone', $candidates)->exists();
+                $phoneQuery = User::whereIn('phone', $candidates);
+                if ($reclaimableUser) {
+                    $phoneQuery->where('id', '!=', $reclaimableUser->id);
+                }
+                $phoneExists = $phoneQuery->exists();
             }
         }
 

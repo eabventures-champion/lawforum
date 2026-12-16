@@ -5,7 +5,9 @@ namespace App;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Schema;
 use App\DemoSetting;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -19,7 +21,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
-        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used',
+        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked',
+        'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used',
         'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
     ];
 
@@ -39,6 +42,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'registration_locked' => 'boolean',
         'is_demo_mode' => 'boolean',
         'demo_started_at' => 'datetime',
         'demo_extended' => 'boolean',
@@ -48,6 +52,118 @@ class User extends Authenticatable implements MustVerifyEmail
         'demo_extension_notified_at' => 'datetime',
         'demo_final_expired_notified_at' => 'datetime',
     ];
+
+    /**
+     * Existing emails that must always be blocked from re-registering via /register.
+     *
+     * @var array<int, string>
+     */
+    public const PROTECTED_REGISTRATION_EMAILS = [
+        'rahabcaroleasaremensah@gmail.com',
+        'kgefynn@gmail.com',
+        'ampofoevelyn5@gmail.com',
+        'fritz@builtstudios.org',
+        'blessbaniryaraye@gmail.com',
+        'angelboadi95@gmail.com',
+        'davidanukpor@gmail.com',
+        'psalm900@yahoo.com',
+        'mrrfreedom99@gmail.com',
+        'info@legalsforum.com',
+        'adjeteyannanmichael@gmail.com',
+        'ezekielcipher@gmail.com',
+        'fruitful2.pcf6@gmail.com',
+        'ampahkojodavid01@gmail.com',
+        'rubyatiley5@gmail.com',
+    ];
+
+    protected static bool $registrationLockColumnChecked = false;
+
+    /**
+     * Ensure the registration_locked column exists and protected emails are locked.
+     */
+    public static function ensureRegistrationLockColumn(): void
+    {
+        if (static::$registrationLockColumnChecked) {
+            return;
+        }
+
+        static::$registrationLockColumnChecked = true;
+
+        try {
+            if (!Schema::hasColumn('users', 'registration_locked')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->boolean('registration_locked')->default(false)->after('email_verified_at');
+                });
+                static::backfillProtectedRegistrationLocks();
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not verify registration_locked column: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Mark protected emails and administrator accounts as registration_locked = true.
+     */
+    public static function backfillProtectedRegistrationLocks(): void
+    {
+        if (!Schema::hasColumn('users', 'registration_locked')) {
+            return;
+        }
+
+        $protected = self::PROTECTED_REGISTRATION_EMAILS;
+        $placeholders = implode(',', array_fill(0, count($protected), '?'));
+
+        self::query()
+            ->where(function ($q) use ($placeholders, $protected) {
+                $q->whereRaw("LOWER(TRIM(email)) IN ({$placeholders})", $protected)
+                  ->orWhere('role_id', 1)
+                  ->orWhere('email', 'admin@admin.com')
+                  ->orWhereRaw('LOWER(user_type) = ?', ['admin'])
+                  ->orWhere('email', 'like', '%@admin.com%')
+                  ->orWhere('email', 'like', '%admin@%');
+            })
+            ->update(['registration_locked' => true]);
+    }
+
+    /**
+     * Find a user by case-insensitive trimmed email.
+     */
+    public static function findByNormalizedEmail(?string $email): ?self
+    {
+        $normalized = strtolower(trim((string) $email));
+        if ($normalized === '') {
+            return null;
+        }
+
+        return self::query()
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$normalized])
+            ->first();
+    }
+
+    /**
+     * Determine whether an existing user account is locked from re-registering.
+     */
+    public function isRegistrationLocked(): bool
+    {
+        if ((bool) $this->registration_locked === true) {
+            return true;
+        }
+
+        $normalized = strtolower(trim((string) $this->email));
+        if (in_array($normalized, self::PROTECTED_REGISTRATION_EMAILS, true)) {
+            return true;
+        }
+
+        return $this->isAdmin();
+    }
+
+    /**
+     * Determine whether an existing user record can be reclaimed/overridden once via /register.
+     */
+    public static function canReclaimForRegistration(?self $user): bool
+    {
+        return $user !== null && !$user->isRegistrationLocked();
+    }
 
     public function setExpiry(){
         if ($this->subscription_expiry < Carbon::today()) {
