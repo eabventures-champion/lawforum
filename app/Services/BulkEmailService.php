@@ -920,6 +920,8 @@ class BulkEmailService
      */
     public function renderEmailHtml(BulkEmailCampaign $campaign, array $mergeVars = []): array
     {
+        $this->ensureBrandLogoInDocRoot();
+
         $firstName = $mergeVars['first_name'] ?? 'Member';
         $fullName = $mergeVars['full_name'] ?? 'Valued Member';
         $email = $mergeVars['email'] ?? '';
@@ -1087,6 +1089,7 @@ class BulkEmailService
 
         $user = $recipient->user;
         $mergeVars = $this->extractMergeVarsFromUser($user, $recipient->name, $recipient->email);
+        $rendered = $this->renderEmailHtml($campaign, $mergeVars);
         $toEmail = trim((string) $recipient->email);
         $hasRecipientName = $user !== null || trim((string) ($recipient->name ?? '')) !== '';
         $toName = $hasRecipientName ? $mergeVars['full_name'] : null;
@@ -1101,10 +1104,7 @@ class BulkEmailService
                 }
                 $message->subject($rendered['subject']);
 
-                $finalHtml = $rendered['html'];
-                if ($embedImages) {
-                    $finalHtml = $this->embedLocalCampaignImages($finalHtml, $message);
-                }
+                $finalHtml = $this->embedLocalCampaignImages($rendered['html'], $message, $embedImages);
 
                 $message->html($finalHtml)
                     ->text($rendered['text']);
@@ -1163,26 +1163,34 @@ class BulkEmailService
     }
 
     /**
-     * Replace local /uploads/bulk-emails/... or /images/gavel-logo.png image URLs with CID embedded attachments when enabled.
+     * Always CID-embed the brand gavel logo for reliable rendering, and optionally embed uploaded campaign images.
      */
-    protected function embedLocalCampaignImages(string $html, $message): string
+    protected function embedLocalCampaignImages(string $html, $message, bool $includeUploadedImages = true): string
     {
         $cidCache = [];
 
         return preg_replace_callback(
             '/(<img\b[^>]*\bsrc=["\'])([^"\']+)(["\'])/i',
-            function ($matches) use ($message, &$cidCache) {
+            function ($matches) use ($message, $includeUploadedImages, &$cidCache) {
                 $prefix = $matches[1];
                 $src = $matches[2];
                 $suffix = $matches[3];
 
                 $localPath = null;
                 if (preg_match('#/images/gavel-logo\.png(?:\?[^"\']*)?$#i', $src)) {
-                    $gavelPath = public_path('images/gavel-logo.png');
-                    if (is_file($gavelPath) && is_readable($gavelPath)) {
-                        $localPath = $gavelPath;
+                    $candidates = [public_path('images/gavel-logo.png')];
+                    if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+                        $candidates[] = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\')
+                            . DIRECTORY_SEPARATOR . 'images'
+                            . DIRECTORY_SEPARATOR . 'gavel-logo.png';
                     }
-                } elseif (preg_match('#/uploads/bulk-emails/([A-Za-z0-9._-]+)(?:\?[^"\']*)?$#i', $src, $fileMatch)) {
+                    foreach ($candidates as $cand) {
+                        if ($cand && is_file($cand) && is_readable($cand)) {
+                            $localPath = $cand;
+                            break;
+                        }
+                    }
+                } elseif ($includeUploadedImages && preg_match('#/uploads/bulk-emails/([A-Za-z0-9._-]+)(?:\?[^"\']*)?$#i', $src, $fileMatch)) {
                     $safeName = basename($fileMatch[1]);
                     $localPath = $this->resolveLocalImagePath($safeName);
                 }
@@ -1203,6 +1211,45 @@ class BulkEmailService
             },
             $html
         );
+    }
+
+    /**
+     * Mirror public/images/gavel-logo.png to DOCUMENT_ROOT/images/ once per request when webroot differs from public/.
+     */
+    protected function ensureBrandLogoInDocRoot(): void
+    {
+        static $checked = false;
+        if ($checked) {
+            return;
+        }
+        $checked = true;
+
+        try {
+            $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+            $pubRoot = realpath(public_path());
+            if (!$docRoot || !$pubRoot || $docRoot === $pubRoot) {
+                return;
+            }
+
+            $src = public_path('images/gavel-logo.png');
+            if (!is_file($src) || !is_readable($src)) {
+                return;
+            }
+
+            $destDir = $docRoot . DIRECTORY_SEPARATOR . 'images';
+            if (!is_dir($destDir)) {
+                @mkdir($destDir, 0755, true);
+            }
+
+            $destFile = $destDir . DIRECTORY_SEPARATOR . 'gavel-logo.png';
+            if (!is_file($destFile) && is_dir($destDir) && is_writable($destDir)) {
+                if (@copy($src, $destFile)) {
+                    @chmod($destFile, 0644);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Public fallback route /images/gavel-logo.png handles serving when DOCUMENT_ROOT is not writable
+        }
     }
 
     public function resolveLocalImagePath(string $filename): ?string
@@ -1377,10 +1424,7 @@ class BulkEmailService
             $message->to($testEmail)
                 ->subject($rendered['subject']);
 
-            $finalHtml = $rendered['html'];
-            if ($embedImages) {
-                $finalHtml = $this->embedLocalCampaignImages($finalHtml, $message);
-            }
+            $finalHtml = $this->embedLocalCampaignImages($rendered['html'], $message, $embedImages);
 
             $message->html($finalHtml)
                 ->text($rendered['text']);
