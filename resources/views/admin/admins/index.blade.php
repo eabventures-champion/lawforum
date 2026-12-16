@@ -143,6 +143,36 @@
         cursor: pointer;
         flex-shrink: 0;
     }
+    .modal-tab-bar {
+        display: flex;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+    }
+    .modal-tab-btn {
+        flex: 1;
+        padding: 9px 14px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+    .modal-tab-btn.active {
+        background: rgba(59, 130, 246, 0.18);
+        color: #fff;
+        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+    }
 </style>
 @endsection
 
@@ -161,8 +191,8 @@
         <a href="{{ route('admin.users.index', ['filter' => 'admins']) }}" class="btn btn-secondary" style="height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 7px;">
             <i class="fa-solid fa-users"></i> Users Management
         </a>
-        <button type="button" onclick="openCreateAdminModal()" class="btn btn-primary" style="height: 40px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600;">
-            <i class="fa-solid fa-user-plus"></i> Create New Admin
+        <button type="button" onclick="openCreateAdminModal('invite')" class="btn btn-primary" style="height: 40px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600;">
+            <i class="fa-solid fa-envelope-open-text"></i> Invite / Create Admin
         </button>
     </div>
 </div>
@@ -214,6 +244,15 @@
         </div>
         <div class="rbac-kpi-icon" style="background: rgba(239, 68, 68, 0.14); color: #f87171;">
             <i class="fa-solid fa-ban"></i>
+        </div>
+    </div>
+    <div class="rbac-kpi-card">
+        <div>
+            <div class="rbac-kpi-value" style="color: #38bdf8;">{{ $pendingInvitesCount }}</div>
+            <div class="rbac-kpi-label">Pending Invites</div>
+        </div>
+        <div class="rbac-kpi-icon" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8;">
+            <i class="fa-solid fa-paper-plane"></i>
         </div>
     </div>
 </div>
@@ -356,18 +395,165 @@
     </div>
 </div>
 
-<!-- Create New Admin Modal -->
+@if($pendingInvitations->count() > 0)
+<!-- Pending Admin Invitations -->
+<div class="card-table" style="margin-top: 24px;">
+    <div class="table-header" style="padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="table-title" style="margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-envelope-open-text" style="color: #38bdf8;"></i>
+            <span>Pending Admin Invitations ({{ $pendingInvitations->count() }})</span>
+        </h2>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Invited Email</th>
+                    <th>Role &amp; Privileges</th>
+                    <th>Expires</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($pendingInvitations as $invite)
+                    @php
+                        $invPerms = $invite->getPrivilegeLabels();
+                        $isExp = $invite->isExpired();
+                    @endphp
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; color: #f8fafc; font-size: 14px;">{{ $invite->email }}</div>
+                            @if($invite->note)
+                                <div style="font-size: 11.5px; color: #94a3b8; margin-top: 3px; max-width: 260px;">{{ $invite->note }}</div>
+                            @endif
+                        </td>
+                        <td>
+                            <span class="role-preset-pill">{{ $invite->getRoleLabel() }}</span>
+                            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">
+                                {{ count($invPerms) }} privilege(s) assigned
+                            </div>
+                        </td>
+                        <td>
+                            @if($isExp)
+                                <span class="badge status-pill-blocked" style="font-size: 11px; padding: 3px 9px; border-radius: 6px;">Expired</span>
+                            @elseif($invite->expires_at)
+                                <span style="font-size: 12.5px; color: #cbd5e1;">{{ $invite->expires_at->diffForHumans() }}</span>
+                            @endif
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" onclick="copyInviteLink('{{ $invite->getSetupUrl() }}', this)" class="btn btn-secondary btn-action" style="height: 32px; padding: 0 11px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px;" title="Copy Setup Link">
+                                    <i class="fa-regular fa-copy"></i> <span>Copy Link</span>
+                                </button>
+                                <form action="{{ route('admin.admins.invitations.resend', $invite->id) }}" method="POST" style="margin: 0; display: inline;">
+                                    @csrf
+                                    <button type="submit" class="btn btn-action" style="height: 32px; padding: 0 11px; font-size: 12px; background: rgba(59, 130, 246, 0.14); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Resend Invitation Email">
+                                        <i class="fa-solid fa-paper-plane"></i> Resend
+                                    </button>
+                                </form>
+                                <form action="{{ route('admin.admins.invitations.revoke', $invite->id) }}" method="POST" style="margin: 0; display: inline;" onsubmit="return confirm('Revoke invitation for {{ addslashes($invite->email) }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-action" style="height: 32px; padding: 0 10px; font-size: 12px; background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 7px; cursor: pointer;" title="Revoke Invitation">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
+
+<!-- Invite / Create New Admin Modal -->
 <div id="create-admin-modal" class="rbac-modal-backdrop">
     <div class="rbac-modal-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
             <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 9px;">
-                <i class="fa-solid fa-user-plus" style="color: #60a5fa;"></i> Create New Administrator
+                <i class="fa-solid fa-user-plus" style="color: #60a5fa;"></i> Add Administrator
             </h3>
             <button type="button" onclick="closeCreateAdminModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
         </div>
 
-        <form action="{{ route('admin.admins.store') }}" method="POST">
+        <div class="modal-tab-bar">
+            <button type="button" id="modal-tab-btn-invite" class="modal-tab-btn active" onclick="switchAdminModalTab('invite')">
+                <i class="fa-solid fa-paper-plane"></i> Invite by Email
+            </button>
+            <button type="button" id="modal-tab-btn-direct" class="modal-tab-btn" onclick="switchAdminModalTab('direct')">
+                <i class="fa-solid fa-user-check"></i> Create Directly
+            </button>
+        </div>
+
+        <!-- Tab 1: Invite by Email -->
+        <form id="modal-panel-invite" action="{{ route('admin.admins.invite') }}" method="POST">
             @csrf
+            <input type="hidden" name="_modal_tab" value="invite">
+
+            <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 11px 14px; font-size: 12.5px; color: #bae6fd; margin-bottom: 16px;">
+                <i class="fa-solid fa-circle-info" style="margin-right: 6px;"></i>
+                Send a secure setup link to their email so they can confirm or customize their email address, fill in their name &amp; profile, and set their own password.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px;">
+                <div class="form-group">
+                    <label class="form-label">Recipient Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ old('_modal_tab') === 'invite' ? old('email') : '' }}" required placeholder="new.admin@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Admin Role Preset</label>
+                    <select name="admin_role" id="invite-admin-role" class="form-control" required>
+                        @foreach($rolePresets as $key => $preset)
+                            <option value="{{ $key }}" {{ old('_modal_tab') === 'invite' && old('admin_role') === $key ? 'selected' : ($key === 'content_manager' && old('_modal_tab') !== 'invite' ? 'selected' : '') }}>{{ $preset['label'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Personal Note (Optional)</label>
+                <input type="text" name="note" class="form-control" value="{{ old('note') }}" maxlength="500" placeholder="Optional welcome note included in the invitation email">
+            </div>
+
+            <div style="margin-top: 10px; margin-bottom: 18px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <label class="form-label" style="margin: 0;">Assigned Module Privileges</label>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" onclick="toggleAllInvitePrivs(true)" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;">Select All</button>
+                        <button type="button" onclick="toggleAllInvitePrivs(false)" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;">Clear All</button>
+                    </div>
+                </div>
+                <div class="priv-grid">
+                    @foreach($privileges as $pKey => $pMeta)
+                        <label class="priv-check-card">
+                            <input type="checkbox" name="admin_permissions[]" value="{{ $pKey }}" class="invite-priv-checkbox">
+                            <div>
+                                <div style="font-size: 12.5px; font-weight: 600; color: #f1f5f9;">
+                                    <i class="fa-solid {{ $pMeta['icon'] }}" style="color: #60a5fa; margin-right: 4px;"></i>
+                                    {{ $pMeta['label'] }}
+                                </div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.35;">{{ $pMeta['description'] }}</div>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px;">
+                <button type="button" onclick="closeCreateAdminModal()" class="btn btn-secondary" style="height: 40px; padding: 0 18px;">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="height: 40px; padding: 0 22px; font-weight: 600;">
+                    <i class="fa-solid fa-paper-plane"></i> Send Admin Invitation
+                </button>
+            </div>
+        </form>
+
+        <!-- Tab 2: Create Directly -->
+        <form id="modal-panel-direct" action="{{ route('admin.admins.store') }}" method="POST" style="display: none;">
+            @csrf
+            <input type="hidden" name="_modal_tab" value="direct">
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                 <div class="form-group">
@@ -383,7 +569,7 @@
             <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px;">
                 <div class="form-group">
                     <label class="form-label">Email Address</label>
-                    <input type="email" name="email" class="form-control" value="{{ old('email') }}" required placeholder="admin.member@legalsforum.com">
+                    <input type="email" name="email" class="form-control" value="{{ old('_modal_tab') === 'direct' ? old('email') : '' }}" required placeholder="admin.member@legalsforum.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Phone Number</label>
@@ -411,7 +597,7 @@
                     <label class="form-label">Admin Role Preset</label>
                     <select name="admin_role" id="create-admin-role" class="form-control" required>
                         @foreach($rolePresets as $key => $preset)
-                            <option value="{{ $key }}" {{ old('admin_role', 'content_manager') === $key ? 'selected' : '' }}>{{ $preset['label'] }}</option>
+                            <option value="{{ $key }}" {{ old('_modal_tab') === 'direct' && old('admin_role', 'content_manager') === $key ? 'selected' : ($key === 'content_manager' && old('_modal_tab') !== 'direct' ? 'selected' : '') }}>{{ $preset['label'] }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -491,28 +677,63 @@
 <script>
     const ROLE_PRESETS_MAP = @json(collect($rolePresets)->map(fn($p) => $p['permissions']));
 
-    function openCreateAdminModal() {
+    function switchAdminModalTab(tab) {
+        const invitePanel = document.getElementById('modal-panel-invite');
+        const directPanel = document.getElementById('modal-panel-direct');
+        const inviteBtn = document.getElementById('modal-tab-btn-invite');
+        const directBtn = document.getElementById('modal-tab-btn-direct');
+
+        if (tab === 'direct') {
+            invitePanel.style.display = 'none';
+            directPanel.style.display = 'block';
+            inviteBtn.classList.remove('active');
+            directBtn.classList.add('active');
+            applyPresetToCheckboxes(document.getElementById('create-admin-role').value, '.create-priv-checkbox');
+        } else {
+            directPanel.style.display = 'none';
+            invitePanel.style.display = 'block';
+            directBtn.classList.remove('active');
+            inviteBtn.classList.add('active');
+            applyPresetToCheckboxes(document.getElementById('invite-admin-role').value, '.invite-priv-checkbox');
+        }
+    }
+
+    function openCreateAdminModal(tab = 'invite') {
         document.getElementById('create-admin-modal').style.display = 'flex';
-        applyCreatePreset(document.getElementById('create-admin-role').value);
+        switchAdminModalTab(tab);
     }
 
     function closeCreateAdminModal() {
         document.getElementById('create-admin-modal').style.display = 'none';
     }
 
-    function applyCreatePreset(presetKey) {
+    function applyPresetToCheckboxes(presetKey, selector) {
         if (presetKey === 'custom') return;
         const perms = ROLE_PRESETS_MAP[presetKey] || [];
-        document.querySelectorAll('.create-priv-checkbox').forEach(cb => {
+        document.querySelectorAll(selector).forEach(cb => {
             cb.checked = perms.includes(cb.value);
         });
     }
 
     function toggleAllCreatePrivs(state) {
-        document.querySelectorAll('.create-priv-checkbox').forEach(cb => {
-            cb.checked = state;
-        });
+        document.querySelectorAll('.create-priv-checkbox').forEach(cb => cb.checked = state);
         document.getElementById('create-admin-role').value = state ? 'administrator' : 'custom';
+    }
+
+    function toggleAllInvitePrivs(state) {
+        document.querySelectorAll('.invite-priv-checkbox').forEach(cb => cb.checked = state);
+        document.getElementById('invite-admin-role').value = state ? 'administrator' : 'custom';
+    }
+
+    function copyInviteLink(url, btn) {
+        navigator.clipboard.writeText(url).then(function () {
+            const label = btn.querySelector('span');
+            if (label) {
+                const orig = label.textContent;
+                label.textContent = 'Copied!';
+                setTimeout(() => label.textContent = orig, 1800);
+            }
+        });
     }
 
     function openStatusModal(actionUrl, actionLabel, targetName, accentHex) {
@@ -537,22 +758,19 @@
         document.getElementById('status-action-modal').style.display = 'none';
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        const roleSelect = document.getElementById('create-admin-role');
-        const statusSelect = document.getElementById('create-admin-status');
-        const reasonWrap = document.getElementById('create-status-reason-wrap');
+    function wirePresetSync(selectId, checkboxSelector) {
+        const roleSelect = document.getElementById(selectId);
+        if (!roleSelect) return;
 
-        if (roleSelect) {
-            roleSelect.addEventListener('change', function () {
-                applyCreatePreset(this.value);
-            });
-        }
+        roleSelect.addEventListener('change', function () {
+            applyPresetToCheckboxes(this.value, checkboxSelector);
+        });
 
-        document.querySelectorAll('.create-priv-checkbox').forEach(cb => {
+        document.querySelectorAll(checkboxSelector).forEach(cb => {
             cb.addEventListener('change', function () {
-                if (roleSelect && roleSelect.value !== 'custom') {
+                if (roleSelect.value !== 'custom') {
                     const expected = ROLE_PRESETS_MAP[roleSelect.value] || [];
-                    const checked = Array.from(document.querySelectorAll('.create-priv-checkbox:checked')).map(c => c.value);
+                    const checked = Array.from(document.querySelectorAll(checkboxSelector + ':checked')).map(c => c.value);
                     const same = expected.length === checked.length && expected.every(v => checked.includes(v));
                     if (!same) {
                         roleSelect.value = 'custom';
@@ -560,7 +778,14 @@
                 }
             });
         });
+    }
 
+    document.addEventListener('DOMContentLoaded', function () {
+        wirePresetSync('invite-admin-role', '.invite-priv-checkbox');
+        wirePresetSync('create-admin-role', '.create-priv-checkbox');
+
+        const statusSelect = document.getElementById('create-admin-status');
+        const reasonWrap = document.getElementById('create-status-reason-wrap');
         if (statusSelect && reasonWrap) {
             statusSelect.addEventListener('change', function () {
                 reasonWrap.style.display = this.value === 'active' ? 'none' : 'block';
@@ -568,7 +793,7 @@
         }
 
         @if($errors->any())
-            openCreateAdminModal();
+            openCreateAdminModal(@json(old('_modal_tab', 'invite')));
         @endif
     });
 </script>

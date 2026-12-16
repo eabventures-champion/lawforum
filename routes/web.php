@@ -649,6 +649,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     // Super Admin RBAC: Admin Accounts, Roles, Privileges & Status Control
     Route::get('admins', 'Admin\AdminManagementController@index')->name('admin.admins.index');
     Route::post('admins', 'Admin\AdminManagementController@store')->name('admin.admins.store');
+    Route::post('admins/invite', 'Admin\AdminManagementController@sendInvite')->name('admin.admins.invite');
+    Route::post('admins/invitations/{id}/resend', 'Admin\AdminManagementController@resendInvite')->name('admin.admins.invitations.resend');
+    Route::delete('admins/invitations/{id}', 'Admin\AdminManagementController@revokeInvite')->name('admin.admins.invitations.revoke');
     Route::get('admins/{id}/edit', 'Admin\AdminManagementController@edit')->name('admin.admins.edit');
     Route::put('admins/{id}', 'Admin\AdminManagementController@update')->name('admin.admins.update');
     Route::post('admins/{id}/suspend', 'Admin\AdminManagementController@suspend')->name('admin.admins.suspend');
@@ -889,6 +892,10 @@ Route::get('/admin/login/verify-2fa', 'Admin\LoginController@show2faForm')->name
 Route::post('/admin/login/verify-2fa', 'Admin\LoginController@verify2fa')->name('admin.login.2fa.verify');
 Route::post('/admin/login/resend-2fa', 'Admin\LoginController@resend2fa')->name('admin.login.2fa.resend');
 Route::get('/admin/login/cancel-2fa', 'Admin\LoginController@cancel2fa')->name('admin.login.cancel');
+
+// Admin Email Invitation Setup Routes (Public token-verified)
+Route::get('/admin/invite/{token}', 'Admin\AdminInviteController@show')->name('admin.invite.accept');
+Route::post('/admin/invite/{token}', 'Admin\AdminInviteController@complete')->name('admin.invite.complete');
 
 // Dynamic Page Routing
 Route::get('page/{slug}', 'PageController@show')->name('dynamic.page');

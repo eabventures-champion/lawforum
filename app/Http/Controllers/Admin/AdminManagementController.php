@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\AdminInvitation;
 use App\Http\Controllers\Controller;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminManagementController extends Controller
@@ -44,6 +47,7 @@ class AdminManagementController extends Controller
     public function index()
     {
         $this->authorizeSuperAdmin();
+        AdminInvitation::ensureTableExists();
         User::syncSuperAdminAccount();
 
         $admins = User::admins()
@@ -51,23 +55,161 @@ class AdminManagementController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
+        $pendingInvitations = AdminInvitation::where('status', AdminInvitation::STATUS_PENDING)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         $totalAdmins = $admins->count();
         $activeAdmins = $admins->filter(fn (User $u) => !$u->isSuspendedOrBlocked())->count();
         $suspendedAdmins = $admins->filter(fn (User $u) => $u->isSuspended())->count();
         $blockedAdmins = $admins->filter(fn (User $u) => $u->isBlocked())->count();
+        $pendingInvitesCount = $pendingInvitations->count();
 
         $rolePresets = User::ADMIN_ROLE_PRESETS;
         $privileges = User::ADMIN_PRIVILEGES;
 
         return view('admin.admins.index', compact(
             'admins',
+            'pendingInvitations',
             'totalAdmins',
             'activeAdmins',
             'suspendedAdmins',
             'blockedAdmins',
+            'pendingInvitesCount',
             'rolePresets',
             'privileges'
         ));
+    }
+
+    public function sendInvite(Request $request)
+    {
+        $this->authorizeSuperAdmin();
+        AdminInvitation::ensureTableExists();
+
+        $presetKeys = array_keys(User::ADMIN_ROLE_PRESETS);
+        $privilegeKeys = array_keys(User::ADMIN_PRIVILEGES);
+
+        $request->validate([
+            'email' => 'required|email|max:255',
+            'admin_role' => ['required', Rule::in($presetKeys)],
+            'admin_permissions' => 'nullable|array',
+            'admin_permissions.*' => [Rule::in($privilegeKeys)],
+            'note' => 'nullable|string|max:500',
+        ]);
+
+        $cleanEmail = trim((string) $request->input('email'));
+        $existingUser = User::findByNormalizedEmail($cleanEmail);
+        if ($existingUser && $existingUser->isAdmin()) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['email' => "{$cleanEmail} already belongs to an administrator account."]);
+        }
+
+        // Revoke any earlier pending invites for the same email
+        AdminInvitation::whereRaw('LOWER(TRIM(email)) = ?', [strtolower($cleanEmail)])
+            ->where('status', AdminInvitation::STATUS_PENDING)
+            ->update(['status' => AdminInvitation::STATUS_REVOKED]);
+
+        $adminRole = (string) $request->input('admin_role');
+        $permissions = $this->resolveSubmittedPermissions($request, $adminRole);
+
+        $invitation = AdminInvitation::create([
+            'email' => $cleanEmail,
+            'token' => Str::random(64),
+            'admin_role' => $adminRole,
+            'admin_permissions' => $permissions,
+            'note' => $request->filled('note') ? trim((string) $request->input('note')) : null,
+            'invited_by' => auth()->id(),
+            'status' => AdminInvitation::STATUS_PENDING,
+            'expires_at' => Carbon::now()->addDays(7),
+        ]);
+
+        $delivery = $this->deliverInvitationEmail($invitation);
+
+        if ($delivery['sent']) {
+            return redirect()->route('admin.admins.index')
+                ->with('success', "Invitation email sent to {$cleanEmail}. They can now set up their email, profile details, and password.");
+        }
+
+        return redirect()->route('admin.admins.index')
+            ->with('success', "Invitation created for {$cleanEmail} (email delivery issue: {$delivery['error']}). Copy the setup link from Pending Admin Invitations below.");
+    }
+
+    public function resendInvite($id)
+    {
+        $this->authorizeSuperAdmin();
+        AdminInvitation::ensureTableExists();
+
+        $invitation = AdminInvitation::findOrFail($id);
+        if ($invitation->status !== AdminInvitation::STATUS_PENDING) {
+            return redirect()->route('admin.admins.index')
+                ->with('error', 'Only pending invitations can be resent.');
+        }
+
+        $invitation->expires_at = Carbon::now()->addDays(7);
+        $invitation->save();
+
+        $delivery = $this->deliverInvitationEmail($invitation);
+
+        if ($delivery['sent']) {
+            return redirect()->route('admin.admins.index')
+                ->with('success', "Invitation email resent to {$invitation->email} (valid for 7 more days).");
+        }
+
+        return redirect()->route('admin.admins.index')
+            ->with('error', "Could not send email to {$invitation->email}: {$delivery['error']}. You can still copy their setup link below.");
+    }
+
+    public function revokeInvite($id)
+    {
+        $this->authorizeSuperAdmin();
+        AdminInvitation::ensureTableExists();
+
+        $invitation = AdminInvitation::findOrFail($id);
+        $email = $invitation->email;
+        $invitation->status = AdminInvitation::STATUS_REVOKED;
+        $invitation->save();
+
+        return redirect()->route('admin.admins.index')
+            ->with('success', "Invitation for {$email} has been revoked.");
+    }
+
+    /**
+     * @return array{sent: bool, error: ?string}
+     */
+    protected function deliverInvitationEmail(AdminInvitation $invitation): array
+    {
+        try {
+            $setupUrl = $invitation->getSetupUrl();
+            $roleLabel = $invitation->getRoleLabel();
+            $privilegeLabels = $invitation->getPrivilegeLabels();
+            $inviterEmail = auth()->user()->email ?? User::SUPER_ADMIN_EMAIL;
+            $note = $invitation->note;
+            $logoPath = public_path('images/gavel-logo.png');
+
+            Mail::send('emails.admin_invitation', [
+                'invitation' => $invitation,
+                'setupUrl' => $setupUrl,
+                'roleLabel' => $roleLabel,
+                'privilegeLabels' => $privilegeLabels,
+                'inviterEmail' => $inviterEmail,
+                'note' => $note,
+                'logoSrc' => is_file($logoPath) ? null : asset('images/gavel-logo.png'),
+                'logoPath' => is_file($logoPath) ? $logoPath : null,
+            ], function ($message) use ($invitation, $roleLabel, $logoPath) {
+                $message->to($invitation->email)
+                    ->subject("You're Invited to Legals Forum Admin Portal ({$roleLabel})");
+            });
+
+            return ['sent' => true, 'error' => null];
+        } catch (\Throwable $e) {
+            logger()->warning('Failed to send admin invitation email: ' . $e->getMessage(), [
+                'invitation_id' => $invitation->id,
+                'email' => $invitation->email,
+            ]);
+
+            return ['sent' => false, 'error' => $e->getMessage()];
+        }
     }
 
     public function store(Request $request)
