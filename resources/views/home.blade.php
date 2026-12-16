@@ -1363,6 +1363,8 @@
             align-items: center;
             justify-content: space-between;
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
             padding: 16px 20px;
             border-radius: 14px;
             gap: 16px;
@@ -1480,6 +1482,8 @@
             gap: 10px;
             flex-wrap: wrap;
             flex-shrink: 0;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .lf-plan-banner a.lf-plan-btn-primary,
@@ -1496,6 +1500,8 @@
             text-decoration: none;
             margin-left: 0;
             white-space: nowrap;
+            box-sizing: border-box;
+            max-width: 100%;
             transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
         }
         .lf-plan-banner a.lf-plan-btn-primary {
@@ -2702,6 +2708,88 @@
                 border-radius: 10px !important;
                 white-space: nowrap !important;
                 box-sizing: border-box !important;
+            }
+
+            .lf-plan-banner {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px;
+                gap: 12px;
+                max-width: 100%;
+                min-width: 0;
+            }
+            .lf-plan-banner--demo .lf-plan-banner-lead,
+            .lf-plan-banner--locked .lf-plan-banner-lead {
+                display: grid;
+                grid-template-columns: 38px minmax(0, 1fr);
+                grid-template-areas:
+                    "icon title"
+                    "desc desc";
+                gap: 10px 12px;
+                align-items: center;
+                flex: none;
+                width: 100%;
+                min-width: 0;
+            }
+            .lf-plan-banner--active .lf-plan-banner-lead {
+                align-items: flex-start;
+                flex: none;
+                width: 100%;
+            }
+            .lf-plan-banner-icon {
+                grid-area: icon;
+                width: 38px;
+                height: 38px;
+                font-size: 15px;
+                border-radius: 10px;
+            }
+            .lf-plan-banner-body {
+                display: contents;
+            }
+            .lf-plan-banner-title-row {
+                grid-area: title;
+                margin-bottom: 0;
+                gap: 6px;
+                min-width: 0;
+            }
+            .lf-plan-banner-title {
+                font-size: 14px;
+                line-height: 1.3;
+            }
+            .lf-plan-banner-badge {
+                font-size: 9.5px;
+                padding: 2px 7px;
+            }
+            .lf-plan-banner-desc {
+                grid-area: desc;
+                font-size: 12.5px;
+                line-height: 1.5;
+            }
+            .lf-plan-banner-actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: stretch;
+                gap: 8px;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                flex-shrink: 1;
+            }
+            .lf-plan-banner a.lf-plan-btn-primary,
+            .lf-plan-banner a.lf-plan-btn-secondary,
+            .lf-plan-banner a.lf-plan-btn-danger {
+                flex: 1 1 180px;
+                max-width: 100%;
+                min-width: 0;
+                padding: 10px 14px;
+                font-size: 13px;
+                white-space: normal;
+                text-align: center;
+                box-sizing: border-box;
+            }
+            .lf-plan-banner--active .lf-plan-banner-link {
+                align-self: flex-start;
+                margin-left: 26px;
             }
         }
     </style>
