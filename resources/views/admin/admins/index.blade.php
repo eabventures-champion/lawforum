@@ -505,9 +505,9 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">Admin Role Preset</label>
-                    <select name="admin_role" id="invite-admin-role" class="form-control" required>
+                    <select name="admin_role" id="invite-admin-role" class="form-control" style="background-color: #121824; color: #f3f4f6;" required>
                         @foreach($rolePresets as $key => $preset)
-                            <option value="{{ $key }}" {{ old('_modal_tab') === 'invite' && old('admin_role') === $key ? 'selected' : ($key === 'content_manager' && old('_modal_tab') !== 'invite' ? 'selected' : '') }}>{{ $preset['label'] }}</option>
+                            <option value="{{ $key }}" style="background-color: #121824; color: #f3f4f6;" {{ old('_modal_tab') === 'invite' && old('admin_role') === $key ? 'selected' : ($key === 'content_manager' && old('_modal_tab') !== 'invite' ? 'selected' : '') }}>{{ $preset['label'] }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -595,18 +595,18 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px;">
                 <div class="form-group">
                     <label class="form-label">Admin Role Preset</label>
-                    <select name="admin_role" id="create-admin-role" class="form-control" required>
+                    <select name="admin_role" id="create-admin-role" class="form-control" style="background-color: #121824; color: #f3f4f6;" required>
                         @foreach($rolePresets as $key => $preset)
-                            <option value="{{ $key }}" {{ old('_modal_tab') === 'direct' && old('admin_role', 'content_manager') === $key ? 'selected' : ($key === 'content_manager' && old('_modal_tab') !== 'direct' ? 'selected' : '') }}>{{ $preset['label'] }}</option>
+                            <option value="{{ $key }}" style="background-color: #121824; color: #f3f4f6;" {{ old('_modal_tab') === 'direct' && old('admin_role', 'content_manager') === $key ? 'selected' : ($key === 'content_manager' && old('_modal_tab') !== 'direct' ? 'selected' : '') }}>{{ $preset['label'] }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Initial Account Status</label>
-                    <select name="admin_status" id="create-admin-status" class="form-control" required>
-                        <option value="active" selected>Active (Immediate Portal Access)</option>
-                        <option value="suspended">Suspended (Temporarily Paused)</option>
-                        <option value="blocked">Blocked (Access Denied)</option>
+                    <select name="admin_status" id="create-admin-status" class="form-control" style="background-color: #121824; color: #f3f4f6;" required>
+                        <option value="active" style="background-color: #121824; color: #f3f4f6;" selected>Active (Immediate Portal Access)</option>
+                        <option value="suspended" style="background-color: #121824; color: #f3f4f6;">Suspended (Temporarily Paused)</option>
+                        <option value="blocked" style="background-color: #121824; color: #f3f4f6;">Blocked (Access Denied)</option>
                     </select>
                 </div>
             </div>

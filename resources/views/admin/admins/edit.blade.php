@@ -101,9 +101,9 @@
                 @php
                     $selectedRole = old('admin_role', $admin->admin_role ?: 'administrator');
                 @endphp
-                <select name="admin_role" id="edit-admin-role" class="form-control" required>
+                <select name="admin_role" id="edit-admin-role" class="form-control" style="background-color: #121824; color: #f3f4f6;" required>
                     @foreach($rolePresets as $key => $preset)
-                        <option value="{{ $key }}" {{ $selectedRole === $key ? 'selected' : '' }}>{{ $preset['label'] }}</option>
+                        <option value="{{ $key }}" style="background-color: #121824; color: #f3f4f6;" {{ $selectedRole === $key ? 'selected' : '' }}>{{ $preset['label'] }}</option>
                     @endforeach
                 </select>
                 @error('admin_role') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
@@ -114,10 +114,10 @@
                 @php
                     $selectedStatus = old('admin_status', $admin->admin_status ?: 'active');
                 @endphp
-                <select name="admin_status" id="edit-admin-status" class="form-control" required>
-                    <option value="active" {{ $selectedStatus === 'active' ? 'selected' : '' }}>Active (Portal Access Allowed)</option>
-                    <option value="suspended" {{ $selectedStatus === 'suspended' ? 'selected' : '' }}>Suspended (Temporarily Paused)</option>
-                    <option value="blocked" {{ $selectedStatus === 'blocked' ? 'selected' : '' }}>Blocked (Access Denied)</option>
+                <select name="admin_status" id="edit-admin-status" class="form-control" style="background-color: #121824; color: #f3f4f6;" required>
+                    <option value="active" style="background-color: #121824; color: #f3f4f6;" {{ $selectedStatus === 'active' ? 'selected' : '' }}>Active (Portal Access Allowed)</option>
+                    <option value="suspended" style="background-color: #121824; color: #f3f4f6;" {{ $selectedStatus === 'suspended' ? 'selected' : '' }}>Suspended (Temporarily Paused)</option>
+                    <option value="blocked" style="background-color: #121824; color: #f3f4f6;" {{ $selectedStatus === 'blocked' ? 'selected' : '' }}>Blocked (Access Denied)</option>
                 </select>
                 @error('admin_status') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
             </div>

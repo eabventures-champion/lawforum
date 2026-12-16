@@ -55,6 +55,16 @@
             flex-shrink: 0 !important;
             margin-left: auto !important;
         }
+        select.form-control {
+            background-color: #121824 !important;
+            color: #f3f4f6 !important;
+            color-scheme: dark;
+        }
+        select.form-control option,
+        select.form-control optgroup {
+            background-color: #121824;
+            color: #f3f4f6;
+        }
     </style>
     @yield('styles')
 </head>
