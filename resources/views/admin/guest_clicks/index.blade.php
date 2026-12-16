@@ -278,15 +278,36 @@
         pointer-events: none;
     }
 
+    .gc-date-group-row {
+        cursor: pointer;
+        user-select: none;
+    }
+
     .gc-date-group-row td {
         background: rgba(59, 130, 246, 0.08) !important;
         border-top: 1px solid rgba(59, 130, 246, 0.22);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         padding: 10px 24px !important;
+        transition: background-color 0.15s ease;
     }
 
     .gc-date-group-row:hover td {
-        background: rgba(59, 130, 246, 0.08) !important;
+        background: rgba(59, 130, 246, 0.14) !important;
+    }
+
+    .gc-date-chevron {
+        font-size: 11px;
+        color: #93c5fd;
+        transition: transform 0.2s ease;
+        display: inline-block;
+    }
+
+    .gc-date-group-row.is-expanded .gc-date-chevron {
+        transform: rotate(90deg);
+    }
+
+    .gc-date-group-item.is-collapsed {
+        display: none;
     }
 
     .gc-date-group-header {
@@ -490,6 +511,12 @@
                 Showing {{ number_format($clicks->total()) }} matching click{{ $clicks->total() === 1 ? '' : 's' }}
             </p>
         </div>
+        @if($clicks->count() > 0)
+            <button type="button" id="gcToggleAllDatesBtn" class="gc-page-btn" style="cursor: pointer;">
+                <i class="fa-solid fa-angles-down" style="font-size: 11px;"></i>
+                <span>Expand All</span>
+            </button>
+        @endif
     </div>
 
     <form action="{{ route('admin.guest-clicks.index') }}" method="GET" class="gc-filter-bar">
@@ -570,10 +597,11 @@
                             ? (int) $dayStat->unique_ips
                             : $dayClicks->pluck('ip_address')->filter()->unique()->count();
                     @endphp
-                    <tr class="gc-date-group-row">
+                    <tr class="gc-date-group-row" data-date-group="{{ $dateKey }}" role="button" tabindex="0" aria-expanded="false" onclick="toggleGuestDateGroup(this)">
                         <td colspan="4">
                             <div class="gc-date-group-header">
                                 <span class="gc-date-group-title">
+                                    <i class="fa-solid fa-chevron-right gc-date-chevron" aria-hidden="true"></i>
                                     <i class="fa-regular fa-calendar" style="color: #60a5fa;"></i>
                                     <span>{{ $dateFormatted }}</span>
                                     @if($dateKey === $todayKey)
@@ -600,7 +628,7 @@
                                 ? 'fa-mobile-screen'
                                 : ($click->device_type === 'tablet' ? 'fa-tablet-screen-button' : 'fa-desktop');
                         @endphp
-                        <tr>
+                        <tr class="gc-date-group-item is-collapsed" data-date-group="{{ $dateKey }}">
                             <td style="padding-left: 24px;">
                                 <div style="color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap;">
                                     {{ $click->created_at ? $click->created_at->format('h:i A') : 'N/A' }}
@@ -669,4 +697,63 @@
         </div>
     @endif
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    function setGuestDateGroupState(headerRow, expand) {
+        if (!headerRow) return;
+        const key = headerRow.getAttribute('data-date-group');
+        if (!key) return;
+        headerRow.classList.toggle('is-expanded', expand);
+        headerRow.setAttribute('aria-expanded', expand ? 'true' : 'false');
+        document.querySelectorAll('.gc-date-group-item').forEach(function (row) {
+            if (row.getAttribute('data-date-group') === key) {
+                row.classList.toggle('is-collapsed', !expand);
+            }
+        });
+    }
+
+    function syncToggleAllDatesButton() {
+        const btn = document.getElementById('gcToggleAllDatesBtn');
+        if (!btn) return;
+        const headers = Array.from(document.querySelectorAll('.gc-date-group-row'));
+        const allExpanded = headers.length > 0 && headers.every(h => h.classList.contains('is-expanded'));
+        const icon = btn.querySelector('i');
+        const label = btn.querySelector('span');
+        if (icon) {
+            icon.className = allExpanded ? 'fa-solid fa-angles-up' : 'fa-solid fa-angles-down';
+        }
+        if (label) {
+            label.textContent = allExpanded ? 'Collapse All' : 'Expand All';
+        }
+    }
+
+    window.toggleGuestDateGroup = function (headerRow) {
+        const isExpanded = headerRow.classList.contains('is-expanded');
+        setGuestDateGroupState(headerRow, !isExpanded);
+        syncToggleAllDatesButton();
+    };
+
+    document.addEventListener('keydown', function (e) {
+        const headerRow = e.target.closest('.gc-date-group-row');
+        if (!headerRow) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            window.toggleGuestDateGroup(headerRow);
+        }
+    });
+
+    const toggleAllBtn = document.getElementById('gcToggleAllDatesBtn');
+    if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', function () {
+            const headers = Array.from(document.querySelectorAll('.gc-date-group-row'));
+            const anyCollapsed = headers.some(h => !h.classList.contains('is-expanded'));
+            headers.forEach(function (h) {
+                setGuestDateGroupState(h, anyCollapsed);
+            });
+            syncToggleAllDatesButton();
+        });
+    }
+</script>
 @endsection
