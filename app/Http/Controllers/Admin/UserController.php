@@ -99,6 +99,8 @@ class UserController extends Controller
     ];
     public function index(Request $request)
     {
+        User::ensureAdminRbacColumns();
+
         // 1. Base query with search filter
         $baseQuery = User::query();
 
@@ -497,14 +499,28 @@ class UserController extends Controller
 
     public function edit($id)
     {
+        User::ensureAdminRbacColumns();
         $user = User::with('subscription')->findOrFail($id);
+
+        if ($user->isAdmin() && !auth()->user()->isSuperAdmin()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Only the Main Super Admin can edit administrator accounts.');
+        }
+
         $subscriptions = Subscription::orderBy('price', 'asc')->get();
         return view('admin.users.edit', compact('user', 'subscriptions'));
     }
 
     public function update(Request $request, $id)
     {
+        User::ensureAdminRbacColumns();
         $user = User::findOrFail($id);
+        $actorIsSuper = auth()->check() && auth()->user()->isSuperAdmin();
+
+        if ($user->isAdmin() && !$actorIsSuper) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Only the Main Super Admin can update administrator accounts.');
+        }
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -516,11 +532,21 @@ class UserController extends Controller
             'id_card_no' => 'nullable|string|max:100',
             'year_of_completion' => 'nullable|digits:4|integer|min:1950|max:2050',
             'role_id' => 'required|integer',
+            'admin_role' => 'nullable|string|max:60',
+            'admin_status' => 'nullable|in:active,suspended,blocked',
             'subscription_id' => 'nullable|exists:subscriptions,id',
             'subscription_expiry' => 'nullable|date',
         ]);
 
-        $user->update([
+        $newRoleId = (int) $request->role_id;
+        if (!$actorIsSuper && $newRoleId === 1) {
+            $newRoleId = (int) ($user->role_id ?: 2);
+        }
+        if ($user->isSuperAdmin()) {
+            $newRoleId = 1;
+        }
+
+        $updateData = [
             'name' => $request->name,
             'lname' => $request->lname,
             'email' => $request->email,
@@ -529,11 +555,33 @@ class UserController extends Controller
             'institution' => $request->has('institution') ? $request->institution : $user->institution,
             'id_card_no' => $request->has('id_card_no') ? $request->id_card_no : $user->id_card_no,
             'year_of_completion' => $request->has('year_of_completion') ? $request->year_of_completion : $user->year_of_completion,
-            'role_id' => $request->role_id,
+            'role_id' => $newRoleId,
             'subscription_id' => $request->subscription_id ?: null,
             'check_subscription' => $request->has('check_subscription') ? 1 : 0,
             'subscription_expiry' => $request->filled('subscription_expiry') ? Carbon::parse($request->subscription_expiry) : null,
-        ]);
+        ];
+
+        if ($actorIsSuper && !$user->isSuperAdmin()) {
+            if ($newRoleId === 1) {
+                $requestedAdminRole = $request->input('admin_role', $user->admin_role ?: 'administrator');
+                $updateData['admin_role'] = array_key_exists($requestedAdminRole, User::ADMIN_ROLE_PRESETS)
+                    ? $requestedAdminRole
+                    : 'administrator';
+                $updateData['registration_locked'] = true;
+            } else {
+                $updateData['admin_role'] = null;
+                $updateData['admin_permissions'] = null;
+            }
+
+            if ($request->filled('admin_status')) {
+                $updateData['admin_status'] = $request->input('admin_status');
+                if ($updateData['admin_status'] === User::ADMIN_STATUS_ACTIVE) {
+                    $updateData['status_reason'] = null;
+                }
+            }
+        }
+
+        $user->update($updateData);
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
     }
@@ -541,13 +589,18 @@ class UserController extends Controller
     public function destroy($id)
     {
         $user = User::findOrFail($id);
-        
+        $actor = auth()->user();
+
         if ($user->id === auth()->id()) {
             return redirect()->route('admin.users.index')->with('error', 'You cannot delete your own account.');
         }
 
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.users.index')->with('error', 'Admin accounts are protected and cannot be deleted.');
+        if ($user->isSuperAdmin()) {
+            return redirect()->route('admin.users.index')->with('error', 'The Main Super Admin account is protected and cannot be deleted.');
+        }
+
+        if ($user->isAdmin() && (!$actor || !$actor->isSuperAdmin())) {
+            return redirect()->route('admin.users.index')->with('error', 'Only the Main Super Admin can delete administrator accounts.');
         }
 
         $user->delete();
@@ -563,16 +616,18 @@ class UserController extends Controller
             return redirect()->route('admin.users.index')->with('error', 'No users selected for deletion.');
         }
 
-        // Prevent deleting admin accounts or self
-        $adminIds = User::where(function($q) {
-            $q->where('role_id', 1)
-              ->orWhere('email', 'admin@admin.com');
-        })->pluck('id')->toArray();
-        $adminIds[] = auth()->id();
+        $actorIsSuper = auth()->check() && auth()->user()->isSuperAdmin();
 
-        $safeIds = array_diff($ids, $adminIds);
+        $protectedQuery = $actorIsSuper
+            ? User::whereRaw('LOWER(TRIM(email)) = ?', [User::SUPER_ADMIN_EMAIL])
+            : User::admins();
+
+        $protectedIds = $protectedQuery->pluck('id')->toArray();
+        $protectedIds[] = auth()->id();
+
+        $safeIds = array_diff($ids, $protectedIds);
         if (empty($safeIds)) {
-            return redirect()->route('admin.users.index')->with('error', 'Admin accounts are protected and cannot be deleted.');
+            return redirect()->route('admin.users.index')->with('error', 'Protected admin accounts cannot be deleted.');
         }
 
         User::whereIn('id', $safeIds)->delete();
@@ -589,6 +644,10 @@ class UserController extends Controller
 
         if ($targetUser->id === auth()->id()) {
             return redirect()->back()->with('error', 'You cannot impersonate your own account.');
+        }
+
+        if ($targetUser->isSuperAdmin()) {
+            return redirect()->back()->with('error', 'The Main Super Admin account cannot be impersonated.');
         }
 
         // Store original admin ID in session

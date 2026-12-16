@@ -33,6 +33,8 @@ class LoginController extends Controller
      */
     public function login(Request $request)
     {
+        User::ensureAdminRbacColumns();
+
         $request->validate([
             'email' => 'required|email',
             'password' => 'required|min:6',
@@ -49,14 +51,24 @@ class LoginController extends Controller
                 ]);
         }
 
-        $user = User::where('email', $request->input('email'))->first();
+        $user = User::findByNormalizedEmail($request->input('email'));
 
         // Validate that the user is an administrator
-        if (!$user || (!$user->isAdmin() && $user->email !== 'admin@admin.com' && strpos($user->email, '@admin.com') === false)) {
+        if (!$user || !$user->isAdmin()) {
             return redirect()->back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors([
                     'email' => 'Access Denied: This login portal is strictly reserved for system administrators.',
+                ]);
+        }
+
+        if ($user->isSuspendedOrBlocked()) {
+            $statusLabel = $user->isBlocked() ? 'blocked' : 'suspended';
+            $reason = $user->status_reason ? ' Reason: ' . $user->status_reason : '';
+            return redirect()->back()
+                ->withInput($request->only('email', 'remember'))
+                ->withErrors([
+                    'email' => "Your administrator account has been {$statusLabel}.{$reason} Contact " . User::SUPER_ADMIN_EMAIL . '.',
                 ]);
         }
 
@@ -75,7 +87,7 @@ class LoginController extends Controller
                 Cookie::queue(Cookie::forget('remember_email'));
             }
 
-            return redirect()->route('admin.dashboard')
+            return redirect()->route($user->getFirstPermittedAdminRoute())
                 ->with('success', 'Welcome to Legals Forum Administration Portal!');
         }
 
@@ -193,6 +205,17 @@ class LoginController extends Controller
         $userId = $pending['user_id'];
         $user = User::findOrFail($userId);
 
+        if ($user->isSuspendedOrBlocked()) {
+            $statusLabel = $user->isBlocked() ? 'blocked' : 'suspended';
+            $reason = $user->status_reason ? ' Reason: ' . $user->status_reason : '';
+            $msg = "Your administrator account has been {$statusLabel}.{$reason}";
+            session()->forget(['admin_2fa_pending', 'admin_2fa_dev_code']);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            return redirect()->route('admin.login')->withErrors(['email' => $msg]);
+        }
+
         $twoFactor = AdminTwoFactorCode::where('user_id', $userId)
             ->where('used', false)
             ->latest('id')
@@ -242,15 +265,17 @@ class LoginController extends Controller
             Cookie::queue(Cookie::forget('remember_email'));
         }
 
+        $targetRoute = route($user->getFirstPermittedAdminRoute());
+
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success'  => true,
-                'redirect' => route('admin.dashboard'),
+                'redirect' => $targetRoute,
                 'message'  => 'Two-factor authentication verified successfully!',
             ]);
         }
 
-        return redirect()->route('admin.dashboard')
+        return redirect($targetRoute)
             ->with('success', 'Two-factor authentication verified. Welcome to Legals Forum Administration Portal!');
     }
 

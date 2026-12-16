@@ -47,6 +47,20 @@ class LoginController extends Controller
      */
     protected function authenticated(\Illuminate\Http\Request $request, $user)
     {
+        \App\User::ensureAdminRbacColumns();
+
+        if ($user->isSuspendedOrBlocked()) {
+            $statusLabel = $user->isBlocked() ? 'blocked' : 'suspended';
+            $reason = $user->status_reason ? ' Reason: ' . $user->status_reason : '';
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => "Your account has been {$statusLabel}.{$reason} Contact " . \App\User::SUPER_ADMIN_EMAIL . '.',
+            ]);
+        }
+
         // Persist or clear remembered email cookie for login form pre-population
         if ($request->filled('remember')) {
             \Illuminate\Support\Facades\Cookie::queue(

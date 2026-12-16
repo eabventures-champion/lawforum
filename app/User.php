@@ -21,6 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
+        'admin_role', 'admin_permissions', 'admin_status', 'status_reason', 'status_updated_at',
         'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked',
         'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used',
         'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
@@ -43,6 +44,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at' => 'datetime',
         'registration_locked' => 'boolean',
+        'admin_permissions' => 'array',
+        'status_updated_at' => 'datetime',
         'is_demo_mode' => 'boolean',
         'demo_started_at' => 'datetime',
         'demo_extended' => 'boolean',
@@ -52,6 +55,124 @@ class User extends Authenticatable implements MustVerifyEmail
         'demo_extension_notified_at' => 'datetime',
         'demo_final_expired_notified_at' => 'datetime',
     ];
+
+    public const SUPER_ADMIN_EMAIL = 'info@legalsforum.com';
+
+    public const ADMIN_STATUS_ACTIVE = 'active';
+    public const ADMIN_STATUS_SUSPENDED = 'suspended';
+    public const ADMIN_STATUS_BLOCKED = 'blocked';
+
+    /**
+     * Granular admin privileges assignable by the Super Admin.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const ADMIN_PRIVILEGES = [
+        'dashboard' => [
+            'label' => 'Dashboard & Operating Mode',
+            'description' => 'View dashboard analytics and switch between Standard & Researcher Event modes.',
+            'icon' => 'fa-chart-pie',
+        ],
+        'users' => [
+            'label' => 'Users Management & Impersonation',
+            'description' => 'View, edit, verify, export, impersonate, and manage registered users.',
+            'icon' => 'fa-users',
+        ],
+        'guest_monitor' => [
+            'label' => 'Guest Access Monitor',
+            'description' => 'Track and export Continue as Guest telemetry logs.',
+            'icon' => 'fa-user-secret',
+        ],
+        'bulk_emails' => [
+            'label' => 'Bulk Emails & Campaigns',
+            'description' => 'Compose, schedule, send, and manage bulk email campaigns.',
+            'icon' => 'fa-envelopes-bulk',
+        ],
+        'sent_emails' => [
+            'label' => 'Sent Emails Log',
+            'description' => 'Inspect sent emails archive and delivery HTML previews.',
+            'icon' => 'fa-paper-plane',
+        ],
+        'notifications' => [
+            'label' => 'Notifications & Support Replies',
+            'description' => 'Read system alerts, respond to user complaints, and manage notifications.',
+            'icon' => 'fa-bell',
+        ],
+        'news_blog' => [
+            'label' => 'News, Articles & Blog',
+            'description' => 'Publish, edit, feature, and moderate news articles and blog posts.',
+            'icon' => 'fa-newspaper',
+        ],
+        'legal_content' => [
+            'label' => 'Laws, Constitution, Case Laws & PDF Library',
+            'description' => 'Manage Acts, Constitutional articles, Judgments, PDFs, and Legal Categories.',
+            'icon' => 'fa-gavel',
+        ],
+        'site_appearance' => [
+            'label' => 'Homepage, Menus, Job Cards & Tours',
+            'description' => 'Edit homepage settings, custom slides, navigation menus, chatrooms, researcher types, and guided tours.',
+            'icon' => 'fa-sliders',
+        ],
+        'ads' => [
+            'label' => 'Advertisements & Sidebar Ads',
+            'description' => 'Approve, reject, pause, and configure ad campaigns and durations.',
+            'icon' => 'fa-rectangle-ad',
+        ],
+        'subscriptions_payments' => [
+            'label' => 'Subscriptions, Gates & Payment Gateways',
+            'description' => 'Manage subscription plans, demo settings, registration gates, reading limits, and Flutterwave/Alexpay.',
+            'icon' => 'fa-credit-card',
+        ],
+        'system_security' => [
+            'label' => 'Maintenance Mode & 2FA Settings',
+            'description' => 'Toggle platform maintenance mode and manage global Admin 2FA policy.',
+            'icon' => 'fa-shield-halved',
+        ],
+    ];
+
+    /**
+     * Role presets with default privilege sets for sub-administrators.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    public const ADMIN_ROLE_PRESETS = [
+        'administrator' => [
+            'label' => 'Administrator',
+            'description' => 'Full operational access across all modules (cannot manage other admins).',
+            'permissions' => [
+                'dashboard', 'users', 'guest_monitor', 'bulk_emails', 'sent_emails',
+                'notifications', 'news_blog', 'legal_content', 'site_appearance',
+                'ads', 'subscriptions_payments', 'system_security',
+            ],
+        ],
+        'content_manager' => [
+            'label' => 'Content Manager',
+            'description' => 'Manage Laws, Constitutions, Case Laws, PDF Library, News, and Blog.',
+            'permissions' => ['dashboard', 'legal_content', 'news_blog'],
+        ],
+        'user_manager' => [
+            'label' => 'User & Support Manager',
+            'description' => 'Manage users, guest monitor, notifications, and communications.',
+            'permissions' => ['dashboard', 'users', 'guest_monitor', 'notifications', 'bulk_emails', 'sent_emails'],
+        ],
+        'marketing_manager' => [
+            'label' => 'Marketing & Ads Manager',
+            'description' => 'Manage email campaigns, ads, homepage appearance, and news.',
+            'permissions' => ['dashboard', 'bulk_emails', 'sent_emails', 'ads', 'site_appearance', 'news_blog'],
+        ],
+        'billing_manager' => [
+            'label' => 'Billing & Subscriptions Manager',
+            'description' => 'Manage user subscriptions, plans, demo rules, and payment gateways.',
+            'permissions' => ['dashboard', 'users', 'subscriptions_payments'],
+        ],
+        'custom' => [
+            'label' => 'Custom Privileges',
+            'description' => 'Tailored subset of privileges selected manually.',
+            'permissions' => [],
+        ],
+    ];
+
+    protected static bool $adminRbacColumnsChecked = false;
 
     /**
      * Existing emails that must always be blocked from re-registering via /register.
@@ -172,14 +293,121 @@ class User extends Authenticatable implements MustVerifyEmail
         return false;
     }
 
+    /**
+     * Ensure RBAC columns exist on users and sync the Super Admin record safely.
+     */
+    public static function ensureAdminRbacColumns(): void
+    {
+        if (static::$adminRbacColumnsChecked) {
+            return;
+        }
+
+        static::$adminRbacColumnsChecked = true;
+
+        try {
+            $added = false;
+            if (!Schema::hasColumn('users', 'admin_role')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('admin_role', 60)->nullable()->after('role_id');
+                });
+                $added = true;
+            }
+            if (!Schema::hasColumn('users', 'admin_permissions')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->text('admin_permissions')->nullable()->after('admin_role');
+                });
+                $added = true;
+            }
+            if (!Schema::hasColumn('users', 'admin_status')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('admin_status', 20)->default('active')->after('admin_permissions');
+                });
+                $added = true;
+            }
+            if (!Schema::hasColumn('users', 'status_reason')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('status_reason', 255)->nullable()->after('admin_status');
+                });
+                $added = true;
+            }
+            if (!Schema::hasColumn('users', 'status_updated_at')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->timestamp('status_updated_at')->nullable()->after('status_reason');
+                });
+                $added = true;
+            }
+
+            if ($added) {
+                static::syncSuperAdminAccount();
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not verify admin RBAC columns: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Ensure info@legalsforum.com is configured as the main Super Admin and existing admins have default RBAC values.
+     */
+    public static function syncSuperAdminAccount(): void
+    {
+        if (!Schema::hasColumn('users', 'admin_role')) {
+            return;
+        }
+
+        $superAdmin = self::findByNormalizedEmail(self::SUPER_ADMIN_EMAIL);
+        if ($superAdmin) {
+            $superAdmin->role_id = 1;
+            $superAdmin->admin_role = 'super_admin';
+            $superAdmin->admin_permissions = null;
+            $superAdmin->admin_status = self::ADMIN_STATUS_ACTIVE;
+            $superAdmin->status_reason = null;
+            if (Schema::hasColumn('users', 'registration_locked')) {
+                $superAdmin->registration_locked = true;
+            }
+            if (empty($superAdmin->email_verified_at)) {
+                $superAdmin->email_verified_at = Carbon::now();
+            }
+            if (in_array(trim((string) $superAdmin->name), ['', 'Admin'], true)) {
+                $superAdmin->name = 'Super';
+            }
+            if (in_array(trim((string) $superAdmin->lname), ['', 'User'], true)) {
+                $superAdmin->lname = 'Admin';
+            }
+            $superAdmin->save();
+        }
+
+        // Default existing non-super admins (role_id = 1 or admin@admin.com) to administrator + active
+        self::query()
+            ->where(function ($q) {
+                $q->where('role_id', 1)
+                  ->orWhere('email', 'admin@admin.com');
+            })
+            ->whereRaw('LOWER(TRIM(email)) != ?', [self::SUPER_ADMIN_EMAIL])
+            ->where(function ($q) {
+                $q->whereNull('admin_role')->orWhere('admin_role', '');
+            })
+            ->update([
+                'admin_role' => 'administrator',
+                'admin_status' => self::ADMIN_STATUS_ACTIVE,
+            ]);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return strtolower(trim((string) $this->email)) === self::SUPER_ADMIN_EMAIL;
+    }
+
     public function isAdmin()
     {
-        return $this->role_id == 1 
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return (int) $this->role_id === 1
             || $this->email === 'admin@admin.com'
-            || (isset($this->user_type) && strtolower($this->user_type) === 'admin')
-            || (isset($this->role) && strtolower($this->role) === 'admin')
-            || (is_string($this->email) && strpos($this->email, '@admin.com') !== false)
-            || (is_string($this->email) && strpos($this->email, 'admin@') !== false);
+            || (isset($this->user_type) && strtolower((string) $this->user_type) === 'admin')
+            || (isset($this->role) && strtolower((string) $this->role) === 'admin')
+            || !empty($this->admin_role);
     }
 
     /**
@@ -187,13 +415,113 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function scopeAdmins($query)
     {
+        self::ensureAdminRbacColumns();
+
         return $query->where(function ($q) {
             $q->where('role_id', 1)
+              ->orWhereRaw('LOWER(TRIM(email)) = ?', [self::SUPER_ADMIN_EMAIL])
               ->orWhere('email', 'admin@admin.com')
               ->orWhereRaw('LOWER(user_type) = ?', ['admin'])
-              ->orWhere('email', 'like', '%@admin.com%')
-              ->orWhere('email', 'like', '%admin@%');
+              ->orWhere(function ($ar) {
+                  $ar->whereNotNull('admin_role')->where('admin_role', '!=', '');
+              });
         });
+    }
+
+    public function isSuspended(): bool
+    {
+        return !$this->isSuperAdmin() && ($this->admin_status ?? self::ADMIN_STATUS_ACTIVE) === self::ADMIN_STATUS_SUSPENDED;
+    }
+
+    public function isBlocked(): bool
+    {
+        return !$this->isSuperAdmin() && ($this->admin_status ?? self::ADMIN_STATUS_ACTIVE) === self::ADMIN_STATUS_BLOCKED;
+    }
+
+    public function isSuspendedOrBlocked(): bool
+    {
+        return $this->isSuspended() || $this->isBlocked();
+    }
+
+    /**
+     * Resolve effective privilege keys for this admin user.
+     *
+     * @return array<int, string>
+     */
+    public function getEffectiveAdminPermissions(): array
+    {
+        $allKeys = array_keys(self::ADMIN_PRIVILEGES);
+
+        if ($this->isSuperAdmin()) {
+            return $allKeys;
+        }
+
+        if (is_array($this->admin_permissions)) {
+            return array_values(array_intersect($this->admin_permissions, $allKeys));
+        }
+
+        $roleKey = (string) ($this->admin_role ?: 'administrator');
+        if (isset(self::ADMIN_ROLE_PRESETS[$roleKey])) {
+            return self::ADMIN_ROLE_PRESETS[$roleKey]['permissions'];
+        }
+
+        return $allKeys;
+    }
+
+    public function hasAdminPermission(string $permission): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        if (!$this->isAdmin() || $this->isSuspendedOrBlocked()) {
+            return false;
+        }
+
+        return in_array($permission, $this->getEffectiveAdminPermissions(), true);
+    }
+
+    public function getAdminRoleLabel(): string
+    {
+        if ($this->isSuperAdmin()) {
+            return 'Super Admin';
+        }
+
+        $roleKey = (string) ($this->admin_role ?: 'administrator');
+        if (isset(self::ADMIN_ROLE_PRESETS[$roleKey]['label'])) {
+            return self::ADMIN_ROLE_PRESETS[$roleKey]['label'];
+        }
+
+        return ucwords(str_replace('_', ' ', $roleKey));
+    }
+
+    public function getFirstPermittedAdminRoute(): string
+    {
+        if ($this->isSuperAdmin() || $this->hasAdminPermission('dashboard')) {
+            return 'admin.dashboard';
+        }
+
+        $map = [
+            'users' => 'admin.users.index',
+            'guest_monitor' => 'admin.guest-clicks.index',
+            'bulk_emails' => 'admin.bulk-emails.index',
+            'sent_emails' => 'admin.sent-emails.index',
+            'notifications' => 'admin.notifications.index',
+            'news_blog' => 'admin.news.index',
+            'legal_content' => 'admin.laws.index',
+            'site_appearance' => 'admin.homepage-settings.index',
+            'ads' => 'admin.ads.campaigns',
+            'subscriptions_payments' => 'admin.subscriptions.index',
+            'system_security' => 'admin.maintenance-settings.index',
+        ];
+
+        foreach ($map as $perm => $routeName) {
+            if ($this->hasAdminPermission($perm)) {
+                return $routeName;
+            }
+        }
+
+        return 'admin.profile.index';
     }
 
     /**

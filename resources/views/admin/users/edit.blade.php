@@ -94,15 +94,44 @@
         </div>
         @endif
 
-        <div style="display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 24px;">
-            <div class="form-group">
-                <label for="role_id" class="form-label">Role</label>
-                <select id="role_id" name="role_id" class="form-control">
-                    <option value="2" {{ old('role_id', $user->role_id) != 1 ? 'selected' : '' }}>Regular User</option>
-                    <option value="1" {{ old('role_id', $user->role_id) == 1 ? 'selected' : '' }}>Administrator</option>
-                </select>
-                @error('role_id') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
-            </div>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 24px;">
+            @if(auth()->user()->isSuperAdmin() && !$user->isSuperAdmin())
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="role_id" class="form-label">Account Role</label>
+                        <select id="role_id" name="role_id" class="form-control">
+                            <option value="2" {{ old('role_id', $user->role_id) != 1 ? 'selected' : '' }}>Regular User</option>
+                            <option value="1" {{ old('role_id', $user->role_id) == 1 ? 'selected' : '' }}>Administrator</option>
+                        </select>
+                        @error('role_id') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="admin_status" class="form-label">Account Status</label>
+                        <select id="admin_status" name="admin_status" class="form-control">
+                            <option value="active" {{ old('admin_status', $user->admin_status ?: 'active') === 'active' ? 'selected' : '' }}>Active</option>
+                            <option value="suspended" {{ old('admin_status', $user->admin_status) === 'suspended' ? 'selected' : '' }}>Suspended</option>
+                            <option value="blocked" {{ old('admin_status', $user->admin_status) === 'blocked' ? 'selected' : '' }}>Blocked</option>
+                        </select>
+                        @error('admin_status') <small style="color: var(--danger-color);">{{ $message }}</small> @enderror
+                    </div>
+                </div>
+
+                @if($user->isAdmin())
+                    <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <span style="font-size: 13px; color: #93c5fd;">
+                            <i class="fa-solid fa-sliders"></i> Assign role preset and granular module privileges for this administrator.
+                        </span>
+                        <a href="{{ route('admin.admins.edit', $user->id) }}" class="btn btn-primary" style="padding: 7px 14px; font-size: 12.5px;">Configure Privileges</a>
+                    </div>
+                @endif
+            @else
+                <input type="hidden" name="role_id" value="{{ $user->role_id ?: 2 }}">
+                <div class="form-group">
+                    <label class="form-label">Account Role</label>
+                    <input type="text" class="form-control" value="{{ $user->isSuperAdmin() ? 'Main Super Admin' : ($user->isAdmin() ? $user->getAdminRoleLabel() : 'Regular User') }}" disabled>
+                </div>
+            @endif
         </div>
 
         <!-- Subscription Section -->

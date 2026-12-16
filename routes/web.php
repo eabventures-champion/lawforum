@@ -646,6 +646,16 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('users/{id}/resend-verification', 'Admin\UserController@resendVerification')->name('admin.users.resend-verification');
     Route::resource('users', 'Admin\UserController', ['as' => 'admin']);
 
+    // Super Admin RBAC: Admin Accounts, Roles, Privileges & Status Control
+    Route::get('admins', 'Admin\AdminManagementController@index')->name('admin.admins.index');
+    Route::post('admins', 'Admin\AdminManagementController@store')->name('admin.admins.store');
+    Route::get('admins/{id}/edit', 'Admin\AdminManagementController@edit')->name('admin.admins.edit');
+    Route::put('admins/{id}', 'Admin\AdminManagementController@update')->name('admin.admins.update');
+    Route::post('admins/{id}/suspend', 'Admin\AdminManagementController@suspend')->name('admin.admins.suspend');
+    Route::post('admins/{id}/block', 'Admin\AdminManagementController@block')->name('admin.admins.block');
+    Route::post('admins/{id}/activate', 'Admin\AdminManagementController@activate')->name('admin.admins.activate');
+    Route::delete('admins/{id}', 'Admin\AdminManagementController@destroy')->name('admin.admins.destroy');
+
     // Bulk Email Campaigns & Delivery Reporting
     Route::get('bulk-emails', 'Admin\BulkEmailController@index')->name('admin.bulk-emails.index');
     Route::get('bulk-emails/create', 'Admin\BulkEmailController@create')->name('admin.bulk-emails.create');

@@ -84,18 +84,31 @@
         </div>
 
         <ul class="sidebar-menu">
+            @if(Auth::user()->hasAdminPermission('dashboard'))
             <li class="menu-item {{ Request::is('admin') ? 'active' : '' }}">
                 <a href="{{ route('admin.dashboard') }}">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Dashboard</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->isSuperAdmin())
+            <li class="menu-item {{ Request::is('admin/admins*') ? 'active' : '' }}">
+                <a href="{{ route('admin.admins.index') }}">
+                    <i class="fa-solid fa-crown" style="color: #fbbf24;"></i>
+                    <span>Admins &amp; Privileges</span>
+                </a>
+            </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('users'))
             <li class="menu-item {{ Request::is('admin/users*') ? 'active' : '' }}">
                 <a href="{{ route('admin.users.index') }}">
                     <i class="fa-solid fa-users"></i>
                     <span>Users Management</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('guest_monitor'))
             <li class="menu-item {{ Request::is('admin/guest-clicks*') ? 'active' : '' }}">
                 <a href="{{ route('admin.guest-clicks.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div style="display: flex; align-items: center; gap: 12px;">
@@ -117,24 +130,30 @@
                     @endif
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('bulk_emails'))
             <li class="menu-item {{ Request::is('admin/bulk-emails*') ? 'active' : '' }}">
                 <a href="{{ route('admin.bulk-emails.index') }}">
                     <i class="fa-solid fa-envelopes-bulk"></i>
                     <span>Bulk Emails</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('sent_emails'))
             <li class="menu-item {{ Request::is('admin/sent-emails*') ? 'active' : '' }}">
                 <a href="{{ route('admin.sent-emails.index') }}">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>Sent Emails</span>
                 </a>
             </li>
+            @endif
             <li class="menu-item {{ Request::is('admin/profile*') ? 'active' : '' }}">
                 <a href="{{ route('admin.profile.index') }}">
                     <i class="fa-solid fa-user-shield"></i>
                     <span>Admin Profile</span>
                 </a>
             </li>
+            @if(Auth::user()->hasAdminPermission('notifications'))
             <li class="menu-item {{ Request::is('admin/notifications*') ? 'active' : '' }}">
                 <a href="{{ route('admin.notifications.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div style="display: flex; align-items: center; gap: 12px;">
@@ -149,6 +168,8 @@
                     @endif
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('news_blog'))
             <li class="menu-item {{ Request::is('admin/news*') ? 'active' : '' }}">
                 <a href="{{ route('admin.news.index') }}">
                     <i class="fa-solid fa-newspaper"></i>
@@ -161,6 +182,8 @@
                     <span>Blog Articles</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('legal_content'))
             <li class="menu-item {{ Request::is('admin/constitutions*') ? 'active' : '' }}">
                 <a href="{{ route('admin.constitutions.index') }}">
                     <i class="fa-solid fa-landmark-flag"></i>
@@ -191,6 +214,8 @@
                     <span>Legal Categories</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('site_appearance'))
             <li class="menu-item {{ Request::is('admin/homepage-settings*') ? 'active' : '' }}">
                 <a href="{{ route('admin.homepage-settings.index') }}">
                     <i class="fa-solid fa-sliders"></i>
@@ -227,6 +252,8 @@
                     <span>Live Chatrooms</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('ads'))
             <li class="menu-item {{ (Request::is('admin/sidebar-ads*') || Request::is('admin/ads*')) ? 'active' : '' }}">
                 <a href="{{ route('admin.ads.campaigns') }}">
                     <i class="fa-solid fa-rectangle-ad"></i>
@@ -241,6 +268,8 @@
                     @endif
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('site_appearance'))
             <li class="menu-item {{ Request::is('admin/researcher-types*') ? 'active' : '' }}">
                 <a href="{{ route('admin.researcher-types.index') }}">
                     <i class="fa-solid fa-user-tag"></i>
@@ -259,6 +288,8 @@
                     <span>Feature Updates & Tours</span>
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('subscriptions_payments'))
             <li class="menu-item {{ Request::is('admin/demo-settings*') ? 'active' : '' }}">
                 <a href="{{ route('admin.demo-settings.index') }}">
                     <i class="fa-solid fa-clock-rotate-left"></i>
@@ -301,6 +332,8 @@
                     @endif
                 </a>
             </li>
+            @endif
+            @if(Auth::user()->hasAdminPermission('system_security'))
             <li class="menu-item {{ Request::is('admin/profile*') ? 'active' : '' }}">
                 <a href="{{ route('admin.profile.index') }}#two-factor-auth" style="display: flex; align-items: center; justify-content: space-between;">
                     <span style="display: flex; align-items: center; gap: 12px;">
@@ -319,15 +352,19 @@
                     @endif
                 </a>
             </li>
+            @endif
         </ul>
 
         <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 8px;">
             <a href="{{ route('admin.profile.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; transition: all 0.2s ease;">
-                <div style="width: 28px; height: 28px; border-radius: 8px; background: #3b82f6; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; flex-shrink: 0;">
-                    <i class="fa-solid fa-user-shield"></i>
+                <div style="width: 28px; height: 28px; border-radius: 8px; background: {{ Auth::user()->isSuperAdmin() ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#3b82f6' }}; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; flex-shrink: 0;">
+                    <i class="fa-solid {{ Auth::user()->isSuperAdmin() ? 'fa-crown' : 'fa-user-shield' }}"></i>
                 </div>
-                <div style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    {{ Auth::user()->name ?? 'Admin' }}
+                <div style="flex: 1; min-width: 0; overflow: hidden;">
+                    <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ Auth::user()->name ?? 'Admin' }}</div>
+                    <div style="font-size: 10px; font-weight: 700; color: {{ Auth::user()->isSuperAdmin() ? '#fbbf24' : '#60a5fa' }}; text-transform: uppercase; letter-spacing: 0.4px;">
+                        {{ Auth::user()->getAdminRoleLabel() }}
+                    </div>
                 </div>
                 <i class="fa-solid fa-gear" style="font-size: 12px; color: #64748b;"></i>
             </a>

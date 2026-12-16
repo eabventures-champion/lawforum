@@ -19,7 +19,9 @@
             @endphp
             <tr class="{{ $isTeamMember ? 'is-collaborator-row' : '' }}">
                 <td style="text-align: center; vertical-align: middle;">
-                    @if(!$user->isAdmin() && $user->id !== auth()->id())
+                    @if($user->isSuperAdmin() || $user->id === auth()->id())
+                        <i class="fa-solid fa-crown" title="Main Super Admin Protected" style="opacity: 0.85; color: #fbbf24;"></i>
+                    @elseif(!$user->isAdmin() || auth()->user()->isSuperAdmin())
                         <input type="checkbox" class="user-checkbox" value="{{ $user->id }}" style="width: 16px; height: 16px; cursor: pointer; vertical-align: middle;">
                     @else
                         <i class="fa-solid fa-user-shield" title="Admin Account Protected" style="opacity: 0.6; color: #60a5fa;"></i>
@@ -48,9 +50,13 @@
                     </div>
 
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        @if($user->isAdmin())
+                        @if($user->isSuperAdmin())
+                            <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
+                                <i class="fa-solid fa-crown" style="font-size: 10px;"></i> Super Admin
+                            </span>
+                        @elseif($user->isAdmin())
                             <span class="badge badge-accent" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
-                                <i class="fa-solid fa-shield-halved" style="font-size: 10px;"></i> Admin
+                                <i class="fa-solid fa-shield-halved" style="font-size: 10px;"></i> {{ $user->getAdminRoleLabel() }}
                             </span>
                         @elseif($user->user_type === 'student')
                             <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); display: inline-flex; align-items: center; gap: 4px;">
@@ -67,6 +73,16 @@
                         @else
                             <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-triangle-exclamation" style="font-size: 10px;"></i> Legacy (No Role)
+                            </span>
+                        @endif
+
+                        @if($user->isBlocked())
+                            <span class="badge" title="{{ $user->status_reason ?: 'Blocked by Super Admin' }}" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                                <i class="fa-solid fa-ban" style="font-size: 10px;"></i> Blocked
+                            </span>
+                        @elseif($user->isSuspended())
+                            <span class="badge" title="{{ $user->status_reason ?: 'Suspended by Super Admin' }}" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                                <i class="fa-solid fa-pause" style="font-size: 10px;"></i> Suspended
                             </span>
                         @endif
 
@@ -210,7 +226,7 @@
                             <i class="fa-solid fa-chevron-down toggle-icon"></i>
                         </button>
                         <div class="user-action-dropdown-menu">
-                            @if(!$user->isAdmin() && $user->id !== auth()->id())
+                            @if(!$user->isSuperAdmin() && $user->id !== auth()->id() && (!$user->isAdmin() || auth()->user()->isSuperAdmin()))
                                 <form action="{{ route('admin.users.impersonate', $user->id) }}" method="POST" style="margin: 0;">
                                     @csrf
                                     <button type="submit" class="action-dropdown-item impersonate-item">
@@ -235,12 +251,45 @@
                                 <span>Send Email</span>
                             </a>
 
-                            <a href="{{ route('admin.users.edit', $user->id) }}" class="action-dropdown-item edit-item">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                                <span>Edit</span>
-                            </a>
+                            @if(!$user->isAdmin() || auth()->user()->isSuperAdmin())
+                                @if($user->isAdmin() && !$user->isSuperAdmin() && auth()->user()->isSuperAdmin())
+                                    <a href="{{ route('admin.admins.edit', $user->id) }}" class="action-dropdown-item edit-item">
+                                        <i class="fa-solid fa-sliders"></i>
+                                        <span>Roles &amp; Privileges</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('admin.users.edit', $user->id) }}" class="action-dropdown-item edit-item">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                @endif
+                            @endif
 
-                            @if(!$user->isAdmin() && $user->id !== auth()->id())
+                            @if(auth()->user()->isSuperAdmin() && !$user->isSuperAdmin() && $user->id !== auth()->id())
+                                @if($user->isSuspendedOrBlocked())
+                                    <form action="{{ route('admin.admins.activate', $user->id) }}" method="POST" style="margin: 0;">
+                                        @csrf
+                                        <button type="submit" class="action-dropdown-item verify-item">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>Activate Account</span>
+                                        </button>
+                                    </form>
+                                @else
+                                    <button type="button" onclick="openUserStatusModal('{{ route('admin.admins.suspend', $user->id) }}', 'Suspend', '{{ addslashes($user->name . ' ' . $user->lname) }}', '#f59e0b')" class="action-dropdown-item edit-item" style="color: #fbbf24;">
+                                        <i class="fa-solid fa-pause"></i>
+                                        <span>Suspend</span>
+                                    </button>
+                                @endif
+
+                                @if(!$user->isBlocked())
+                                    <button type="button" onclick="openUserStatusModal('{{ route('admin.admins.block', $user->id) }}', 'Block', '{{ addslashes($user->name . ' ' . $user->lname) }}', '#ef4444')" class="action-dropdown-item delete-item">
+                                        <i class="fa-solid fa-ban"></i>
+                                        <span>Block</span>
+                                    </button>
+                                @endif
+                            @endif
+
+                            @if(!$user->isSuperAdmin() && $user->id !== auth()->id() && (!$user->isAdmin() || auth()->user()->isSuperAdmin()))
                                 <div class="action-dropdown-divider"></div>
                                 <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?')" style="margin: 0;">
                                     @csrf

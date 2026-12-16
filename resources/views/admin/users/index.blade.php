@@ -267,6 +267,12 @@
             <button type="button" id="export-csv-btn" class="btn btn-secondary btn-action" style="height: 38px; padding: 0 16px; gap: 7px; display: inline-flex; align-items: center; font-weight: 500; font-size: 13px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); cursor: pointer;" onclick="openExportModal()">
                 <i class="fa-solid fa-file-csv" style="font-size: 15px;"></i> Export CSV
             </button>
+
+            @if(auth()->user()->isSuperAdmin())
+            <a href="{{ route('admin.admins.index') }}" class="btn btn-primary btn-action" style="height: 38px; padding: 0 16px; gap: 7px; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; font-size: 13px; border-radius: 8px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.16)); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);">
+                <i class="fa-solid fa-crown"></i> Manage Admins
+            </a>
+            @endif
         </div>
     </div>
 
@@ -703,6 +709,30 @@
     function closeExportModal() {
         document.getElementById('export-modal').style.display = 'none';
     }
+
+    function openUserStatusModal(actionUrl, actionLabel, targetName, accentHex) {
+        const modal = document.getElementById('user-status-modal');
+        const form = document.getElementById('user-status-modal-form');
+        const title = document.getElementById('user-status-modal-title');
+        const desc = document.getElementById('user-status-modal-desc');
+        const submit = document.getElementById('user-status-modal-submit');
+        const reasonInput = document.getElementById('user-status-modal-reason');
+        if (!modal || !form) return;
+
+        form.action = actionUrl;
+        title.textContent = `${actionLabel} Account`;
+        desc.textContent = `Are you sure you want to ${actionLabel.toLowerCase()} "${targetName}"?`;
+        submit.textContent = `Confirm ${actionLabel}`;
+        submit.style.background = accentHex;
+        submit.style.color = actionLabel === 'Suspend' ? '#0f172a' : '#fff';
+        reasonInput.value = '';
+        modal.style.display = 'flex';
+    }
+
+    function closeUserStatusModal() {
+        const modal = document.getElementById('user-status-modal');
+        if (modal) modal.style.display = 'none';
+    }
 </script>
 
 <!-- Export Modal -->
@@ -778,6 +808,28 @@
                 <button type="submit" class="btn btn-action" style="height: 38px; padding: 0 16px; background-color: #10b981; color: #fff; border: none; font-weight: 500; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
                     <i class="fa-solid fa-download"></i> Download CSV
                 </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- User Suspend / Block Reason Modal -->
+<div id="user-status-modal" style="display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #111827; border: 1px solid var(--border-color); border-radius: 16px; width: 440px; max-width: 100%; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 id="user-status-modal-title" style="margin: 0; font-size: 18px; font-weight: 600; color: #fff;">Update Account Status</h3>
+            <button type="button" onclick="closeUserStatusModal()" style="background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px; line-height: 1;">&times;</button>
+        </div>
+        <p id="user-status-modal-desc" style="font-size: 13px; color: #94a3b8; margin-bottom: 14px;"></p>
+        <form id="user-status-modal-form" method="POST">
+            @csrf
+            <div class="form-group">
+                <label class="form-label">Reason (Optional)</label>
+                <input type="text" name="status_reason" id="user-status-modal-reason" class="form-control" maxlength="255" placeholder="e.g. Policy violation or paused access">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                <button type="button" class="btn btn-secondary btn-action" onclick="closeUserStatusModal()" style="height: 38px; padding: 0 16px;">Cancel</button>
+                <button type="submit" id="user-status-modal-submit" class="btn btn-action" style="height: 38px; padding: 0 18px; border: none; font-weight: 600; border-radius: 8px; cursor: pointer;">Confirm</button>
             </div>
         </form>
     </div>
