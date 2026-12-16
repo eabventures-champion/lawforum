@@ -113,6 +113,28 @@ class GuestClickMonitorController extends Controller
             ->paginate(25)
             ->withQueryString();
 
+        $pageDates = $clicks->getCollection()
+            ->pluck('created_at')
+            ->filter()
+            ->map(fn ($dt) => $dt->format('Y-m-d'))
+            ->unique()
+            ->values()
+            ->all();
+
+        $dateTotals = collect();
+        if (!empty($pageDates)) {
+            $dateTotals = $this->buildFilteredQuery($request)
+                ->select(
+                    DB::raw('DATE(created_at) as click_date'),
+                    DB::raw('COUNT(*) as total'),
+                    DB::raw('COUNT(DISTINCT ip_address) as unique_ips')
+                )
+                ->whereIn(DB::raw('DATE(created_at)'), $pageDates)
+                ->groupBy(DB::raw('DATE(created_at)'))
+                ->get()
+                ->keyBy('click_date');
+        }
+
         $sourceLabels = GuestAccessClick::SOURCE_LABELS;
 
         return view('admin.guest_clicks.index', compact(
@@ -126,6 +148,7 @@ class GuestClickMonitorController extends Controller
             'sourceBreakdown',
             'deviceBreakdown',
             'clicks',
+            'dateTotals',
             'sourceLabels'
         ));
     }

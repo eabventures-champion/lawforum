@@ -277,6 +277,43 @@
         opacity: 0.45;
         pointer-events: none;
     }
+
+    .gc-date-group-row td {
+        background: rgba(59, 130, 246, 0.08) !important;
+        border-top: 1px solid rgba(59, 130, 246, 0.22);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 10px 24px !important;
+    }
+
+    .gc-date-group-row:hover td {
+        background: rgba(59, 130, 246, 0.08) !important;
+    }
+
+    .gc-date-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .gc-date-group-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #f8fafc;
+    }
+
+    .gc-date-group-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #93c5fd;
+    }
 </style>
 @endsection
 
@@ -507,58 +544,102 @@
         <table class="custom-table" style="width: 100%; min-width: 680px;">
             <thead>
                 <tr>
-                    <th style="padding-left: 24px;">Date &amp; Time / Entry Point</th>
+                    <th style="padding-left: 24px;">Time / Entry Point</th>
                     <th>Device / IP Address</th>
                     <th>Redirect Destination</th>
                     <th style="padding-right: 24px;">Referer</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse($clicks as $click)
+                @php
+                    $groupedClicks = $clicks->getCollection()->groupBy(function ($item) {
+                        return $item->created_at ? $item->created_at->format('Y-m-d') : 'unknown';
+                    });
+                    $todayKey = \Carbon\Carbon::today()->format('Y-m-d');
+                    $yesterdayKey = \Carbon\Carbon::yesterday()->format('Y-m-d');
+                @endphp
+                @forelse($groupedClicks as $dateKey => $dayClicks)
                     @php
-                        $rowIcon = $click->device_type === 'mobile'
-                            ? 'fa-mobile-screen'
-                            : ($click->device_type === 'tablet' ? 'fa-tablet-screen-button' : 'fa-desktop');
+                        $firstClick = $dayClicks->first();
+                        $dateFormatted = ($firstClick && $firstClick->created_at)
+                            ? $firstClick->created_at->format('l, M d, Y')
+                            : 'Unknown Date';
+                        $dayStat = isset($dateTotals) ? $dateTotals->get($dateKey) : null;
+                        $dayTotal = $dayStat ? (int) $dayStat->total : $dayClicks->count();
+                        $dayUniqueIps = $dayStat
+                            ? (int) $dayStat->unique_ips
+                            : $dayClicks->pluck('ip_address')->filter()->unique()->count();
                     @endphp
-                    <tr>
-                        <td style="padding-left: 24px;">
-                            <div style="color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap;">
-                                {{ $click->created_at ? $click->created_at->format('M d, Y h:i A') : 'N/A' }}
-                            </div>
-                            <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">
-                                {{ $click->created_at ? $click->created_at->diffForHumans() : '' }}
-                            </div>
-                            <div style="margin-top: 7px;">
-                                <span class="gc-source-pill">
-                                    <i class="fa-solid fa-arrow-right-to-bracket" style="font-size: 10px;"></i>
-                                    <span>{{ \App\GuestAccessClick::labelForSource($click->source) }}</span>
+                    <tr class="gc-date-group-row">
+                        <td colspan="4">
+                            <div class="gc-date-group-header">
+                                <span class="gc-date-group-title">
+                                    <i class="fa-regular fa-calendar" style="color: #60a5fa;"></i>
+                                    <span>{{ $dateFormatted }}</span>
+                                    @if($dateKey === $todayKey)
+                                        <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">Today</span>
+                                    @elseif($dateKey === $yesterdayKey)
+                                        <span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.14);">Yesterday</span>
+                                    @endif
                                 </span>
-                            </div>
-                        </td>
-                        <td>
-                            <div>
-                                <span class="gc-device-pill" title="{{ $click->user_agent ?? '' }}">
-                                    <i class="fa-solid {{ $rowIcon }}"></i>
-                                    <span>{{ ucfirst($click->device_type ?? 'desktop') }}</span>
+                                <span class="gc-date-group-meta">
+                                    @if($dayClicks->count() < $dayTotal)
+                                        <span>Showing {{ number_format($dayClicks->count()) }} of {{ number_format($dayTotal) }} click{{ $dayTotal === 1 ? '' : 's' }}</span>
+                                    @else
+                                        <span>{{ number_format($dayTotal) }} click{{ $dayTotal === 1 ? '' : 's' }}</span>
+                                    @endif
+                                    <span style="opacity: 0.5;">&middot;</span>
+                                    <span>{{ number_format($dayUniqueIps) }} unique IP{{ $dayUniqueIps === 1 ? '' : 's' }}</span>
                                 </span>
-                            </div>
-                            <div style="margin-top: 7px;">
-                                <code style="font-size: 12.5px; color: #e2e8f0; background: rgba(255, 255, 255, 0.05); padding: 3px 7px; border-radius: 5px; display: inline-block;">
-                                    {{ $click->ip_address ?? 'Unknown' }}
-                                </code>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="gc-url-cell" title="{{ $click->redirect_to ?? '/' }}">
-                                {{ $click->redirect_to ?: '/' }}
-                            </div>
-                        </td>
-                        <td style="padding-right: 24px;">
-                            <div class="gc-url-cell" title="{{ $click->referer_url ?? 'Direct / None' }}">
-                                {{ $click->referer_url ?: 'Direct / None' }}
                             </div>
                         </td>
                     </tr>
+                    @foreach($dayClicks as $click)
+                        @php
+                            $rowIcon = $click->device_type === 'mobile'
+                                ? 'fa-mobile-screen'
+                                : ($click->device_type === 'tablet' ? 'fa-tablet-screen-button' : 'fa-desktop');
+                        @endphp
+                        <tr>
+                            <td style="padding-left: 24px;">
+                                <div style="color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap;">
+                                    {{ $click->created_at ? $click->created_at->format('h:i A') : 'N/A' }}
+                                </div>
+                                <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">
+                                    {{ $click->created_at ? $click->created_at->diffForHumans() : '' }}
+                                </div>
+                                <div style="margin-top: 7px;">
+                                    <span class="gc-source-pill">
+                                        <i class="fa-solid fa-arrow-right-to-bracket" style="font-size: 10px;"></i>
+                                        <span>{{ \App\GuestAccessClick::labelForSource($click->source) }}</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <span class="gc-device-pill" title="{{ $click->user_agent ?? '' }}">
+                                        <i class="fa-solid {{ $rowIcon }}"></i>
+                                        <span>{{ ucfirst($click->device_type ?? 'desktop') }}</span>
+                                    </span>
+                                </div>
+                                <div style="margin-top: 7px;">
+                                    <code style="font-size: 12.5px; color: #e2e8f0; background: rgba(255, 255, 255, 0.05); padding: 3px 7px; border-radius: 5px; display: inline-block;">
+                                        {{ $click->ip_address ?? 'Unknown' }}
+                                    </code>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="gc-url-cell" title="{{ $click->redirect_to ?? '/' }}">
+                                    {{ $click->redirect_to ?: '/' }}
+                                </div>
+                            </td>
+                            <td style="padding-right: 24px;">
+                                <div class="gc-url-cell" title="{{ $click->referer_url ?? 'Direct / None' }}">
+                                    {{ $click->referer_url ?: 'Direct / None' }}
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
                 @empty
                     <tr>
                         <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 48px 20px;">
