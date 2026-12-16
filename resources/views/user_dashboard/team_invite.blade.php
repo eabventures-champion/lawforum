@@ -208,6 +208,12 @@
             <span>{{ session('status') }}</span>
         </div>
     @endif
+    @if(session('warning'))
+        <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: #b45309; font-size: 14px; font-weight: 600;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>{{ session('warning') }}</span>
+        </div>
+    @endif
     @if(session('error'))
         <div style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: #dc2626; font-size: 14px; font-weight: 600;">
             <i class="fa-solid fa-circle-exclamation"></i>
@@ -371,11 +377,17 @@
                             <div style="font-size: 14px; font-weight: 700; color: var(--lf-text);">{{ $invite->email }}</div>
                             <div style="font-size: 12.5px; color: var(--lf-muted);">Invitation sent {{ $invite->created_at ? $invite->created_at->diffForHumans() : 'recently' }} &bull; Awaiting email acceptance</div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span style="padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3);">
                                 <i class="fa-solid fa-clock"></i> Pending
                             </span>
                             @if($isOwner)
+                                <button type="button"
+                                        onclick="copyTeamInviteLink('{{ url('/team/join/' . $invite->invite_token) }}', this)"
+                                        style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(15, 118, 110, 0.3); background: rgba(15, 118, 110, 0.1); color: #0f766e; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
+                                        title="Copy direct join link for {{ $invite->email }}">
+                                    <i class="fa-regular fa-copy"></i> <span>Copy Link</span>
+                                </button>
                                 <form action="{{ route('team.invite.resend', $invite->id) }}" method="POST" style="margin: 0;">
                                     @csrf
                                     <button type="submit" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.1); color: #2563eb; font-size: 12px; font-weight: 600; cursor: pointer;">
@@ -403,4 +415,39 @@
         </div>
     @endif
 </div>
+
+<script>
+    function copyTeamInviteLink(url, btn) {
+        function markCopied() {
+            if (!btn) return;
+            var label = btn.querySelector('span');
+            var orig = label ? label.textContent : 'Copy Link';
+            if (label) label.textContent = 'Copied!';
+            setTimeout(function () {
+                if (label) label.textContent = orig;
+            }, 2000);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(markCopied).catch(function () {
+                fallbackCopy();
+            });
+        } else {
+            fallbackCopy();
+        }
+
+        function fallbackCopy() {
+            var ta = document.createElement('textarea');
+            ta.value = url;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            markCopied();
+        }
+    }
+</script>
 @endsection

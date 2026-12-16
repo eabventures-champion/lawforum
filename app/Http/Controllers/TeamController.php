@@ -171,9 +171,13 @@ class TeamController extends Controller
             'status' => 'pending',
         ]);
 
-        $this->sendInviteEmail($email, $user, $token, (bool) $registeredUser);
+        $mailSent = $this->sendInviteEmail($email, $user, $token, (bool) $registeredUser);
 
-        return redirect()->back()->with('status', "Invitation email sent to {$email}. Once they accept via the email link, collaboration becomes active and you will be notified.");
+        if ($mailSent) {
+            return redirect()->back()->with('status', "Invitation email sent to {$email}. Once they accept via the email link, collaboration becomes active and you will be notified.");
+        }
+
+        return redirect()->back()->with('warning', "Invitation saved for {$email}, but the email could not be delivered by the configured mail server. Check your SMTP mail settings or use Copy Link below to share the invitation directly.");
     }
 
     /**
@@ -188,9 +192,13 @@ class TeamController extends Controller
             return redirect()->back()->with('error', 'Invitation has already been accepted.');
         }
 
-        $this->sendInviteEmail($invite->email, $user, $invite->invite_token, false);
+        $mailSent = $this->sendInviteEmail($invite->email, $user, $invite->invite_token, false);
 
-        return redirect()->back()->with('status', "Invitation email re-sent to {$invite->email}.");
+        if ($mailSent) {
+            return redirect()->back()->with('status', "Invitation email re-sent to {$invite->email}.");
+        }
+
+        return redirect()->back()->with('warning', "Could not send invitation email to {$invite->email} via the configured mail server. Check your SMTP mail settings or use Copy Link below.");
     }
 
     /**
@@ -337,7 +345,7 @@ class TeamController extends Controller
     /**
      * Send email invitation with styled notification.
      */
-    protected function sendInviteEmail(string $recipientEmail, User $owner, string $token, bool $isAlreadyRegistered)
+    protected function sendInviteEmail(string $recipientEmail, User $owner, string $token, bool $isAlreadyRegistered): bool
     {
         $joinUrl = url("/team/join/{$token}");
         $teamSub = $owner->getTeamSubscription();
@@ -394,8 +402,10 @@ class TeamController extends Controller
                 $message->to($recipientEmail)
                     ->subject($subject);
             });
+            return true;
         } catch (\Throwable $e) {
             \Log::warning("Could not dispatch team invite email to {$recipientEmail}: " . $e->getMessage());
+            return false;
         }
     }
 
