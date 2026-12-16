@@ -1774,12 +1774,11 @@
                             <i class="fa-solid fa-user-secret" style="color: #0f766e;"></i>
                             <span>Guest User</span>
                         </span>
-                    @else
-                        <a href="/get-started" class="btn-guest-user" title="Sign Up">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>Sign Up</span>
-                        </a>
                     @endif
+                    <a href="/get-started" class="btn-guest-user" title="Sign Up">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Sign Up</span>
+                    </a>
                 @else
                     @php
                         $srpUser = Auth::user();

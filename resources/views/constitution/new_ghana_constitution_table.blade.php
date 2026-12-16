@@ -5059,7 +5059,7 @@
                     <a href="/pricing" class="btn-login">Pricing</a>
                     <a href="/" class="btn-login">Why Choose Us</a>
                     @if (Route::has('register'))
-                        @if(request()->cookie('guest_access'))<span class="nav-guest-label" aria-label="Guest User" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: inherit; opacity: 0.85; padding: 0 8px; cursor: default; user-select: none; pointer-events: none; white-space: nowrap;"><i class="fa-solid fa-user-secret"></i> Guest User</span>@else<a href="/get-started" class="btn-signup">Sign Up</a>@endif
+                        @if(request()->cookie('guest_access'))<span class="nav-guest-label" aria-label="Guest User" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: inherit; opacity: 0.85; padding: 0 8px; cursor: default; user-select: none; pointer-events: none; white-space: nowrap;"><i class="fa-solid fa-user-secret"></i> Guest User</span>@endif<a href="/get-started" class="btn-signup">Sign Up</a>
                     @endif
                 @else
                     <div class="nav-user-dropdown" id="userDropdown">

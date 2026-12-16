@@ -431,9 +431,8 @@
                         <span class="nav-guest-label" aria-label="Guest User" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: inherit; opacity: 0.85; padding: 0 8px; cursor: default; user-select: none; pointer-events: none; white-space: nowrap;">
                             <i class="fa-solid fa-user-secret"></i> Guest User
                         </span>
-                    @else
-                        <a href="/get-started" class="btn-signup">Sign Up</a>
                     @endif
+                    <a href="/get-started" class="btn-signup">Sign Up</a>
                 @else
                     @if(auth()->user()->isAdmin())
                         <a href="/admin" class="btn-login"><i class="fa-solid fa-gauge-high mr-1"></i> Admin Portal</a>

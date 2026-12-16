@@ -1404,10 +1404,10 @@
                         </span>
                     @else
                         <a href="javascript:void(0)" onclick="openLoginModal()" class="btn-nav-outline">Login</a>
-                        <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-nav-solid">
-                            Sign Up <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
-                        </a>
                     @endif
+                    <a href="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? route('register', ['role' => 'researcher']) : '/get-started' }}" class="btn-nav-solid">
+                        Sign Up <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                    </a>
                 @else
                     <div class="nav-user-dropdown" id="userDropdown">
                         <button type="button" class="nav-user-btn" onclick="document.getElementById('userDropdown').classList.toggle('active')">
