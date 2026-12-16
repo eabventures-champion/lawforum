@@ -3,15 +3,19 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class BulkEmailCampaign extends Model
 {
     public const STATUS_DRAFT = 'draft';
     public const STATUS_SENDING = 'sending';
+    public const STATUS_SCHEDULED = 'scheduled';
     public const STATUS_PAUSED = 'paused';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_FAILED = 'failed';
 
+    public const DEFAULT_DAILY_LIMIT = 100;
     public const UPLOAD_DIR = 'uploads/bulk-emails';
 
     protected $fillable = [
@@ -21,6 +25,8 @@ class BulkEmailCampaign extends Model
         'body_html',
         'banner_image',
         'embed_images',
+        'daily_limit',
+        'auto_continue_daily',
         'audience_type',
         'audience_filters',
         'status',
@@ -30,14 +36,71 @@ class BulkEmailCampaign extends Model
         'pending_count',
         'started_at',
         'completed_at',
+        'next_send_at',
+        'daily_limit_reached_at',
     ];
 
     protected $casts = [
         'audience_filters' => 'array',
         'embed_images' => 'boolean',
+        'daily_limit' => 'integer',
+        'auto_continue_daily' => 'boolean',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
+        'next_send_at' => 'datetime',
+        'daily_limit_reached_at' => 'datetime',
     ];
+
+    protected static bool $dailyLimitColumnsChecked = false;
+
+    /**
+     * Ensure daily-quota columns exist on bulk_email_campaigns even before running migrations.
+     */
+    public static function ensureDailyLimitColumns(): void
+    {
+        if (static::$dailyLimitColumnsChecked) {
+            return;
+        }
+
+        static::$dailyLimitColumnsChecked = true;
+
+        try {
+            if (!Schema::hasTable('bulk_email_campaigns')) {
+                return;
+            }
+            if (!Schema::hasColumn('bulk_email_campaigns', 'daily_limit')) {
+                Schema::table('bulk_email_campaigns', function (Blueprint $table) {
+                    $table->unsignedInteger('daily_limit')->default(self::DEFAULT_DAILY_LIMIT)->after('embed_images');
+                });
+            }
+            if (!Schema::hasColumn('bulk_email_campaigns', 'auto_continue_daily')) {
+                Schema::table('bulk_email_campaigns', function (Blueprint $table) {
+                    $table->boolean('auto_continue_daily')->default(true)->after('daily_limit');
+                });
+            }
+            if (!Schema::hasColumn('bulk_email_campaigns', 'next_send_at')) {
+                Schema::table('bulk_email_campaigns', function (Blueprint $table) {
+                    $table->timestamp('next_send_at')->nullable()->after('completed_at');
+                });
+            }
+            if (!Schema::hasColumn('bulk_email_campaigns', 'daily_limit_reached_at')) {
+                Schema::table('bulk_email_campaigns', function (Blueprint $table) {
+                    $table->timestamp('daily_limit_reached_at')->nullable()->after('next_send_at');
+                });
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not verify bulk email daily limit columns: ' . $e->getMessage());
+        }
+    }
+
+    public function statusLabel(): string
+    {
+        if ($this->status === self::STATUS_SCHEDULED) {
+            return 'Waiting Next Day';
+        }
+
+        return ucfirst((string) $this->status);
+    }
 
     public function creator()
     {

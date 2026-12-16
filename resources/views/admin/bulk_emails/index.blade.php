@@ -177,7 +177,7 @@
     </div>
 
     <div class="be-filter-tabs">
-        @foreach(['all' => 'All', 'sending' => 'Sending', 'paused' => 'Paused', 'completed' => 'Completed', 'draft' => 'Drafts'] as $key => $label)
+        @foreach(['all' => 'All', 'sending' => 'Sending', 'scheduled' => 'Waiting Next Day', 'paused' => 'Paused', 'completed' => 'Completed', 'draft' => 'Drafts'] as $key => $label)
             <a href="{{ route('admin.bulk-emails.index', ['status' => $key]) }}" class="be-tab {{ $statusFilter === $key ? 'active' : '' }}">
                 <span>{{ $label }}</span>
                 <span class="be-tab-count">{{ $statusCounts[$key] ?? 0 }}</span>
@@ -206,6 +206,7 @@
                         $statusStyles = [
                             'draft'     => 'background: rgba(148,163,184,0.12); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3);',
                             'sending'   => 'background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.38);',
+                            'scheduled' => 'background: rgba(14,165,233,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4);',
                             'paused'    => 'background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);',
                             'completed' => 'background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.35);',
                             'failed'    => 'background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35);',
@@ -260,6 +261,8 @@
                                 <span class="be-status-pill" style="{{ $statusStyles[$c->status] ?? $statusStyles['draft'] }}">
                                     @if($c->status === 'sending')
                                         <i class="fa-solid fa-spinner fa-spin"></i>
+                                    @elseif($c->status === 'scheduled')
+                                        <i class="fa-solid fa-clock"></i>
                                     @elseif($c->status === 'completed')
                                         <i class="fa-solid fa-check"></i>
                                     @elseif($c->status === 'paused')
@@ -267,7 +270,7 @@
                                     @else
                                         <i class="fa-regular fa-file-lines"></i>
                                     @endif
-                                    {{ ucfirst($c->status) }}
+                                    {{ $c->statusLabel() }}
                                 </span>
 
                                 @if($c->status === 'draft' || $c->processedCount() === 0)

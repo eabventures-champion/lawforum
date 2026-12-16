@@ -12,6 +12,8 @@
     $excludeAdmins = old('exclude_admins', array_key_exists('exclude_admins', $filters) ? ($filters['exclude_admins'] ? '1' : '0') : ($audienceType === 'selected' ? '0' : '1'));
     $embedImages = old('embed_images', $campaign->embed_images ? '1' : '0');
     $skipInvalid = old('skip_invalid', !empty($filters['skip_invalid']) ? '1' : '0');
+    $dailyLimitValue = old('daily_limit', $campaign->daily_limit ?? \App\BulkEmailCampaign::DEFAULT_DAILY_LIMIT);
+    $autoContinueDaily = old('auto_continue_daily', $campaign->exists ? ($campaign->auto_continue_daily ? '1' : '0') : '1');
 @endphp
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css" rel="stylesheet">
@@ -641,6 +643,28 @@
                         <div style="font-size: 13px; font-weight: 600; color: #f1f5f9;">Embed uploaded images directly inside email (CID)</div>
                         <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; margin-top: 3px;">
                             Recommended for localhost/Mailtrap testing so images display without a public domain. Leave unchecked on live HTTPS for faster large-scale delivery.
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Daily Sending Quota -->
+            <div class="be-card">
+                <h3 class="be-card-title"><i class="fa-solid fa-gauge-high"></i> Daily Sending Limit (Quota)</h3>
+                <div style="margin-bottom: 12px;">
+                    <label class="be-label" for="beDailyLimit">Max Emails Per Day (0 = Unlimited)</label>
+                    <input type="number" name="daily_limit" id="beDailyLimit" class="be-input" min="0" max="10000" value="{{ $dailyLimitValue }}" style="width: 100%; font-weight: 700;">
+                    <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; margin-top: 5px;">
+                        Your Hostinger mailbox allows <strong>100 emails/day</strong>. Set e.g. <strong>85–100</strong> to reserve room for order/transactional emails while large campaigns automatically continue the next day.
+                    </div>
+                </div>
+                <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                    <input type="hidden" name="auto_continue_daily" value="0">
+                    <input type="checkbox" name="auto_continue_daily" id="beAutoContinueDaily" value="1" {{ $autoContinueDaily === '1' ? 'checked' : '' }} style="margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: #f1f5f9;">Auto-continue daily until all emails are sent</div>
+                        <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; margin-top: 2px;">
+                            Pauses when today's quota is reached and resumes the following day automatically.
                         </div>
                     </div>
                 </label>

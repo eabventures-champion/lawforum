@@ -1295,18 +1295,171 @@ class BulkEmailService
     }
 
     /**
-     * Process the next chunk of pending recipients for a campaign.
+     * Evaluate today's global/campaign sending quota against the daily limit.
+     */
+    public function getDailyQuotaStatus(?BulkEmailCampaign $campaign = null): array
+    {
+        BulkEmailCampaign::ensureDailyLimitColumns();
+
+        $dailyLimit = $campaign && $campaign->daily_limit !== null
+            ? (int) $campaign->daily_limit
+            : BulkEmailCampaign::DEFAULT_DAILY_LIMIT;
+
+        $today = Carbon::today();
+
+        $sentTodayGlobal = BulkEmailRecipient::where('status', BulkEmailRecipient::STATUS_SENT)
+            ->whereDate('sent_at', $today)
+            ->count();
+
+        $sentTodayCampaign = $campaign
+            ? BulkEmailRecipient::where('campaign_id', $campaign->id)
+                ->where('status', BulkEmailRecipient::STATUS_SENT)
+                ->whereDate('sent_at', $today)
+                ->count()
+            : $sentTodayGlobal;
+
+        $remainingToday = $dailyLimit > 0 ? max(0, $dailyLimit - $sentTodayGlobal) : null;
+        $limitReached = $dailyLimit > 0 && $remainingToday <= 0;
+        $nextWindow = Carbon::tomorrow()->startOfDay();
+
+        return [
+            'daily_limit' => $dailyLimit,
+            'sent_today_global' => $sentTodayGlobal,
+            'sent_today_campaign' => $sentTodayCampaign,
+            'remaining_today' => $remainingToday,
+            'limit_reached' => $limitReached,
+            'next_window_at' => $nextWindow->toIso8601String(),
+            'next_window_label' => $nextWindow->format('M d, Y H:i'),
+        ];
+    }
+
+    /**
+     * Summarize delivered recipients grouped by delivery date (per-day quota batch report).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getDailyDeliveryReport(BulkEmailCampaign $campaign): array
+    {
+        $dailyLimit = $campaign->daily_limit !== null
+            ? (int) $campaign->daily_limit
+            : BulkEmailCampaign::DEFAULT_DAILY_LIMIT;
+
+        $rows = BulkEmailRecipient::where('campaign_id', $campaign->id)
+            ->where('status', BulkEmailRecipient::STATUS_SENT)
+            ->whereNotNull('sent_at')
+            ->selectRaw('DATE(sent_at) as send_date, COUNT(*) as sent_count, MIN(sent_at) as first_sent_at, MAX(sent_at) as last_sent_at')
+            ->groupByRaw('DATE(sent_at)')
+            ->orderBy('send_date', 'asc')
+            ->get();
+
+        $report = [];
+        foreach ($rows as $idx => $row) {
+            $dateStr = (string) $row->send_date;
+            $count = (int) $row->sent_count;
+            $report[] = [
+                'day_number' => $idx + 1,
+                'date' => $dateStr,
+                'date_label' => Carbon::parse($dateStr)->format('D, M d, Y'),
+                'sent_count' => $count,
+                'daily_limit' => $dailyLimit,
+                'first_sent_at' => $row->first_sent_at ? Carbon::parse($row->first_sent_at)->format('H:i') : '',
+                'last_sent_at' => $row->last_sent_at ? Carbon::parse($row->last_sent_at)->format('H:i') : '',
+                'quota_reached' => $dailyLimit > 0 && $count >= $dailyLimit,
+            ];
+        }
+
+        return $report;
+    }
+
+    /**
+     * Detect SMTP transport errors that indicate daily sending quota or rate throttling.
+     */
+    public function isSmtpQuotaOrRateLimitError(string $message): bool
+    {
+        return (bool) preg_match(
+            '/daily.*limit|sending limit|limit.*reached|quota|too many|rate.*limit|exceeded|try again later|throttl|\b(421|450|451|452|550\s*5\.7)\b/i',
+            $message
+        );
+    }
+
+    /**
+     * Re-queue rejected recipients back to pending for the next available sending window.
+     */
+    public function requeueRejectedForNextSubmission(BulkEmailCampaign $campaign, string $scope = 'smtp_only'): array
+    {
+        BulkEmailCampaign::ensureDailyLimitColumns();
+
+        $query = BulkEmailRecipient::where('campaign_id', $campaign->id)
+            ->where('status', BulkEmailRecipient::STATUS_REJECTED);
+
+        if ($scope === 'smtp_only') {
+            $query->whereIn('rejection_category', ['smtp_rejected', 'transport_error']);
+        }
+
+        $updated = $query->update([
+            'status' => BulkEmailRecipient::STATUS_PENDING,
+            'rejection_category' => null,
+            'error_message' => null,
+            'sent_at' => null,
+            'updated_at' => now(),
+        ]);
+
+        if ($updated <= 0) {
+            return [
+                'requeued' => 0,
+                'daily_limit_reached' => $this->getDailyQuotaStatus($campaign)['limit_reached'],
+                'status' => $campaign->status,
+            ];
+        }
+
+        $campaign->recalculateCounts();
+        $quota = $this->getDailyQuotaStatus($campaign);
+
+        if ($quota['limit_reached']) {
+            $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+            $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
+            $campaign->daily_limit_reached_at = $campaign->daily_limit_reached_at ?: now();
+        } else {
+            $campaign->status = BulkEmailCampaign::STATUS_SENDING;
+            $campaign->next_send_at = null;
+        }
+        $campaign->completed_at = null;
+        $campaign->save();
+
+        return [
+            'requeued' => $updated,
+            'daily_limit_reached' => $quota['limit_reached'],
+            'status' => $campaign->status,
+        ];
+    }
+
+    /**
+     * Process the next chunk of pending recipients for a campaign, respecting the daily limit.
      */
     public function processBatch(BulkEmailCampaign $campaign, int $batchSize = 10, int $delayMs = 0, float $maxSeconds = 15.0): array
     {
+        BulkEmailCampaign::ensureDailyLimitColumns();
         $campaign->refresh();
 
         if (in_array($campaign->status, [BulkEmailCampaign::STATUS_PAUSED, BulkEmailCampaign::STATUS_COMPLETED, BulkEmailCampaign::STATUS_DRAFT], true)) {
-            return $this->buildBatchResponse($campaign, 0, 0, 0, []);
+            return $this->buildBatchResponse($campaign, 0, 0, 0, [], false, 0);
+        }
+
+        $quota = $this->getDailyQuotaStatus($campaign);
+        if ($quota['limit_reached']) {
+            if ((int) $campaign->pending_count > 0 && $campaign->status !== BulkEmailCampaign::STATUS_SCHEDULED) {
+                $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+                $campaign->daily_limit_reached_at = $campaign->daily_limit_reached_at ?: now();
+                $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
+                $campaign->save();
+            }
+
+            return $this->buildBatchResponse($campaign, 0, 0, 0, [], true, 0);
         }
 
         if ($campaign->status !== BulkEmailCampaign::STATUS_SENDING) {
             $campaign->status = BulkEmailCampaign::STATUS_SENDING;
+            $campaign->next_send_at = null;
             if (!$campaign->started_at) {
                 $campaign->started_at = now();
             }
@@ -1314,6 +1467,10 @@ class BulkEmailService
         }
 
         $limit = min(max($batchSize, 1), 50);
+        if ($quota['daily_limit'] > 0 && $quota['remaining_today'] !== null) {
+            $limit = min($limit, max(1, (int) $quota['remaining_today']));
+        }
+
         $recipients = BulkEmailRecipient::with('user')
             ->where('campaign_id', $campaign->id)
             ->where('status', BulkEmailRecipient::STATUS_PENDING)
@@ -1326,13 +1483,22 @@ class BulkEmailService
         $batchSent = 0;
         $batchRejected = 0;
         $recentItems = [];
+        $consecutiveSmtpFailures = 0;
+        $batchSmtpFailedIds = [];
+        $quotaHitBySmtp = false;
+        $autoRequeuedCount = 0;
 
         foreach ($recipients as $recipient) {
             if ($batchProcessed > 0 && (microtime(true) - $startTime) >= $maxSeconds) {
                 break;
             }
 
-            // Re-check pause state between sends
+            // Re-check daily quota and pause state before each send
+            $liveQuota = $this->getDailyQuotaStatus($campaign);
+            if ($liveQuota['limit_reached']) {
+                break;
+            }
+
             if ($batchProcessed > 0 && $batchProcessed % 5 === 0) {
                 $latestStatus = BulkEmailCampaign::where('id', $campaign->id)->value('status');
                 if ($latestStatus === BulkEmailCampaign::STATUS_PAUSED) {
@@ -1342,10 +1508,44 @@ class BulkEmailService
 
             $res = $this->sendToRecipient($campaign, $recipient);
             $batchProcessed++;
+
             if ($res['status'] === BulkEmailRecipient::STATUS_SENT) {
                 $batchSent++;
+                $consecutiveSmtpFailures = 0;
+                $batchSmtpFailedIds = [];
             } else {
                 $batchRejected++;
+
+                if (in_array($res['category'], ['smtp_rejected', 'transport_error'], true)) {
+                    $consecutiveSmtpFailures++;
+                    $batchSmtpFailedIds[] = $recipient->id;
+
+                    if ($this->isSmtpQuotaOrRateLimitError((string) ($res['error_message'] ?? '')) || $consecutiveSmtpFailures >= 3) {
+                        // Auto-requeue quota-rejected recipients for the next day's submission
+                        if (!empty($batchSmtpFailedIds)) {
+                            $autoRequeuedCount = BulkEmailRecipient::whereIn('id', $batchSmtpFailedIds)->update([
+                                'status' => BulkEmailRecipient::STATUS_PENDING,
+                                'rejection_category' => null,
+                                'error_message' => null,
+                                'sent_at' => null,
+                                'updated_at' => now(),
+                            ]);
+                            $batchRejected = max(0, $batchRejected - $autoRequeuedCount);
+                        }
+
+                        $quotaHitBySmtp = true;
+                        $recentItems[] = [
+                            'id' => $recipient->id,
+                            'name' => $recipient->name ?: 'User',
+                            'email' => $recipient->email ?: '(no email)',
+                            'status' => BulkEmailRecipient::STATUS_PENDING,
+                            'category' => 'quota_requeued',
+                            'category_label' => 'Queued for Tomorrow (Daily Limit Reached)',
+                            'error_message' => $res['error_message'],
+                        ];
+                        break;
+                    }
+                }
             }
 
             $recentItems[] = [
@@ -1364,14 +1564,22 @@ class BulkEmailService
         }
 
         $campaign->recalculateCounts();
+        $freshQuota = $this->getDailyQuotaStatus($campaign);
+        $dailyLimitReached = $quotaHitBySmtp || $freshQuota['limit_reached'];
 
         if ((int) $campaign->pending_count === 0) {
             $campaign->status = BulkEmailCampaign::STATUS_COMPLETED;
             $campaign->completed_at = now();
+            $campaign->next_send_at = null;
+            $campaign->save();
+        } elseif ($dailyLimitReached) {
+            $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+            $campaign->daily_limit_reached_at = now();
+            $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
             $campaign->save();
         }
 
-        return $this->buildBatchResponse($campaign, $batchProcessed, $batchSent, $batchRejected, $recentItems);
+        return $this->buildBatchResponse($campaign, $batchProcessed, $batchSent, $batchRejected, $recentItems, $dailyLimitReached, $autoRequeuedCount);
     }
 
     protected function buildBatchResponse(
@@ -1379,7 +1587,9 @@ class BulkEmailService
         int $batchProcessed,
         int $batchSent,
         int $batchRejected,
-        array $recentItems
+        array $recentItems,
+        bool $dailyLimitReached = false,
+        int $autoRequeuedCount = 0
     ): array {
         $breakdown = BulkEmailRecipient::where('campaign_id', $campaign->id)
             ->where('status', BulkEmailRecipient::STATUS_REJECTED)
@@ -1397,9 +1607,17 @@ class BulkEmailService
             ->values()
             ->all();
 
+        $dailyQuota = $this->getDailyQuotaStatus($campaign);
+        $dailyReport = $this->getDailyDeliveryReport($campaign);
+
         return [
             'status' => $campaign->status,
+            'status_label' => $campaign->statusLabel(),
             'done' => $campaign->status === BulkEmailCampaign::STATUS_COMPLETED || (int) $campaign->pending_count === 0,
+            'daily_limit_reached' => $dailyLimitReached || $campaign->status === BulkEmailCampaign::STATUS_SCHEDULED,
+            'daily_quota' => $dailyQuota,
+            'daily_report' => $dailyReport,
+            'auto_requeued_count' => $autoRequeuedCount,
             'total_recipients' => (int) $campaign->total_recipients,
             'sent_count' => (int) $campaign->sent_count,
             'rejected_count' => (int) $campaign->rejected_count,

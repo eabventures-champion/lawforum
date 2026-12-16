@@ -7,7 +7,15 @@
     $total = max(0, (int) $campaign->total_recipients);
     $sentPct = $total > 0 ? round(($campaign->sent_count / $total) * 100, 1) : 0;
     $rejPct = $total > 0 ? round(($campaign->rejected_count / $total) * 100, 1) : 0;
-    $isSendable = (int) $campaign->pending_count > 0 || $campaign->status === 'sending' || $campaign->status === 'paused';
+    $isSendable = (int) $campaign->pending_count > 0 || in_array($campaign->status, ['sending', 'paused', 'scheduled'], true);
+    $dailyLimit = (int) ($dailyQuota['daily_limit'] ?? 100);
+    $sentTodayGlobal = (int) ($dailyQuota['sent_today_global'] ?? 0);
+    $remainingToday = $dailyQuota['remaining_today'];
+    $limitReached = !empty($dailyQuota['limit_reached']);
+    $quotaPct = $dailyLimit > 0 ? min(100, round(($sentTodayGlobal / $dailyLimit) * 100, 1)) : 0;
+    $estDaysRemaining = ($dailyLimit > 0 && (int) $campaign->pending_count > 0)
+        ? (int) ceil((int) $campaign->pending_count / $dailyLimit)
+        : 0;
 @endphp
 
 <style>
@@ -126,8 +134,8 @@
     <div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
             <h1 class="page-title" style="margin: 0;">{{ $campaign->subject }}</h1>
-            <span id="beStatusBadge" class="badge" style="padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);">
-                {{ ucfirst($campaign->status) }}
+            <span id="beStatusBadge" class="badge" style="padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; {{ $campaign->status === 'scheduled' ? 'background: rgba(14,165,233,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4);' : 'background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);' }}">
+                {{ $campaign->statusLabel() }}
             </span>
         </div>
         <p class="page-subtitle">
@@ -162,13 +170,19 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
             <h3 style="margin: 0; font-size: 16px; color: #fff; display: flex; align-items: center; gap: 8px;">
-                <i id="beRunnerIcon" class="fa-solid fa-paper-plane" style="color: #60a5fa;"></i>
+                <i id="beRunnerIcon" class="fa-solid {{ $limitReached || $campaign->status === 'scheduled' ? 'fa-clock' : 'fa-paper-plane' }}" style="color: {{ $limitReached || $campaign->status === 'scheduled' ? '#38bdf8' : '#60a5fa' }};"></i>
                 <span id="beRunnerHeadline">
-                    {{ $campaign->status === 'paused' ? 'Campaign Paused' : 'Ready to Dispatch Emails' }}
+                    @if($limitReached || $campaign->status === 'scheduled')
+                        Today's Daily Limit Reached ({{ $sentTodayGlobal }}/{{ $dailyLimit }}) — Queued for Next Day
+                    @elseif($campaign->status === 'paused')
+                        Campaign Paused
+                    @else
+                        Ready to Dispatch Emails
+                    @endif
                 </span>
             </h3>
             <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 3px;">
-                Dispatches in safe background-sized AJAX batches so shared hosting never times out. Keep this tab open while sending.
+                Segments sending up to <strong>{{ $dailyLimit > 0 ? $dailyLimit . ' emails/day' : 'unlimited emails/day' }}</strong>. Any quota rejections are re-queued automatically for tomorrow.
             </div>
         </div>
 
@@ -178,13 +192,60 @@
                 <option value="10" selected>Standard (10 / batch)</option>
                 <option value="20">Fast (20 / batch)</option>
             </select>
-            <button type="button" id="beStartBtn" class="btn btn-primary btn-action" style="height: 36px; padding: 0 16px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+            <button type="button" id="beStartBtn" class="btn btn-primary btn-action" style="height: 36px; padding: 0 16px; border-radius: 8px; font-weight: 600; cursor: pointer; {{ $limitReached ? 'display:none;' : '' }}">
                 <i class="fa-solid fa-play"></i> {{ $campaign->status === 'paused' ? 'Resume Sending' : 'Start Sending' }}
             </button>
             <button type="button" id="bePauseBtn" class="btn btn-secondary btn-action" style="display: none; height: 36px; padding: 0 16px; border-radius: 8px; background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); font-weight: 600; cursor: pointer;">
                 <i class="fa-solid fa-pause"></i> Pause
             </button>
         </div>
+    </div>
+
+    <!-- Daily Quota Segmentation Bar & Settings -->
+    <div style="margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(56, 189, 248, 0.22); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div style="flex: 1; min-width: 240px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+                <span style="color: #bae6fd; font-weight: 700;">
+                    <i class="fa-solid fa-calendar-day" style="margin-right: 5px;"></i>
+                    Today's Sending Quota: <span id="beDailySentToday">{{ number_format($sentTodayGlobal) }}</span> / <span id="beDailyLimitText">{{ $dailyLimit > 0 ? number_format($dailyLimit) : 'Unlimited' }}</span>
+                </span>
+                <span id="beDailyRemainingText" style="color: {{ $limitReached ? '#fbbf24' : '#34d399' }}; font-weight: 600;">
+                    @if($dailyLimit <= 0)
+                        Unlimited
+                    @elseif($limitReached)
+                        Limit reached · Resumes {{ $dailyQuota['next_window_label'] }}
+                    @else
+                        {{ number_format($remainingToday) }} remaining today
+                    @endif
+                </span>
+            </div>
+            @if($dailyLimit > 0)
+                <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden;">
+                    <div id="beDailyQuotaBar" style="width: {{ $quotaPct }}%; height: 100%; background: {{ $limitReached ? 'linear-gradient(90deg, #f59e0b, #ef4444)' : 'linear-gradient(90deg, #0ea5e9, #10b981)' }}; transition: width 0.3s ease;"></div>
+                </div>
+            @endif
+            @if($estDaysRemaining > 0)
+                <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 6px;">
+                    Estimated ~<strong>{{ $estDaysRemaining }} day(s)</strong> remaining at {{ $dailyLimit }}/day
+                    @if($campaign->next_send_at && $limitReached)
+                        &bull; Next batch scheduled: <strong style="color: #38bdf8;">{{ $campaign->next_send_at->format('M d, Y H:i') }}</strong>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        <form action="{{ route('admin.bulk-emails.daily-limit', $campaign->id) }}" method="POST" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
+            @csrf
+            <label for="beShowDailyLimitInput" style="font-size: 11.5px; color: #94a3b8; font-weight: 600;">Daily Limit:</label>
+            <input type="number" id="beShowDailyLimitInput" name="daily_limit" min="0" max="10000" value="{{ $dailyLimit }}" style="width: 82px; height: 32px; border-radius: 7px; border: 1px solid var(--border-color); background: #0b1120; color: #fff; padding: 0 8px; font-size: 12.5px; font-weight: 700;">
+            <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #cbd5e1; cursor: pointer; margin: 0;">
+                <input type="checkbox" name="auto_continue_daily" value="1" {{ $campaign->auto_continue_daily !== false ? 'checked' : '' }} style="width: 14px; height: 14px;">
+                Auto next day
+            </label>
+            <button type="submit" class="btn btn-secondary btn-action" style="height: 32px; padding: 0 12px; font-size: 12px; border-radius: 7px; background: rgba(56,189,248,0.14); color: #bae6fd; border: 1px solid rgba(56,189,248,0.35); cursor: pointer;">
+                Save
+            </button>
+        </form>
     </div>
 
     <div class="be-progress-bar-lg">
@@ -243,7 +304,7 @@
                     @csrf
                     <input type="hidden" name="scope" value="smtp_only">
                     <button type="submit" class="btn btn-secondary btn-action" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); cursor: pointer;">
-                        <i class="fa-solid fa-rotate-right"></i> Retry SMTP / Transport Failures ({{ $smtpRetryableCount }})
+                        <i class="fa-solid fa-rotate-right"></i> Queue SMTP Rejected for Next Submission ({{ $smtpRetryableCount }})
                     </button>
                 </form>
             @endif
@@ -267,20 +328,86 @@
     </div>
 </div>
 
+<!-- DAILY BATCH DELIVERY REPORT (PER DAILY LIMIT) -->
+<div id="beDailyReportCard" class="be-card" style="{{ count($dailyReport) > 0 ? '' : 'display:none;' }} border-color: rgba(16,185,129,0.28);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+        <div>
+            <h3 style="margin: 0; font-size: 16px; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-calendar-check" style="color: #34d399;"></i>
+                <span>Daily Delivery Report (Per {{ $dailyLimit > 0 ? $dailyLimit . '-Email' : '' }} Batch Limit)</span>
+            </h3>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">
+                Track the exact recipients who successfully received their emails on each day.
+            </div>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Batch Day</th>
+                    <th>Date</th>
+                    <th>Delivered</th>
+                    <th>Time Window</th>
+                    <th style="text-align: right;">Report Actions</th>
+                </tr>
+            </thead>
+            <tbody id="beDailyReportBody">
+                @foreach($dailyReport as $day)
+                    <tr>
+                        <td>
+                            <span class="badge" style="background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 11.5px;">
+                                Day {{ $day['day_number'] }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600; color: #f8fafc;">{{ $day['date_label'] }}</td>
+                        <td>
+                            <strong style="color: #34d399;">{{ number_format($day['sent_count']) }}</strong>
+                            @if($day['daily_limit'] > 0)
+                                <span style="color: var(--text-secondary); font-size: 12px;"> / {{ number_format($day['daily_limit']) }}</span>
+                            @endif
+                        </td>
+                        <td style="font-size: 12.5px; color: #cbd5e1;">
+                            {{ $day['first_sent_at'] }} &ndash; {{ $day['last_sent_at'] }}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'sent_date' => $day['date']]) }}" class="btn btn-secondary btn-action" style="height: 30px; padding: 0 11px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="fa-solid fa-eye"></i> View Recipients
+                                </a>
+                                <a href="{{ route('admin.bulk-emails.export', ['id' => $campaign->id, 'sent_date' => $day['date']]) }}" class="btn btn-secondary btn-action" style="height: 30px; padding: 0 11px; font-size: 12px; border-radius: 7px; background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.3); display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+
 <!-- RECIPIENTS DELIVERY REPORT TABLE -->
 <div class="card-table" style="margin-bottom: 20px;">
     <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px 24px;">
         <div class="be-filter-tabs">
-            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'all', 'search' => $search]) }}" data-status="all" class="be-tab {{ $statusFilter === 'all' ? 'active' : '' }}">
+            @if(!empty($sentDate))
+                <span class="badge" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px;">
+                    <i class="fa-solid fa-calendar-day"></i> Delivered on {{ \Carbon\Carbon::parse($sentDate)->format('M d, Y') }}
+                    <a href="{{ route('admin.bulk-emails.show', $campaign->id) }}" style="color: #fff; text-decoration: none; margin-left: 4px;" title="Clear date filter">&times;</a>
+                </span>
+            @endif
+            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'all', 'search' => $search]) }}" data-status="all" class="be-tab {{ empty($sentDate) && $statusFilter === 'all' ? 'active' : '' }}">
                 <span>All</span><span class="be-tab-count" id="tabCntAll">{{ $campaign->total_recipients }}</span>
             </a>
-            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'sent', 'search' => $search]) }}" data-status="sent" class="be-tab {{ $statusFilter === 'sent' ? 'active' : '' }}">
+            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'sent', 'search' => $search]) }}" data-status="sent" class="be-tab {{ empty($sentDate) && $statusFilter === 'sent' ? 'active' : '' }}">
                 <span style="color: #34d399;">Delivered</span><span class="be-tab-count" id="tabCntSent">{{ $campaign->sent_count }}</span>
             </a>
-            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'rejected', 'search' => $search]) }}" data-status="rejected" class="be-tab {{ $statusFilter === 'rejected' ? 'active' : '' }}">
+            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'rejected', 'search' => $search]) }}" data-status="rejected" class="be-tab {{ empty($sentDate) && $statusFilter === 'rejected' ? 'active' : '' }}">
                 <span style="color: #f87171;">Rejected</span><span class="be-tab-count" id="tabCntRejected">{{ $campaign->rejected_count }}</span>
             </a>
-            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'pending', 'search' => $search]) }}" data-status="pending" class="be-tab {{ $statusFilter === 'pending' ? 'active' : '' }}">
+            <a href="{{ route('admin.bulk-emails.show', ['id' => $campaign->id, 'status' => 'pending', 'search' => $search]) }}" data-status="pending" class="be-tab {{ empty($sentDate) && $statusFilter === 'pending' ? 'active' : '' }}">
                 <span style="color: #fbbf24;">Pending</span><span class="be-tab-count" id="tabCntPending">{{ $campaign->pending_count }}</span>
             </a>
         </div>
@@ -319,6 +446,7 @@
     let isRunning = false;
     let stopRequested = false;
     let currentStatusFilter = @json($statusFilter);
+    let currentSentDate = @json($sentDate ?? '');
 
     const startBtn = document.getElementById('beStartBtn');
     const pauseBtn = document.getElementById('bePauseBtn');
@@ -331,7 +459,7 @@
     const searchInput = document.getElementById('beRecipientSearchInput');
 
     function updateCounters(d) {
-        document.getElementById('beStatusBadge').textContent = (d.status || '').charAt(0).toUpperCase() + (d.status || '').slice(1);
+        document.getElementById('beStatusBadge').textContent = d.status_label || ((d.status || '').charAt(0).toUpperCase() + (d.status || '').slice(1));
         document.getElementById('beKpiTotal').textContent = Number(d.total_recipients || 0).toLocaleString();
         document.getElementById('beKpiSent').textContent = Number(d.sent_count || 0).toLocaleString();
         document.getElementById('beKpiRejected').textContent = Number(d.rejected_count || 0).toLocaleString();
@@ -342,6 +470,51 @@
         document.getElementById('tabCntSent').textContent = d.sent_count || 0;
         document.getElementById('tabCntRejected').textContent = d.rejected_count || 0;
         document.getElementById('tabCntPending').textContent = d.pending_count || 0;
+
+        if (d.daily_quota) {
+            const dq = d.daily_quota;
+            const sentTodayEl = document.getElementById('beDailySentToday');
+            const remEl = document.getElementById('beDailyRemainingText');
+            const barEl = document.getElementById('beDailyQuotaBar');
+            if (sentTodayEl) sentTodayEl.textContent = Number(dq.sent_today_global || 0).toLocaleString();
+            if (remEl) {
+                if (dq.daily_limit <= 0) {
+                    remEl.textContent = 'Unlimited';
+                } else if (dq.limit_reached) {
+                    remEl.style.color = '#fbbf24';
+                    remEl.textContent = 'Limit reached · Resumes ' + (dq.next_window_label || 'tomorrow');
+                } else {
+                    remEl.style.color = '#34d399';
+                    remEl.textContent = Number(dq.remaining_today || 0).toLocaleString() + ' remaining today';
+                }
+            }
+            if (barEl && dq.daily_limit > 0) {
+                const pct = Math.min(100, ((dq.sent_today_global || 0) / dq.daily_limit) * 100);
+                barEl.style.width = pct.toFixed(1) + '%';
+            }
+        }
+
+        if (d.daily_report && d.daily_report.length > 0) {
+            const reportCard = document.getElementById('beDailyReportCard');
+            const reportBody = document.getElementById('beDailyReportBody');
+            if (reportCard && reportBody) {
+                reportCard.style.display = 'block';
+                reportBody.innerHTML = d.daily_report.map(day => `
+                    <tr>
+                        <td><span class="badge" style="background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 11.5px;">Day ${day.day_number}</span></td>
+                        <td style="font-weight: 600; color: #f8fafc;">${escapeHtml(day.date_label)}</td>
+                        <td><strong style="color: #34d399;">${Number(day.sent_count).toLocaleString()}</strong>${day.daily_limit > 0 ? `<span style="color: var(--text-secondary); font-size: 12px;"> / ${Number(day.daily_limit).toLocaleString()}</span>` : ''}</td>
+                        <td style="font-size: 12.5px; color: #cbd5e1;">${escapeHtml(day.first_sent_at)} &ndash; ${escapeHtml(day.last_sent_at)}</td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <a href="${showUrl}?sent_date=${encodeURIComponent(day.date)}" class="btn btn-secondary btn-action" style="height: 30px; padding: 0 11px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px;"><i class="fa-solid fa-eye"></i> View Recipients</a>
+                                <a href="${showUrl}/export?sent_date=${encodeURIComponent(day.date)}" class="btn btn-secondary btn-action" style="height: 30px; padding: 0 11px; font-size: 12px; border-radius: 7px; background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.3); display: inline-flex; align-items: center; gap: 5px;"><i class="fa-solid fa-file-csv"></i> Export CSV</a>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
 
         const total = Math.max(1, Number(d.total_recipients || 0));
         const sentPct = ((d.sent_count || 0) / total) * 100;
@@ -386,6 +559,7 @@
         if (!url) {
             const params = new URLSearchParams();
             params.set('status', currentStatusFilter);
+            if (currentSentDate) params.set('sent_date', currentSentDate);
             if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
             url = `${showUrl}?${params.toString()}`;
         }
@@ -431,11 +605,19 @@
                 appendActivity(data.recent_items);
                 refreshRecipientsTable();
 
-                if (data.done || data.status === 'completed' || data.status === 'paused' || data.batch_processed === 0) {
+                if (data.done || data.status === 'completed' || data.daily_limit_reached || data.status === 'scheduled' || data.status === 'paused' || data.batch_processed === 0) {
                     if (data.done || data.status === 'completed') {
                         runnerIcon.className = 'fa-solid fa-circle-check';
                         runnerIcon.style.color = '#34d399';
                         runnerHeadline.textContent = 'Campaign Completed!';
+                        pauseBtn.style.display = 'none';
+                        startBtn.style.display = 'none';
+                    } else if (data.daily_limit_reached || data.status === 'scheduled') {
+                        runnerIcon.className = 'fa-solid fa-clock';
+                        runnerIcon.style.color = '#38bdf8';
+                        const dq = data.daily_quota || {};
+                        const limLabel = dq.daily_limit > 0 ? `${dq.sent_today_global}/${dq.daily_limit}` : 'quota';
+                        runnerHeadline.textContent = `Today's Limit Reached (${limLabel}) — Remaining Emails Queued for Tomorrow`;
                         pauseBtn.style.display = 'none';
                         startBtn.style.display = 'none';
                     } else if (data.status === 'paused') {
@@ -496,6 +678,7 @@
         tab.addEventListener('click', function (e) {
             e.preventDefault();
             currentStatusFilter = this.getAttribute('data-status');
+            currentSentDate = '';
             document.querySelectorAll('.be-tab[data-status]').forEach(t => t.classList.toggle('active', t === this));
             refreshRecipientsTable();
         });
@@ -518,7 +701,7 @@
         }
     });
 
-    if (autostart && {{ (int) $campaign->pending_count }} > 0) {
+    if (autostart && {{ (int) $campaign->pending_count }} > 0 && !@json($limitReached) && @json($campaign->status) !== 'paused') {
         runBatchLoop(false);
     }
 

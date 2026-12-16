@@ -678,6 +678,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::post('bulk-emails/{id}/pause', 'Admin\BulkEmailController@pause')->name('admin.bulk-emails.pause');
     Route::post('bulk-emails/{id}/resume', 'Admin\BulkEmailController@resume')->name('admin.bulk-emails.resume');
     Route::post('bulk-emails/{id}/retry-rejected', 'Admin\BulkEmailController@retryRejected')->name('admin.bulk-emails.retry-rejected');
+    Route::post('bulk-emails/{id}/daily-limit', 'Admin\BulkEmailController@updateDailyLimit')->name('admin.bulk-emails.daily-limit');
     Route::get('bulk-emails/{id}/export', 'Admin\BulkEmailController@exportReport')->name('admin.bulk-emails.export');
     Route::post('bulk-emails/{id}/duplicate', 'Admin\BulkEmailController@duplicate')->name('admin.bulk-emails.duplicate');
     Route::get('sent-emails', 'Admin\SentEmailController@index')->name('admin.sent-emails.index');

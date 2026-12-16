@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\BlogHtmlSanitizer;
 use App\Services\BulkEmailService;
 use App\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -25,12 +26,14 @@ class BulkEmailController extends Controller
      */
     public function index(Request $request)
     {
+        BulkEmailCampaign::ensureDailyLimitColumns();
         $statusFilter = $request->input('status', 'all');
 
         $query = BulkEmailCampaign::with('creator')->orderByDesc('created_at');
         if ($statusFilter !== 'all' && in_array($statusFilter, [
             BulkEmailCampaign::STATUS_DRAFT,
             BulkEmailCampaign::STATUS_SENDING,
+            BulkEmailCampaign::STATUS_SCHEDULED,
             BulkEmailCampaign::STATUS_PAUSED,
             BulkEmailCampaign::STATUS_COMPLETED,
             BulkEmailCampaign::STATUS_FAILED,
@@ -49,10 +52,13 @@ class BulkEmailController extends Controller
         $statusCounts = [
             'all' => $totalCampaigns,
             'sending' => BulkEmailCampaign::where('status', BulkEmailCampaign::STATUS_SENDING)->count(),
+            'scheduled' => BulkEmailCampaign::where('status', BulkEmailCampaign::STATUS_SCHEDULED)->count(),
             'paused' => BulkEmailCampaign::where('status', BulkEmailCampaign::STATUS_PAUSED)->count(),
             'completed' => BulkEmailCampaign::where('status', BulkEmailCampaign::STATUS_COMPLETED)->count(),
             'draft' => BulkEmailCampaign::where('status', BulkEmailCampaign::STATUS_DRAFT)->count(),
         ];
+
+        $dailyQuota = $this->service->getDailyQuotaStatus();
 
         return view('admin.bulk_emails.index', compact(
             'campaigns',
@@ -61,7 +67,8 @@ class BulkEmailController extends Controller
             'totalCampaigns',
             'totalSent',
             'totalRejected',
-            'overallDeliveryRate'
+            'overallDeliveryRate',
+            'dailyQuota'
         ));
     }
 
@@ -190,6 +197,7 @@ class BulkEmailController extends Controller
 
     protected function saveCampaign(Request $request, BulkEmailCampaign $campaign)
     {
+        BulkEmailCampaign::ensureDailyLimitColumns();
         $action = $request->input('action', 'send');
 
         $rules = [
@@ -204,6 +212,8 @@ class BulkEmailController extends Controller
             'excluded_emails' => 'nullable|array',
             'excluded_emails.*' => 'nullable|string|max:255',
             'embed_images' => 'nullable|boolean',
+            'daily_limit' => 'nullable|integer|min:0|max:10000',
+            'auto_continue_daily' => 'nullable|boolean',
             'action' => 'required|in:draft,send',
         ];
 
@@ -236,6 +246,12 @@ class BulkEmailController extends Controller
         $campaign->preview_text = $request->filled('preview_text') ? trim((string) $request->input('preview_text')) : null;
         $campaign->body_html = BlogHtmlSanitizer::clean($rawBodyHtml);
         $campaign->embed_images = $request->boolean('embed_images');
+        $campaign->daily_limit = $request->filled('daily_limit')
+            ? (int) $request->input('daily_limit')
+            : BulkEmailCampaign::DEFAULT_DAILY_LIMIT;
+        $campaign->auto_continue_daily = $request->has('auto_continue_daily')
+            ? $request->boolean('auto_continue_daily')
+            : true;
         $campaign->audience_type = $validated['audience_type'];
         $campaign->audience_filters = $this->extractAudienceFilters($request);
 
@@ -271,14 +287,29 @@ class BulkEmailController extends Controller
                 ->with('error', 'No recipients matched the selected audience. Please adjust your target audience or add at least one email address.');
         }
 
+        $quota = $this->service->getDailyQuotaStatus($campaign);
+        if ($quota['limit_reached']) {
+            $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+            $campaign->started_at = now();
+            $campaign->completed_at = null;
+            $campaign->daily_limit_reached_at = now();
+            $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
+            $campaign->save();
+
+            return redirect()
+                ->route('admin.bulk-emails.show', $campaign->id)
+                ->with('success', "Campaign prepared for {$count} recipient(s). Today's daily limit ({$quota['daily_limit']}/day) is already reached, so sending is queued to continue automatically tomorrow.");
+        }
+
         $campaign->status = BulkEmailCampaign::STATUS_SENDING;
         $campaign->started_at = now();
         $campaign->completed_at = null;
+        $campaign->next_send_at = null;
         $campaign->save();
 
         return redirect()
             ->route('admin.bulk-emails.show', ['id' => $campaign->id, 'autostart' => 1])
-            ->with('success', "Campaign queued for {$count} recipient(s). Live sending has started.");
+            ->with('success', "Campaign queued for {$count} recipient(s). Live sending has started (up to {$campaign->daily_limit} per day).");
     }
 
     /**
@@ -286,14 +317,27 @@ class BulkEmailController extends Controller
      */
     public function show(Request $request, $id)
     {
+        BulkEmailCampaign::ensureDailyLimitColumns();
         $campaign = BulkEmailCampaign::with('creator')->findOrFail($id);
 
         if ($campaign->status !== BulkEmailCampaign::STATUS_DRAFT) {
             $campaign->recalculateCounts();
         }
 
+        $dailyQuota = $this->service->getDailyQuotaStatus($campaign);
+        if ($campaign->status === BulkEmailCampaign::STATUS_SENDING && $dailyQuota['limit_reached'] && (int) $campaign->pending_count > 0) {
+            $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+            $campaign->daily_limit_reached_at = $campaign->daily_limit_reached_at ?: now();
+            $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
+            $campaign->save();
+        }
+
         $statusFilter = $request->input('status', 'all');
         $search = trim((string) $request->input('search', ''));
+        $sentDate = trim((string) $request->input('sent_date', ''));
+        if ($sentDate !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $sentDate)) {
+            $sentDate = '';
+        }
 
         $recipientsQuery = $campaign->recipients()->orderByRaw("
             CASE status
@@ -303,7 +347,10 @@ class BulkEmailController extends Controller
             END ASC
         ")->orderBy('id', 'asc');
 
-        if (in_array($statusFilter, [
+        if ($sentDate !== '') {
+            $recipientsQuery->where('status', BulkEmailRecipient::STATUS_SENT)
+                ->whereDate('sent_at', $sentDate);
+        } elseif (in_array($statusFilter, [
             BulkEmailRecipient::STATUS_SENT,
             BulkEmailRecipient::STATUS_REJECTED,
             BulkEmailRecipient::STATUS_PENDING,
@@ -342,11 +389,14 @@ class BulkEmailController extends Controller
             ->whereIn('rejection_category', ['smtp_rejected', 'transport_error'])
             ->count();
 
+        $dailyReport = $this->service->getDailyDeliveryReport($campaign);
+
         if ($request->ajax()) {
             return response()->json([
                 'html' => view('admin.bulk_emails._recipients_table', compact('recipients', 'campaign'))->render(),
                 'stats' => [
                     'status' => $campaign->status,
+                    'status_label' => $campaign->statusLabel(),
                     'total_recipients' => (int) $campaign->total_recipients,
                     'sent_count' => (int) $campaign->sent_count,
                     'rejected_count' => (int) $campaign->rejected_count,
@@ -354,6 +404,8 @@ class BulkEmailController extends Controller
                     'progress_percent' => $campaign->progressPercent(),
                     'delivery_rate' => $campaign->deliveryRate(),
                 ],
+                'daily_quota' => $dailyQuota,
+                'daily_report' => $dailyReport,
                 'rejection_breakdown' => $rejectionBreakdown,
                 'smtp_retryable_count' => $smtpRetryableCount,
             ]);
@@ -373,6 +425,9 @@ class BulkEmailController extends Controller
             'recipients',
             'statusFilter',
             'search',
+            'sentDate',
+            'dailyQuota',
+            'dailyReport',
             'rejectionBreakdown',
             'smtpRetryableCount',
             'renderedPreview'
@@ -384,11 +439,16 @@ class BulkEmailController extends Controller
      */
     public function processBatch(Request $request, $id)
     {
+        BulkEmailCampaign::ensureDailyLimitColumns();
         $campaign = BulkEmailCampaign::findOrFail($id);
 
-        if ($request->boolean('resume') && $campaign->status === BulkEmailCampaign::STATUS_PAUSED && (int) $campaign->pending_count > 0) {
-            $campaign->status = BulkEmailCampaign::STATUS_SENDING;
-            $campaign->save();
+        if ($request->boolean('resume') && in_array($campaign->status, [BulkEmailCampaign::STATUS_PAUSED, BulkEmailCampaign::STATUS_SCHEDULED], true) && (int) $campaign->pending_count > 0) {
+            $quota = $this->service->getDailyQuotaStatus($campaign);
+            if (!$quota['limit_reached']) {
+                $campaign->status = BulkEmailCampaign::STATUS_SENDING;
+                $campaign->next_send_at = null;
+                $campaign->save();
+            }
         }
 
         $batchSize = max(1, min(50, (int) $request->input('batch_size', 10)));
@@ -414,14 +474,62 @@ class BulkEmailController extends Controller
         return redirect()->route('admin.bulk-emails.show', $campaign->id)->with('success', 'Campaign sending paused.');
     }
 
+    public function updateDailyLimit(Request $request, $id)
+    {
+        BulkEmailCampaign::ensureDailyLimitColumns();
+        $campaign = BulkEmailCampaign::findOrFail($id);
+
+        $request->validate([
+            'daily_limit' => 'required|integer|min:0|max:10000',
+            'auto_continue_daily' => 'nullable|boolean',
+        ]);
+
+        $campaign->daily_limit = (int) $request->input('daily_limit');
+        $campaign->auto_continue_daily = $request->boolean('auto_continue_daily');
+        $campaign->save();
+
+        $quota = $this->service->getDailyQuotaStatus($campaign);
+        if ((int) $campaign->pending_count > 0) {
+            if (!$quota['limit_reached'] && $campaign->status === BulkEmailCampaign::STATUS_SCHEDULED) {
+                $campaign->status = BulkEmailCampaign::STATUS_SENDING;
+                $campaign->next_send_at = null;
+                $campaign->save();
+            } elseif ($quota['limit_reached'] && $campaign->status === BulkEmailCampaign::STATUS_SENDING) {
+                $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+                $campaign->daily_limit_reached_at = $campaign->daily_limit_reached_at ?: now();
+                $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
+                $campaign->save();
+            }
+        }
+
+        $limitLabel = $campaign->daily_limit > 0 ? "{$campaign->daily_limit} emails/day" : 'Unlimited';
+
+        return redirect()
+            ->route('admin.bulk-emails.show', $campaign->id)
+            ->with('success', "Daily sending settings updated ({$limitLabel}).");
+    }
+
     public function resume(Request $request, $id)
     {
+        BulkEmailCampaign::ensureDailyLimitColumns();
         $campaign = BulkEmailCampaign::findOrFail($id);
         $campaign->recalculateCounts();
+        $quota = $this->service->getDailyQuotaStatus($campaign);
 
         if ((int) $campaign->pending_count > 0) {
+            if ($quota['limit_reached']) {
+                $campaign->status = BulkEmailCampaign::STATUS_SCHEDULED;
+                $campaign->next_send_at = Carbon::tomorrow()->startOfDay();
+                $campaign->daily_limit_reached_at = $campaign->daily_limit_reached_at ?: now();
+                $campaign->save();
+
+                return redirect()->route('admin.bulk-emails.show', $campaign->id)
+                    ->with('error', "Today's daily sending limit ({$quota['daily_limit']}/day) has already been reached. Remaining emails are scheduled for tomorrow.");
+            }
+
             $campaign->status = BulkEmailCampaign::STATUS_SENDING;
             $campaign->completed_at = null;
+            $campaign->next_send_at = null;
             if (!$campaign->started_at) {
                 $campaign->started_at = now();
             }
@@ -436,62 +544,56 @@ class BulkEmailController extends Controller
     }
 
     /**
-     * Queue rejected recipients back to pending for retry.
+     * Queue rejected recipients back to pending for next submission / retry.
      */
     public function retryRejected(Request $request, $id)
     {
         $campaign = BulkEmailCampaign::findOrFail($id);
         $scope = $request->input('scope', 'smtp_only');
 
-        $query = BulkEmailRecipient::where('campaign_id', $campaign->id)
-            ->where('status', BulkEmailRecipient::STATUS_REJECTED);
+        $result = $this->service->requeueRejectedForNextSubmission($campaign, $scope);
 
-        if ($scope === 'smtp_only') {
-            $query->whereIn('rejection_category', ['smtp_rejected', 'transport_error']);
-        }
-
-        $updated = $query->update([
-            'status' => BulkEmailRecipient::STATUS_PENDING,
-            'rejection_category' => null,
-            'error_message' => null,
-            'sent_at' => null,
-            'updated_at' => now(),
-        ]);
-
-        if ($updated <= 0) {
+        if ((int) $result['requeued'] <= 0) {
             return redirect()
                 ->route('admin.bulk-emails.show', $campaign->id)
-                ->with('error', 'No matching rejected recipients to retry.');
+                ->with('error', 'No matching rejected recipients to queue.');
         }
 
-        $campaign->recalculateCounts();
-        $campaign->status = BulkEmailCampaign::STATUS_SENDING;
-        $campaign->completed_at = null;
-        $campaign->save();
+        if (!empty($result['daily_limit_reached'])) {
+            return redirect()
+                ->route('admin.bulk-emails.show', $campaign->id)
+                ->with('success', "{$result['requeued']} rejected recipient(s) queued for next day's submission (today's daily sending limit is reached).");
+        }
 
         return redirect()
             ->route('admin.bulk-emails.show', ['id' => $campaign->id, 'autostart' => 1])
-            ->with('success', "{$updated} rejected recipient(s) queued for retry.");
+            ->with('success', "{$result['requeued']} rejected recipient(s) queued for next submission.");
     }
 
     /**
-     * Stream CSV delivery report for the campaign.
+     * Stream CSV delivery report for the campaign (optionally filtered by delivered date).
      */
     public function exportReport(Request $request, $id)
     {
         $campaign = BulkEmailCampaign::findOrFail($id);
         $status = $request->input('status', 'all');
+        $sentDate = trim((string) $request->input('sent_date', ''));
 
         $query = $campaign->recipients()->orderBy('id', 'asc');
-        if (in_array($status, [
-            BulkEmailRecipient::STATUS_SENT,
-            BulkEmailRecipient::STATUS_REJECTED,
-            BulkEmailRecipient::STATUS_PENDING,
-        ], true)) {
-            $query->where('status', $status);
+        if ($sentDate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $sentDate)) {
+            $query->where('status', BulkEmailRecipient::STATUS_SENT)
+                ->whereDate('sent_at', $sentDate);
+            $fileName = 'bulk_email_report_' . $campaign->id . '_day_' . $sentDate . '.csv';
+        } else {
+            if (in_array($status, [
+                BulkEmailRecipient::STATUS_SENT,
+                BulkEmailRecipient::STATUS_REJECTED,
+                BulkEmailRecipient::STATUS_PENDING,
+            ], true)) {
+                $query->where('status', $status);
+            }
+            $fileName = 'bulk_email_report_' . $campaign->id . '_' . $status . '_' . date('Y-m-d_H-i-s') . '.csv';
         }
-
-        $fileName = 'bulk_email_report_' . $campaign->id . '_' . $status . '_' . date('Y-m-d_H-i-s') . '.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -546,6 +648,8 @@ class BulkEmailController extends Controller
             'body_html' => $source->body_html,
             'banner_image' => $source->banner_image,
             'embed_images' => $source->embed_images,
+            'daily_limit' => $source->daily_limit ?? BulkEmailCampaign::DEFAULT_DAILY_LIMIT,
+            'auto_continue_daily' => $source->auto_continue_daily ?? true,
             'audience_type' => $source->audience_type,
             'audience_filters' => $source->audience_filters,
             'status' => BulkEmailCampaign::STATUS_DRAFT,
