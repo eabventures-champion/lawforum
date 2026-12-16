@@ -567,6 +567,21 @@
             window.openPremiumGateModal(modalTitle, modalDesc, false, true);
         };
 
+        @if(!auth()->check() && request()->cookie('guest_access'))
+        // In guest mode, intercept /get-started links (e.g., navbar Sign Up) to open the account-type modal
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const rawHref = (link.getAttribute('href') || '').trim();
+            if (rawHref === '/get-started' || rawHref.startsWith('/get-started?') || rawHref.endsWith('/get-started')) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                window.openSignUpOptionsModal();
+            }
+        }, true);
+        @endif
+
         window.returnToStartOfContent = function() {
             scrollLocked = false;
             ignoreGateUntil = Date.now() + 1000; // 1-second grace period while scrolling to top
