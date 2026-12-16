@@ -101,6 +101,7 @@ class UserController extends Controller
     {
         User::ensureRegistrationLockColumn();
         User::ensureAdminRbacColumns();
+        User::ensureDemoOverrideColumns();
 
         // 1. Base query with search filter
         $baseQuery = User::query();
@@ -690,6 +691,86 @@ class UserController extends Controller
         \Auth::loginUsingId($adminId);
 
         return redirect()->route('admin.users.index')->with('success', 'You have returned to your Admin session.');
+    }
+
+    /**
+     * Super Admin quick demo duration override from Users Management.
+     */
+    public function updateDemoDuration(Request $request, $id)
+    {
+        User::ensureDemoOverrideColumns();
+
+        if (!auth()->check() || !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Only the Main Super Admin can modify user demo durations.');
+        }
+
+        $targetUser = User::findOrFail($id);
+        if ($targetUser->isAdmin()) {
+            return redirect()->back()->with('error', 'Administrator accounts already have unrestricted platform access.');
+        }
+
+        $message = $this->applyDemoDurationUpdate($targetUser, $request);
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Super Admin demo duration override from the impersonated user's dashboard banner.
+     */
+    public function updateImpersonatedDemoDuration(Request $request)
+    {
+        User::ensureDemoOverrideColumns();
+
+        if (!session()->has('impersonated_by')) {
+            abort(403, 'Impersonation session not found.');
+        }
+
+        $impersonator = User::find(session('impersonated_by'));
+        if (!$impersonator || !$impersonator->isSuperAdmin()) {
+            abort(403, 'Only the Main Super Admin can update demo durations from impersonation mode.');
+        }
+
+        $targetUser = auth()->user();
+        if (!$targetUser || $targetUser->isAdmin()) {
+            return redirect()->back()->with('error', 'Unable to modify demo duration for this account.');
+        }
+
+        $message = $this->applyDemoDurationUpdate($targetUser, $request);
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Validate request input and apply the demo duration update to the target user.
+     */
+    protected function applyDemoDurationUpdate(User $targetUser, Request $request): string
+    {
+        $request->validate([
+            'mode' => 'required|in:add,set,expire',
+            'days' => 'required_unless:mode,expire|nullable|integer|min:1|max:3650',
+        ]);
+
+        $mode = (string) $request->input('mode');
+        $days = (int) $request->input('days', 0);
+
+        $targetUser->grantOrUpdateDemoDays($days, $mode);
+        $targetUser->refresh();
+
+        $fullName = trim("{$targetUser->name} {$targetUser->lname}") ?: $targetUser->email;
+
+        if ($mode === 'expire') {
+            return "Demo access for {$fullName} has been marked as expired.";
+        }
+
+        $endDate = $targetUser->getDemoEndDate();
+        $remaining = $targetUser->demoRemainingDays();
+        $untilText = $endDate ? $endDate->format('M d, Y') : 'N/A';
+
+        if ($mode === 'add') {
+            return "Increased {$fullName}'s demo by {$days} day(s). Now active with {$remaining} day(s) remaining (until {$untilText}).";
+        }
+
+        return "Updated {$fullName}'s demo duration to {$remaining} day(s) remaining (until {$untilText}).";
     }
 
     /**

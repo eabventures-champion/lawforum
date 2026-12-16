@@ -740,6 +740,33 @@
         const modal = document.getElementById('user-status-modal');
         if (modal) modal.style.display = 'none';
     }
+
+    function openDemoDurationModal(actionUrl, userName, userEmail, currentStatus, isActive) {
+        const modal = document.getElementById('demo-duration-modal');
+        const userEl = document.getElementById('demo-modal-user');
+        const statusEl = document.getElementById('demo-modal-status');
+        const customForm = document.getElementById('demo-custom-form');
+        const expireForm = document.getElementById('demo-expire-form');
+        if (!modal || !customForm) return;
+
+        userEl.textContent = `${userName} (${userEmail})`;
+        statusEl.textContent = currentStatus;
+        customForm.action = actionUrl;
+        if (expireForm) {
+            expireForm.action = actionUrl;
+            expireForm.style.display = isActive ? 'block' : 'none';
+        }
+        document.querySelectorAll('.demo-quick-add-form').forEach(f => {
+            f.action = actionUrl;
+        });
+
+        modal.style.display = 'flex';
+    }
+
+    function closeDemoDurationModal() {
+        const modal = document.getElementById('demo-duration-modal');
+        if (modal) modal.style.display = 'none';
+    }
 </script>
 
 <!-- Export Modal -->
@@ -841,6 +868,68 @@
                 <button type="button" class="btn btn-secondary btn-action" onclick="closeUserStatusModal()" style="height: 38px; padding: 0 16px;">Cancel</button>
                 <button type="submit" id="user-status-modal-submit" class="btn btn-action" style="height: 38px; padding: 0 18px; border: none; font-weight: 600; border-radius: 8px; cursor: pointer;">Confirm</button>
             </div>
+        </form>
+    </div>
+</div>
+
+<!-- Quick Update Demo Duration Modal -->
+<div id="demo-duration-modal" style="display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #111827; border: 1px solid var(--border-color); border-radius: 16px; width: 460px; max-width: 100%; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-clock-rotate-left" style="color: #60a5fa;"></i> Update Demo Duration
+            </h3>
+            <button type="button" onclick="closeDemoDurationModal()" style="background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px; line-height: 1;">&times;</button>
+        </div>
+
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;">
+            <div id="demo-modal-user" style="font-size: 13.5px; font-weight: 600; color: #f8fafc;"></div>
+            <div style="font-size: 12px; color: #94a3b8; margin-top: 3px;">Current Demo: <strong id="demo-modal-status" style="color: #93c5fd;"></strong></div>
+        </div>
+
+        <div style="margin-bottom: 18px;">
+            <label class="form-label" style="margin-bottom: 8px; display: block;">Quick Increase (+Days)</label>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+                @foreach([7, 15, 30, 60] as $qd)
+                    <form method="POST" class="demo-quick-add-form" style="margin: 0;">
+                        @csrf
+                        <input type="hidden" name="mode" value="add">
+                        <input type="hidden" name="days" value="{{ $qd }}">
+                        <button type="submit" class="btn btn-action" style="width: 100%; height: 36px; justify-content: center; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                            +{{ $qd }}d
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+
+        <form id="demo-custom-form" method="POST" style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+            @csrf
+            <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Days</label>
+                    <input type="number" name="days" class="form-control" value="30" min="1" max="3650" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Update Mode</label>
+                    <select name="mode" class="form-control" style="background-color: #121824; color: #f3f4f6;">
+                        <option value="add">Add Days to Demo</option>
+                        <option value="set">Set Exact Days Remaining</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+                <button type="button" class="btn btn-secondary btn-action" onclick="closeDemoDurationModal()" style="height: 38px; padding: 0 16px;">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-action" style="height: 38px; padding: 0 18px; font-weight: 600;">Update Demo Duration</button>
+            </div>
+        </form>
+
+        <form id="demo-expire-form" method="POST" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(239, 68, 68, 0.25); display: none;" onsubmit="return confirm('Mark this user demo as expired immediately?')">
+            @csrf
+            <input type="hidden" name="mode" value="expire">
+            <button type="submit" class="btn btn-action" style="width: 100%; height: 34px; justify-content: center; background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                <i class="fa-solid fa-hourglass-end" style="margin-right: 6px;"></i> Expire Demo Now
+            </button>
         </form>
     </div>
 </div>

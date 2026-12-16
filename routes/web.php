@@ -643,6 +643,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('users/export', 'Admin\UserController@export')->name('admin.users.export');
     Route::delete('users/bulk-destroy', 'Admin\UserController@bulkDestroy')->name('admin.users.bulk-destroy');
     Route::post('users/{id}/impersonate', 'Admin\UserController@impersonate')->name('admin.users.impersonate');
+    Route::post('users/{id}/demo-duration', 'Admin\UserController@updateDemoDuration')->name('admin.users.demo-duration');
     Route::post('users/{id}/resend-verification', 'Admin\UserController@resendVerification')->name('admin.users.resend-verification');
     Route::resource('users', 'Admin\UserController', ['as' => 'admin']);
 
@@ -884,6 +885,7 @@ Route::group(['prefix' => 'accounts', 'middleware' => ['auth']], function () {
 // Leave Impersonation route
 Route::post('/impersonate/leave', 'Admin\UserController@leaveImpersonation')->name('impersonate.leave');
 Route::get('/impersonate/leave', 'Admin\UserController@leaveImpersonation')->name('impersonate.leave.get');
+Route::post('/impersonate/update-demo', 'Admin\UserController@updateImpersonatedDemoDuration')->middleware('auth')->name('impersonate.update-demo');
 
 // Dedicated Admin Login & 2FA Routes
 Route::get('/admin/login', 'Admin\LoginController@showLoginForm')->name('admin.login');

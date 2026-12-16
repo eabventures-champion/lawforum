@@ -15,7 +15,9 @@ class DemoLifecycleService
      */
     public static function evaluateUser(User $user): array
     {
-        if ($user->isAdmin() || $user->hasActiveSubscription() || !$user->demo_started_at) {
+        User::ensureDemoOverrideColumns();
+
+        if ($user->isAdmin() || $user->hasActiveSubscription() || (!$user->demo_started_at && !$user->demo_custom_end_at)) {
             return [
                 'phase' => 'none',
                 'days_left' => 0,
@@ -27,8 +29,15 @@ class DemoLifecycleService
         $demoDays = max(1, (int) DemoSetting::get('demo_duration_days', 60));
         $extensionDays = max(1, (int) DemoSetting::get('demo_extension_days', 15));
 
-        $demoEnd = $user->demo_started_at->copy()->addDays($demoDays);
-        $extensionEnd = $user->demo_started_at->copy()->addDays($demoDays + $extensionDays);
+        if ($user->demo_custom_end_at) {
+            $demoDays = max(1, (int) ($user->demo_custom_total_days ?: $demoDays));
+            $extensionDays = 0;
+            $demoEnd = $user->demo_custom_end_at->copy();
+            $extensionEnd = $demoEnd->copy();
+        } else {
+            $demoEnd = $user->demo_started_at->copy()->addDays($demoDays);
+            $extensionEnd = $user->demo_started_at->copy()->addDays($demoDays + $extensionDays);
+        }
         $now = now();
 
         // Case A: Main Demo Duration still active

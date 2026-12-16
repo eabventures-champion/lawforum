@@ -23,7 +23,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
         'admin_role', 'admin_permissions', 'admin_status', 'status_reason', 'status_updated_at',
         'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked', 'reclaimed_at',
-        'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used',
+        'is_demo_mode', 'demo_started_at', 'demo_custom_end_at', 'demo_custom_total_days', 'demo_extended', 'demo_used',
         'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
     ];
 
@@ -49,6 +49,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'status_updated_at' => 'datetime',
         'is_demo_mode' => 'boolean',
         'demo_started_at' => 'datetime',
+        'demo_custom_end_at' => 'datetime',
+        'demo_custom_total_days' => 'integer',
         'demo_extended' => 'boolean',
         'demo_used' => 'boolean',
         'demo_expiry_notified_at' => 'datetime',
@@ -199,6 +201,34 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     protected static bool $registrationLockColumnChecked = false;
+    protected static bool $demoOverrideColumnsChecked = false;
+
+    /**
+     * Ensure custom demo override columns exist on users.
+     */
+    public static function ensureDemoOverrideColumns(): void
+    {
+        if (static::$demoOverrideColumnsChecked) {
+            return;
+        }
+
+        static::$demoOverrideColumnsChecked = true;
+
+        try {
+            if (!Schema::hasColumn('users', 'demo_custom_end_at')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->timestamp('demo_custom_end_at')->nullable()->after('demo_started_at');
+                });
+            }
+            if (!Schema::hasColumn('users', 'demo_custom_total_days')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->unsignedInteger('demo_custom_total_days')->nullable()->after('demo_custom_end_at');
+                });
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not verify demo override columns: ' . $e->getMessage());
+        }
+    }
 
     /**
      * Ensure the registration_locked column exists and protected emails are locked.
@@ -756,6 +786,9 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($planOwner->id !== $this->id && ($planOwner->hasActiveSubscription() || $planOwner->isActiveDemoAccount())) {
             return false;
         }
+        if ($planOwner->demo_custom_end_at) {
+            return $planOwner->demo_custom_end_at->isPast();
+        }
         if (!$planOwner->demo_used || !$planOwner->demo_started_at) {
             return false;
         }
@@ -898,11 +931,85 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Resolve effective demo end timestamp (respecting Super Admin custom overrides).
+     */
+    public function getDemoEndDate(): ?Carbon
+    {
+        if ($this->demo_custom_end_at) {
+            return $this->demo_custom_end_at->copy();
+        }
+
+        if (!$this->demo_started_at) {
+            return null;
+        }
+
+        $demoDays = (int) DemoSetting::get('demo_duration_days', 60);
+        $extDays = $this->demo_extended ? (int) DemoSetting::get('demo_extension_days', 15) : 0;
+
+        return $this->demo_started_at->copy()->addDays($demoDays + $extDays);
+    }
+
+    /**
+     * Grant, increase, set, or expire a user's demo duration (Super Admin override).
+     */
+    public function grantOrUpdateDemoDays(int $days, string $mode = 'add'): void
+    {
+        self::ensureDemoOverrideColumns();
+
+        $baseDays = max(1, (int) DemoSetting::get('demo_duration_days', 60));
+        $extDays = max(1, (int) DemoSetting::get('demo_extension_days', 15));
+
+        if ($mode === 'expire' || ($mode === 'set' && $days <= 0)) {
+            $this->is_demo_mode = false;
+            $this->demo_extended = true;
+            $this->demo_used = true;
+            if (!$this->demo_started_at) {
+                $this->demo_started_at = now();
+            }
+            $this->demo_custom_end_at = now()->subSecond();
+            $this->save();
+            return;
+        }
+
+        $days = max(1, $days);
+        $currentEnd = $this->getDemoEndDate();
+
+        if ($mode === 'add' && $this->is_demo_mode && $currentEnd && $currentEnd->isFuture()) {
+            $newEnd = $currentEnd->copy()->addDays($days);
+            $prevTotal = $this->demo_custom_total_days
+                ? (int) $this->demo_custom_total_days
+                : ($baseDays + ($this->demo_extended ? $extDays : 0));
+            $newTotal = max($days, $prevTotal + $days);
+        } else {
+            $this->demo_started_at = now();
+            $newEnd = now()->addDays($days);
+            $newTotal = $days;
+        }
+
+        $this->is_demo_mode = true;
+        $this->demo_used = true;
+        $this->demo_extended = false;
+        $this->demo_custom_end_at = $newEnd;
+        $this->demo_custom_total_days = $newTotal;
+        $this->demo_expiry_notified_at = null;
+        $this->demo_extension_started_notified_at = null;
+        $this->demo_extension_notified_at = null;
+        $this->demo_final_expired_notified_at = null;
+        $this->save();
+    }
+
+    /**
      * Check if the user's main demo period is still active.
      */
     public function isDemoActive()
     {
-        if (!$this->is_demo_mode || !$this->demo_started_at) {
+        if (!$this->is_demo_mode) {
+            return false;
+        }
+        if ($this->demo_custom_end_at) {
+            return $this->demo_custom_end_at->isFuture();
+        }
+        if (!$this->demo_started_at) {
             return false;
         }
         $demoDays = (int) DemoSetting::get('demo_duration_days', 60);
@@ -914,6 +1021,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isDemoExtensionActive()
     {
+        if ($this->demo_custom_end_at) {
+            return false;
+        }
         if (!$this->is_demo_mode || !$this->demo_started_at || !$this->demo_extended) {
             return false;
         }
@@ -928,6 +1038,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isDemoExpired()
     {
+        if ($this->demo_custom_end_at) {
+            return $this->demo_custom_end_at->isPast();
+        }
         if (!$this->is_demo_mode || !$this->demo_started_at) {
             return false;
         }
@@ -941,6 +1054,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function demoRemainingDays()
     {
+        if ($this->demo_custom_end_at) {
+            if (!$this->is_demo_mode || $this->demo_custom_end_at->isPast()) {
+                return 0;
+            }
+            return max(1, (int) ceil(now()->diffInSeconds($this->demo_custom_end_at, false) / 86400));
+        }
         if (!$this->is_demo_mode || !$this->demo_started_at) {
             return 0;
         }
@@ -955,6 +1074,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function demoMainRemainingDays(): int
     {
+        if ($this->demo_custom_end_at) {
+            if (!$this->is_demo_mode || $this->demo_custom_end_at->isPast()) {
+                return 0;
+            }
+            return max(1, (int) ceil(now()->diffInSeconds($this->demo_custom_end_at, false) / 86400));
+        }
         if (!$this->is_demo_mode || !$this->demo_started_at) {
             return 0;
         }
@@ -971,6 +1096,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function demoExtensionRemainingDays(): int
     {
+        if ($this->demo_custom_end_at) {
+            return 0;
+        }
         if (!$this->is_demo_mode || !$this->demo_started_at || !$this->demo_extended) {
             return 0;
         }
@@ -991,6 +1119,8 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->update([
             'is_demo_mode' => true,
             'demo_started_at' => now(),
+            'demo_custom_end_at' => null,
+            'demo_custom_total_days' => null,
             'demo_extended' => false,
             'demo_used' => true,
             'demo_expiry_notified_at' => null,
@@ -1024,6 +1154,29 @@ class User extends Authenticatable implements MustVerifyEmail
         $baseDays = (int) DemoSetting::get('demo_duration_days', 60);
         $extDays = (int) DemoSetting::get('demo_extension_days', 15);
         $totalDays = $baseDays + ($this->demo_extended ? $extDays : 0);
+
+        if ($this->demo_custom_end_at) {
+            $customTotal = max(1, (int) ($this->demo_custom_total_days ?: $baseDays));
+            $endDate = $this->demo_custom_end_at->copy();
+            $remaining = ($this->is_demo_mode && $endDate->isFuture())
+                ? max(1, (int) ceil(now()->diffInSeconds($endDate, false) / 86400))
+                : 0;
+            $isExpired = ($remaining <= 0) || !$this->is_demo_mode;
+            $isActive = !$isExpired;
+            $daysDone = $isExpired ? $customTotal : max(0, min($customTotal, $customTotal - $remaining));
+
+            return [
+                'days_done' => $daysDone,
+                'total_days' => $customTotal,
+                'remaining' => $remaining,
+                'is_active' => $isActive,
+                'is_expired' => $isExpired,
+                'is_not_started' => false,
+                'status' => $isActive ? 'active' : 'expired',
+                'label' => "{$daysDone}/{$customTotal} days",
+                'extended' => (bool) $this->demo_extended,
+            ];
+        }
 
         if (!$this->demo_started_at) {
             return [

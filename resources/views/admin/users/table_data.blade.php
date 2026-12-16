@@ -109,6 +109,16 @@
                                     <i class="fa-regular fa-clock" style="font-size: 10px;"></i> Demo: 0/{{ $demo['total_days'] }} days
                                 </span>
                             @endif
+
+                            @if(auth()->check() && auth()->user()->isSuperAdmin())
+                                <button type="button"
+                                    onclick="openDemoDurationModal('{{ route('admin.users.demo-duration', $user->id) }}', '{{ addslashes(trim($user->name . ' ' . $user->lname)) }}', '{{ addslashes($user->email) }}', '{{ $demo['is_active'] ? $demo['remaining'] . ' day(s) left' : ($demo['is_expired'] ? 'Expired (' . $demo['label'] . ')' : 'Not started (' . $demo['label'] . ')') }}', {{ $demo['is_active'] ? 'true' : 'false' }})"
+                                    title="Quick Increase / Update Demo Duration"
+                                    aria-label="Quick Increase / Update Demo Duration"
+                                    style="font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
+                                    <i class="fa-solid fa-plus" style="font-size: 9px;"></i> Days
+                                </button>
+                            @endif
                         @endif
                     </div>
 
