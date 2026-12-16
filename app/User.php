@@ -22,7 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
         'admin_role', 'admin_permissions', 'admin_status', 'status_reason', 'status_updated_at',
-        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked',
+        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked', 'reclaimed_at',
         'is_demo_mode', 'demo_started_at', 'demo_extended', 'demo_used',
         'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
     ];
@@ -44,6 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at' => 'datetime',
         'registration_locked' => 'boolean',
+        'reclaimed_at' => 'datetime',
         'admin_permissions' => 'array',
         'status_updated_at' => 'datetime',
         'is_demo_mode' => 'boolean',
@@ -216,6 +217,11 @@ class User extends Authenticatable implements MustVerifyEmail
                     $table->boolean('registration_locked')->default(false)->after('email_verified_at');
                 });
                 static::backfillProtectedRegistrationLocks();
+            }
+            if (!Schema::hasColumn('users', 'reclaimed_at')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->timestamp('reclaimed_at')->nullable()->after('registration_locked');
+                });
             }
         } catch (\Throwable $e) {
             logger()->warning('Could not verify registration_locked column: ' . $e->getMessage());
@@ -408,6 +414,16 @@ class User extends Authenticatable implements MustVerifyEmail
             || (isset($this->user_type) && strtolower((string) $this->user_type) === 'admin')
             || (isset($this->role) && strtolower((string) $this->role) === 'admin')
             || !empty($this->admin_role);
+    }
+
+    /**
+     * Scope query to existing/legacy accounts that re-registered via one-time override.
+     */
+    public function scopeWelcomeBack($query)
+    {
+        self::ensureRegistrationLockColumn();
+
+        return $query->whereNotNull('reclaimed_at');
     }
 
     /**

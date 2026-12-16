@@ -99,6 +99,7 @@ class UserController extends Controller
     ];
     public function index(Request $request)
     {
+        User::ensureRegistrationLockColumn();
         User::ensureAdminRbacColumns();
 
         // 1. Base query with search filter
@@ -130,6 +131,8 @@ class UserController extends Controller
                 });
             } elseif ($filter === 'admins') {
                 $countryQuery->admins();
+            } elseif ($filter === 'welcome_back') {
+                $countryQuery->welcomeBack();
             }
         }
         
@@ -158,6 +161,9 @@ class UserController extends Controller
 
         $adminsQuery = clone $tabCountsQuery;
         $totalAdmins = $adminsQuery->admins()->count();
+
+        $welcomeBackQuery = clone $tabCountsQuery;
+        $totalWelcomeBack = $welcomeBackQuery->welcomeBack()->count();
 
         $withPhoneQuery = clone $tabCountsQuery;
         $totalWithPhone = $withPhoneQuery->whereNotNull('phone')
@@ -226,6 +232,8 @@ class UserController extends Controller
             $filter = $request->input('filter');
             if ($filter === 'admins') {
                 $query->admins();
+            } elseif ($filter === 'welcome_back') {
+                $query->welcomeBack();
             } elseif ($filter === 'with_phone') {
                 $query->whereNotNull('phone')
                       ->where('phone', '<>', '')
@@ -266,7 +274,11 @@ class UserController extends Controller
             }
         }
 
-        $users = $query->with(['subscription', 'teamMembership.owner', 'teamMembers.member'])
+        $usersQuery = $query->with(['subscription', 'teamMembership.owner', 'teamMembers.member']);
+        if ($request->input('filter') === 'welcome_back') {
+            $usersQuery->orderBy('reclaimed_at', 'desc');
+        }
+        $users = $usersQuery
             ->orderByRaw("COALESCE((SELECT owner_id FROM subscription_team_members WHERE member_id = users.id AND status = 'accepted' LIMIT 1), users.id) DESC")
             ->orderByRaw("CASE WHEN (SELECT 1 FROM subscription_team_members WHERE member_id = users.id AND status = 'accepted' LIMIT 1) IS NULL THEN 0 ELSE 1 END ASC")
             ->orderBy('created_at', 'desc')
@@ -278,6 +290,7 @@ class UserController extends Controller
                 'html' => view('admin.users.table_data', compact('users'))->render(),
                 'totalAll' => $totalAll,
                 'totalAdmins' => $totalAdmins,
+                'totalWelcomeBack' => $totalWelcomeBack,
                 'totalWithPhone' => $totalWithPhone,
                 'totalEmailOnly' => $totalEmailOnly,
                 'totalAccountHolders' => $totalAccountHolders,
@@ -289,7 +302,7 @@ class UserController extends Controller
             ]);
         }
 
-        return view('admin.users.index', compact('users', 'totalAll', 'totalAdmins', 'totalWithPhone', 'totalEmailOnly', 'totalAccountHolders', 'totalCollaborators', 'totalTeams', 'totalGhana', 'continentCounts', 'countries'));
+        return view('admin.users.index', compact('users', 'totalAll', 'totalAdmins', 'totalWelcomeBack', 'totalWithPhone', 'totalEmailOnly', 'totalAccountHolders', 'totalCollaborators', 'totalTeams', 'totalGhana', 'continentCounts', 'countries'));
     }
 
     public function continentsPreview(Request $request)
@@ -413,6 +426,9 @@ class UserController extends Controller
         switch ($segment) {
             case 'admins':
                 $query->admins();
+                break;
+            case 'welcome_back':
+                $query->welcomeBack()->orderBy('reclaimed_at', 'desc');
                 break;
             case 'with_phone':
                 $query->whereNotNull('phone')

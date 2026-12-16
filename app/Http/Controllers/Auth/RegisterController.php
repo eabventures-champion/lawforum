@@ -264,6 +264,7 @@ class RegisterController extends Controller
             $existingUser->fill($attributes);
             $existingUser->email_verified_at = null;
             $existingUser->remember_token = null;
+            $existingUser->reclaimed_at = \Carbon\Carbon::now();
             $existingUser->save();
             $user = $existingUser;
         } else {

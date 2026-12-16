@@ -76,6 +76,12 @@
                             </span>
                         @endif
 
+                        @if($user->reclaimed_at)
+                            <span class="badge" title="Legacy user returned &amp; re-registered on {{ \Carbon\Carbon::parse($user->reclaimed_at)->format('M d, Y g:i A') }}" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                                <i class="fa-solid fa-hand-sparkles" style="font-size: 10px;"></i> Welcome Back
+                            </span>
+                        @endif
+
                         @if($user->isBlocked())
                             <span class="badge" title="{{ $user->status_reason ?: 'Blocked by Super Admin' }}" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
                                 <i class="fa-solid fa-ban" style="font-size: 10px;"></i> Blocked
