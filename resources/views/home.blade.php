@@ -2711,28 +2711,30 @@
     @php
         $user = auth()->user();
         $userType = $user->user_type;
+        $planOwner = $user->getEffectivePlanOwner();
+        $isSharedTeamPlan = $planOwner->id !== $user->id;
         $hasSubscription = $user->hasActiveSubscription();
-        $activeSub = $user->check_subscription ? \App\Subscription::find($user->subscription_id) : $user->getTeamSubscription();
+        $activeSub = $planOwner->check_subscription ? \App\Subscription::find($planOwner->subscription_id) : $user->getTeamSubscription();
         $planName = $activeSub ? $activeSub->type : 'Premium';
-        $subExpiryDate = $user->subscription_expiry ? \Carbon\Carbon::parse($user->subscription_expiry) : ($user->getTeamSubscription() && $user->getTeamOwner() ? \Carbon\Carbon::parse($user->getTeamOwner()->subscription_expiry) : null);
+        $subExpiryDate = $planOwner->subscription_expiry ? \Carbon\Carbon::parse($planOwner->subscription_expiry) : null;
         $subDaysRemaining = $subExpiryDate ? max(0, (int) ceil(now()->diffInDays($subExpiryDate, false))) : 0;
 
         $hasRealSubscription = $hasSubscription && (!$user->isAdmin() || $activeSub);
-        $isDemo = $hasSubscription ? false : $user->is_demo_mode;
-        $demoStarted = $user->demo_started_at;
-        $demoUsed = $user->demo_used;
+        $isDemo = $hasSubscription ? false : (bool) $planOwner->is_demo_mode;
+        $demoStarted = $planOwner->demo_started_at;
+        $demoUsed = $planOwner->demo_used;
         $demoDays = (int) \App\DemoSetting::get('demo_duration_days', 60);
         $extensionDays = (int) \App\DemoSetting::get('demo_extension_days', 15);
-        $totalDemoDays = $demoDays + ($user->demo_extended ? $extensionDays : 0);
-        $remaining = $user->demoRemainingDays();
-        $demoActive = $hasSubscription ? false : $user->isDemoActive();
-        $extensionActive = $hasSubscription ? false : $user->isDemoExtensionActive();
-        $demoExpired = !$hasSubscription && $user->isDemoExpired();
-        $demoMainRemaining = $user->demoMainRemainingDays();
-        $demoExtRemaining = $user->demoExtensionRemainingDays();
+        $totalDemoDays = $demoDays + ($planOwner->demo_extended ? $extensionDays : 0);
+        $remaining = $planOwner->demoRemainingDays();
+        $demoActive = $hasSubscription ? false : $planOwner->isDemoActive();
+        $extensionActive = $hasSubscription ? false : $planOwner->isDemoExtensionActive();
+        $demoExpired = !$hasSubscription && $planOwner->isDemoExpired();
+        $demoMainRemaining = $planOwner->demoMainRemainingDays();
+        $demoExtRemaining = $planOwner->demoExtensionRemainingDays();
         $displayDemoDays = $extensionActive ? $demoExtRemaining : ($demoActive ? $demoMainRemaining : 0);
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
-        $canSwitchToDemo = !$isResearcherEvent && !$hasSubscription && !$user->demo_used && !$user->is_demo_mode;
+        $canSwitchToDemo = !$isSharedTeamPlan && !$isResearcherEvent && !$hasSubscription && !$user->demo_used && !$user->is_demo_mode;
         $researcherTypeLabel = $user->researcher_type === 'Other' ? $user->researcher_type_other : $user->researcher_type;
 
         if ($isDemo && $demoStarted) {

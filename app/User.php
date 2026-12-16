@@ -188,6 +188,26 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Resolve the account whose subscription or demo plan governs this user's workspace.
+     * Accepted team collaborators without their own active subscription inherit the primary owner's plan.
+     */
+    public function getEffectivePlanOwner(): User
+    {
+        if ($this->check_subscription && $this->subscription_expiry && Carbon::parse($this->subscription_expiry)->isFuture()) {
+            return $this;
+        }
+
+        if ($this->isTeamMember()) {
+            $owner = $this->getTeamOwner();
+            if ($owner) {
+                return $owner;
+            }
+        }
+
+        return $this;
+    }
+
+    /**
      * The subscription plan assigned to the user.
      */
     public function subscription()
@@ -257,14 +277,19 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->isAdmin() || $this->hasActiveSubscription() || $this->isActiveDemoAccount()) {
             return false;
         }
-        if (!$this->demo_used || !$this->demo_started_at) {
+
+        $planOwner = $this->getEffectivePlanOwner();
+        if ($planOwner->id !== $this->id && ($planOwner->hasActiveSubscription() || $planOwner->isActiveDemoAccount())) {
+            return false;
+        }
+        if (!$planOwner->demo_used || !$planOwner->demo_started_at) {
             return false;
         }
 
         $demoDays = max(1, (int) DemoSetting::get('demo_duration_days', 60));
         $extensionDays = max(1, (int) DemoSetting::get('demo_extension_days', 15));
 
-        return $this->demo_started_at->copy()->addDays($demoDays + $extensionDays)->isPast();
+        return $planOwner->demo_started_at->copy()->addDays($demoDays + $extensionDays)->isPast();
     }
 
     /**

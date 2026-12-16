@@ -50,20 +50,33 @@ class RegisterController extends Controller
     public function showRegistrationForm(\Illuminate\Http\Request $request)
     {
         $role = $request->query('role', '');
+        $pendingInviteToken = session('pending_team_invite_token');
+
+        // For team invitations, resolve the inviting team owner's role (defaults to researcher)
+        if ($pendingInviteToken && empty($role)) {
+            $pendingInvite = \App\SubscriptionTeamMember::with('owner')
+                ->where('invite_token', $pendingInviteToken)
+                ->where('status', 'pending')
+                ->first();
+            $inviteOwnerRole = ($pendingInvite && $pendingInvite->owner && !empty($pendingInvite->owner->user_type))
+                ? strtolower($pendingInvite->owner->user_type)
+                : 'researcher';
+            $role = $inviteOwnerRole;
+        }
 
         // In Researcher Event Mode, lock registration exclusively to researcher
         if (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) {
             $role = 'researcher';
         }
 
-        // Block registration if the role is disabled via admin settings
+        // Block registration if the role is disabled via admin settings (team invites always proceed)
         $roleSettingMap = [
             'student' => 'student_registration_enabled',
             'lawyer' => 'lawyer_registration_enabled',
             'researcher' => 'researcher_registration_enabled',
         ];
 
-        if (isset($roleSettingMap[$role])) {
+        if (!$pendingInviteToken && isset($roleSettingMap[$role])) {
             $enabled = \App\RegistrationSetting::get($roleSettingMap[$role], '1');
             if ($enabled !== '1') {
                 return redirect()->route('get-started')
@@ -334,7 +347,7 @@ class RegisterController extends Controller
             \App\Http\Controllers\TeamController::completeInviteAcceptance($invite, $user);
             session()->forget(['pending_team_invite_token', 'pending_team_invite_email']);
 
-            return redirect()->route('team.index')->with('status', 'Congratulations! Your account has been created and you have joined the collaborative research team workspace.');
+            return redirect('/home')->with('success', 'Congratulations! Your account is ready and you now share full ' . ucfirst($user->user_type ?: 'Researcher') . ' team collaboration access.');
         }
 
         session()->flash('new_registration', true);

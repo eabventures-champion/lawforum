@@ -2,7 +2,7 @@
     $dlUser = auth()->user();
     $dlStatus = isset($demoLifecycleStatus)
         ? $demoLifecycleStatus
-        : ($dlUser ? \App\Services\DemoLifecycleService::evaluateUser($dlUser) : ['phase' => 'none']);
+        : ($dlUser ? \App\Services\DemoLifecycleService::evaluateUser($dlUser->getEffectivePlanOwner()) : ['phase' => 'none']);
     $dlPhase = $dlStatus['phase'] ?? 'none';
     $dlDaysLeft = (int) ($dlStatus['days_left'] ?? 0);
     $dlExtDays = (int) ($dlStatus['extension_days'] ?? 15);

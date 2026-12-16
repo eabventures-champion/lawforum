@@ -13,7 +13,7 @@ class CheckDemoExpiry
     {
         if (Auth::check()) {
             $user = Auth::user();
-            $status = DemoLifecycleService::evaluateUser($user);
+            $status = DemoLifecycleService::evaluateUser($user->getEffectivePlanOwner());
             view()->share('demoLifecycleStatus', $status);
         }
 

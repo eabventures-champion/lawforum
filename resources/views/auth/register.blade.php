@@ -872,14 +872,18 @@
             <div class="brand-header">
                 <div class="brand-header-text">
                     <h1 class="brand-name">
-                        @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                        @if(session('pending_team_invite_token'))
+                            Team {{ ucfirst($role ?: 'Researcher') }} Registration
+                        @elseif(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
                             Researcher Registration
                         @else
                             Create an Account
                         @endif
                     </h1>
                     <p class="brand-tagline">
-                        @if(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
+                        @if(session('pending_team_invite_token'))
+                            Complete your details below to join the collaborative {{ ucfirst($role ?: 'Researcher') }} workspace
+                        @elseif(function_exists('is_researcher_event_mode') && is_researcher_event_mode())
                             Join Legals Forum as a researcher &amp; get 1 month for free
                         @else
                             Join Legals Forum to download legal books &amp; search case laws

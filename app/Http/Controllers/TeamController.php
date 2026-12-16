@@ -243,6 +243,12 @@ class TeamController extends Controller
                 $invitee->email_verified_at = now();
                 $dirty = true;
             }
+            $hasOwnActivePaidSub = $invitee->check_subscription && $invitee->subscription_expiry && \Carbon\Carbon::parse($invitee->subscription_expiry)->isFuture();
+            if (!$hasOwnActivePaidSub && ($invitee->is_demo_mode || $invitee->demo_started_at)) {
+                $invitee->is_demo_mode = false;
+                $invitee->demo_started_at = null;
+                $dirty = true;
+            }
             if ($dirty) {
                 $invitee->save();
             }
@@ -321,7 +327,7 @@ class TeamController extends Controller
 
             self::completeInviteAcceptance($invite, $currentUser);
 
-            return redirect()->route('team.index')->with('status', 'Congratulations! You have joined the collaborative research team workspace as a ' . ucfirst($currentUser->user_type ?: 'Researcher') . '.');
+            return redirect('/home')->with('success', 'Congratulations! You have joined the collaborative research workspace as a ' . ucfirst($currentUser->user_type ?: 'Researcher') . '.');
         }
 
         session([

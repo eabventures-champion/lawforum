@@ -72,7 +72,7 @@ class LoginController extends Controller
             \App\Http\Controllers\TeamController::completeInviteAcceptance($invite, $user);
             session()->forget(['pending_team_invite_token', 'pending_team_invite_email']);
 
-            return redirect()->route('team.index')->with('status', 'Welcome back! You have joined the collaborative research team workspace.');
+            return redirect('/home')->with('success', 'Welcome back! You have joined the collaborative ' . ucfirst($user->user_type ?: 'Researcher') . ' workspace.');
         }
 
         // 1. Admin users go straight to admin panel
