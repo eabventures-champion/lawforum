@@ -239,7 +239,7 @@
     }
 
     .gc-url-cell {
-        max-width: 230px;
+        max-width: 280px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -504,13 +504,11 @@
     </form>
 
     <div style="overflow-x: auto; width: 100%;">
-        <table class="custom-table" style="width: 100%; min-width: 820px;">
+        <table class="custom-table" style="width: 100%; min-width: 680px;">
             <thead>
                 <tr>
-                    <th style="padding-left: 24px;">Date &amp; Time</th>
-                    <th>Entry Point</th>
-                    <th>Device</th>
-                    <th>IP Address</th>
+                    <th style="padding-left: 24px;">Date &amp; Time / Entry Point</th>
+                    <th>Device / IP Address</th>
                     <th>Redirect Destination</th>
                     <th style="padding-right: 24px;">Referer</th>
                 </tr>
@@ -524,29 +522,31 @@
                     @endphp
                     <tr>
                         <td style="padding-left: 24px;">
-                            <div style="color: #fff; font-weight: 600; font-size: 13px;">
+                            <div style="color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap;">
                                 {{ $click->created_at ? $click->created_at->format('M d, Y h:i A') : 'N/A' }}
                             </div>
                             <div style="color: var(--text-secondary); font-size: 11px; margin-top: 2px;">
                                 {{ $click->created_at ? $click->created_at->diffForHumans() : '' }}
                             </div>
+                            <div style="margin-top: 7px;">
+                                <span class="gc-source-pill">
+                                    <i class="fa-solid fa-arrow-right-to-bracket" style="font-size: 10px;"></i>
+                                    <span>{{ \App\GuestAccessClick::labelForSource($click->source) }}</span>
+                                </span>
+                            </div>
                         </td>
                         <td>
-                            <span class="gc-source-pill">
-                                <i class="fa-solid fa-arrow-right-to-bracket" style="font-size: 10px;"></i>
-                                <span>{{ \App\GuestAccessClick::labelForSource($click->source) }}</span>
-                            </span>
-                        </td>
-                        <td>
-                            <span class="gc-device-pill" title="{{ $click->user_agent ?? '' }}">
-                                <i class="fa-solid {{ $rowIcon }}"></i>
-                                <span>{{ ucfirst($click->device_type ?? 'desktop') }}</span>
-                            </span>
-                        </td>
-                        <td>
-                            <code style="font-size: 12.5px; color: #e2e8f0; background: rgba(255, 255, 255, 0.05); padding: 3px 7px; border-radius: 5px;">
-                                {{ $click->ip_address ?? 'Unknown' }}
-                            </code>
+                            <div>
+                                <span class="gc-device-pill" title="{{ $click->user_agent ?? '' }}">
+                                    <i class="fa-solid {{ $rowIcon }}"></i>
+                                    <span>{{ ucfirst($click->device_type ?? 'desktop') }}</span>
+                                </span>
+                            </div>
+                            <div style="margin-top: 7px;">
+                                <code style="font-size: 12.5px; color: #e2e8f0; background: rgba(255, 255, 255, 0.05); padding: 3px 7px; border-radius: 5px; display: inline-block;">
+                                    {{ $click->ip_address ?? 'Unknown' }}
+                                </code>
+                            </div>
                         </td>
                         <td>
                             <div class="gc-url-cell" title="{{ $click->redirect_to ?? '/' }}">
@@ -561,7 +561,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 48px 20px;">
+                        <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 48px 20px;">
                             <i class="fa-solid fa-user-secret" style="font-size: 26px; margin-bottom: 10px; opacity: 0.45; display: block;"></i>
                             No "Continue as Guest" clicks match your current filters yet.
                         </td>
