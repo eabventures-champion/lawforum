@@ -306,16 +306,16 @@
                         </td>
                         <td>
                             @if($isBlk)
-                                <span class="badge status-pill-blocked" style="font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600;">
-                                    <i class="fa-solid fa-ban"></i> Blocked
+                                <span class="badge status-pill-blocked" style="font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="fa-solid fa-ban"></i> <span>Blocked</span>
                                 </span>
                             @elseif($isSus)
-                                <span class="badge status-pill-suspended" style="font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600;">
-                                    <i class="fa-solid fa-pause"></i> Suspended
+                                <span class="badge status-pill-suspended" style="font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="fa-solid fa-pause"></i> <span>Suspended</span>
                                 </span>
                             @else
-                                <span class="badge status-pill-active" style="font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600;">
-                                    <i class="fa-solid fa-circle-check"></i> Active
+                                <span class="badge status-pill-active" style="font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="fa-solid fa-circle-check"></i> <span>Active</span>
                                 </span>
                             @endif
                             @if(($isSus || $isBlk) && $adminUser->status_reason)
@@ -326,8 +326,8 @@
                         </td>
                         <td>
                             @if($isSuper)
-                                <span class="badge" style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 11.5px; padding: 4px 10px; white-space: nowrap;">
-                                    <i class="fa-solid fa-infinity"></i> Full Access
+                                <span class="badge" style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 11.5px; padding: 4px 10px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fa-solid fa-infinity"></i> <span>Full Access</span>
                                 </span>
                             @elseif(empty($perms))
                                 <span style="font-size: 12px; color: #f87171;">No module privileges assigned</span>
