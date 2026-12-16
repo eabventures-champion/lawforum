@@ -170,7 +170,9 @@ class BulkEmailService
         // Quick filter passed from Users Management tabs
         if (!empty($filters['quick_filter'])) {
             $qf = (string) $filters['quick_filter'];
-            if ($qf === 'with_phone') {
+            if ($qf === 'admins') {
+                $query->admins();
+            } elseif ($qf === 'with_phone') {
                 $query->whereNotNull('phone')->where('phone', '<>', '')->where('phone', '<>', 'N/A');
             } elseif ($qf === 'email_only') {
                 $query->where(function ($q) {

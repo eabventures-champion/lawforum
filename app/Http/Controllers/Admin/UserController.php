@@ -126,6 +126,8 @@ class UserController extends Controller
                       ->orWhere('phone', '')
                       ->orWhere('phone', 'N/A');
                 });
+            } elseif ($filter === 'admins') {
+                $countryQuery->admins();
             }
         }
         
@@ -151,6 +153,9 @@ class UserController extends Controller
 
         $allCountQuery = clone $tabCountsQuery;
         $totalAll = $allCountQuery->count();
+
+        $adminsQuery = clone $tabCountsQuery;
+        $totalAdmins = $adminsQuery->admins()->count();
 
         $withPhoneQuery = clone $tabCountsQuery;
         $totalWithPhone = $withPhoneQuery->whereNotNull('phone')
@@ -217,7 +222,9 @@ class UserController extends Controller
         $query = clone $tabCountsQuery;
         if ($request->filled('filter')) {
             $filter = $request->input('filter');
-            if ($filter === 'with_phone') {
+            if ($filter === 'admins') {
+                $query->admins();
+            } elseif ($filter === 'with_phone') {
                 $query->whereNotNull('phone')
                       ->where('phone', '<>', '')
                       ->where('phone', '<>', 'N/A');
@@ -268,6 +275,7 @@ class UserController extends Controller
             return response()->json([
                 'html' => view('admin.users.table_data', compact('users'))->render(),
                 'totalAll' => $totalAll,
+                'totalAdmins' => $totalAdmins,
                 'totalWithPhone' => $totalWithPhone,
                 'totalEmailOnly' => $totalEmailOnly,
                 'totalAccountHolders' => $totalAccountHolders,
@@ -279,7 +287,7 @@ class UserController extends Controller
             ]);
         }
 
-        return view('admin.users.index', compact('users', 'totalAll', 'totalWithPhone', 'totalEmailOnly', 'totalAccountHolders', 'totalCollaborators', 'totalTeams', 'totalGhana', 'continentCounts', 'countries'));
+        return view('admin.users.index', compact('users', 'totalAll', 'totalAdmins', 'totalWithPhone', 'totalEmailOnly', 'totalAccountHolders', 'totalCollaborators', 'totalTeams', 'totalGhana', 'continentCounts', 'countries'));
     }
 
     public function continentsPreview(Request $request)
@@ -401,6 +409,9 @@ class UserController extends Controller
         $query = User::query();
 
         switch ($segment) {
+            case 'admins':
+                $query->admins();
+                break;
             case 'with_phone':
                 $query->whereNotNull('phone')
                       ->where('phone', '<>', '')

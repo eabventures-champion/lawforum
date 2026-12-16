@@ -110,6 +110,9 @@ class BulkEmailController extends Controller
                     $filters['region'] = $qf;
                 } else {
                     $filters['quick_filter'] = $qf;
+                    if ($qf === 'admins') {
+                        $filters['exclude_admins'] = false;
+                    }
                 }
             }
         }

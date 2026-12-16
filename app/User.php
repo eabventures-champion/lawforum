@@ -67,6 +67,20 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Scope query to administrator accounts matching isAdmin().
+     */
+    public function scopeAdmins($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('role_id', 1)
+              ->orWhere('email', 'admin@admin.com')
+              ->orWhereRaw('LOWER(user_type) = ?', ['admin'])
+              ->orWhere('email', 'like', '%@admin.com%')
+              ->orWhere('email', 'like', '%admin@%');
+        });
+    }
+
+    /**
      * Resolve valid, deduplicated administrator email addresses for admin notifications.
      *
      * @return array<int, string>
