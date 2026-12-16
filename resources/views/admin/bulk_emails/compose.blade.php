@@ -7,6 +7,8 @@
     $filters = $campaign->audience_filters ?? [];
     $audienceType = old('audience_type', $campaign->audience_type ?: 'all');
     $selectedIds = collect(old('selected_ids', $filters['selected_ids'] ?? []))->map(fn($v) => (int) $v)->filter()->values()->all();
+    $excludedEmails = collect(old('excluded_emails', $filters['excluded_emails'] ?? []))->map(fn($v) => strtolower(trim((string) $v)))->filter()->unique()->values()->all();
+    $excludedEmailNames = $excludedEmailNames ?? [];
     $excludeAdmins = old('exclude_admins', array_key_exists('exclude_admins', $filters) ? ($filters['exclude_admins'] ? '1' : '0') : ($audienceType === 'selected' ? '0' : '1'));
     $embedImages = old('embed_images', $campaign->embed_images ? '1' : '0');
     $skipInvalid = old('skip_invalid', !empty($filters['skip_invalid']) ? '1' : '0');
@@ -248,6 +250,11 @@
         line-height: 1;
         padding: 0;
     }
+    .be-chip.be-chip--exclude {
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #fecaca;
+    }
     .be-search-results {
         margin-top: 6px;
         border: 1px solid var(--border-color);
@@ -344,6 +351,11 @@
     <div id="beSelectedIdsContainer">
         @foreach($selectedIds as $sid)
             <input type="hidden" name="selected_ids[]" value="{{ $sid }}">
+        @endforeach
+    </div>
+    <div id="beExcludedEmailsContainer">
+        @foreach($excludedEmails as $exEmail)
+            <input type="hidden" name="excluded_emails[]" value="{{ $exEmail }}">
         @endforeach
     </div>
 
@@ -553,6 +565,30 @@
                     </label>
                 </div>
 
+                <!-- Exclude Specific Emails -->
+                <div id="beExcludeEmailsSection" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                        <label class="be-label" for="beExcludeSearch" style="margin: 0; display: inline-flex; align-items: center; gap: 6px;">
+                            <span>Exclude Specific Emails</span>
+                            <span id="beExcludedCountBadge" style="{{ count($excludedEmails) > 0 ? '' : 'display:none;' }} font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32);">{{ count($excludedEmails) }}</span>
+                        </label>
+                        <button type="button" id="beClearExcludedBtn" style="{{ count($excludedEmails) > 0 ? '' : 'display:none;' }} background: transparent; border: none; color: #fca5a5; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 0;">
+                            Clear all
+                        </button>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="beExcludeSearch" class="be-input" placeholder="Search user or type email to exclude..." style="flex: 1; padding: 8px 10px; font-size: 12.5px;">
+                        <button type="button" id="beAddExcludeBtn" class="btn btn-secondary btn-action" style="padding: 0 12px; border-radius: 9px; background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); cursor: pointer; font-weight: 600; font-size: 12.5px; white-space: nowrap;">
+                            Exclude
+                        </button>
+                    </div>
+                    <div id="beExcludeSearchResults" class="be-search-results"></div>
+                    <div id="beExcludedChips" class="be-chips"></div>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 5px; line-height: 1.4;">
+                        Pick registered users or paste/type any email(s) to exclude from this campaign.
+                    </div>
+                </div>
+
                 <!-- Live Audience Summary -->
                 <div class="be-summary-box">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -574,6 +610,10 @@
                     <div class="be-summary-row" id="beDupRow" style="{{ $initialPreview['duplicate_count'] > 0 ? '' : 'display:none;' }}">
                         <span style="color: var(--text-secondary);">Duplicates Deduplicated</span>
                         <strong id="beSumDuplicates" style="color: #fbbf24;">{{ number_format($initialPreview['duplicate_count']) }}</strong>
+                    </div>
+                    <div class="be-summary-row" id="beExcludedSummaryRow" style="{{ ($initialPreview['excluded_count'] ?? 0) > 0 ? '' : 'display:none;' }}">
+                        <span style="color: var(--text-secondary);">Excluded Emails</span>
+                        <strong id="beSumExcluded" style="color: #fca5a5;">{{ number_format($initialPreview['excluded_count'] ?? 0) }}</strong>
                     </div>
                     <div id="beSampleBox" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color); font-size: 11.5px; color: var(--text-secondary);">
                         @if(count($initialPreview['sample']) > 0)
@@ -687,6 +727,10 @@
                 <span style="color: var(--text-secondary);">Flagged (Will Report Rejected):</span>
                 <strong id="beConfirmFlagged" style="color: #f87171;">0</strong>
             </div>
+            <div id="beConfirmExcludedRow" style="display: none; justify-content: space-between; padding: 4px 0;">
+                <span style="color: var(--text-secondary);">Excluded Emails:</span>
+                <strong id="beConfirmExcluded" style="color: #fca5a5;">0</strong>
+            </div>
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -727,6 +771,16 @@
             id: {{ (int) $pu->id }},
             name: @json(trim(($pu->name ?? '') . ' ' . ($pu->lname ?? '')) ?: ('User #' . $pu->id)),
             email: @json($pu->email ?: '(no email)')
+        });
+    @endforeach
+
+    // Initialize excluded emails map from server
+    const excludedEmails = new Map();
+    const initialExcludedNames = @json($excludedEmailNames);
+    @foreach($excludedEmails as $exEmail)
+        excludedEmails.set(@json($exEmail), {
+            email: @json($exEmail),
+            name: initialExcludedNames[@json($exEmail)] || ''
         });
     @endforeach
 
@@ -1041,6 +1095,17 @@
                 dupRow.style.display = 'none';
             }
 
+            const exRow = document.getElementById('beExcludedSummaryRow');
+            if (exRow) {
+                const exCount = Number(data.excluded_count || excludedEmails.size || 0);
+                if (exCount > 0) {
+                    exRow.style.display = 'flex';
+                    document.getElementById('beSumExcluded').textContent = exCount.toLocaleString();
+                } else {
+                    exRow.style.display = 'none';
+                }
+            }
+
             const sampleBox = document.getElementById('beSampleBox');
             if (data.sample && data.sample.length > 0) {
                 let html = '<div style="margin-bottom: 4px; font-weight: 600; color: #cbd5e1;">Sample Recipients:</div>';
@@ -1195,9 +1260,191 @@
         if (!e.target.closest('#bePanelSelected')) {
             userSearchResults.style.display = 'none';
         }
+        if (!e.target.closest('#beExcludeEmailsSection')) {
+            excludeSearchResults.style.display = 'none';
+        }
     });
 
     syncSelectedInputsAndChips();
+
+    // Exclude Specific Emails Picker
+    const excludeSearchInput = document.getElementById('beExcludeSearch');
+    const excludeAddBtn = document.getElementById('beAddExcludeBtn');
+    const excludeSearchResults = document.getElementById('beExcludeSearchResults');
+    const clearExcludedBtn = document.getElementById('beClearExcludedBtn');
+    let excludeSearchTimer;
+
+    function syncExcludedInputsAndChips() {
+        const hiddenContainer = document.getElementById('beExcludedEmailsContainer');
+        const chipsBox = document.getElementById('beExcludedChips');
+        const countBadge = document.getElementById('beExcludedCountBadge');
+        if (!hiddenContainer || !chipsBox) return;
+
+        hiddenContainer.innerHTML = '';
+        chipsBox.innerHTML = '';
+
+        excludedEmails.forEach((item, normEmail) => {
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'excluded_emails[]';
+            inp.value = normEmail;
+            hiddenContainer.appendChild(inp);
+
+            const chip = document.createElement('span');
+            chip.className = 'be-chip be-chip--exclude';
+            const label = item.name ? `${escapeHtml(item.name)} &lt;${escapeHtml(normEmail)}&gt;` : escapeHtml(normEmail);
+            chip.innerHTML = `<span>${label}</span>`;
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.setAttribute('aria-label', 'Remove excluded email');
+            rmBtn.innerHTML = '&times;';
+            rmBtn.onclick = () => {
+                excludedEmails.delete(normEmail);
+                syncExcludedInputsAndChips();
+                refreshAudienceSummary();
+            };
+            chip.appendChild(rmBtn);
+            chipsBox.appendChild(chip);
+        });
+
+        const totalEx = excludedEmails.size;
+        if (countBadge) {
+            countBadge.textContent = totalEx;
+            countBadge.style.display = totalEx > 0 ? 'inline-block' : 'none';
+        }
+        if (clearExcludedBtn) {
+            clearExcludedBtn.style.display = totalEx > 0 ? 'inline-block' : 'none';
+        }
+    }
+
+    function addExcludedEmailTokens(raw, optionalName = '') {
+        const parts = String(raw || '').split(/[\r\n,;]+/);
+        let added = 0;
+        parts.forEach(part => {
+            let token = part.trim();
+            if (!token) return;
+            let name = optionalName;
+            const angleMatch = token.match(/^(.*?)<\s*([^<>]+?)\s*>$/);
+            if (angleMatch) {
+                if (!name) name = angleMatch[1].replace(/^["'\s]+|["'\s]+$/g, '');
+                token = angleMatch[2].trim();
+            }
+            const subTokens = token.includes('@') && /\s+/.test(token) ? token.split(/\s+/) : [token];
+            subTokens.forEach(st => {
+                const norm = st.replace(/^["'\s]+|["'\s]+$/g, '').toLowerCase();
+                if (!norm || norm.indexOf('@') === -1) return;
+                const existing = excludedEmails.get(norm);
+                excludedEmails.set(norm, {
+                    email: norm,
+                    name: name || (existing ? existing.name : '')
+                });
+                added++;
+            });
+        });
+        return added;
+    }
+
+    if (excludeAddBtn) {
+        excludeAddBtn.addEventListener('click', function () {
+            const raw = excludeSearchInput.value.trim();
+            if (!raw) {
+                excludeSearchInput.focus();
+                return;
+            }
+            const countAdded = addExcludedEmailTokens(raw);
+            if (countAdded <= 0) {
+                alert('Please enter a valid email address or pick a user from the search list.');
+                excludeSearchInput.focus();
+                return;
+            }
+            excludeSearchInput.value = '';
+            excludeSearchResults.style.display = 'none';
+            syncExcludedInputsAndChips();
+            refreshAudienceSummary();
+        });
+    }
+
+    if (excludeSearchInput) {
+        excludeSearchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (this.value.includes('@')) {
+                    excludeAddBtn.click();
+                }
+            }
+        });
+
+        excludeSearchInput.addEventListener('input', function () {
+            clearTimeout(excludeSearchTimer);
+            const q = this.value.trim();
+            if (q.length < 1) {
+                excludeSearchResults.style.display = 'none';
+                return;
+            }
+            excludeSearchTimer = setTimeout(() => {
+                fetch(`${searchUsersUrl}?q=${encodeURIComponent(q)}`, { headers: { 'Accept': 'application/json' } })
+                    .then(r => r.json())
+                    .then(data => {
+                        excludeSearchResults.innerHTML = '';
+                        const users = data.users || [];
+
+                        if (q.includes('@')) {
+                            const quickNorm = q.toLowerCase();
+                            const directRow = document.createElement('div');
+                            directRow.className = 'be-search-item';
+                            directRow.innerHTML = `<div><strong style="color:#fca5a5;">Exclude "${escapeHtml(quickNorm)}"</strong><div style="color:#94a3b8;font-size:11px;">Exclude this exact email address</div></div>
+                                <span style="font-size:11px;color:#fca5a5;">${excludedEmails.has(quickNorm) ? 'Excluded' : '- Exclude'}</span>`;
+                            directRow.onclick = () => {
+                                addExcludedEmailTokens(quickNorm);
+                                syncExcludedInputsAndChips();
+                                refreshAudienceSummary();
+                                excludeSearchResults.style.display = 'none';
+                                excludeSearchInput.value = '';
+                            };
+                            excludeSearchResults.appendChild(directRow);
+                        }
+
+                        if (users.length === 0 && !q.includes('@')) {
+                            const emptyMsg = document.createElement('div');
+                            emptyMsg.style.cssText = 'padding:10px;color:#94a3b8;font-size:12px;';
+                            emptyMsg.textContent = 'No users found. Type an email address to exclude it.';
+                            excludeSearchResults.appendChild(emptyMsg);
+                        } else {
+                            users.forEach(u => {
+                                const rawEmail = (u.email || '').trim();
+                                const norm = rawEmail.toLowerCase();
+                                if (!norm || norm === '(no email)' || norm.indexOf('@') === -1) return;
+                                const row = document.createElement('div');
+                                row.className = 'be-search-item';
+                                row.innerHTML = `<div><strong style="color:#fff;">${escapeHtml(u.name)}</strong><div style="color:#93c5fd;font-size:11.5px;">${escapeHtml(rawEmail)}</div></div>
+                                    <span style="font-size:11px;color:#fca5a5;">${excludedEmails.has(norm) ? 'Excluded' : '- Exclude'}</span>`;
+                                row.onclick = () => {
+                                    addExcludedEmailTokens(norm, u.name);
+                                    syncExcludedInputsAndChips();
+                                    refreshAudienceSummary();
+                                    excludeSearchResults.style.display = 'none';
+                                    excludeSearchInput.value = '';
+                                };
+                                excludeSearchResults.appendChild(row);
+                            });
+                        }
+
+                        excludeSearchResults.style.display = excludeSearchResults.children.length > 0 ? 'block' : 'none';
+                    })
+                    .catch(() => {});
+            }, 250);
+        });
+    }
+
+    if (clearExcludedBtn) {
+        clearExcludedBtn.addEventListener('click', function () {
+            excludedEmails.clear();
+            syncExcludedInputsAndChips();
+            refreshAudienceSummary();
+        });
+    }
+
+    syncExcludedInputsAndChips();
 
     // 4. Send Test Email
     const sendTestBtn = document.getElementById('beSendTestBtn');
@@ -1341,6 +1588,12 @@
         document.getElementById('beConfirmTotal').textContent = Number(latestAudienceData.total_matched || 0).toLocaleString();
         document.getElementById('beConfirmValid').textContent = Number(latestAudienceData.valid_count || 0).toLocaleString();
         document.getElementById('beConfirmFlagged').textContent = Number(latestAudienceData.flagged_count || 0).toLocaleString();
+        const confirmExRow = document.getElementById('beConfirmExcludedRow');
+        if (confirmExRow) {
+            const exCount = Number(latestAudienceData.excluded_count || excludedEmails.size || 0);
+            confirmExRow.style.display = exCount > 0 ? 'flex' : 'none';
+            document.getElementById('beConfirmExcluded').textContent = exCount.toLocaleString();
+        }
         sendModal.classList.add('show');
     });
 

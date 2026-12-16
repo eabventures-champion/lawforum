@@ -106,15 +106,17 @@ class BulkEmailCampaign extends Model
     public function audienceLabel(): string
     {
         $filters = $this->audience_filters ?? [];
+        $excludedCount = is_array($filters['excluded_emails'] ?? null) ? count($filters['excluded_emails']) : 0;
+        $excludedSuffix = $excludedCount > 0 ? " · {$excludedCount} excluded" : '';
 
         if ($this->audience_type === 'selected') {
             $count = is_array($filters['selected_ids'] ?? null) ? count($filters['selected_ids']) : $this->total_recipients;
-            return "Selected Users ({$count})";
+            return "Selected Users ({$count})" . $excludedSuffix;
         }
 
         if ($this->audience_type === 'custom') {
             $count = is_array($filters['custom_recipients'] ?? null) ? count($filters['custom_recipients']) : $this->total_recipients;
-            return "Custom Emails ({$count})";
+            return "Custom Emails ({$count})" . $excludedSuffix;
         }
 
         if ($this->audience_type === 'segment') {
@@ -153,9 +155,10 @@ class BulkEmailCampaign extends Model
                 $parts[] = 'Search: "' . $filters['search'] . '"';
             }
 
-            return !empty($parts) ? 'Segment: ' . implode(' · ', $parts) : 'Filtered Segment';
+            $base = !empty($parts) ? 'Segment: ' . implode(' · ', $parts) : 'Filtered Segment';
+            return $base . $excludedSuffix;
         }
 
-        return 'All Users';
+        return 'All Users' . $excludedSuffix;
     }
 }

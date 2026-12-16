@@ -119,12 +119,14 @@ class BulkEmailController extends Controller
 
         $countries = $this->getGroupedCountries();
         $initialPreview = $this->service->previewAudience($audienceType, $filters);
+        $excludedEmailNames = $this->resolveExcludedEmailNames($filters['excluded_emails'] ?? []);
 
         return view('admin.bulk_emails.compose', compact(
             'campaign',
             'preselectedUsers',
             'countries',
-            'initialPreview'
+            'initialPreview',
+            'excludedEmailNames'
         ));
     }
 
@@ -149,12 +151,14 @@ class BulkEmailController extends Controller
 
         $countries = $this->getGroupedCountries();
         $initialPreview = $this->service->previewAudience($campaign->audience_type, $filters);
+        $excludedEmailNames = $this->resolveExcludedEmailNames($filters['excluded_emails'] ?? []);
 
         return view('admin.bulk_emails.compose', compact(
             'campaign',
             'preselectedUsers',
             'countries',
-            'initialPreview'
+            'initialPreview',
+            'excludedEmailNames'
         ));
     }
 
@@ -194,6 +198,8 @@ class BulkEmailController extends Controller
             'remove_banner' => 'nullable|boolean',
             'audience_type' => 'required|in:all,selected,segment,custom',
             'custom_recipients_raw' => 'nullable|string|max:500000',
+            'excluded_emails' => 'nullable|array',
+            'excluded_emails.*' => 'nullable|string|max:255',
             'embed_images' => 'nullable|boolean',
             'action' => 'required|in:draft,send',
         ];
@@ -654,7 +660,11 @@ class BulkEmailController extends Controller
         $filters = $this->extractAudienceFilters($request);
 
         if ($audienceType === 'custom') {
-            $custom = $this->service->extractCustomRecipientsFromFilters($filters);
+            $excludedLookup = array_fill_keys($this->service->normalizeEmailArray($filters['excluded_emails'] ?? []), true);
+            $custom = array_values(array_filter(
+                $this->service->extractCustomRecipientsFromFilters($filters),
+                fn ($entry) => !isset($excludedLookup[strtolower(trim((string) ($entry['email'] ?? '')))])
+            ));
             $first = $custom[0] ?? null;
             $mergeVars = $first
                 ? $this->service->extractMergeVarsFromUser(null, $first['name'], $first['email'])
@@ -761,7 +771,43 @@ class BulkEmailController extends Controller
             }
         }
 
+        $excludedEmails = $this->service->normalizeEmailArray($request->input('excluded_emails', []));
+        if (!empty($excludedEmails)) {
+            $filters['excluded_emails'] = $excludedEmails;
+        }
+
         return $filters;
+    }
+
+    /**
+     * Resolve display names for excluded email addresses that belong to registered users.
+     *
+     * @param  mixed  $raw
+     * @return array<string, string>
+     */
+    protected function resolveExcludedEmailNames($raw): array
+    {
+        $emails = $this->service->normalizeEmailArray($raw);
+        if (empty($emails)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($emails), '?'));
+        $users = User::whereNotNull('email')
+            ->whereRaw("LOWER(TRIM(email)) IN ({$placeholders})", $emails)
+            ->select(['name', 'lname', 'email'])
+            ->get();
+
+        $map = [];
+        foreach ($users as $u) {
+            $key = strtolower(trim((string) $u->email));
+            $full = trim(($u->name ?? '') . ' ' . ($u->lname ?? ''));
+            if ($key !== '' && $full !== '') {
+                $map[$key] = $full;
+            }
+        }
+
+        return $map;
     }
 
     protected function getGroupedCountries(): array

@@ -63,6 +63,15 @@ class BulkEmailService
             });
         }
 
+        $excludedEmails = $this->normalizeEmailArray($filters['excluded_emails'] ?? []);
+        if (!empty($excludedEmails)) {
+            $placeholders = implode(',', array_fill(0, count($excludedEmails), '?'));
+            $query->where(function ($q) use ($placeholders, $excludedEmails) {
+                $q->whereNull('email')
+                    ->orWhereRaw("LOWER(TRIM(email)) NOT IN ({$placeholders})", $excludedEmails);
+            });
+        }
+
         if ($audienceType === 'custom') {
             return $query->whereRaw('1 = 0');
         }
@@ -328,21 +337,27 @@ class BulkEmailService
         $duplicateCount = 0;
         $seenEmails = [];
         $sample = [];
+        $excludedEmails = $this->normalizeEmailArray($filters['excluded_emails'] ?? []);
+        $excludedLookup = array_fill_keys($excludedEmails, true);
 
         if ($audienceType === 'custom') {
             foreach ($this->extractCustomRecipientsFromFilters($filters) as $entry) {
-                $totalMatched++;
                 $rawEmail = $entry['email'];
+                $normRaw = strtolower(trim($rawEmail));
+                if ($normRaw !== '' && isset($excludedLookup[$normRaw])) {
+                    continue;
+                }
+
+                $totalMatched++;
                 $issue = $this->validateEmailPreSend($rawEmail, false);
 
                 if ($issue !== null) {
                     $flaggedCount++;
                 } else {
-                    $norm = strtolower(trim($rawEmail));
-                    if (isset($seenEmails[$norm])) {
+                    if (isset($seenEmails[$normRaw])) {
                         $duplicateCount++;
                     } else {
-                        $seenEmails[$norm] = true;
+                        $seenEmails[$normRaw] = true;
                         $validCount++;
                     }
                 }
@@ -364,6 +379,7 @@ class BulkEmailService
                 'valid_count' => $validCount,
                 'flagged_count' => $flaggedCount,
                 'duplicate_count' => $duplicateCount,
+                'excluded_count' => count($excludedEmails),
                 'sample' => $sample,
             ];
         }
@@ -408,6 +424,7 @@ class BulkEmailService
             'valid_count' => $validCount,
             'flagged_count' => $flaggedCount,
             'duplicate_count' => $duplicateCount,
+            'excluded_count' => count($excludedEmails),
             'sample' => $sample,
         ];
     }
@@ -438,6 +455,8 @@ class BulkEmailService
         }
 
         $now = now()->toDateTimeString();
+        $excludedEmails = $this->normalizeEmailArray($filters['excluded_emails'] ?? []);
+        $excludedLookup = array_fill_keys($excludedEmails, true);
 
         if ($campaign->audience_type === 'custom') {
             $entries = $this->extractCustomRecipientsFromFilters($filters);
@@ -445,6 +464,10 @@ class BulkEmailService
                 $batch = [];
                 foreach ($chunk as $entry) {
                     $rawEmail = trim((string) ($entry['email'] ?? ''));
+                    $normRaw = strtolower($rawEmail);
+                    if ($normRaw !== '' && isset($excludedLookup[$normRaw])) {
+                        continue;
+                    }
                     $cleanName = trim((string) ($entry['name'] ?? ''));
                     $issue = $this->validateEmailPreSend($rawEmail, false);
 
@@ -453,11 +476,10 @@ class BulkEmailService
                             continue;
                         }
                     } else {
-                        $norm = strtolower($rawEmail);
-                        if (isset($seenValidEmails[$norm])) {
+                        if (isset($seenValidEmails[$normRaw])) {
                             continue;
                         }
-                        $seenValidEmails[$norm] = true;
+                        $seenValidEmails[$normRaw] = true;
                     }
 
                     $batch[] = [
@@ -488,10 +510,14 @@ class BulkEmailService
         (clone $query)
             ->select(['id', 'name', 'lname', 'email'])
             ->orderBy('id')
-            ->chunkById(500, function ($users) use ($campaign, $skipInvalid, &$seenValidEmails, $now) {
+            ->chunkById(500, function ($users) use ($campaign, $skipInvalid, &$seenValidEmails, $excludedLookup, $now) {
                 $batch = [];
                 foreach ($users as $user) {
                     $rawEmail = is_string($user->email) ? trim($user->email) : '';
+                    $norm = strtolower($rawEmail);
+                    if ($norm !== '' && isset($excludedLookup[$norm])) {
+                        continue;
+                    }
                     $issue = $this->validateEmailPreSend($rawEmail, false);
 
                     if ($issue !== null) {
@@ -499,7 +525,6 @@ class BulkEmailService
                             continue;
                         }
                     } else {
-                        $norm = strtolower($rawEmail);
                         if (isset($seenValidEmails[$norm])) {
                             continue;
                         }
@@ -1382,5 +1407,47 @@ class BulkEmailService
         }
 
         return array_values(array_unique(array_filter(array_map('intval', $raw), fn ($id) => $id > 0)));
+    }
+
+    /**
+     * Normalize an array or delimited string of emails into unique lowercase email addresses.
+     *
+     * @param  mixed  $raw
+     * @return array<int, string>
+     */
+    public function normalizeEmailArray($raw): array
+    {
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $raw = $decoded;
+            } else {
+                $raw = preg_split('/[\r\n,;]+/', $raw) ?: [];
+            }
+        }
+
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $emails = [];
+        foreach ($raw as $item) {
+            if (!is_string($item) && !is_numeric($item)) {
+                continue;
+            }
+            $val = trim((string) $item);
+            if ($val === '') {
+                continue;
+            }
+            if (preg_match('/<\s*([^<>]+?)\s*>$/', $val, $m)) {
+                $val = trim($m[1]);
+            }
+            $val = strtolower(trim($val, " \t\"'"));
+            if ($val !== '') {
+                $emails[$val] = $val;
+            }
+        }
+
+        return array_values($emails);
     }
 }
