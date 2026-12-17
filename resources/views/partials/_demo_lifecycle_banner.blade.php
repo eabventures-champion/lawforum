@@ -7,6 +7,9 @@
     $dlDaysLeft = (int) ($dlStatus['days_left'] ?? 0);
     $dlExtDays = (int) ($dlStatus['extension_days'] ?? 15);
     $dlEndDate = $dlStatus['end_date'] ?? null;
+    $dlUserId = $dlUser ? (int) $dlUser->id : 0;
+    $dlEndDateKey = $dlEndDate ? $dlEndDate->format('Y-m-d') : 'none';
+    $dlDismissKey = "lf_dl_banner_dismissed:{$dlUserId}:{$dlPhase}:{$dlDaysLeft}:{$dlEndDateKey}";
 @endphp
 
 @if(in_array($dlPhase, ['demo_expiring_soon', 'extension_active', 'extension_expiring_soon', 'extension_expired'], true))
@@ -51,11 +54,12 @@
     @once
         <style id="lf-demo-lifecycle-banner-styles">
             .lf-dl-banner {
+                position: relative;
                 background: var(--dl-bg, #f0fdfa);
                 border: 1px solid var(--dl-border, #99f6e4);
                 border-left: 4px solid var(--dl-accent, #0f766e);
                 border-radius: 14px;
-                padding: 14px 18px;
+                padding: 14px 48px 14px 18px;
                 margin-bottom: 18px;
                 display: flex;
                 align-items: center;
@@ -63,6 +67,47 @@
                 flex-wrap: wrap;
                 gap: 16px;
                 box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            }
+
+            .lf-dl-banner.is-dismissing {
+                opacity: 0;
+                transform: translateY(-4px);
+                transition: opacity 0.18s ease, transform 0.18s ease;
+                pointer-events: none;
+            }
+
+            .lf-dl-banner.is-dismissed {
+                display: none !important;
+            }
+
+            .lf-dl-close {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                width: 28px;
+                height: 28px;
+                padding: 0;
+                border: none;
+                border-radius: 8px;
+                background: transparent;
+                color: #64748b;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                line-height: 1;
+                transition: background 0.15s ease, color 0.15s ease;
+            }
+
+            .lf-dl-close:hover {
+                background: rgba(15, 23, 42, 0.08);
+                color: #0f172a;
+            }
+
+            .lf-dl-close:focus-visible {
+                outline: 2px solid var(--dl-accent, #0f766e);
+                outline-offset: 2px;
             }
 
             .lf-dl-content {
@@ -154,6 +199,15 @@
                 color: #cbd5e1;
             }
 
+            html[data-theme="dark"] .lf-dl-close {
+                color: #94a3b8;
+            }
+
+            html[data-theme="dark"] .lf-dl-close:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: #f8fafc;
+            }
+
             @media (max-width: 767px) {
                 .lf-dl-banner {
                     flex-direction: column;
@@ -183,6 +237,15 @@
                 .lf-dl-title {
                     font-size: 13px;
                     line-height: 1.25;
+                    padding-right: 28px;
+                }
+
+                .lf-dl-close {
+                    top: 8px;
+                    right: 8px;
+                    width: 26px;
+                    height: 26px;
+                    font-size: 13px;
                 }
 
                 .lf-dl-text {
@@ -201,7 +264,10 @@
         </style>
     @endonce
 
-    <div class="lf-dl-banner" style="--dl-bg: {{ $bannerBg }}; --dl-border: {{ $bannerBorder }}; --dl-accent: {{ $bannerAccent }};">
+    <div class="lf-dl-banner" data-dl-dismiss-key="{{ $dlDismissKey }}" style="--dl-bg: {{ $bannerBg }}; --dl-border: {{ $bannerBorder }}; --dl-accent: {{ $bannerAccent }};">
+        <button type="button" class="lf-dl-close" aria-label="Dismiss notice" title="Dismiss">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
         <div class="lf-dl-content">
             <div class="lf-dl-icon">
                 <i class="fa-solid {{ $dlPhase === 'extension_expired' ? 'fa-crown' : 'fa-clock-rotate-left' }}"></i>
@@ -214,4 +280,40 @@
             <i class="fa-solid fa-arrow-right"></i>
         </a>
     </div>
+    <script>
+        (function () {
+            var scriptEl = document.currentScript;
+            var banner = scriptEl ? scriptEl.previousElementSibling : null;
+            if (!banner || !banner.classList || !banner.classList.contains('lf-dl-banner')) {
+                return;
+            }
+
+            var dismissKey = banner.getAttribute('data-dl-dismiss-key');
+            try {
+                if (dismissKey && window.localStorage.getItem(dismissKey) === '1') {
+                    banner.classList.add('is-dismissed');
+                    banner.remove();
+                    return;
+                }
+            } catch (e) {}
+
+            var closeBtn = banner.querySelector('.lf-dl-close');
+            if (!closeBtn) {
+                return;
+            }
+
+            closeBtn.addEventListener('click', function () {
+                try {
+                    if (dismissKey) {
+                        window.localStorage.setItem(dismissKey, '1');
+                    }
+                } catch (e) {}
+
+                banner.classList.add('is-dismissing');
+                window.setTimeout(function () {
+                    banner.remove();
+                }, 180);
+            });
+        })();
+    </script>
 @endif

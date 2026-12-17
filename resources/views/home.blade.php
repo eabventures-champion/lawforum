@@ -3738,7 +3738,7 @@
                         <!-- Left: Welcome Info -->
                         <div class="welcome-info-main">
                             <div class="welcome-text">
-                                <h2>Welcome back, {{ auth()->user()->name }} {{ auth()->user()->lname }}!</h2>
+                                <h2>Welcome, {{ auth()->user()->name }} {{ auth()->user()->lname }}!</h2>
                                 <div class="lf-welcome-email-row">
                                     <p class="lf-welcome-email-text">{{ auth()->user()->email }}</p>
                                     @if($hasRealSubscription)
