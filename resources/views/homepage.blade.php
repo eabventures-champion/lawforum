@@ -1366,6 +1366,36 @@
             border-color: #525c7a;
         }
 
+        .btn-hero-black {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            background: #000000;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 700;
+            line-height: normal;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-hero-black:hover {
+            background: #18181b;
+            border-color: rgba(255, 255, 255, 0.42);
+            color: #ffffff;
+        }
+
+        .btn-hero-black:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 2px;
+        }
+
         /* Right Column: Live Legal Repository Preview Card (Image 2 inspired, solid surfaces) */
         .hero-preview-card {
             background: var(--ink-850);
@@ -2525,7 +2555,8 @@
                 justify-content: center;
                 margin-top: 36px;
             }
-            .hero-actions .btn-hero-primary {
+            .hero-actions .btn-hero-primary,
+            .hero-actions .btn-hero-black {
                 width: auto;
                 justify-content: center;
                 padding: 12px 22px;
@@ -3763,6 +3794,9 @@
                                 Browse Legal Library
                             </a>
                         @endguest
+                        <button type="button" onclick="openFindLawyerModal()" class="btn-hero-black">
+                            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Find a Lawyer
+                        </button>
                     </div>
                 </div>
 
@@ -5159,5 +5193,6 @@
     @include('partials._premium_guest_gate')
     @include('partials._researcher_event_modal')
     @include('partials._advertise_modal')
+    @include('partials._find_lawyer_modal')
 </body>
 </html>
