@@ -3795,7 +3795,7 @@
                             </a>
                         @endguest
                         <button type="button" onclick="openFindLawyerModal()" class="btn-hero-black">
-                            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Find a Lawyer
+                            Find a Lawyer
                         </button>
                     </div>
                 </div>
