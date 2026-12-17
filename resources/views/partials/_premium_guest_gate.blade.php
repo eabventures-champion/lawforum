@@ -941,6 +941,7 @@
 </script>
 @guest
 @include('partials._login_modal')
+@include('partials._demo_intro_modal')
 @endguest
 @endif
 
