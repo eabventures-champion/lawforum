@@ -791,7 +791,7 @@
                             id="lfDiPrimaryCta"
                             class="lf-di-cta"
                         >
-                            <span id="lfDiPrimaryCtaText">Continue as {{ $diRoleMeta[$diDefaultRole]['label'] }} — Start {{ $diDemoDays }}-Day Demo</span>
+                            <span id="lfDiPrimaryCtaText">Start {{ $diDemoDays }}-Day Demo</span>
                             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     @else
@@ -1051,7 +1051,6 @@
                 if (btn.disabled || btn.classList.contains('is-disabled')) {
                     return;
                 }
-                var label = btn.getAttribute('data-di-role-label') || 'User';
                 var url = btn.getAttribute('data-di-role-url') || '/get-started';
 
                 roleBtns.forEach(function (other) {
@@ -1066,7 +1065,7 @@
                     primaryCta.removeAttribute('aria-disabled');
                 }
                 if (primaryCtaText) {
-                    primaryCtaText.textContent = 'Continue as ' + label + ' — Start ' + DEMO_DAYS + '-Day Demo';
+                    primaryCtaText.textContent = 'Start ' + DEMO_DAYS + '-Day Demo';
                 }
             });
         });
