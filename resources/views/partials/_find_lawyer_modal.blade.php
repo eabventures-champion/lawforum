@@ -81,15 +81,14 @@
         }
 
         .lf-fl-icon-badge {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #000000;
-            color: #ffffff;
+            width: 54px;
+            height: 50px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
             flex-shrink: 0;
         }
 
@@ -229,7 +228,7 @@
 
             <div class="lf-fl-header">
                 <div class="lf-fl-icon-badge">
-                    <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                    @include('partials._header_brand_mark', ['forceStyle' => 'gavel'])
                 </div>
                 <div>
                     <span class="lf-fl-soon-pill">
