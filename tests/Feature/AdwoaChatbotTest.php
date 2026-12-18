@@ -351,6 +351,32 @@ class AdwoaChatbotTest extends TestCase
         $citations = $response->json('citations');
         $urls = array_column($citations, 'url');
         $this->assertNotEmpty($citations);
+        $this->assertLessThanOrEqual(3, count($citations));
         $this->assertContains('/blog/affirmative-action-act-2024', $urls);
+    }
+
+    public function test_long_history_succeeds_and_citations_are_capped_with_labels(): void
+    {
+        $longAssistantReply = str_repeat('Your rights under the 1992 Constitution protect you. ', 25);
+
+        $response = $this->postJson('/adwoa/ask', [
+            'message' => 'When can the Ghana Police search my car or phone without a warrant?',
+            'history' => [
+                ['role' => 'user', 'content' => 'When a police stops me, what should I do or say first?'],
+                ['role' => 'assistant', 'content' => $longAssistantReply],
+            ],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('topic', 'police_search');
+
+        $data = $response->json();
+        $this->assertStringContainsString('Article 18(2)', $data['reply']);
+        $this->assertLessThanOrEqual(3, count($data['citations']));
+        foreach ($data['citations'] as $cite) {
+            $this->assertArrayHasKey('label', $cite);
+            $this->assertArrayHasKey('title', $cite);
+            $this->assertArrayHasKey('url', $cite);
+        }
     }
 }

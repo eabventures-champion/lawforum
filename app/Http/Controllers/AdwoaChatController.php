@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\AdwoaLegalAssistantService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class AdwoaChatController extends Controller
 {
@@ -21,10 +22,22 @@ class AdwoaChatController extends Controller
 
         $validated = $request->validate([
             'message' => 'required|string|min:2|max:600',
-            'history' => 'nullable|array|max:8',
+            'history' => 'nullable|array|max:12',
             'history.*.role' => 'nullable|string|in:user,assistant',
-            'history.*.content' => 'nullable|string|max:600',
+            'history.*.content' => 'nullable|string',
         ]);
+
+        $normalizedHistory = [];
+        foreach (array_slice($validated['history'] ?? [], -8) as $turn) {
+            $content = trim((string) ($turn['content'] ?? ''));
+            if ($content === '') {
+                continue;
+            }
+            $normalizedHistory[] = [
+                'role' => ($turn['role'] ?? 'user') === 'assistant' ? 'assistant' : 'user',
+                'content' => Str::limit($content, 500, ''),
+            ];
+        }
 
         $guest = AdwoaLegalAssistantService::resolveGuestId($request);
         $quota = AdwoaLegalAssistantService::getQuotaStatus($request, $guest['id']);
@@ -39,7 +52,7 @@ class AdwoaChatController extends Controller
             return $this->attachGuestCookieIfNeeded($response, $guest);
         }
 
-        $result = $assistant->answer($validated['message'], $validated['history'] ?? []);
+        $result = $assistant->answer($validated['message'], $normalizedHistory);
 
         if (!empty($quota['is_guest'])) {
             $quota = AdwoaLegalAssistantService::consumeGuestQuota($request, $guest['id']);

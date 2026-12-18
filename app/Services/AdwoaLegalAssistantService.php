@@ -255,10 +255,13 @@ class AdwoaLegalAssistantService
             $candidates = array_merge($candidates, $this->queryLatestActsAndNews($keywords));
         }
 
-        // Score, deduplicate by URL, and return the top 6 most relevant citations
+        // Deduplicate by URL, filter irrelevant noise, rank by relevance, and return top 3 links
         $deduped = [];
         foreach ($candidates as $item) {
             if (empty($item['url']) || empty($item['title'])) {
+                continue;
+            }
+            if (!$includeRecentUpdates && !empty($keywords) && ($item['hits'] ?? 0) === 0) {
                 continue;
             }
             $urlKey = $item['url'];
@@ -272,10 +275,10 @@ class AdwoaLegalAssistantService
             return ($b['score'] ?? 0) <=> ($a['score'] ?? 0);
         });
 
-        $top = array_slice($ranked, 0, 6);
+        $top = array_slice($ranked, 0, 3);
 
         return array_map(function ($item) {
-            unset($item['score']);
+            unset($item['score'], $item['hits']);
             return $item;
         }, $top);
     }
@@ -323,14 +326,16 @@ class AdwoaLegalAssistantService
                         $row->chapter ?? '',
                         $row->section ?? '',
                     ])));
-                    $results[] = [
-                        'title' => trim((string) ($row->gh_title ?: '1992 Constitution of the Republic of Ghana')),
-                        'reference' => $reference !== '' ? $reference : 'Constitutional Provision',
-                        'source_type' => $cfg['type'],
-                        'excerpt' => $this->makeExcerpt($cleanText, $keywords),
-                        'url' => $cfg['url_prefix'] . $row->id,
-                        'score' => $this->scoreText($cleanText . ' ' . $reference, $keywords) + $cfg['boost'],
-                    ];
+                    $results[] = $this->buildCitation(
+                        trim((string) ($row->gh_title ?: '1992 Constitution of Ghana')),
+                        $reference !== '' ? $reference : 'Constitutional Provision',
+                        $cfg['type'],
+                        $this->makeExcerpt($cleanText, $keywords),
+                        $cfg['url_prefix'] . $row->id,
+                        $cleanText,
+                        $keywords,
+                        $cfg['boost']
+                    );
                 }
             } catch (\Throwable $e) {
                 continue;
@@ -404,14 +409,16 @@ class AdwoaLegalAssistantService
                     $partVal = $cfg['part_col'] ? ($row->{$cfg['part_col']} ?? '') : '';
                     $reference = trim(implode(' · ', array_filter([$partVal, $row->section ?? ''])));
 
-                    $results[] = [
-                        'title' => $title,
-                        'reference' => $reference !== '' ? $reference : 'Statutory Provision',
-                        'source_type' => $cfg['type'],
-                        'excerpt' => $this->makeExcerpt($cleanText, $keywords),
-                        'url' => $cfg['url_prefix'] . $row->id,
-                        'score' => $this->scoreText($title . ' ' . $cleanText, $keywords) + $cfg['boost'],
-                    ];
+                    $results[] = $this->buildCitation(
+                        $title,
+                        $reference !== '' ? $reference : 'Statutory Provision',
+                        $cfg['type'],
+                        $this->makeExcerpt($cleanText, $keywords),
+                        $cfg['url_prefix'] . $row->id,
+                        $cleanText,
+                        $keywords,
+                        $cfg['boost']
+                    );
                 }
             } catch (\Throwable $e) {
                 continue;
@@ -459,14 +466,16 @@ class AdwoaLegalAssistantService
                     $row->pre_1992_group ?? '',
                 ])));
 
-                $results[] = [
-                    'title' => $title . $yearLabel,
-                    'reference' => $reference !== '' ? $reference : 'Existing Law Provision',
-                    'source_type' => 'Pre-1992 Law',
-                    'excerpt' => $this->makeExcerpt($cleanText, $keywords),
-                    'url' => '/existing-laws/content/' . $row->id,
-                    'score' => $this->scoreText($title . ' ' . $cleanText, $keywords) + 14,
-                ];
+                $results[] = $this->buildCitation(
+                    $title . $yearLabel,
+                    $reference !== '' ? $reference : 'Existing Law Provision',
+                    'Pre-1992 Law',
+                    $this->makeExcerpt($cleanText, $keywords),
+                    '/existing-laws/content/' . $row->id,
+                    $cleanText,
+                    $keywords,
+                    14
+                );
             }
         } catch (\Throwable $e) {
             return [];
@@ -505,14 +514,16 @@ class AdwoaLegalAssistantService
                     $row->reference_number ?? '',
                 ])));
 
-                $results[] = [
-                    'title' => $caseTitle !== '' ? $caseTitle : 'Ghana Judicial Decision',
-                    'reference' => $reference !== '' ? $reference : 'Case Law Judgment',
-                    'source_type' => 'Ghana Case Law',
-                    'excerpt' => $this->makeExcerpt($cleanText ?: $caseTitle, $keywords),
-                    'url' => '/judgement/Ghana/' . rawurlencode($group) . '/' . $row->id,
-                    'score' => $this->scoreText($caseTitle . ' ' . $cleanText, $keywords) + 11,
-                ];
+                $results[] = $this->buildCitation(
+                    $caseTitle !== '' ? $caseTitle : 'Ghana Judicial Decision',
+                    $reference !== '' ? $reference : 'Case Law Judgment',
+                    'Ghana Case Law',
+                    $this->makeExcerpt($cleanText ?: $caseTitle, $keywords),
+                    '/judgement/Ghana/' . rawurlencode($group) . '/' . $row->id,
+                    $cleanText,
+                    $keywords,
+                    11
+                );
             }
         } catch (\Throwable $e) {
             return [];
@@ -542,14 +553,16 @@ class AdwoaLegalAssistantService
 
                 foreach ($posts as $post) {
                     $body = $this->cleanText(($post->excerpt ?? '') . ' ' . ($post->content ?? ''));
-                    $results[] = [
-                        'title' => $post->title,
-                        'reference' => $post->published_at ? 'Published ' . $post->published_at->format('M d, Y') : 'Legal Update',
-                        'source_type' => 'Legal Update / Blog',
-                        'excerpt' => $this->makeExcerpt($body, $keywords),
-                        'url' => '/blog/' . $post->slug,
-                        'score' => $this->scoreText($post->title . ' ' . $body, $keywords) + 9,
-                    ];
+                    $results[] = $this->buildCitation(
+                        $post->title,
+                        $post->published_at ? 'Published ' . $post->published_at->format('M d, Y') : 'Legal Update',
+                        'Legal Update / Blog',
+                        $this->makeExcerpt($body, $keywords),
+                        '/blog/' . $post->slug,
+                        $body,
+                        $keywords,
+                        9
+                    );
                 }
             }
         } catch (\Throwable $e) {
@@ -573,14 +586,16 @@ class AdwoaLegalAssistantService
                 foreach ($newsRows as $news) {
                     $body = $this->cleanText(($news->extract ?? '') . ' ' . ($news->content ?? ''));
                     $cat = $news->news_category ?: 'General';
-                    $results[] = [
-                        'title' => $news->title,
-                        'reference' => $cat,
-                        'source_type' => 'Ghana Legal News',
-                        'excerpt' => $this->makeExcerpt($body, $keywords),
-                        'url' => '/News/' . rawurlencode($cat) . '/' . rawurlencode($news->title) . '/' . $news->id,
-                        'score' => $this->scoreText($news->title . ' ' . $body, $keywords) + 8,
-                    ];
+                    $results[] = $this->buildCitation(
+                        $news->title,
+                        $cat,
+                        'Ghana Legal News',
+                        $this->makeExcerpt($body, $keywords),
+                        '/News/' . rawurlencode($cat) . '/' . rawurlencode($news->title) . '/' . $news->id,
+                        $body,
+                        $keywords,
+                        8
+                    );
                 }
             }
         } catch (\Throwable $e) {
@@ -616,14 +631,16 @@ class AdwoaLegalAssistantService
                 foreach ($acts as $act) {
                     $group = !empty($act->post_group) ? $act->post_group : 'Acts of Parliament';
                     $preamble = $this->cleanText($act->preamble ?? '');
-                    $results[] = [
-                        'title' => $act->title,
-                        'reference' => trim(implode(' · ', array_filter([$group, $act->year ?? '']))),
-                        'source_type' => 'New Ghana Law / Act',
-                        'excerpt' => $preamble !== '' ? $this->makeExcerpt($preamble, $keywords) : 'Full statutory table of contents and sections available on Legals Forum.',
-                        'url' => '/new-laws/table-of-content/' . rawurlencode($group) . '/' . rawurlencode($act->title) . '/' . $act->id,
-                        'score' => 14,
-                    ];
+                    $results[] = $this->buildCitation(
+                        $act->title,
+                        trim(implode(' · ', array_filter([$group, $act->year ?? '']))),
+                        'New Ghana Law / Act',
+                        $preamble !== '' ? $this->makeExcerpt($preamble, $keywords) : 'Read full Act on Legals Forum.',
+                        '/new-laws/table-of-content/' . rawurlencode($group) . '/' . rawurlencode($act->title) . '/' . $act->id,
+                        $preamble,
+                        $keywords,
+                        14
+                    );
                 }
             }
         } catch (\Throwable $e) {
@@ -635,14 +652,16 @@ class AdwoaLegalAssistantService
                 $latestBlogs = BlogPost::live()->orderByDesc('published_at')->limit(2)->get();
                 foreach ($latestBlogs as $post) {
                     $body = $this->cleanText(($post->excerpt ?? '') . ' ' . ($post->content ?? ''));
-                    $results[] = [
-                        'title' => $post->title,
-                        'reference' => $post->published_at ? 'Published ' . $post->published_at->format('M d, Y') : 'Legal Update',
-                        'source_type' => 'Recent Legal Update',
-                        'excerpt' => $this->makeExcerpt($body, $keywords),
-                        'url' => '/blog/' . $post->slug,
-                        'score' => 10,
-                    ];
+                    $results[] = $this->buildCitation(
+                        $post->title,
+                        $post->published_at ? 'Published ' . $post->published_at->format('M d, Y') : 'Legal Update',
+                        'Recent Legal Update',
+                        $this->makeExcerpt($body, $keywords),
+                        '/blog/' . $post->slug,
+                        $body,
+                        $keywords,
+                        10
+                    );
                 }
             }
         } catch (\Throwable $e) {
@@ -698,22 +717,32 @@ class AdwoaLegalAssistantService
 
         $playbooks = [
             [
-                'slug' => 'police_stop',
-                'triggers' => ['police', 'stopped', 'stop me', 'checkpoint', 'arrest', 'warrant', 'caution', 'detained', 'police station', 'cop', 'officer'],
-                'search_terms' => ['arrest', 'personal liberty', 'article 14', 'police', 'language he understands', 'forty-eight hours'],
-                'headline' => 'Your First Steps & Rights When Stopped or Arrested by Police in Ghana',
-                'summary' => "Stay calm, polite, and cooperative — **what you say and ask first matters** under the 1992 Constitution and the Criminal and Other Offences (Procedure) Act, 1960 (Act 30):",
+                'slug' => 'police_search',
+                'triggers' => ['search my car', 'search my phone', 'without a warrant', 'search my bag', 'search my house', 'search my home', 'check my phone', 'warrant', 'privacy'],
+                'search_terms' => ['article 18', 'privacy', 'search', 'warrant', 'property'],
+                'headline' => 'Police Searches of Your Car, Bag, Home, or Phone',
+                'summary' => "Stay calm and know where the police need a warrant and where they don't:",
                 'steps' => [
-                    "**Greet calmly & verify identity politely**: You can say, *\"Good morning/afternoon, Officer. Please may I know why I am being stopped?\"* Note the officer's name/service number if visible.",
-                    "**Ask the reason immediately**: Under **Article 14(2) of the 1992 Constitution**, any person arrested, restricted, or detained must be informed **immediately**, in a language they understand, of the **reasons** for the arrest or detention.",
-                    "**Exercise your right to a lawyer & silence**: Before making any written or caution statement, politely state: *\"I would like to speak with my lawyer or family member before making a statement.\"* Article 14(2) guarantees your right to consult a lawyer of your choice.",
-                    "**Do not resist physically or offer bribes**: Even if you believe a stop or arrest is unlawful, comply safely without obstruction and challenge it legally later (bribery is an offence under Act 29).",
-                    "**48-hour constitutional limit**: Under **Article 14(3)**, if you are not released on police enquiry bail, you must be brought before a court within **48 hours** of arrest.",
+                    "**Your home & personal phone**: Under **Article 18(2) of the 1992 Constitution**, your home and private phone communications are protected. Police normally need a **court warrant** to search them, unless an offence is actively taking place or you clearly agree.",
+                    "**Your car or bag at a checkpoint**: Police may check your vehicle or boot if they have a **genuine, reasonable suspicion** that stolen goods, weapons, or illegal items are inside (under **Act 30**).",
+                    "**Ask politely & watch the search**: Say: *\"Officer, may I ask the reason for this search?\"* Stay calm, watch closely so nothing is placed in your items, and ask for a written list if anything is seized.",
                 ],
-                'statutory_refs' => [
-                    '1992 Constitution of Ghana, Article 14(1)–(4) (Protection of Personal Liberty)',
-                    'Criminal and Other Offences (Procedure) Act, 1960 (Act 30), Sections 3–15 (Arrest & Caution)',
-                    'Police Service Act, 1970 (Act 350) (Police duties & disciplinary standards)',
+                'follow_ups' => [
+                    'When a police stops me, what should I do or say first?',
+                    'How does police enquiry bail work under Ghanaian law?',
+                ],
+            ],
+            [
+                'slug' => 'police_stop',
+                'triggers' => ['police', 'stopped', 'stop me', 'checkpoint', 'arrest', 'caution', 'detained', 'police station', 'cop', 'officer'],
+                'search_terms' => ['arrest', 'personal liberty', 'article 14', 'language he understands', 'forty-eight hours'],
+                'headline' => 'What to Do First When Stopped by Police in Ghana',
+                'summary' => "Stay calm and polite — here is what to say first and what the law protects:",
+                'steps' => [
+                    "**Greet & ask why respectfully**: Say, *\"Good morning/afternoon, Officer. Please why am I being stopped?\"* Note the officer's name or service number.",
+                    "**You have the right to know the reason**: Under **Article 14(2) of the 1992 Constitution**, police must tell you right away why you are being stopped or arrested, in a language you understand.",
+                    "**Ask for a lawyer before writing a statement**: If you are taken to the station, politely say, *\"I would like to speak with a lawyer or family member before giving a statement.\"*",
+                    "**Never fight or pay a bribe**: Stay safe without resisting physically. Police must grant bail or take you to court within **48 hours** (**Article 14(3)**).",
                 ],
                 'follow_ups' => [
                     'When can the Ghana Police search my car or phone without a warrant?',
@@ -724,21 +753,16 @@ class AdwoaLegalAssistantService
             [
                 'slug' => 'bail_rights',
                 'triggers' => ['bail', '48 hours', '48hrs', 'remand', 'surety', 'custody', 'station'],
-                'search_terms' => ['bail', 'forty-eight hours', 'article 14', 'remand', 'offence'],
-                'headline' => 'Bail & the 48-Hour Detention Rule in Ghana',
-                'summary' => "Every person detained in Ghana has strict constitutional timelines and bail protections:",
+                'search_terms' => ['bail', 'forty-eight hours', 'article 14', 'remand'],
+                'headline' => 'Bail & the 48-Hour Rule in Ghana',
+                'summary' => "The police cannot hold someone at the station indefinitely:",
                 'steps' => [
-                    "**Bail is free at the Police Station**: You should **not** pay cash to police officers as a fee for bail. A police enquiry bail bond usually requires a credible surety to sign a recognizance.",
-                    "**48-Hour Rule (Article 14(3))**: Police cannot lawfully detain someone indefinitely. Within **48 hours** (including weekends/public holidays per *Martin Kpebu v. Attorney-General*), the person must either be granted bail or put before a court.",
-                    "**All offences are bailable in law**: Following the Supreme Court decision in *Martin Kpebu v. Attorney-General (No. 2)*, courts can consider bail for any offence where the accused will appear for trial.",
-                ],
-                'statutory_refs' => [
-                    '1992 Constitution of Ghana, Article 14(3) & (4)',
-                    'Criminal and Other Offences (Procedure) Act, 1960 (Act 30), Section 96',
-                    'Martin Kpebu v. Attorney-General (Supreme Court of Ghana — 48-hour rule & right to bail)',
+                    "**Bail is free**: You should never pay cash to officers as a \"bail fee\". Usually a trusted person (a surety) simply signs a paper promising you will return.",
+                    "**48-hour limit (Article 14(3))**: Within **48 hours** of arrest (including weekends and holidays), the police must either grant bail or bring the person before a judge.",
+                    "**All offences can be bailed**: Under **Article 14(4)** and the Supreme Court ruling in *Martin Kpebu v. Attorney-General*, courts can grant bail for any offence where the person will show up for trial.",
                 ],
                 'follow_ups' => [
-                    'Who qualifies to stand as a surety for bail in Ghana?',
+                    'Who can stand as a surety for bail in Ghana?',
                     'When a police stops me, what should I do or say first?',
                 ],
             ],
@@ -746,150 +770,113 @@ class AdwoaLegalAssistantService
                 'slug' => 'rent_tenant',
                 'triggers' => ['landlord', 'tenant', 'rent', 'evict', 'eviction', 'quit notice', 'lock out', 'landlady', 'advance'],
                 'search_terms' => ['rent', 'landlord', 'tenant', 'recovery of possession', 'act 220'],
-                'headline' => 'Tenant & Landlord Rights in Ghana (Rent Act, 1963 — Act 220)',
-                'summary' => "Your landlord **cannot legally throw you out by force**, remove your roof/door, disconnect utilities unlawfully, or lock you out without a court order:",
+                'headline' => 'Rent & Landlord Rules in Ghana (Rent Act, Act 220)',
+                'summary' => "A landlord cannot legally throw your things out, remove your door, or lock you out without a court order:",
                 'steps' => [
-                    "**Rent Advance Cap**: Under Section 25(5) of the **Rent Act, 1963 (Act 220)**, demanding more than **6 months' rent advance** for residential premises is unlawful.",
-                    "**Eviction requires a Court Order**: Even after tenancy expiry or rent arrears, a landlord must serve proper statutory notice and obtain an order for recovery of possession from a Rent Magistrate/Court.",
-                    "**Report unlawful harassment to Rent Control**: Visit the nearest **Rent Control Department** office or District Court if a landlord locks your door or seizes your belongings.",
-                ],
-                'statutory_refs' => [
-                    'Rent Act, 1963 (Act 220), Sections 17, 25 & 27 (Recovery of Possession & Rent Advance)',
-                    '1992 Constitution of Ghana, Article 18 (Protection of Property)',
+                    "**6-month rent advance limit**: Under the **Rent Act, 1963 (Act 220)**, demanding more than **6 months' rent advance** for a residential home is unlawful.",
+                    "**Only a court can order an eviction**: Even if your rent has ended or you owe rent, your landlord must give proper notice and get a **District Court / Rent Magistrate order** first.",
+                    "**Report lockouts right away**: Visit your nearest **Rent Control Department** office if a landlord locks your door or threatens you.",
                 ],
                 'follow_ups' => [
-                    'How many months notice must a landlord give a tenant in Ghana?',
-                    'Where do I file a complaint against a landlord in Ghana?',
+                    'How much notice must a landlord give before asking a tenant to leave?',
+                    'Where do I report a landlord in Ghana?',
                 ],
             ],
             [
                 'slug' => 'labour_work',
                 'triggers' => ['employer', 'employee', 'dismiss', 'fired', 'salary', 'wages', 'termination', 'redundancy', 'labour', 'leave', 'workplace'],
                 'search_terms' => ['labour', 'employment', 'termination', 'unfair termination', 'wages', 'act 651'],
-                'headline' => 'Employment & Workplace Rights Under the Labour Act, 2003 (Act 651)',
-                'summary' => "Employment relationships in Ghana are governed primarily by the **Labour Act, 2003 (Act 651)**:",
+                'headline' => 'Your Workplace Rights (Labour Act, Act 651)',
+                'summary' => "Workers in Ghana are protected by the **Labour Act, 2003 (Act 651)**:",
                 'steps' => [
-                    "**Written contract within 2 months**: Employers must provide a written statement of particulars of employment within 2 months of hiring (Section 12, Act 651).",
-                    "**Notice before termination**: Termination requires written notice (e.g., 1 month for 3+ years of service, or 2 weeks for under 3 years) or payment in lieu of notice (Section 17).",
-                    "**Protection against unfair termination**: Dismissal without valid reason connected to capacity/conduct or without due process can be challenged at the **National Labour Commission (NLC)** (Sections 62–64).",
-                ],
-                'statutory_refs' => [
-                    'Labour Act, 2003 (Act 651), Sections 12, 17, 62–65 & 79 (Contracts, Notice, Unfair Termination)',
-                    'National Pensions Act, 2008 (Act 766) (SSNIT Tier 1 & Tier 2 contributions)',
+                    "**Written terms of work**: Your employer should give you written job terms within **2 months** of starting work (Section 12, Act 651).",
+                    "**Notice before dismissal**: Ending a job normally requires written notice (or pay instead of notice).",
+                    "**Unfair dismissal**: If you are sacked without a good reason or fair hearing, you can report the matter to the **National Labour Commission (NLC)**.",
                 ],
                 'follow_ups' => [
-                    'What makes a dismissal unfair under Ghana’s Labour Act?',
-                    'How do I file a complaint with the National Labour Commission?',
+                    'What counts as unfair dismissal under Ghana law?',
+                    'How do I report an employer to the National Labour Commission?',
                 ],
             ],
             [
                 'slug' => 'land_property',
                 'triggers' => ['land', 'indenture', 'stool', 'title', 'landguard', 'lands commission', 'encroach', 'plot', 'acre'],
                 'search_terms' => ['land', 'stool land', 'registration', 'landguard', 'act 1036'],
-                'headline' => 'Buying Land & Handling Land Disputes Under the Land Act, 2020 (Act 1036)',
-                'summary' => "The **Land Act, 2020 (Act 1036)** consolidated Ghana's land laws and introduced strict protections for buyers and landowners:",
+                'headline' => 'Buying Land Safely in Ghana (Land Act, 2020 — Act 1036)',
+                'summary' => "Protect yourself before paying for any plot of land:",
                 'steps' => [
-                    "**Conduct an official Lands Commission search first**: Never pay for land based solely on receipts or unverified site plans. Verify title, encumbrances, and stool/family consent.",
-                    "**Landguards are strictly criminalised**: Under **Section 12 of Act 1036**, using landguards or force/intimidation to prevent lawful development or extort fees is a serious criminal offence punishable by imprisonment.",
-                    "**Register spousal/family interests carefully**: Act 1036 protects spouses' joint interest in land acquired during marriage and requires written consent before disposal (Section 47).",
-                ],
-                'statutory_refs' => [
-                    'Land Act, 2020 (Act 1036), Sections 12, 38–47 & 80–105',
-                    '1992 Constitution of Ghana, Articles 18 & 267 (Property & Stool Lands)',
+                    "**Search at the Lands Commission first**: Always check who truly owns the land at the **Lands Commission** before paying money.",
+                    "**Landguards are a crime**: Under **Section 12 of the Land Act, 2020 (Act 1036)**, using landguards or threats to stop someone from building carries heavy prison penalties.",
+                    "**Spouses' land rights**: Under **Section 47**, land bought during marriage normally belongs to both spouses and needs written consent before sale.",
                 ],
                 'follow_ups' => [
                     'What does the Land Act, 2020 say about spouses and land?',
-                    'How do I verify an indenture before paying for land in Ghana?',
+                    'How do I check a land indenture before buying?',
                 ],
             ],
             [
                 'slug' => 'traffic_driving',
                 'triggers' => ['traffic', 'driving', 'license', 'licence', 'dvla', 'accident', 'road', 'insurance', 'mttd'],
                 'search_terms' => ['motor', 'driving', 'road traffic', 'licence', 'act 683'],
-                'headline' => 'Road Traffic Stops & Driving Rules in Ghana (Act 683)',
-                'summary' => "When stopped by MTTD police on a Ghanaian road under the **Road Traffic Act, 2004 (Act 683)** and **L.I. 2180**:",
+                'headline' => 'Road & Driving Checks in Ghana (Act 683)',
+                'summary' => "Here is what keeps you safe during a road check under the **Road Traffic Act, 2004 (Act 683)**:",
                 'steps' => [
-                    "**Keep essential documents ready**: Valid DVLA Driver's Licence, valid Roadworthiness Certificate, and valid Motor Insurance sticker.",
-                    "**Spot fines & court summons**: Police cannot demand undocumented cash bribes on the spot; genuine traffic offences go through court summons or official e-payment receipts where applicable.",
-                    "**If an accident occurs**: Stop safely, render emergency aid, call emergency services/MTTD, and report the accident to the nearest police station within 24 hours.",
-                ],
-                'statutory_refs' => [
-                    'Road Traffic Act, 2004 (Act 683)',
-                    'Road Traffic Regulations, 2012 (L.I. 2180)',
+                    "**Keep 3 documents handy**: Your valid **DVLA Driver's Licence**, **Roadworthy Certificate**, and **Motor Insurance**.",
+                    "**Do not pay cash bribes on the roadside**: Real traffic offences go through an official ticket or court summons.",
+                    "**If an accident happens**: Stop safely, check if anyone needs medical help, and report it at the nearest police station within **24 hours**.",
                 ],
                 'follow_ups' => [
                     'When a police stops me, what should I do or say first?',
-                    'What should I do after a road traffic accident in Ghana?',
+                    'What should I do after a car accident in Ghana?',
                 ],
             ],
             [
                 'slug' => 'family_inheritance',
                 'triggers' => ['marriage', 'divorce', 'child', 'maintenance', 'custody', 'domestic violence', 'abuse', 'will', 'intestate', 'inherit', 'spouse'],
                 'search_terms' => ['marriage', 'child', 'maintenance', 'intestate', 'domestic violence', 'pndcl 111'],
-                'headline' => 'Family, Child Maintenance, Domestic Violence & Inheritance Rights in Ghana',
-                'summary' => "Ghana provides clear statutory protections for spouses, children, and victims of domestic abuse:",
+                'headline' => 'Family, Child Care, Abuse & Inheritance in Ghana',
+                'summary' => "Ghana's laws protect children, spouses, and anyone facing abuse at home:",
                 'steps' => [
-                    "**Child Maintenance & Custody**: Under the **Children's Act, 1998 (Act 560)**, both parents have a legal duty to maintain their child regardless of marital status; disputes go to the Family Tribunal or DSW.",
-                    "**Domestic Violence Protection**: Under the **Domestic Violence Act, 2007 (Act 732)**, physical, sexual, economic, or psychological abuse is an offence — report immediately to **DOVVSU** (Ghana Police) and apply for a Protection Order.",
-                    "**Intestate Succession**: If someone dies without a valid Will, the **Intestate Succession Law, 1985 (PNDCL 111)** protects the surviving spouse and children's share of the estate.",
-                ],
-                'statutory_refs' => [
-                    "Children's Act, 1998 (Act 560)",
-                    'Domestic Violence Act, 2007 (Act 732)',
-                    'Intestate Succession Law, 1985 (PNDCL 111)',
-                    'Matrimonial Causes Act, 1971 (Act 367)',
+                    "**Child support**: Under the **Children's Act, 1998 (Act 560)**, both parents must care for and support their child whether they are married or not.",
+                    "**Protection from abuse**: Under the **Domestic Violence Act, 2007 (Act 732)**, hitting, threatening, or denying support at home is an offence — report to **DOVVSU** at the Police Station.",
+                    "**Property when there is no Will**: Under **PNDCL 111**, the surviving spouse and children receive the main share of the home and estate.",
                 ],
                 'follow_ups' => [
                     'How is property shared under PNDCL 111 when someone dies without a Will?',
-                    'How do I get a Domestic Violence Protection Order in Ghana?',
+                    'How do I report domestic abuse to DOVVSU?',
                 ],
             ],
             [
                 'slug' => 'cyber_contracts',
                 'triggers' => ['scam', 'momo', 'mobile money', 'cyber', 'online', 'blackmail', 'sextortion', 'defamation', 'contract', 'debt', 'loan', 'fraud'],
-                'search_terms' => ['electronic', 'cybersecurity', 'fraud', 'contract', 'defamation', 'act 772', 'act 1038'],
-                'headline' => 'Cybercrime, Mobile Money Fraud, Defamation & Contracts in Ghana',
-                'summary' => "Online fraud, non-consensual sharing of intimate images, and breach of contract are enforceable under Ghanaian law:",
+                'search_terms' => ['electronic', 'cybersecurity', 'fraud', 'contract', 'act 772', 'act 1038'],
+                'headline' => 'MoMo Scams, Online Blackmail & Agreements in Ghana',
+                'summary' => "You have clear steps to take if someone scams or blackmails you online:",
                 'steps' => [
-                    "**Preserve digital evidence immediately**: Screenshot messages, transaction IDs, phone numbers, URLs, and bank/MoMo alerts before blocking the account.",
-                    "**Report cyber & MoMo fraud**: Contact your telco/bank fraud desk immediately to freeze the recipient wallet, report to the Police CID Cybercrime Unit, or submit an incident to the **Cyber Security Authority (CSA)** under the **Cybersecurity Act, 2020 (Act 1038)**.",
-                    "**Written/WhatsApp agreements count**: Under the **Electronic Transactions Act, 2008 (Act 772)** and **Contracts Act, 1960 (Act 25)**, electronic agreements and messages can serve as valid evidence of a contract or debt.",
-                ],
-                'statutory_refs' => [
-                    'Cybersecurity Act, 2020 (Act 1038) (Child protection, cyberbullying & non-consensual intimate images)',
-                    'Electronic Transactions Act, 2008 (Act 772)',
-                    'Criminal Offences Act, 1960 (Act 29) (Defrauding by false pretences)',
-                    'Contracts Act, 1960 (Act 25)',
+                    "**Save proof right away**: Take screenshots of chats, MoMo transaction IDs, and phone numbers before blocking the person.",
+                    "**Call your network & report to CSA**: Alert your telco fraud line to freeze the wallet and report online blackmail or cyber fraud to the **Cyber Security Authority (CSA)** under the **Cybersecurity Act, 2020 (Act 1038)**.",
+                    "**WhatsApp & written deals count**: Under **Act 772** and the **Contracts Act (Act 25)**, clear written messages can prove a loan or agreement in court.",
                 ],
                 'follow_ups' => [
-                    'Are WhatsApp agreements binding under Ghanaian contract law?',
-                    'What penalties exist under the Cybersecurity Act, 2020 (Act 1038)?',
+                    'Are WhatsApp agreements valid in Ghana?',
+                    'How do I report Mobile Money fraud in Ghana?',
                 ],
             ],
             [
                 'slug' => 'recent_laws',
                 'triggers' => ['new law', 'new laws', 'recent law', 'recent laws', 'recent act', 'recent acts', 'new act', 'new acts', 'latest law', 'latest act', 'passed in ghana', 'newly passed', 'affirmative action', '2023', '2024', '2025', '2026'],
                 'search_terms' => ['land act', 'cybersecurity', 'companies act', 'amendment', 'affirmative action'],
-                'headline' => 'Notable Recent Acts & Legal Developments in Ghana',
-                'summary' => "Ghana's Parliament has enacted major modernizing statutes in recent years. Key milestone Acts and updates include:",
+                'headline' => 'Important Recent Laws Passed in Ghana',
+                'summary' => "Here are major new Acts passed by Ghana's Parliament in plain terms:",
                 'steps' => [
-                    "**Affirmative Action (Gender Equity) Act, 2024 (Act 1121)**: Promotes progressive representation of women in public governance, boards, and decision-making institutions.",
-                    "**Criminal Offences (Amendment) Act, 2023 (Act 1101)** & **Armed Forces (Amendment) Act, 2023**: Abolished the death penalty for ordinary civilian offences in favour of life imprisonment.",
-                    "**Exemptions Act, 2022 (Act 1083)**: Overhauled tax exemptions regime with strict Parliamentary approval and transparency controls.",
-                    "**Land Act, 2020 (Act 1036)** & **Cybersecurity Act, 2020 (Act 1038)**: Unified Ghana's land registration/anti-landguard law and established the Cyber Security Authority.",
-                    "**Companies Act, 2019 (Act 992)** & **Narcotics Control Commission Act, 2020 (Act 1019)**: Modernized corporate governance, beneficial ownership disclosures, and drug policy enforcement.",
-                ],
-                'statutory_refs' => [
-                    'Affirmative Action (Gender Equity) Act, 2024 (Act 1121)',
-                    'Criminal Offences (Amendment) Act, 2023 (Act 1101)',
-                    'Exemptions Act, 2022 (Act 1083)',
-                    'Land Act, 2020 (Act 1036) & Cybersecurity Act, 2020 (Act 1038)',
-                    'Companies Act, 2019 (Act 992)',
+                    "**Affirmative Action (Gender Equity) Act, 2024 (Act 1121)**: Helps more women take leadership and board seats in public institutions.",
+                    "**Criminal Offences (Amendment) Act, 2023 (Act 1101)**: Removed the death penalty for ordinary civilian offences and replaced it with life imprisonment.",
+                    "**Exemptions Act, 2022 (Act 1083)**: Tightened tax exemptions so Parliament must approve special waivers.",
+                    "**Land Act, 2020 (Act 1036) & Cybersecurity Act, 2020 (Act 1038)**: Outlawed landguards and set up the Cyber Security Authority to fight online crime.",
                 ],
                 'follow_ups' => [
                     'What changed under the Land Act, 2020 (Act 1036)?',
-                    'What does the Criminal Offences (Amendment) Act, 2023 change?',
-                    'Show me the latest Post-1992 Acts available on Legals Forum',
+                    'How does the Cybersecurity Act protect people online?',
                 ],
             ],
         ];
@@ -901,7 +888,7 @@ class AdwoaLegalAssistantService
             $hits = 0;
             foreach ($playbook['triggers'] as $trigger) {
                 if (Str::contains($q, $trigger)) {
-                    $hits += substr_count($q, $trigger) * (str_contains($trigger, ' ') ? 2 : 1);
+                    $hits += substr_count($q, $trigger) * (str_contains($trigger, ' ') ? 3 : 1);
                 }
             }
             if ($hits > $bestHits) {
@@ -915,40 +902,22 @@ class AdwoaLegalAssistantService
 
     protected function composeGroundedReply(string $question, ?array $playbook, array $citations, bool $isRecentUpdatesQuery): string
     {
-        $parts = [];
-
         if ($playbook !== null) {
-            $parts[] = "**{$playbook['headline']}**";
-            $parts[] = $playbook['summary'];
-            $parts[] = implode("\n", array_map(fn ($s) => "- {$s}", $playbook['steps']));
-
-            if (!empty($playbook['statutory_refs'])) {
-                $parts[] = "**Key Ghanaian Legal Authorities Cited:**\n" . implode("\n", array_map(fn ($r) => "- {$r}", $playbook['statutory_refs']));
-            }
-        } else {
-            if (!empty($citations)) {
-                $parts[] = "Here is what I found in **Legals Forum's legal database** related to *\"{$question}\"*:";
-                $summaryLines = [];
-                foreach (array_slice($citations, 0, 3) as $cite) {
-                    $ref = $cite['reference'] ? " ({$cite['reference']})" : '';
-                    $summaryLines[] = "- **{$cite['title']}**{$ref} [{$cite['source_type']}]: {$cite['excerpt']}";
-                }
-                $parts[] = implode("\n", $summaryLines);
-            } else {
-                $parts[] = "I searched our Constitution, Pre- & Post-1992 Laws, Ghana Case Laws, and recent legal updates, and couldn't find an exact section match for *\"{$question}\"* yet.";
-                $parts[] = "Try rephrasing with key legal terms (for example: *arrest*, *rent advance*, *landguard*, *bail*, *termination*, or *Cybersecurity Act*) so I can pull the exact provisions and cases for you.";
-            }
+            return "**{$playbook['headline']}**\n\n"
+                . $playbook['summary'] . "\n\n"
+                . implode("\n", array_map(fn ($s) => "- {$s}", $playbook['steps']));
         }
 
         if (!empty($citations)) {
-            $parts[] = "**Platform Documents You Can Open Below:**\nI found **" . count($citations) . "** relevant document(s) in Legals Forum's Constitution, Acts, Case Laws, or News/Blog sections. Click any card below to read the full official text.";
-        } elseif ($isRecentUpdatesQuery) {
-            $parts[] = "You can also browse all newly indexed **Post-1992 Acts of Parliament** directly on the [New Laws](/new-laws) section.";
+            $titles = array_map(fn ($c) => "**{$c['label']}**", array_slice($citations, 0, 2));
+            return "Here is what Ghana law says about *\"{$question}\"*. You can read the exact law section using the reference link(s) below (" . implode(' and ', $titles) . ").";
         }
 
-        $parts[] = "*Note: Adwoa provides general Ghanaian legal information with statutory & case citations, not formal legal representation. For urgent or court matters, consult a licensed Ghanaian lawyer.*";
+        if ($isRecentUpdatesQuery) {
+            return "You can explore Ghana's latest Acts of Parliament on the [New Laws](/new-laws) page, or ask about a specific law like the Land Act or Cybersecurity Act.";
+        }
 
-        return implode("\n\n", $parts);
+        return "I couldn't find a clear match for *\"{$question}\"* yet. Try asking in simple everyday words (like *\"police stop\"*, *\"landlord rent\"*, *\"bail\"*, or *\"buying land\"*) and I will explain it simply with reference links.";
     }
 
     protected function tryExternalLlmSynthesis(string $question, array $citations, ?array $playbook, array $history, ?string &$usedEngine): ?string
@@ -967,23 +936,20 @@ class AdwoaLegalAssistantService
 
         $contextBlocks = [];
         if ($playbook !== null) {
-            $contextBlocks[] = "GHANA PRACTICAL LEGAL GUIDANCE (" . $playbook['headline'] . "):\n- " . implode("\n- ", $playbook['steps'])
-                . "\nStatutory Authorities: " . implode('; ', $playbook['statutory_refs']);
+            $contextBlocks[] = "GHANA PRACTICAL GUIDANCE (" . $playbook['headline'] . "):\n- " . implode("\n- ", $playbook['steps']);
         }
         if (!empty($citations)) {
             $docLines = [];
             foreach ($citations as $i => $cite) {
                 $num = $i + 1;
-                $docLines[] = "[{$num}] {$cite['source_type']} | {$cite['title']} ({$cite['reference']}) | {$cite['excerpt']}";
+                $docLines[] = "[{$num}] {$cite['label']} | {$cite['excerpt']}";
             }
-            $contextBlocks[] = "LEGALS FORUM DATABASE EXCERPTS:\n" . implode("\n", $docLines);
+            $contextBlocks[] = "LEGALS FORUM REFERENCES:\n" . implode("\n", $docLines);
         }
 
-        $systemPrompt = "You are Adwoa, the friendly, practical Ghanaian legal research assistant for Legals Forum (legalsforum.com). "
-            . "Answer clearly for everyday citizens as well as students and lawyers. "
-            . "Cite exact Ghanaian Constitutional articles, Acts of Parliament, Regulations, Pre-1992 laws, and Ghana case laws grounded in the provided context and recent Ghana laws. "
-            . "Use concise bullet points for first steps when someone faces a real-life situation (e.g. a police stop). "
-            . "Do not fabricate section numbers you are unsure of, and end with a brief 1-line note that this is general legal information rather than formal legal representation.";
+        $systemPrompt = "You are Adwoa, a warm, helpful legal assistant for everyday people in Ghana on Legals Forum. "
+            . "Always explain answers in simple, clear, everyday English — avoid heavy legal jargon so someone who is not a lawyer understands right away. "
+            . "Keep answers short (3 to 4 brief bullet points), mention the key Ghana law or Constitutional Article simply, and do not repeat long statutory text since clickable reference links are shown automatically below your message.";
 
         $userPayload = "Question: {$question}\n\n" . implode("\n\n", $contextBlocks);
 
@@ -1153,19 +1119,68 @@ class AdwoaLegalAssistantService
         return $slice;
     }
 
-    protected function scoreText(string $haystack, array $keywords): int
-    {
-        $lower = Str::lower($haystack);
-        $score = 0;
+    protected function buildCitation(
+        string $title,
+        string $reference,
+        string $sourceType,
+        string $excerpt,
+        string $url,
+        string $bodyText,
+        array $keywords,
+        int $boost
+    ): array {
+        $titleAndRefLower = Str::lower($title . ' ' . $reference);
+        $bodyLower = Str::lower($bodyText);
+
+        $titleHits = 0;
+        $bodyHits = 0;
 
         foreach ($keywords as $kw) {
-            $hits = substr_count($lower, Str::lower($kw));
-            if ($hits > 0) {
-                $score += min($hits, 5) * 4;
+            $kwLower = Str::lower($kw);
+            $tCount = substr_count($titleAndRefLower, $kwLower);
+            $bCount = substr_count($bodyLower, $kwLower);
+            if ($tCount > 0) {
+                $titleHits += min($tCount, 3);
+            }
+            if ($bCount > 0) {
+                $bodyHits += min($bCount, 4);
             }
         }
 
-        return $score;
+        // Penalize unrelated Schedule appendices unless explicitly asked for schedules
+        $schedulePenalty = 0;
+        if (
+            (Str::contains($titleAndRefLower, 'schedule') || Str::contains($titleAndRefLower, 'appendix'))
+            && !in_array('schedule', $keywords, true)
+        ) {
+            $schedulePenalty = 14;
+        }
+
+        $score = $boost + ($titleHits * 8) + ($bodyHits * 2) - $schedulePenalty;
+
+        $shortTitle = Str::contains(Str::lower($title), 'constitution of the republic of ghana')
+            ? '1992 Constitution'
+            : Str::limit($title, 56);
+
+        $shortRef = '';
+        if ($reference !== '' && $reference !== 'Constitutional Provision' && $reference !== 'Statutory Provision' && $reference !== 'Case Law Judgment') {
+            $parts = array_map('trim', explode('·', $reference));
+            $shortRef = end($parts) ?: '';
+            $shortRef = Str::limit($shortRef, 42);
+        }
+
+        $label = $shortRef !== '' ? "{$shortTitle} · {$shortRef}" : $shortTitle;
+
+        return [
+            'title' => $title,
+            'label' => $label,
+            'reference' => $reference,
+            'source_type' => $sourceType,
+            'excerpt' => $excerpt,
+            'url' => $url,
+            'score' => $score,
+            'hits' => $titleHits + $bodyHits,
+        ];
     }
 
     protected static function ipQuotaCacheKey(string $dateKey, string $ip): string

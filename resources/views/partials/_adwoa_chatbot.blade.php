@@ -473,68 +473,47 @@
         text-decoration: underline;
     }
 
-    .adwoa-citations {
-        margin-top: 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        width: 100%;
+    .adwoa-refs {
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px solid #e2e8f0;
     }
 
-    .adwoa-cite-card {
-        display: block;
-        text-decoration: none;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-left: 3px solid #10b981;
-        border-radius: 10px;
-        padding: 9px 11px;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-    }
-
-    .adwoa-cite-card:hover {
-        border-color: #10b981;
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
-        transform: translateY(-1px);
-    }
-
-    .adwoa-cite-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        margin-bottom: 3px;
-    }
-
-    .adwoa-cite-badge {
-        font-size: 10px;
+    .adwoa-refs-label {
+        font-size: 10.5px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: #047857;
-        background: #ecfdf5;
-        padding: 2px 6px;
-        border-radius: 6px;
-    }
-
-    .adwoa-cite-title {
-        font-size: 12.5px;
-        font-weight: 700;
-        color: #0f172a;
-        line-height: 1.3;
-    }
-
-    .adwoa-cite-ref {
-        font-size: 11px;
         color: #64748b;
-        margin-top: 2px;
+        margin-bottom: 6px;
     }
 
-    .adwoa-cite-excerpt {
+    .adwoa-ref-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .adwoa-ref-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 8px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46 !important;
         font-size: 11.5px;
-        color: #475569;
-        margin-top: 4px;
-        line-height: 1.4;
+        font-weight: 600;
+        text-decoration: none !important;
+        line-height: 1.3;
+        max-width: 100%;
+        transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .adwoa-ref-link:hover {
+        background: #d1fae5;
+        border-color: #10b981;
     }
 
     .adwoa-chips {
@@ -821,7 +800,7 @@
                 </button>
             </form>
             <div class="adwoa-disclaimer">
-                Cited from Legals Forum's Constitution, Acts, Case Laws &amp; Legal Updates
+                General Ghana legal info — consult a lawyer for urgent cases.
             </div>
         </div>
     </div>
@@ -1046,27 +1025,33 @@
         var bubble = document.createElement('div');
         bubble.className = 'adwoa-bubble';
         bubble.innerHTML = formatAssistantText(text);
-        wrap.appendChild(bubble);
-
         if (Array.isArray(citations) && citations.length > 0) {
-            var citeList = document.createElement('div');
-            citeList.className = 'adwoa-citations';
+            var refsBox = document.createElement('div');
+            refsBox.className = 'adwoa-refs';
+
+            var refsLabel = document.createElement('div');
+            refsLabel.className = 'adwoa-refs-label';
+            refsLabel.textContent = 'References';
+            refsBox.appendChild(refsLabel);
+
+            var refsLinks = document.createElement('div');
+            refsLinks.className = 'adwoa-ref-links';
             citations.forEach(function (cite) {
                 var a = document.createElement('a');
-                a.className = 'adwoa-cite-card';
+                a.className = 'adwoa-ref-link';
                 a.href = cite.url || '#';
+                a.title = cite.title || '';
                 a.innerHTML =
-                    '<div class="adwoa-cite-meta">' +
-                        '<span class="adwoa-cite-badge">' + escapeHtml(cite.source_type || 'Legal Source') + '</span>' +
-                        '<span style="font-size:11px;color:#0f766e;font-weight:700;">Open &rarr;</span>' +
-                    '</div>' +
-                    '<div class="adwoa-cite-title">' + escapeHtml(cite.title || 'Legal Document') + '</div>' +
-                    (cite.reference ? '<div class="adwoa-cite-ref">' + escapeHtml(cite.reference) + '</div>' : '') +
-                    (cite.excerpt ? '<div class="adwoa-cite-excerpt">' + escapeHtml(cite.excerpt) + '</div>' : '');
-                citeList.appendChild(a);
+                    '<i class="fa-solid fa-scale-balanced" aria-hidden="true" style="font-size:10px;"></i>' +
+                    '<span>' + escapeHtml(cite.label || cite.title || 'View Law') + '</span>' +
+                    '<span aria-hidden="true">&#8599;</span>';
+                refsLinks.appendChild(a);
             });
-            wrap.appendChild(citeList);
+            refsBox.appendChild(refsLinks);
+            bubble.appendChild(refsBox);
         }
+
+        wrap.appendChild(bubble);
 
         if (Array.isArray(followUps) && followUps.length > 0) {
             var chips = document.createElement('div');
@@ -1194,7 +1179,7 @@
             }
 
             history.push({ role: 'user', content: question });
-            history.push({ role: 'assistant', content: data.reply || '' });
+            history.push({ role: 'assistant', content: String(data.reply || '').slice(0, 450) });
 
             appendAssistantMessage(data.reply || '', data.citations || [], data.follow_ups || []);
         })
