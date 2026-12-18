@@ -35,7 +35,7 @@ class PricingController extends Controller
                 'key' => Subscription::ROLE_STUDENT,
                 'title' => 'Students',
                 'singular' => 'Student',
-                'subtitle' => 'For LLB & law school students',
+                'subtitle' => 'For law school students',
                 'pill' => 'Academic',
                 'icon' => 'fa-solid fa-graduation-cap',
                 'accent' => 'student',
