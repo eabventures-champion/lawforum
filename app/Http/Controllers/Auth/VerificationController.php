@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\UserSignupNotifier;
 use App\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Events\Verified;
@@ -63,6 +64,7 @@ class VerificationController extends Controller
         if (!$wasAlreadyVerified) {
             $user->markEmailAsVerified();
             event(new Verified($user));
+            app(UserSignupNotifier::class)->handleVerifiedSignup($user);
         }
 
         $request->session()->forget('url.intended');

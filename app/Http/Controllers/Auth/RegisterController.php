@@ -5,10 +5,18 @@ namespace App\Http\Controllers\Auth;
 use App\User;
 use App\ResearcherType;
 use App\Http\Controllers\Controller;
+use App\Rules\NotBlockedEmailDomain;
+use App\Rules\ValidPersonName;
+use App\Services\RegistrationGuard;
+use App\Services\TurnstileService;
+use App\Services\UserSignupNotifier;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
@@ -149,6 +157,69 @@ class RegisterController extends Controller
     }
 
     /**
+     * Handle a registration request with multi-layer anti-bot protection.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+     */
+    public function register(Request $request)
+    {
+        $guard = app(RegistrationGuard::class);
+        $blocked = $guard->validateBotTraps($request);
+        if ($blocked !== null) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $blocked['message'],
+                    'errors' => [
+                        $blocked['field'] => [$blocked['message']],
+                    ],
+                ], 422);
+            }
+
+            return back()
+                ->withErrors([$blocked['field'] => $blocked['message']])
+                ->withInput($request->except(['password', 'password_confirmation', 'cf-turnstile-response']));
+        }
+
+        $normalizedName = preg_replace('/\s+/u', ' ', trim((string) $request->input('name', '')));
+        $normalizedLname = preg_replace('/\s+/u', ' ', trim((string) $request->input('lname', '')));
+        $normalizedEmail = strtolower(trim((string) $request->input('email', '')));
+        $request->merge([
+            'name' => $normalizedName,
+            'lname' => $normalizedLname,
+            'email' => $normalizedEmail,
+        ]);
+
+        $this->validator($request->all())->validate();
+
+        $turnstile = app(TurnstileService::class);
+        if ($turnstile->isActive()) {
+            $verification = $turnstile->verify(
+                $request->input('cf-turnstile-response'),
+                $request->ip()
+            );
+
+            if (!$verification['success']) {
+                throw ValidationException::withMessages([
+                    'cf-turnstile-response' => [$verification['error'] ?? 'Please complete the security verification check.'],
+                ]);
+            }
+        }
+
+        event(new Registered($user = $this->create($request->all())));
+
+        $this->guard()->login($user);
+
+        if ($response = $this->registered($request, $user)) {
+            return $response;
+        }
+
+        return $request->wantsJson()
+            ? new JsonResponse([], 201)
+            : redirect($this->redirectPath());
+    }
+
+    /**
      * Get a validator for an incoming registration request.
      *
      * @param  array  $data
@@ -173,11 +244,13 @@ class RegisterController extends Controller
             }
         };
 
+        $emailRule = config('registration_protection.check_email_dns', true) ? 'email:rfc,dns' : 'email:rfc';
+
         $rules = [
-            'name' => ['required', 'string', 'max:255'],
-            'lname' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:50', new ValidPersonName()],
+            'lname' => ['required', 'string', 'min:2', 'max:50', new ValidPersonName()],
             'country' => ['nullable', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', $uniqueEmailRule],
+            'email' => ['required', 'string', $emailRule, 'max:255', new NotBlockedEmailDomain(), $uniqueEmailRule],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
 
@@ -201,26 +274,34 @@ class RegisterController extends Controller
         }
 
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
+        $noUrlRegex = 'not_regex:/(https?:\/\/|www\.|:\/\/)/i';
 
         if ($isResearcherEvent) {
             $rules['user_type'] = ['required', 'in:researcher'];
             $rules['researcher_type'] = ['required', 'string', 'max:255'];
             if (isset($data['researcher_type']) && $data['researcher_type'] === 'Other') {
-                $rules['researcher_type_other'] = ['required', 'string', 'max:255'];
+                $rules['researcher_type_other'] = ['required', 'string', 'max:255', $noUrlRegex];
             }
         } elseif (isset($data['user_type']) && $data['user_type'] === 'researcher') {
             $rules['researcher_type'] = ['required', 'string', 'max:255'];
             if (isset($data['researcher_type']) && $data['researcher_type'] === 'Other') {
-                $rules['researcher_type_other'] = ['required', 'string', 'max:255'];
+                $rules['researcher_type_other'] = ['required', 'string', 'max:255', $noUrlRegex];
             }
         } elseif (isset($data['user_type']) && $data['user_type'] === 'student') {
             $rules['id_card_no'] = ['required', 'string', 'max:100'];
             $rules['year_of_completion'] = ['required', 'digits:4', 'integer', 'min:1950', 'max:2050'];
-            $rules['institution'] = ['required', 'string', 'max:255'];
+            $rules['institution'] = ['required', 'string', 'max:255', $noUrlRegex];
+        }
+
+        if (app(TurnstileService::class)->isActive()) {
+            $rules['cf-turnstile-response'] = ['required', 'string'];
         }
 
         $messages = [
             'phone.regex' => 'Please enter a valid phone number for the selected country.',
+            'cf-turnstile-response.required' => 'Please complete the security verification check.',
+            'institution.not_regex' => 'Please enter a valid institution name without links or URLs.',
+            'researcher_type_other.not_regex' => 'Please enter a valid profession without links or URLs.',
         ];
 
         return Validator::make($data, $rules, $messages);
@@ -271,94 +352,7 @@ class RegisterController extends Controller
             $user = User::create($attributes);
         }
 
-        \App\AdminNotification::create([
-            'type' => 'signup',
-            'data' => [
-                'user_id' => $user->id,
-                'name' => $user->name . ' ' . $user->lname,
-                'email' => $user->email,
-                'country' => $user->country
-            ]
-        ]);
-
-        $this->notifyAdminsOfNewSignup($user);
-        $this->sendWelcomeEmailToUser($user);
-
         return $user;
-    }
-
-    /**
-     * Send an email notification to administrator email(s) when a new user signs up.
-     *
-     * @param  \App\User  $user
-     * @return void
-     */
-    protected function notifyAdminsOfNewSignup(User $user): void
-    {
-        try {
-            $adminEmails = User::getAdminEmails();
-
-            if (empty($adminEmails)) {
-                logger()->warning('No admin email address configured for new signup notification.', [
-                    'user_id' => $user->id ?? null,
-                ]);
-                return;
-            }
-
-            $fullName = trim(($user->name ?? '') . ' ' . ($user->lname ?? '')) ?: $user->email;
-            $subject = 'New User Signup: ' . $fullName . ' — ' . config('app.name', 'Legals Forum');
-
-            Mail::send('emails.admin_new_signup', [
-                'user' => $user,
-                'fullName' => $fullName,
-                'notificationsUrl' => url('/admin/notifications'),
-                'usersUrl' => url('/admin/users'),
-            ], function ($message) use ($adminEmails, $subject) {
-                $message->to($adminEmails)
-                    ->subject($subject);
-            });
-        } catch (\Throwable $e) {
-            logger()->error('Failed to send admin new signup email: ' . $e->getMessage(), [
-                'user_id' => $user->id ?? null,
-            ]);
-        }
-    }
-
-    /**
-     * Send a welcome email with platform information to the newly registered user.
-     *
-     * @param  \App\User  $user
-     * @return void
-     */
-    protected function sendWelcomeEmailToUser(User $user): void
-    {
-        try {
-            if (empty($user->email) || !filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
-                return;
-            }
-
-            $firstName = trim((string) ($user->name ?? '')) ?: 'there';
-            $fullName = trim(($user->name ?? '') . ' ' . ($user->lname ?? '')) ?: $user->email;
-            $subject = 'Welcome to ' . config('app.name', 'Legals Forum') . ' — Start Your Legal Research';
-
-            Mail::send('emails.user_welcome', [
-                'user' => $user,
-                'firstName' => $firstName,
-                'fullName' => $fullName,
-                'homeUrl' => url('/'),
-                'dashboardUrl' => url('/home'),
-                'constitutionUrl' => url('/constitution/Republic/Ghana/1'),
-                'newLawsUrl' => url('/new-laws'),
-                'caseLawsUrl' => url('/judgement/Ghana'),
-            ], function ($message) use ($user, $subject) {
-                $message->to($user->email)
-                    ->subject($subject);
-            });
-        } catch (\Throwable $e) {
-            logger()->error('Failed to send welcome email to new user: ' . $e->getMessage(), [
-                'user_id' => $user->id ?? null,
-            ]);
-        }
     }
 
     /**
@@ -383,6 +377,7 @@ class RegisterController extends Controller
         if ($invite) {
             \App\Http\Controllers\TeamController::completeInviteAcceptance($invite, $user);
             session()->forget(['pending_team_invite_token', 'pending_team_invite_email']);
+            app(UserSignupNotifier::class)->handleVerifiedSignup($user);
 
             return redirect('/home')->with('success', 'Congratulations! Your account is ready and you now share full ' . ucfirst($user->user_type ?: 'Researcher') . ' team collaboration access.');
         }

@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 
@@ -23,9 +26,37 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        $this->configureRateLimiting();
 
         parent::boot();
+    }
+
+    /**
+     * Configure the rate limiters for the application.
+     *
+     * @return void
+     */
+    protected function configureRateLimiting()
+    {
+        RateLimiter::for('register', function (Request $request) {
+            $ip = (string) $request->ip();
+            $email = strtolower(trim((string) $request->input('email', '')));
+
+            $limits = [
+                Limit::perMinute(5)->by('reg-ip-min:' . $ip),
+                Limit::perHour(15)->by('reg-ip-hr:' . $ip),
+            ];
+
+            if ($email !== '') {
+                $limits[] = Limit::perHour(5)->by('reg-email-hr:' . sha1($email));
+            }
+
+            return $limits;
+        });
+
+        RateLimiter::for('check-duplicate', function (Request $request) {
+            return Limit::perMinute(20)->by('check-dup:' . $request->ip());
+        });
     }
 
     /**

@@ -946,8 +946,18 @@
             @endif
 
             <!-- Registration Form -->
+            @php
+                $turnstileService = app(\App\Services\TurnstileService::class);
+                $turnstileActive = $turnstileService->isActive();
+                $turnstileSiteKey = $turnstileService->siteKey();
+            @endphp
             <form method="POST" action="{{ route('register') }}">
                 @csrf
+                <input type="hidden" name="{{ \App\Services\RegistrationGuard::timestampFieldName() }}" value="{{ \App\Services\RegistrationGuard::generateTimestampToken() }}">
+                <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+                    <label for="lf_hp_website">Website</label>
+                    <input id="lf_hp_website" type="text" name="{{ \App\Services\RegistrationGuard::honeypotFieldName() }}" value="" tabindex="-1" autocomplete="off" data-honeypot="1">
+                </div>
                 <input type="hidden" name="user_type" value="{{ (function_exists('is_researcher_event_mode') && is_researcher_event_mode()) ? 'researcher' : old('user_type', request('role', ($role ?? ''))) }}">
 
                 <div class="form-grid">
@@ -1347,6 +1357,16 @@
                         </div>
                     </div>
                 </div>
+
+                @if($turnstileActive && $turnstileSiteKey)
+                    <div class="form-group full-width" style="margin-top: 14px; margin-bottom: 14px;">
+                        <div id="lfRegisterTurnstile"></div>
+                        <div id="lfTurnstileError" class="ajax-error-msg" style="display: {{ $errors->has('cf-turnstile-response') ? 'flex' : 'none' }}; color: #dc2626; font-size: 12px; margin-top: 6px; font-weight: 500; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="lfTurnstileErrorText">{{ $errors->first('cf-turnstile-response') }}</span>
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Submit Button -->
                 <button type="submit" class="btn-submit">
@@ -2016,6 +2036,78 @@
             const progressFill = document.getElementById('lfRegProgressFill');
             const stepItems = overlayEl ? overlayEl.querySelectorAll('.lf-reg-step') : [];
             const firstNameInput = document.getElementById('name');
+            const lastNameInput = document.getElementById('lname');
+            const turnstileEnabled = {{ ($turnstileActive && $turnstileSiteKey) ? 'true' : 'false' }};
+            const turnstileErrorEl = document.getElementById('lfTurnstileError');
+            const turnstileErrorTextEl = document.getElementById('lfTurnstileErrorText');
+
+            function setTurnstileError(msg) {
+                if (!turnstileErrorEl || !turnstileErrorTextEl) return;
+                if (msg) {
+                    turnstileErrorTextEl.textContent = msg;
+                    turnstileErrorEl.style.display = 'flex';
+                } else {
+                    turnstileErrorTextEl.textContent = '';
+                    turnstileErrorEl.style.display = 'none';
+                }
+            }
+
+            if (turnstileEnabled) {
+                (function initRegisterTurnstile() {
+                    const container = document.getElementById('lfRegisterTurnstile');
+                    if (!container) return;
+                    let attempts = 0;
+                    function tryRender() {
+                        if (window.turnstile && typeof window.turnstile.render === 'function') {
+                            if (!container.dataset.rendered) {
+                                container.dataset.rendered = '1';
+                                window.turnstile.render('#lfRegisterTurnstile', {
+                                    sitekey: @json($turnstileSiteKey),
+                                    theme: 'light',
+                                    callback: function () {
+                                        setTurnstileError('');
+                                    }
+                                });
+                            }
+                        } else if (attempts < 40) {
+                            attempts++;
+                            setTimeout(tryRender, 150);
+                        }
+                    }
+                    tryRender();
+                })();
+            }
+
+            function isValidPersonNameClient(value) {
+                const normalized = String(value || '').trim().replace(/\s+/g, ' ');
+                if (normalized.length < 2 || normalized.length > 50) return false;
+                if (normalized.split(' ').length > 4) return false;
+                if (/(https?:\/\/|www\.|:\/\/|\.[a-zA-Z]{2,}|@|\$|[*+=<>\/\\?\[\]{}])/.test(normalized)) return false;
+                if (/[0-9]/.test(normalized)) return false;
+                if (/(\.\.|--|\'\'|\s[\'\-\.]\s)/.test(normalized)) return false;
+                try {
+                    if (!/^[\p{L}\p{M}](?:[\p{L}\p{M}\s'\-.]*[\p{L}\p{M}.])?$/u.test(normalized)) {
+                        return false;
+                    }
+                } catch (err) {
+                    // Older browsers without Unicode property escapes rely on server validation
+                }
+                return true;
+            }
+
+            [firstNameInput, lastNameInput].forEach(function (fieldEl) {
+                if (!fieldEl) return;
+                fieldEl.addEventListener('input', function () {
+                    if (isValidPersonNameClient(fieldEl.value)) {
+                        clearInputError(fieldEl);
+                    }
+                });
+                fieldEl.addEventListener('blur', function () {
+                    if (fieldEl.value.trim() && !isValidPersonNameClient(fieldEl.value)) {
+                        setInputError(fieldEl, 'Please enter a valid name using letters only (no links, numbers, or special symbols).');
+                    }
+                });
+            });
 
             function resetAccountCreatingOverlay() {
                 stepTimers.forEach(function (t) { clearTimeout(t); });
@@ -2087,6 +2179,19 @@
 
             if (registerForm) {
                 registerForm.addEventListener('submit', function(e) {
+                    if (firstNameInput && !isValidPersonNameClient(firstNameInput.value)) {
+                        e.preventDefault();
+                        setInputError(firstNameInput, 'Please enter a valid name using letters only (no links, numbers, or special symbols).');
+                        firstNameInput.focus();
+                        return;
+                    }
+                    if (lastNameInput && !isValidPersonNameClient(lastNameInput.value)) {
+                        e.preventDefault();
+                        setInputError(lastNameInput, 'Please enter a valid name using letters only (no links, numbers, or special symbols).');
+                        lastNameInput.focus();
+                        return;
+                    }
+
                     const synced = syncPhoneValue();
                     const selectedCountry = countrySelect ? countrySelect.value : '';
 
@@ -2113,6 +2218,16 @@
                         alert('Please correct the duplicate registration errors before submitting.');
                         return;
                     }
+                    if (turnstileEnabled) {
+                        const tsTokenInput = registerForm.querySelector('input[name="cf-turnstile-response"]');
+                        const tsToken = tsTokenInput ? tsTokenInput.value.trim() : '';
+                        if (!tsToken) {
+                            e.preventDefault();
+                            setTurnstileError('Please complete the security verification check.');
+                            return;
+                        }
+                        setTurnstileError('');
+                    }
                     if (isSubmitting) {
                         e.preventDefault();
                         return;
@@ -2129,6 +2244,7 @@
             }
         });
     </script>
+    @include('components.turnstile-script')
 
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">

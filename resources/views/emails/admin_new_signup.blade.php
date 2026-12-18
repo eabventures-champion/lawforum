@@ -100,6 +100,12 @@
                                         @endif
                                     @endif
                                     <tr>
+                                        <td style="padding: 6px 0; color: #64748b; vertical-align: top;">Account Status:</td>
+                                        <td style="padding: 6px 0; font-weight: 600; color: {{ $user->hasVerifiedEmail() ? '#34d399' : '#fbbf24' }};">
+                                            {{ $user->hasVerifiedEmail() ? 'Verified' : 'Pending Email Verification' }}
+                                        </td>
+                                    </tr>
+                                    <tr>
                                         <td style="padding: 6px 0; color: #64748b; vertical-align: top;">Registered At:</td>
                                         <td style="padding: 6px 0;">{{ $registeredAt }}</td>
                                     </tr>

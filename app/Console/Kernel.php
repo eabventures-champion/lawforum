@@ -26,6 +26,7 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('demo:check-expiry-alerts')->hourly();
         $schedule->command('bulk-emails:process-daily')->everyFifteenMinutes()->withoutOverlapping();
+        $schedule->command('users:prune-unverified')->daily();
     }
 
     /**

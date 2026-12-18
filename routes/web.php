@@ -614,9 +614,13 @@ Route::get('/caption/{caption_name}/{id}','Post1992Controller@footer_content');
 
 
 
-Route::get('register/check-duplicate', 'Auth\RegisterController@checkDuplicate')->name('register.check-duplicate');
+Route::get('register/check-duplicate', 'Auth\RegisterController@checkDuplicate')
+    ->middleware('throttle:check-duplicate')
+    ->name('register.check-duplicate');
 Route::post('complaints/submit', 'ComplaintController@store')->name('complaints.store');
-Auth::routes(['verify' => true]);
+Auth::routes(['verify' => true, 'register' => false]);
+Route::get('register', 'Auth\RegisterController@showRegistrationForm')->name('register');
+Route::post('register', 'Auth\RegisterController@register')->middleware('throttle:register');
 
 Route::get('/home', 'HomeController@index')->name('home');
 

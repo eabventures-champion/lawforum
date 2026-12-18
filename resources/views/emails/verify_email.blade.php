@@ -41,7 +41,7 @@
                             </div>
 
                             <h1 style="margin: 0 0 12px 0; font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.3;">
-                                {{ $firstName !== '' ? 'Verify your email address, ' . $firstName : 'Verify your email address' }}
+                                Verify your email address
                             </h1>
 
                             <p style="margin: 0 0 22px 0; font-size: 14.5px; line-height: 1.65; color: #475569;">

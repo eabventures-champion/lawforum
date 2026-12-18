@@ -31,5 +31,7 @@
         <server name="SESSION_DRIVER" value="array"/>
         <server name="DB_CONNECTION" value="sqlite"/>
         <server name="DB_DATABASE" value=":memory:"/>
+        <server name="TURNSTILE_ENABLED" value="false"/>
+        <server name="REGISTRATION_CHECK_EMAIL_DNS" value="false"/>
     </php>
 </phpunit>
