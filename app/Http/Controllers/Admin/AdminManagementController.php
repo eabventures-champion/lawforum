@@ -241,6 +241,8 @@ class AdminManagementController extends Controller
         $permissions = $this->resolveSubmittedPermissions($request, $adminRole);
         $status = (string) $request->input('admin_status', User::ADMIN_STATUS_ACTIVE);
 
+        User::ensureDirectoryPartitionColumn();
+
         $admin = new User();
         $admin->name = trim((string) $request->input('name'));
         $admin->lname = trim((string) $request->input('lname'));
@@ -258,6 +260,7 @@ class AdminManagementController extends Controller
         $admin->status_updated_at = $status !== User::ADMIN_STATUS_ACTIVE ? Carbon::now() : null;
         $admin->email_verified_at = Carbon::now();
         $admin->registration_locked = true;
+        $admin->in_all_users = true;
         $admin->save();
 
         return redirect()->route('admin.admins.index')
@@ -316,6 +319,8 @@ class AdminManagementController extends Controller
         $status = (string) $request->input('admin_status', User::ADMIN_STATUS_ACTIVE);
         $previousStatus = $admin->admin_status ?? User::ADMIN_STATUS_ACTIVE;
 
+        User::ensureDirectoryPartitionColumn();
+
         $admin->name = trim((string) $request->input('name'));
         $admin->lname = trim((string) $request->input('lname'));
         $admin->email = trim((string) $request->input('email'));
@@ -335,6 +340,7 @@ class AdminManagementController extends Controller
             $admin->status_updated_at = Carbon::now();
         }
         $admin->registration_locked = true;
+        $admin->in_all_users = true;
         $admin->save();
 
         return redirect()->route('admin.admins.index')

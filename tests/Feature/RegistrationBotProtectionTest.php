@@ -75,6 +75,7 @@ class RegistrationBotProtectionTest extends TestCase
             $table->date('subscription_expiry')->nullable();
             $table->boolean('registration_locked')->default(true);
             $table->timestamp('reclaimed_at')->nullable();
+            $table->boolean('in_all_users')->default(false);
             $table->boolean('is_demo_mode')->default(false);
             $table->timestamp('demo_started_at')->nullable();
             $table->timestamp('demo_custom_end_at')->nullable();
@@ -219,6 +220,7 @@ class RegistrationBotProtectionTest extends TestCase
 
         $user = User::where('email', 'oconnor.lawyer@example.com')->first();
         $this->assertNotNull($user);
+        $this->assertTrue((bool) $user->in_all_users);
         $this->assertFalse($user->hasVerifiedEmail());
 
         Notification::assertSentTo($user, VerifyEmail::class);

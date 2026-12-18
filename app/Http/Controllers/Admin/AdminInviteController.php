@@ -90,6 +90,8 @@ class AdminInviteController extends Controller
             ? array_values(array_intersect($invitation->admin_permissions, array_keys(User::ADMIN_PRIVILEGES)))
             : (User::ADMIN_ROLE_PRESETS[$invitation->admin_role]['permissions'] ?? []);
 
+        User::ensureDirectoryPartitionColumn();
+
         $admin = $allowedUpgradeId ? $invitedUser : new User();
         $admin->name = trim((string) $request->input('name'));
         $admin->lname = trim((string) $request->input('lname'));
@@ -104,6 +106,7 @@ class AdminInviteController extends Controller
         $admin->status_reason = null;
         $admin->email_verified_at = Carbon::now();
         $admin->registration_locked = true;
+        $admin->in_all_users = true;
         $admin->save();
 
         $invitation->status = AdminInvitation::STATUS_ACCEPTED;

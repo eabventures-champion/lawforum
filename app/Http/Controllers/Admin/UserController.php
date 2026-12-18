@@ -100,6 +100,7 @@ class UserController extends Controller
     public function index(Request $request)
     {
         User::ensureRegistrationLockColumn();
+        User::ensureDirectoryPartitionColumn();
         User::ensureAdminRbacColumns();
         User::ensureDemoOverrideColumns();
 

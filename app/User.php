@@ -22,7 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
         'admin_role', 'admin_permissions', 'admin_status', 'status_reason', 'status_updated_at',
-        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked', 'reclaimed_at',
+        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked', 'reclaimed_at', 'in_all_users',
         'is_demo_mode', 'demo_started_at', 'demo_custom_end_at', 'demo_custom_total_days', 'demo_extended', 'demo_used',
         'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
     ];
@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'registration_locked' => 'boolean',
         'reclaimed_at' => 'datetime',
+        'in_all_users' => 'boolean',
         'admin_permissions' => 'array',
         'status_updated_at' => 'datetime',
         'is_demo_mode' => 'boolean',
@@ -201,7 +202,80 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     protected static bool $registrationLockColumnChecked = false;
+    protected static bool $directoryPartitionColumnChecked = false;
     protected static bool $demoOverrideColumnsChecked = false;
+
+    /**
+     * Exact seed email allowlist that belongs under "All Users" (others live in "Data").
+     *
+     * @var array<int, string>
+     */
+    public const ALL_USERS_SEED_EMAILS = [
+        'mrrfreedom99@gmail.com',
+        'psalm900@yahoo.com',
+        'davidanukpor@gmail.com',
+        'angelboadi95@gmail.com',
+        'blessbaniryaraye@gmail.com',
+        'fritz@builtstudios.org',
+        'ampofoevelyn5@gmail.com',
+        'fritzackumey@gmail.com',
+        'kgefynn@gmail.com',
+        'rahabcaroleasaremensah@gmail.com',
+        'rubyatiley5@gmail.com',
+        'ampahkojodavid01@gmail.com',
+        'fruitful2.pcf6@gmail.com',
+        'ezekielcipher@gmail.com',
+        'adjeteyannanmichael@gmail.com',
+        'info@legalsforum.com',
+    ];
+
+    /**
+     * Ensure the in_all_users partition column exists and is backfilled for existing accounts.
+     */
+    public static function ensureDirectoryPartitionColumn(): void
+    {
+        if (static::$directoryPartitionColumnChecked) {
+            return;
+        }
+
+        static::$directoryPartitionColumnChecked = true;
+
+        try {
+            if (!Schema::hasColumn('users', 'in_all_users')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->boolean('in_all_users')->default(false)->index()->after('reclaimed_at');
+                });
+                static::backfillActiveDirectoryEmails();
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not verify in_all_users column: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Mark the 16 seed allowlist accounts and any reclaimed accounts as belonging to All Users.
+     */
+    public static function backfillActiveDirectoryEmails(): void
+    {
+        if (!Schema::hasColumn('users', 'in_all_users')) {
+            return;
+        }
+
+        $emails = array_values(array_unique(array_map(
+            static fn (string $email): string => strtolower(trim($email)),
+            self::ALL_USERS_SEED_EMAILS
+        )));
+        $placeholders = implode(',', array_fill(0, count($emails), '?'));
+
+        self::query()
+            ->where(function ($q) use ($placeholders, $emails) {
+                $q->whereRaw("LOWER(TRIM(email)) IN ({$placeholders})", $emails);
+                if (Schema::hasColumn('users', 'reclaimed_at')) {
+                    $q->orWhereNotNull('reclaimed_at');
+                }
+            })
+            ->update(['in_all_users' => true]);
+    }
 
     /**
      * Ensure custom demo override columns exist on users.
@@ -457,36 +531,26 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Scope query to active users from the newest signup down through Super Admin,
-     * plus any Data users who have registered/reclaimed their accounts.
+     * Scope query to users assigned to All Users (seed allowlist, migrated Data users, and new registrations).
      */
     public function scopeActiveDirectory($query)
     {
-        self::ensureRegistrationLockColumn();
-        $cutoffId = self::getActiveUsersCutoffId();
-        if ($cutoffId === null) {
-            return $query;
-        }
+        self::ensureDirectoryPartitionColumn();
 
-        return $query->where(function ($q) use ($cutoffId) {
-            $q->where('users.id', '>=', $cutoffId)
-              ->orWhereNotNull('users.reclaimed_at');
-        });
+        return $query->where('users.in_all_users', true);
     }
 
     /**
-     * Scope query to archived/data users older than the Super Admin cutoff who have not yet migrated.
+     * Scope query to archived/Data users not yet in All Users.
      */
     public function scopeDataArchive($query)
     {
-        self::ensureRegistrationLockColumn();
-        $cutoffId = self::getActiveUsersCutoffId();
-        if ($cutoffId === null) {
-            return $query->whereRaw('1 = 0');
-        }
+        self::ensureDirectoryPartitionColumn();
 
-        return $query->where('users.id', '<', $cutoffId)
-            ->whereNull('users.reclaimed_at');
+        return $query->where(function ($q) {
+            $q->where('users.in_all_users', false)
+              ->orWhereNull('users.in_all_users');
+        });
     }
 
     /**
@@ -494,10 +558,10 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isMigratedFromData(): bool
     {
-        $cutoffId = self::getActiveUsersCutoffId();
+        $normalizedEmail = strtolower(trim((string) $this->email));
 
         return !empty($this->reclaimed_at)
-            && ($cutoffId === null || (int) $this->id < $cutoffId);
+            && !in_array($normalizedEmail, self::ALL_USERS_SEED_EMAILS, true);
     }
 
     /**

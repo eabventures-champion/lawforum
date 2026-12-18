@@ -228,6 +228,7 @@ class RegisterController extends Controller
     protected function validator(array $data)
     {
         User::ensureRegistrationLockColumn();
+        User::ensureDirectoryPartitionColumn();
 
         $country = $data['country'] ?? null;
         $normalizedPhone = $this->normalizePhone($data['phone'] ?? '', $country);
@@ -316,6 +317,7 @@ class RegisterController extends Controller
     protected function create(array $data)
     {
         User::ensureRegistrationLockColumn();
+        User::ensureDirectoryPartitionColumn();
 
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
         $userType = $isResearcherEvent ? 'researcher' : ($data['user_type'] ?? null);
@@ -338,6 +340,7 @@ class RegisterController extends Controller
             'year_of_completion' => $userType === 'student' ? ($data['year_of_completion'] ?? null) : null,
             'institution' => $userType === 'student' ? (isset($data['institution']) ? trim($data['institution']) : null) : null,
             'registration_locked' => true,
+            'in_all_users' => true,
         ];
 
         $existingUser = User::findByNormalizedEmail($cleanEmail);
@@ -389,6 +392,7 @@ class RegisterController extends Controller
     public function checkDuplicate(\Illuminate\Http\Request $request)
     {
         User::ensureRegistrationLockColumn();
+        User::ensureDirectoryPartitionColumn();
 
         $email = $request->input('email');
         $phone = $request->input('phone');
