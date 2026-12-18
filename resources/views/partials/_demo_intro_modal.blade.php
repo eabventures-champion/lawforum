@@ -679,7 +679,7 @@
 
             <h2 class="lf-di-hero-title" id="lfDemoIntroTitle">Unlock Your Full Legal Research Dashboard</h2>
             <p class="lf-di-hero-sub">
-                Sign up as a Student, Researcher, or Lawyer to activate your {{ $diDemoDays }}-day free demo and unlock your personal workspace across Ghana's laws, case judgments, and tools.
+                Activate your {{ $diDemoDays }}-day free demo to access Ghana's laws, cases, and research tools.
             </p>
         </div>
 
@@ -728,12 +728,11 @@
                         <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
                     </div>
                     <div class="lf-di-fpanel-title" id="lfDiFeatureTitle">Bookmarks</div>
-                    <h3 class="lf-di-fpanel-headline" id="lfDiFeatureHeadline">Save Key Statutes, Articles &amp; Case Laws Instantly</h3>
-                    <p class="lf-di-fpanel-desc" id="lfDiFeatureDesc">Keep every critical section of the 1992 Constitution, Acts of Parliament, and court judgments one click away while researching.</p>
+                    <h3 class="lf-di-fpanel-headline" id="lfDiFeatureHeadline">Save Key Statutes &amp; Case Laws Instantly</h3>
+                    <p class="lf-di-fpanel-desc" id="lfDiFeatureDesc">Keep key sections of the Constitution, Acts, and judgments one click away.</p>
                     <ul class="lf-di-fpanel-benefits" id="lfDiFeatureBenefits">
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>One-click bookmarking across Constitutions, Legislation &amp; Case Laws</span></li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Jump straight back to exact sections and legal citations anytime</span></li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Synced personal reference list accessible across desktop &amp; mobile</span></li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>One-click saving across Constitutions, Acts &amp; Case Laws</span></li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Synced reference list on desktop &amp; mobile</span></li>
                     </ul>
                 </div>
             </div>
@@ -824,7 +823,7 @@
 
         var VISIT_KEY = 'lf_demo_intro_visit_started_at';
         var DISMISS_KEY = 'lf_demo_intro_dismissed_v1';
-        var DELAY_MS = 60000;
+        var DELAY_MS = 90000;
         var DEMO_DAYS = {{ $diDemoDays }};
 
         var order = ['bookmarks', 'notes', 'library', 'workspace', 'chatroom', 'audio'];
@@ -833,72 +832,66 @@
                 title: 'Bookmarks',
                 icon: 'fa-solid fa-bookmark',
                 accent: '#10b981',
-                headline: 'Save Key Statutes, Articles & Case Laws Instantly',
-                desc: 'Keep every critical section of the 1992 Constitution, Acts of Parliament, and court judgments one click away while researching.',
+                headline: 'Save Key Statutes & Case Laws Instantly',
+                desc: 'Keep key sections of the Constitution, Acts, and judgments one click away.',
                 benefits: [
-                    'One-click bookmarking across Constitutions, Legislation & Case Laws',
-                    'Jump straight back to exact sections and legal citations anytime',
-                    'Synced personal reference list accessible across desktop & mobile'
+                    'One-click saving across Constitutions, Acts & Case Laws',
+                    'Synced reference list on desktop & mobile'
                 ]
             },
             notes: {
                 title: 'Notes',
                 icon: 'fa-solid fa-pen-to-square',
                 accent: '#2563eb',
-                headline: 'Write Personal Legal Notes & Case Annotations',
-                desc: 'Draft legal opinions, case briefs, and research takeaways directly alongside the laws you read, then export them in seconds.',
+                headline: 'Write Legal Notes & Case Annotations',
+                desc: 'Draft notes alongside the laws you read and export anytime.',
                 benefits: [
-                    'Attach structured notes directly to specific statutes and judgments',
-                    'Export individual or all notes to PDF and Microsoft Word',
-                    'Collaborate with team members through shared note comments'
+                    'Attach notes directly to statutes and judgments',
+                    'Export to PDF or Word & collaborate with your team'
                 ]
             },
             library: {
                 title: 'Library',
                 icon: 'fa-solid fa-book-open',
                 accent: '#7c3aed',
-                headline: 'Unlock the Curated Legal PDF Library',
-                desc: 'Browse an expanding collection of legal reference texts, practice guides, and curated PDF publications right inside your account.',
+                headline: 'Curated Legal PDF Library',
+                desc: 'Access legal reference texts, practice guides, and PDF publications.',
                 benefits: [
-                    'Read curated legal PDFs directly in the built-in viewer',
-                    'Filter publications by legal category for faster discovery',
-                    'Download approved reference materials for offline reading'
+                    'Built-in PDF reader with category filtering',
+                    'Download approved references for offline reading'
                 ]
             },
             workspace: {
                 title: 'Workspace',
                 icon: 'fa-solid fa-table-columns',
                 accent: '#0f766e',
-                headline: 'Your Unified Cloud Legal Research Workspace',
-                desc: 'Bring bookmarks, notes, search history, split-view comparison, and hands-free audio reading together in one dashboard.',
+                headline: 'Unified Legal Research Workspace',
+                desc: 'Manage bookmarks, notes, search history, and split-view in one place.',
                 benefits: [
-                    'Compare legal provisions side-by-side with Split View & Expanded View',
-                    'Pin and revisit past queries with Search History tracking',
-                    'Manage multi-user team seats and shared research in one place'
+                    'Side-by-side Split View & Expanded View',
+                    'Pinned Search History & shared team access'
                 ]
             },
             chatroom: {
                 title: 'Chatroom',
                 icon: 'fa-solid fa-comments',
                 accent: '#d97706',
-                headline: 'Join Live Legal Discussions & Peer Chatrooms',
-                desc: 'Connect with Ghanaian lawyers, researchers, and law students in dedicated legal chatrooms to debate cases, share insights, and ask questions in real time.',
+                headline: 'Live Legal Discussions & Chatrooms',
+                desc: 'Connect with Ghanaian lawyers, researchers, and students in real time.',
                 benefits: [
-                    'Participate in topic-focused legal discussions with peers and practitioners',
-                    'Access exclusive premium chatrooms and specialist legal groups',
-                    'Exchange case citations, study tips, and practical guidance live'
+                    'Topic-focused and specialist legal chatrooms',
+                    'Share case citations, study tips & insights live'
                 ]
             },
             audio: {
                 title: 'Audio',
                 icon: 'fa-solid fa-volume-high',
                 accent: '#0284c7',
-                headline: 'Listen Hands-Free with the Built-In Audio Reader',
-                desc: 'Turn Constitutions, Acts of Parliament, and case judgments into spoken audio so you can study, review, and research effortlessly on the go.',
+                headline: 'Hands-Free Built-In Audio Reader',
+                desc: 'Listen to Constitutions, Acts, and case judgments on the go.',
                 benefits: [
-                    'Hands-free audio playback across Ghanaian Constitutions, statutes & case laws',
-                    'Control playback anytime with play, pause, stop, and the floating audio dock',
-                    'Listen while commuting, revising for exams, or drafting legal notes'
+                    'Play, pause & control audio via the floating dock',
+                    'Ideal for commuting, exam prep & case review'
                 ]
             }
         };
