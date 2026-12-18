@@ -293,8 +293,8 @@
                                         <i class="fa-solid fa-pen-to-square"></i> Edit &amp; Send
                                     </a>
                                 @else
-                                    <a href="{{ route('admin.bulk-emails.show', $c->id) }}" class="btn btn-secondary btn-action" style="padding: 6px 12px; font-size: 12px; border-radius: 7px; text-decoration: none; background: rgba(59,130,246,0.14); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3);">
-                                        <i class="fa-solid fa-chart-column"></i> {{ $c->pending_count > 0 ? 'Send / Report' : 'Report' }}
+                                    <a href="{{ route('admin.bulk-emails.show', $c->id) }}" class="btn btn-secondary btn-action" title="{{ $c->pending_count > 0 ? 'Send / Report' : 'Report' }}" aria-label="{{ $c->pending_count > 0 ? 'Send / Report' : 'Report' }}" style="padding: 6px 10px; font-size: 12px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: rgba(59,130,246,0.14); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3);">
+                                        <i class="fa-solid fa-chart-column"></i>
                                     </a>
                                 @endif
 
