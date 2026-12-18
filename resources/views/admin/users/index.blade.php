@@ -220,6 +220,112 @@
         border-color: rgba(16, 185, 129, 0.5) !important;
         transform: translateY(-1px);
     }
+
+    /* ── Floating Bottom Bulk Action Panel ───────────────── */
+    .bulk-actions-floating-bar {
+        position: fixed;
+        bottom: 24px;
+        left: calc(50% + 140px);
+        transform: translate(-50%, 24px);
+        z-index: 1040;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(15, 23, 42, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        border-radius: 14px;
+        padding: 10px 14px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease, left 0.2s ease;
+    }
+
+    .main-content.collapsed-sidebar .bulk-actions-floating-bar {
+        left: calc(50% + 35px);
+    }
+
+    .bulk-actions-floating-bar.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+    }
+
+    .bulk-float-meta {
+        display: flex;
+        align-items: center;
+    }
+
+    .bulk-float-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(59, 130, 246, 0.14);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #93c5fd;
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .bulk-float-divider {
+        width: 1px;
+        height: 24px;
+        background: rgba(148, 163, 184, 0.22);
+        flex-shrink: 0;
+    }
+
+    .bulk-float-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .bulk-float-clear {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 9px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(255, 255, 255, 0.05);
+        color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bulk-float-clear:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+        border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    @media (max-width: 992px) {
+        .bulk-actions-floating-bar,
+        .main-content.collapsed-sidebar .bulk-actions-floating-bar {
+            left: 50%;
+            bottom: 16px;
+            width: calc(100% - 28px);
+            max-width: 540px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bulk-float-divider {
+            display: none;
+        }
+    }
 </style>
 
 <div class="page-header">
@@ -240,14 +346,6 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <!-- Bulk Action Buttons -->
-            <button type="button" id="bulk-email-btn" class="btn btn-primary btn-action" style="display: none; height: 38px; padding: 0 16px; gap: 6px; border-radius: 8px;" onclick="openBulkEmailSelected()">
-                <i class="fa-solid fa-paper-plane"></i> Email Selected (<span id="selected-email-count">0</span>)
-            </button>
-            <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-action" style="display: none; height: 38px; padding: 0 16px; gap: 6px; border-radius: 8px;" onclick="submitBulkDelete()">
-                <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-count">0</span>)
-            </button>
-
             <!-- Bulk Email Filtered/All Button -->
             <button type="button" id="bulk-email-filtered-btn" class="btn btn-secondary btn-action" style="height: 38px; padding: 0 16px; gap: 7px; display: inline-flex; align-items: center; font-weight: 500; font-size: 13px; border-radius: 8px; background: rgba(59, 130, 246, 0.12); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); cursor: pointer;" onclick="openBulkEmailFiltered()">
                 <i class="fa-solid fa-envelopes-bulk"></i> Bulk Email
@@ -397,6 +495,25 @@
     @method('DELETE')
     <input type="hidden" name="ids" id="bulk-delete-ids">
 </form>
+
+<!-- Floating Bottom Bulk Action Panel -->
+<div id="bulk-actions-floating-bar" class="bulk-actions-floating-bar" role="region" aria-label="Bulk actions for selected users" aria-hidden="true">
+    <div class="bulk-float-meta">
+        <span class="bulk-float-badge"><i class="fa-solid fa-check-double"></i> <span id="floating-selected-count">0</span> selected</span>
+    </div>
+    <span class="bulk-float-divider" aria-hidden="true"></span>
+    <div class="bulk-float-actions">
+        <button type="button" id="bulk-email-btn" class="btn btn-primary btn-action" style="height: 36px; padding: 0 15px; gap: 6px; border-radius: 9px; display: inline-flex; align-items: center;" onclick="openBulkEmailSelected()">
+            <i class="fa-solid fa-paper-plane"></i> Email Selected (<span id="selected-email-count">0</span>)
+        </button>
+        <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-action" style="height: 36px; padding: 0 15px; gap: 6px; border-radius: 9px; display: inline-flex; align-items: center;" onclick="submitBulkDelete()">
+            <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-count">0</span>)
+        </button>
+        <button type="button" id="bulk-clear-btn" class="bulk-float-clear" onclick="clearSelectedUsers()" title="Clear selection" aria-label="Clear selection">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -414,25 +531,32 @@
         const countEmail = document.getElementById('tab-count-email');
 
         // Checkbox variables (delegated)
-        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
-        const bulkEmailBtn = document.getElementById('bulk-email-btn');
+        const bulkFloatingBar = document.getElementById('bulk-actions-floating-bar');
+        const floatingSelectedCountSpan = document.getElementById('floating-selected-count');
         const selectedCountSpan = document.getElementById('selected-count');
         const selectedEmailCountSpan = document.getElementById('selected-email-count');
 
         function updateBulkDeleteBtnState() {
             const checkedCount = document.querySelectorAll('.user-checkbox:checked').length;
-            if (checkedCount > 0) {
-                bulkDeleteBtn.style.display = 'inline-flex';
-                selectedCountSpan.textContent = checkedCount;
-                if (bulkEmailBtn) {
-                    bulkEmailBtn.style.display = 'inline-flex';
-                    if (selectedEmailCountSpan) selectedEmailCountSpan.textContent = checkedCount;
-                }
-            } else {
-                bulkDeleteBtn.style.display = 'none';
-                if (bulkEmailBtn) bulkEmailBtn.style.display = 'none';
+            if (selectedCountSpan) selectedCountSpan.textContent = checkedCount;
+            if (selectedEmailCountSpan) selectedEmailCountSpan.textContent = checkedCount;
+            if (floatingSelectedCountSpan) floatingSelectedCountSpan.textContent = checkedCount;
+
+            if (bulkFloatingBar) {
+                const show = checkedCount > 0;
+                bulkFloatingBar.classList.toggle('is-visible', show);
+                bulkFloatingBar.setAttribute('aria-hidden', show ? 'false' : 'true');
             }
         }
+
+        window.clearSelectedUsers = function() {
+            const selectAll = document.getElementById('select-all-users');
+            if (selectAll) selectAll.checked = false;
+            document.querySelectorAll('.user-checkbox:checked').forEach(cb => {
+                cb.checked = false;
+            });
+            updateBulkDeleteBtnState();
+        };
 
         // Delegate checkbox actions since table content updates dynamically
         tableWrapper.addEventListener('change', function(e) {
@@ -460,9 +584,11 @@
         let activeAjax = null;
 
         function fetchUsers(url = null) {
-            // Hide bulk action buttons on reload
-            bulkDeleteBtn.style.display = 'none';
-            if (bulkEmailBtn) bulkEmailBtn.style.display = 'none';
+            // Hide floating bulk action bar on reload
+            if (bulkFloatingBar) {
+                bulkFloatingBar.classList.remove('is-visible');
+                bulkFloatingBar.setAttribute('aria-hidden', 'true');
+            }
 
             // Build request URL
             if (!url) {
