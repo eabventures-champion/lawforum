@@ -94,6 +94,68 @@
         color: #cbd5e1;
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
+    .priv-summary-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgba(59, 130, 246, 0.12);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.32);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .priv-summary-btn:hover {
+        background: rgba(59, 130, 246, 0.22);
+        border-color: rgba(96, 165, 250, 0.55);
+        color: #dbeafe;
+        transform: translateY(-1px);
+    }
+    .priv-modal-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+    }
+    .priv-modal-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 13px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .priv-modal-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: rgba(59, 130, 246, 0.14);
+        border: 1px solid rgba(59, 130, 246, 0.26);
+        color: #60a5fa;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+    .priv-modal-item-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #f1f5f9;
+        line-height: 1.3;
+    }
+    .priv-modal-item-desc {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 3px;
+        line-height: 1.4;
+    }
     .rbac-modal-backdrop {
         display: none;
         position: fixed;
@@ -332,16 +394,34 @@
                             @elseif(empty($perms))
                                 <span style="font-size: 12px; color: #f87171;">No module privileges assigned</span>
                             @else
-                                <div style="display: flex; flex-wrap: wrap; gap: 5px; max-width: 340px;">
-                                    @foreach($perms as $pKey)
-                                        @if(isset($privileges[$pKey]))
-                                            <span class="priv-chip">
-                                                <i class="fa-solid {{ $privileges[$pKey]['icon'] }}" style="font-size: 10px; color: #60a5fa;"></i>
-                                                {{ explode('&', $privileges[$pKey]['label'])[0] }}
-                                            </span>
-                                        @endif
-                                    @endforeach
-                                </div>
+                                @php
+                                    $assignedPrivItems = [];
+                                    foreach ($perms as $pKey) {
+                                        if (isset($privileges[$pKey])) {
+                                            $assignedPrivItems[] = [
+                                                'key' => $pKey,
+                                                'icon' => $privileges[$pKey]['icon'] ?? 'fa-shield-halved',
+                                                'label' => $privileges[$pKey]['label'] ?? $pKey,
+                                                'description' => $privileges[$pKey]['description'] ?? '',
+                                            ];
+                                        }
+                                    }
+                                @endphp
+                                <button
+                                    type="button"
+                                    class="priv-summary-btn"
+                                    data-admin-name="{{ trim($adminUser->name . ' ' . $adminUser->lname) }}"
+                                    data-admin-email="{{ $adminUser->email }}"
+                                    data-admin-role="{{ $adminUser->getAdminRoleLabel() }}"
+                                    data-edit-url="{{ route('admin.admins.edit', $adminUser->id) }}"
+                                    data-privileges="{{ json_encode($assignedPrivItems) }}"
+                                    onclick="openPrivilegesModal(this)"
+                                    title="Click to view assigned privileges"
+                                >
+                                    <i class="fa-solid fa-key" style="font-size: 11px; color: #60a5fa;"></i>
+                                    <span>{{ count($assignedPrivItems) }} {{ count($assignedPrivItems) === 1 ? 'Privilege' : 'Privileges' }}</span>
+                                    <i class="fa-regular fa-eye" style="font-size: 11px; opacity: 0.85;"></i>
+                                </button>
                             @endif
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
@@ -671,6 +751,32 @@
         </form>
     </div>
 </div>
+
+<!-- View Assigned Privileges Modal -->
+<div id="view-privileges-modal" class="rbac-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="priv-modal-title" onclick="if (event.target === this) closePrivilegesModal();">
+    <div class="rbac-modal-card" style="max-width: 680px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                    <h3 id="priv-modal-title" style="margin: 0; font-size: 17px; font-weight: 700; color: #fff;">Assigned Privileges</h3>
+                    <span id="priv-modal-role" class="role-preset-pill"></span>
+                    <span id="priv-modal-count" style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);"></span>
+                </div>
+                <div id="priv-modal-subtitle" style="font-size: 12.5px; color: #94a3b8; margin-top: 4px;"></div>
+            </div>
+            <button type="button" onclick="closePrivilegesModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; line-height: 1;" aria-label="Close modal">&times;</button>
+        </div>
+
+        <div id="priv-modal-list" class="priv-modal-list"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; margin-top: 18px;">
+            <a id="priv-modal-edit-link" href="#" class="btn btn-primary" style="height: 38px; padding: 0 16px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-sliders"></i> Edit Privileges
+            </a>
+            <button type="button" onclick="closePrivilegesModal()" class="btn btn-secondary" style="height: 38px; padding: 0 16px; font-size: 13px;">Close</button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -757,6 +863,81 @@
     function closeStatusModal() {
         document.getElementById('status-action-modal').style.display = 'none';
     }
+
+    const TOTAL_AVAILABLE_PRIVILEGES = {{ count($privileges) }};
+
+    function openPrivilegesModal(btn) {
+        const modal = document.getElementById('view-privileges-modal');
+        const titleEl = document.getElementById('priv-modal-title');
+        const subtitleEl = document.getElementById('priv-modal-subtitle');
+        const roleEl = document.getElementById('priv-modal-role');
+        const countEl = document.getElementById('priv-modal-count');
+        const listEl = document.getElementById('priv-modal-list');
+        const editLink = document.getElementById('priv-modal-edit-link');
+        if (!modal || !listEl) return;
+
+        const adminName = btn.getAttribute('data-admin-name') || 'Administrator';
+        const adminEmail = btn.getAttribute('data-admin-email') || '';
+        const adminRole = btn.getAttribute('data-admin-role') || 'Administrator';
+        const editUrl = btn.getAttribute('data-edit-url') || '#';
+
+        let items = [];
+        try {
+            items = JSON.parse(btn.getAttribute('data-privileges') || '[]');
+        } catch (e) {
+            items = [];
+        }
+
+        if (titleEl) titleEl.textContent = adminName;
+        if (subtitleEl) subtitleEl.textContent = adminEmail;
+        if (roleEl) roleEl.textContent = adminRole;
+        if (countEl) countEl.textContent = `${items.length} of ${TOTAL_AVAILABLE_PRIVILEGES} modules`;
+        if (editLink) editLink.setAttribute('href', editUrl);
+
+        listEl.innerHTML = '';
+        items.forEach(function (item) {
+            const card = document.createElement('div');
+            card.className = 'priv-modal-item';
+
+            const iconWrap = document.createElement('span');
+            iconWrap.className = 'priv-modal-icon';
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid ' + (item.icon || 'fa-shield-halved');
+            iconWrap.appendChild(icon);
+
+            const body = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = 'priv-modal-item-title';
+            title.textContent = item.label || item.key || '';
+            body.appendChild(title);
+
+            if (item.description) {
+                const desc = document.createElement('div');
+                desc.className = 'priv-modal-item-desc';
+                desc.textContent = item.description;
+                body.appendChild(desc);
+            }
+
+            card.appendChild(iconWrap);
+            card.appendChild(body);
+            listEl.appendChild(card);
+        });
+
+        modal.style.display = 'flex';
+    }
+
+    function closePrivilegesModal() {
+        const modal = document.getElementById('view-privileges-modal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closePrivilegesModal();
+        }
+    });
 
     function wirePresetSync(selectId, checkboxSelector) {
         const roleSelect = document.getElementById(selectId);
