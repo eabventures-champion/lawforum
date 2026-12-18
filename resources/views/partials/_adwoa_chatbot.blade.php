@@ -828,7 +828,7 @@
 
     <div class="adwoa-launcher-wrap">
         <div id="adwoaTeaserBubble" class="adwoa-teaser" role="button" tabindex="0" aria-label="Open chat with Adwoa">
-            <span class="adwoa-teaser-title">Ask Adwoa • Ghana Law AI</span>
+            <span class="adwoa-teaser-title">Ask Adwoa</span>
             <span>Need legal help today? Chat with me now!</span>
             <button type="button" id="adwoaTeaserCloseBtn" class="adwoa-teaser-close" aria-label="Dismiss Adwoa greeting">&times;</button>
         </div>
