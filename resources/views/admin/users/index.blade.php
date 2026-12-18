@@ -228,15 +228,19 @@
         left: calc(50% + 140px);
         transform: translate(-50%, 24px);
         z-index: 1040;
+        width: max-content;
+        max-width: calc(100vw - 310px);
         display: flex;
         align-items: center;
+        flex-wrap: nowrap;
+        white-space: nowrap;
         gap: 12px;
         background: rgba(15, 23, 42, 0.94);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border: 1px solid rgba(59, 130, 246, 0.35);
         border-radius: 14px;
-        padding: 10px 14px;
+        padding: 10px 12px 10px 14px;
         box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
         opacity: 0;
         visibility: hidden;
@@ -246,6 +250,7 @@
 
     .main-content.collapsed-sidebar .bulk-actions-floating-bar {
         left: calc(50% + 35px);
+        max-width: calc(100vw - 110px);
     }
 
     .bulk-actions-floating-bar.is-visible {
@@ -258,13 +263,14 @@
     .bulk-float-meta {
         display: flex;
         align-items: center;
+        flex-shrink: 0;
     }
 
     .bulk-float-badge {
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        padding: 5px 11px;
+        padding: 6px 12px;
         border-radius: 999px;
         background: rgba(59, 130, 246, 0.14);
         border: 1px solid rgba(59, 130, 246, 0.3);
@@ -285,7 +291,22 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+    }
+
+    .bulk-float-actions .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .bulk-float-clear {
@@ -299,6 +320,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         font-size: 13px;
         cursor: pointer;
         transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -315,15 +337,49 @@
         .main-content.collapsed-sidebar .bulk-actions-floating-bar {
             left: 50%;
             bottom: 16px;
-            width: calc(100% - 28px);
-            max-width: 540px;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
+            width: max-content;
+            max-width: calc(100vw - 28px);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .bulk-actions-floating-bar,
+        .main-content.collapsed-sidebar .bulk-actions-floating-bar {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            row-gap: 10px;
+            column-gap: 10px;
+            width: calc(100vw - 28px);
+            max-width: 440px;
+            padding: 12px 14px;
+            white-space: normal;
         }
 
         .bulk-float-divider {
             display: none;
+        }
+
+        .bulk-float-meta {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .bulk-float-clear {
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: end;
+        }
+
+        .bulk-float-actions {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            width: 100%;
+        }
+
+        .bulk-float-actions .btn-action {
+            flex: 1;
+            padding: 0 12px;
         }
     }
 </style>
@@ -499,20 +555,20 @@
 <!-- Floating Bottom Bulk Action Panel -->
 <div id="bulk-actions-floating-bar" class="bulk-actions-floating-bar" role="region" aria-label="Bulk actions for selected users" aria-hidden="true">
     <div class="bulk-float-meta">
-        <span class="bulk-float-badge"><i class="fa-solid fa-check-double"></i> <span id="floating-selected-count">0</span> selected</span>
+        <span class="bulk-float-badge"><i class="fa-solid fa-check-double"></i> <span id="floating-selected-count">0</span> Selected</span>
     </div>
     <span class="bulk-float-divider" aria-hidden="true"></span>
     <div class="bulk-float-actions">
-        <button type="button" id="bulk-email-btn" class="btn btn-primary btn-action" style="height: 36px; padding: 0 15px; gap: 6px; border-radius: 9px; display: inline-flex; align-items: center;" onclick="openBulkEmailSelected()">
-            <i class="fa-solid fa-paper-plane"></i> Email Selected (<span id="selected-email-count">0</span>)
+        <button type="button" id="bulk-email-btn" class="btn btn-primary btn-action" onclick="openBulkEmailSelected()">
+            <i class="fa-solid fa-paper-plane"></i> Email Selected
         </button>
-        <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-action" style="height: 36px; padding: 0 15px; gap: 6px; border-radius: 9px; display: inline-flex; align-items: center;" onclick="submitBulkDelete()">
-            <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-count">0</span>)
-        </button>
-        <button type="button" id="bulk-clear-btn" class="bulk-float-clear" onclick="clearSelectedUsers()" title="Clear selection" aria-label="Clear selection">
-            <i class="fa-solid fa-xmark"></i>
+        <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-action" onclick="submitBulkDelete()">
+            <i class="fa-solid fa-trash-can"></i> Delete Selected
         </button>
     </div>
+    <button type="button" id="bulk-clear-btn" class="bulk-float-clear" onclick="clearSelectedUsers()" title="Clear selection" aria-label="Clear selection">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
 </div>
 @endsection
 
