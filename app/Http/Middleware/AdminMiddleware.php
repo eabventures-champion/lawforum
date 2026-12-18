@@ -94,6 +94,10 @@ class AdminMiddleware
             return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage administrator accounts and privileges.');
         }
 
+        if ($request->is('admin/adwoa-settings*')) {
+            return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage Adwoa Chatbot settings.');
+        }
+
         $required = $this->resolveRequiredPermission($request);
         if ($required !== null && !$user->hasAdminPermission($required)) {
             $label = \App\User::ADMIN_PRIVILEGES[$required]['label'] ?? $required;

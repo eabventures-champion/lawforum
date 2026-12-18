@@ -64,4 +64,12 @@ return [
         'verify_url' => env('TURNSTILE_VERIFY_URL', 'https://challenges.cloudflare.com/turnstile/v0/siteverify'),
     ],
 
+    'adwoa' => [
+        'provider' => env('ADWOA_LLM_PROVIDER', 'auto'),
+        'gemini_api_key' => env('GEMINI_API_KEY'),
+        'gemini_model' => env('ADWOA_GEMINI_MODEL', 'gemini-2.0-flash'),
+        'openai_api_key' => env('OPENAI_API_KEY'),
+        'openai_model' => env('ADWOA_OPENAI_MODEL', 'gpt-4o-mini'),
+    ],
+
 ];

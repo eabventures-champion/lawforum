@@ -1089,6 +1089,7 @@
                 { id: 'loginModalOverlay', cls: 'active' },
                 { id: 'premiumGateModalBackdrop', cls: 'active' },
                 { id: 'lfFindLawyerModal', cls: 'is-open' },
+                { id: 'adwoaChatPanel', cls: 'is-open' },
                 { id: 'sfSpotlightBackdrop', cls: 'is-open' },
                 { id: 'researcher-event-modal', cls: 'modal-active' },
                 { id: 'advertiseModalOverlay', cls: 'is-open' }

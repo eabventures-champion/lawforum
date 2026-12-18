@@ -109,6 +109,20 @@
                     <span>Admins &amp; Privileges</span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/adwoa-settings*') ? 'active' : '' }}">
+                @php
+                    $adwoaSidebarEnabled = \App\Services\AdwoaLegalAssistantService::isEnabled();
+                @endphp
+                <a href="{{ route('admin.adwoa-settings.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fa-solid fa-gavel" style="color: #10b981;"></i>
+                        <span>Adwoa AI Chatbot</span>
+                    </div>
+                    <span style="background-color: {{ $adwoaSidebarEnabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(148, 163, 184, 0.18)' }}; color: {{ $adwoaSidebarEnabled ? '#34d399' : '#94a3b8' }}; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.04em;">
+                        {{ $adwoaSidebarEnabled ? 'ON' : 'OFF' }}
+                    </span>
+                </a>
+            </li>
             @endif
             @if(Auth::user()->hasAdminPermission('users'))
             <li class="menu-item {{ Request::is('admin/users*') ? 'active' : '' }}">

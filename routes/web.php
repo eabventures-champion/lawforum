@@ -800,6 +800,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('registration-settings', 'Admin\RegistrationSettingController@index')->name('admin.registration-settings.index');
     Route::post('registration-settings/update', 'Admin\RegistrationSettingController@update')->name('admin.registration-settings.update');
 
+    // Adwoa AI Legal Chatbot Settings (Super Admin Only)
+    Route::get('adwoa-settings', 'Admin\AdwoaSettingController@index')->name('admin.adwoa-settings.index');
+    Route::post('adwoa-settings/update', 'Admin\AdwoaSettingController@update')->name('admin.adwoa-settings.update');
+
     // System Operating Mode (Standard Mode vs Researcher Event Mode)
     Route::post('system-mode/update', 'Admin\DashboardController@updateSystemMode')->name('admin.system-mode.update');
 
@@ -910,6 +914,9 @@ Route::get('page/{slug}', 'PageController@show')->name('dynamic.page');
 // Maintenance Mode Public Routes
 Route::get('maintenance', 'MaintenanceController@show')->name('maintenance.show');
 Route::post('maintenance/verify', 'MaintenanceController@verify')->name('maintenance.verify');
+
+// Adwoa Legal Assistant Chatbot Endpoint
+Route::post('/adwoa/ask', 'AdwoaChatController@ask')->middleware('throttle:adwoa-chat')->name('adwoa.ask');
 
 
 /*

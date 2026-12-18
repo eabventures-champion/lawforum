@@ -944,4 +944,5 @@
 @include('partials._demo_intro_modal')
 @endguest
 @endif
+@include('partials._adwoa_chatbot')
 

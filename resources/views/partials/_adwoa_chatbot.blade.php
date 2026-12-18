@@ -1,0 +1,1296 @@
+@php
+    $adwoaShouldRender = !request()->attributes->get('_adwoa_chatbot_rendered')
+        && \App\Services\AdwoaLegalAssistantService::isEnabled()
+        && !request()->is('admin*')
+        && !request()->is('login*')
+        && !request()->is('register*')
+        && !request()->is('password*')
+        && !request()->is('email*')
+        && !request()->is('maintenance*')
+        && !request()->is('get-started*');
+
+    if ($adwoaShouldRender) {
+        request()->attributes->set('_adwoa_chatbot_rendered', true);
+        $adwoaGuest = \App\Services\AdwoaLegalAssistantService::resolveGuestId(request());
+        $adwoaQuota = \App\Services\AdwoaLegalAssistantService::getQuotaStatus(request(), $adwoaGuest['id']);
+        $adwoaIsAuth = auth()->check();
+    }
+@endphp
+
+@if($adwoaShouldRender)
+<style id="adwoa-chatbot-styles">
+    .adwoa-root {
+        position: fixed;
+        right: 20px;
+        bottom: 86px;
+        z-index: 9995;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        pointer-events: none;
+    }
+
+    .adwoa-root * {
+        box-sizing: border-box;
+    }
+
+    .adwoa-launcher-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        pointer-events: none;
+    }
+
+    .adwoa-teaser {
+        pointer-events: auto;
+        background: #0f172a;
+        color: #f8fafc;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        border-radius: 14px;
+        padding: 10px 34px 10px 14px;
+        max-width: 255px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+        font-size: 13px;
+        line-height: 1.4;
+        cursor: pointer;
+        position: relative;
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+        visibility: hidden;
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+    }
+
+    .adwoa-teaser.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        visibility: visible;
+    }
+
+    .adwoa-teaser::after {
+        content: '';
+        position: absolute;
+        right: -7px;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        background: #0f172a;
+        border-right: 1px solid rgba(16, 185, 129, 0.45);
+        border-top: 1px solid rgba(16, 185, 129, 0.45);
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    .adwoa-teaser-title {
+        display: block;
+        font-weight: 700;
+        color: #34d399;
+        font-size: 12px;
+        margin-bottom: 2px;
+    }
+
+    .adwoa-teaser-close {
+        position: absolute;
+        top: 6px;
+        right: 7px;
+        width: 20px;
+        height: 20px;
+        border: none;
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+        border-radius: 50%;
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .adwoa-teaser-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .adwoa-launcher-btn {
+        pointer-events: auto;
+        position: relative;
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.88);
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        color: #ffffff;
+        box-shadow: 0 12px 28px rgba(4, 120, 87, 0.42), 0 4px 10px rgba(15, 23, 42, 0.2);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .adwoa-launcher-btn::before {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        border: 2px solid rgba(16, 185, 129, 0.65);
+        animation: adwoaHaloPulse 2.4s ease-out infinite;
+        pointer-events: none;
+    }
+
+    .adwoa-launcher-btn:hover {
+        transform: translateY(-3px) scale(1.06);
+        box-shadow: 0 16px 34px rgba(4, 120, 87, 0.52), 0 6px 14px rgba(15, 23, 42, 0.24);
+    }
+
+    .adwoa-launcher-btn:active {
+        transform: scale(0.96);
+    }
+
+    .adwoa-online-dot {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #22c55e;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28);
+    }
+
+    .adwoa-launcher-badge {
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0f172a;
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    .adwoa-wig-svg {
+        width: 40px;
+        height: 40px;
+        display: block;
+        overflow: visible;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.28));
+    }
+
+    .adwoa-wig-body {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: adwoaWigFloat 2.8s ease-in-out infinite;
+    }
+
+    .adwoa-wig-tail-left {
+        transform-box: fill-box;
+        transform-origin: 65% 5%;
+        animation: adwoaWigTailLeft 2.8s ease-in-out infinite;
+    }
+
+    .adwoa-wig-tail-right {
+        transform-box: fill-box;
+        transform-origin: 35% 5%;
+        animation: adwoaWigTailRight 2.8s ease-in-out infinite;
+    }
+
+    .adwoa-wig-curls-left {
+        transform-box: fill-box;
+        transform-origin: 100% 50%;
+        animation: adwoaWigCurlsLeft 2.8s ease-in-out infinite;
+    }
+
+    .adwoa-wig-curls-right {
+        transform-box: fill-box;
+        transform-origin: 0% 50%;
+        animation: adwoaWigCurlsRight 2.8s ease-in-out infinite;
+    }
+
+    @keyframes adwoaHaloPulse {
+        0% { transform: scale(0.98); opacity: 0.85; }
+        70% { transform: scale(1.28); opacity: 0; }
+        100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    @keyframes adwoaWigFloat {
+        0%, 100% { transform: translateY(1.5px) rotate(-3.5deg); }
+        50%      { transform: translateY(-2.5px) rotate(3.5deg); }
+    }
+
+    @keyframes adwoaWigTailLeft {
+        0%, 100% { transform: rotate(7deg); }
+        50%      { transform: rotate(-9deg); }
+    }
+
+    @keyframes adwoaWigTailRight {
+        0%, 100% { transform: rotate(-7deg); }
+        50%      { transform: rotate(9deg); }
+    }
+
+    @keyframes adwoaWigCurlsLeft {
+        0%, 100% { transform: rotate(2deg); }
+        50%      { transform: rotate(-3deg); }
+    }
+
+    @keyframes adwoaWigCurlsRight {
+        0%, 100% { transform: rotate(-2deg); }
+        50%      { transform: rotate(3deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .adwoa-wig-body,
+        .adwoa-wig-tail-left,
+        .adwoa-wig-tail-right,
+        .adwoa-wig-curls-left,
+        .adwoa-wig-curls-right,
+        .adwoa-launcher-btn::before {
+            animation: none !important;
+        }
+    }
+
+    /* Chat Drawer / Panel */
+    .adwoa-panel {
+        pointer-events: none;
+        width: min(415px, calc(100vw - 24px));
+        height: min(550px, calc(100dvh - 170px));
+        margin-bottom: 14px;
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        border-radius: 20px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+        visibility: hidden;
+        transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+    }
+
+    .adwoa-panel.is-open {
+        pointer-events: auto;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        visibility: visible;
+    }
+
+    .adwoa-header {
+        background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+        color: #ffffff;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .adwoa-header-left {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .adwoa-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .adwoa-title-wrap {
+        min-width: 0;
+    }
+
+    .adwoa-name-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .adwoa-status-pill {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.22);
+        color: #a7f3d0;
+        border: 1px solid rgba(167, 243, 208, 0.35);
+    }
+
+    .adwoa-subtitle {
+        font-size: 11.5px;
+        color: rgba(236, 253, 245, 0.88);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .adwoa-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .adwoa-icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        transition: background 0.18s ease;
+    }
+
+    .adwoa-icon-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+    }
+
+    .adwoa-quota-strip {
+        background: #f0fdf4;
+        border-bottom: 1px solid #dcfce7;
+        padding: 7px 14px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #166534;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .adwoa-quota-strip.is-low {
+        background: #fffbeb;
+        border-bottom-color: #fde68a;
+        color: #92400e;
+    }
+
+    .adwoa-quota-strip.is-exhausted {
+        background: #fef2f2;
+        border-bottom-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .adwoa-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        scroll-behavior: smooth;
+    }
+
+    .adwoa-msg {
+        display: flex;
+        flex-direction: column;
+        max-width: 92%;
+    }
+
+    .adwoa-msg.is-user {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .adwoa-msg.is-assistant {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .adwoa-bubble {
+        padding: 11px 14px;
+        border-radius: 15px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        word-break: break-word;
+    }
+
+    .adwoa-msg.is-user .adwoa-bubble {
+        background: #0f766e;
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .adwoa-msg.is-assistant .adwoa-bubble {
+        background: #ffffff;
+        color: #1e293b;
+        border: 1px solid #e2e8f0;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .adwoa-bubble p {
+        margin: 0 0 8px 0;
+    }
+
+    .adwoa-bubble p:last-child {
+        margin-bottom: 0;
+    }
+
+    .adwoa-bubble ul {
+        margin: 4px 0 8px 18px;
+        padding: 0;
+    }
+
+    .adwoa-bubble li {
+        margin-bottom: 4px;
+    }
+
+    .adwoa-bubble a {
+        color: #0f766e;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+
+    .adwoa-citations {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .adwoa-cite-card {
+        display: block;
+        text-decoration: none;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #10b981;
+        border-radius: 10px;
+        padding: 9px 11px;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .adwoa-cite-card:hover {
+        border-color: #10b981;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+        transform: translateY(-1px);
+    }
+
+    .adwoa-cite-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 3px;
+    }
+
+    .adwoa-cite-badge {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #047857;
+        background: #ecfdf5;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+
+    .adwoa-cite-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+
+    .adwoa-cite-ref {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .adwoa-cite-excerpt {
+        font-size: 11.5px;
+        color: #475569;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    .adwoa-chips {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .adwoa-chip-btn {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 999px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 500;
+        text-align: left;
+        line-height: 1.3;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .adwoa-chip-btn:hover {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #065f46;
+    }
+
+    .adwoa-typing {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 10px 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+    }
+
+    .adwoa-typing span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+        animation: adwoaDotBounce 1.2s infinite ease-in-out;
+    }
+
+    .adwoa-typing span:nth-child(2) { animation-delay: 0.15s; }
+    .adwoa-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes adwoaDotBounce {
+        0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+        40% { transform: scale(1); opacity: 1; }
+    }
+
+    .adwoa-quota-gate {
+        display: none;
+        padding: 12px 14px;
+        background: #fff7ed;
+        border-top: 1px solid #fed7aa;
+        flex-shrink: 0;
+    }
+
+    .adwoa-quota-gate.is-visible {
+        display: block;
+    }
+
+    .adwoa-quota-gate p {
+        margin: 0 0 9px 0;
+        font-size: 12.5px;
+        color: #7c2d12;
+        line-height: 1.45;
+    }
+
+    .adwoa-quota-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .adwoa-gate-btn {
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+        padding: 8px 12px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+    }
+
+    .adwoa-gate-btn--primary {
+        background: #0f766e;
+        color: #ffffff !important;
+    }
+
+    .adwoa-gate-btn--secondary {
+        background: #ffffff;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1;
+    }
+
+    .adwoa-composer {
+        border-top: 1px solid #e2e8f0;
+        background: #ffffff;
+        padding: 10px 12px;
+        flex-shrink: 0;
+    }
+
+    .adwoa-form {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .adwoa-input {
+        flex: 1;
+        resize: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 13.5px;
+        line-height: 1.4;
+        color: #0f172a;
+        background: #f8fafc;
+        max-height: 96px;
+        outline: none;
+    }
+
+    .adwoa-input:focus {
+        border-color: #10b981;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .adwoa-input:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .adwoa-send-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        border: none;
+        background: #0f766e;
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 15px;
+        transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .adwoa-send-btn:hover:not(:disabled) {
+        background: #047857;
+    }
+
+    .adwoa-send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .adwoa-disclaimer {
+        margin-top: 6px;
+        font-size: 10.5px;
+        color: #64748b;
+        text-align: center;
+    }
+
+    @media (max-width: 640px) {
+        .adwoa-root {
+            right: 14px;
+            bottom: 78px;
+        }
+
+        .adwoa-launcher-btn {
+            width: 56px;
+            height: 56px;
+        }
+
+        .adwoa-wig-svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .adwoa-teaser {
+            max-width: 210px;
+            font-size: 12px;
+            padding: 8px 30px 8px 11px;
+        }
+
+        .adwoa-panel {
+            width: calc(100vw - 20px);
+            height: min(490px, calc(100dvh - 154px));
+        }
+    }
+</style>
+
+<div id="adwoaChatbotRoot" class="adwoa-root" aria-live="polite">
+    <div id="adwoaChatPanel" class="adwoa-panel" role="dialog" aria-label="Adwoa Ghana Legal Assistant" aria-hidden="true">
+        <div class="adwoa-header">
+            <div class="adwoa-header-left">
+                <div class="adwoa-avatar" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="8 8 116 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M44 86 C40 100, 38 112, 41 122 C44 126, 51 124, 51 117 C51 107, 50 96, 51 86 Z" fill="#e2e8f0" stroke="#161925" stroke-width="3.2" stroke-linejoin="round"/>
+                        <rect x="40.5" y="115.5" width="10" height="4.5" rx="2" fill="#facc15" stroke="#161925" stroke-width="1.6"/>
+                        <path d="M88 86 C92 100, 94 112, 91 122 C88 126, 81 124, 81 117 C81 107, 82 96, 81 86 Z" fill="#e2e8f0" stroke="#161925" stroke-width="3.2" stroke-linejoin="round"/>
+                        <rect x="81.5" y="115.5" width="10" height="4.5" rx="2" fill="#facc15" stroke="#161925" stroke-width="1.6"/>
+                        <path d="M32 52 C32 26, 48 14, 66 14 C84 14, 100 26, 100 52 L100 66 C100 80, 91 90, 79 90 L53 90 C41 90, 32 80, 32 66 Z" fill="#ffffff" stroke="#161925" stroke-width="3.4" stroke-linejoin="round"/>
+                        <rect x="17" y="42" width="25" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="13" y="55" width="29" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="15" y="68" width="28" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="20" y="81" width="25" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="90" y="42" width="25" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="90" y="55" width="29" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="89" y="68" width="28" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="87" y="81" width="25" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                        <path d="M46 90 V62 C46 50, 55 44, 66 44 C77 44, 86 50, 86 62 V90 Z" fill="#161925"/>
+                        <path d="M56 90 L60 100 H72 L76 90 Z" fill="#facc15" stroke="#161925" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="66" cy="59" r="4" fill="#10b981"/>
+                    </svg>
+                </div>
+                <div class="adwoa-title-wrap">
+                    <div class="adwoa-name-row">
+                        <span>Adwoa</span>
+                        <span class="adwoa-status-pill">Legal AI</span>
+                    </div>
+                    <div class="adwoa-subtitle">Ghana Constitution, Acts, Cases &amp; Law Updates</div>
+                </div>
+            </div>
+            <div class="adwoa-header-actions">
+                <button type="button" id="adwoaResetBtn" class="adwoa-icon-btn" title="Start new conversation" aria-label="Start new conversation">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" id="adwoaCloseBtn" class="adwoa-icon-btn" title="Close Adwoa" aria-label="Close Adwoa">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="adwoaQuotaStrip" class="adwoa-quota-strip">
+            <span id="adwoaQuotaText">
+                @if($adwoaIsAuth)
+                    Unlimited daily questions (Signed-in Member)
+                @else
+                    {{ $adwoaQuota['remaining'] }} of {{ $adwoaQuota['limit'] }} free guest question{{ $adwoaQuota['limit'] === 1 ? '' : 's' }} left today
+                @endif
+            </span>
+            @if(!$adwoaIsAuth)
+                <a href="/get-started" style="color: inherit; text-decoration: underline; font-weight: 700; white-space: nowrap;">Get Unlimited</a>
+            @endif
+        </div>
+
+        <div id="adwoaMessages" class="adwoa-messages"></div>
+
+        <div id="adwoaQuotaGate" class="adwoa-quota-gate">
+            <p id="adwoaQuotaGateText">
+                You've used your free daily guest questions. Sign up for a free account or sign in for unlimited daily access to Adwoa.
+            </p>
+            <div class="adwoa-quota-actions">
+                <a href="/get-started" class="adwoa-gate-btn adwoa-gate-btn--primary">Sign Up Free</a>
+                <button type="button" id="adwoaGateSignInBtn" class="adwoa-gate-btn adwoa-gate-btn--secondary">Sign In</button>
+            </div>
+        </div>
+
+        <div class="adwoa-composer">
+            <form id="adwoaForm" class="adwoa-form">
+                <textarea
+                    id="adwoaInput"
+                    class="adwoa-input"
+                    rows="1"
+                    maxlength="600"
+                    placeholder="Ask Adwoa about your rights, Acts, or cases in Ghana..."
+                    aria-label="Ask Adwoa a Ghana legal question"
+                ></textarea>
+                <button type="submit" id="adwoaSendBtn" class="adwoa-send-btn" aria-label="Send message">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <div class="adwoa-disclaimer">
+                Cited from Legals Forum's Constitution, Acts, Case Laws &amp; Legal Updates
+            </div>
+        </div>
+    </div>
+
+    <div class="adwoa-launcher-wrap">
+        <div id="adwoaTeaserBubble" class="adwoa-teaser" role="button" tabindex="0" aria-label="Open chat with Adwoa">
+            <span class="adwoa-teaser-title">Ask Adwoa • Ghana Law AI</span>
+            <span>Need legal help today? Chat with me now!</span>
+            <button type="button" id="adwoaTeaserCloseBtn" class="adwoa-teaser-close" aria-label="Dismiss Adwoa greeting">&times;</button>
+        </div>
+
+        <button type="button" id="adwoaLauncherBtn" class="adwoa-launcher-btn" aria-label="Chat with Adwoa Legal Assistant" aria-expanded="false">
+            <svg class="adwoa-wig-svg" viewBox="8 8 116 122" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g class="adwoa-wig-body">
+                    <!-- Twin Hanging Braided Queues -->
+                    <g class="adwoa-wig-tail-left">
+                        <path d="M44 86 C40 100, 38 112, 41 122 C44 126, 51 124, 51 117 C51 107, 50 96, 51 86 Z" fill="#e2e8f0" stroke="#161925" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M41 100 H50 M40 109 H50" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+                        <rect x="40.5" y="115.5" width="10" height="4.5" rx="2" fill="#facc15" stroke="#161925" stroke-width="1.6"/>
+                    </g>
+                    <g class="adwoa-wig-tail-right">
+                        <path d="M88 86 C92 100, 94 112, 91 122 C88 126, 81 124, 81 117 C81 107, 82 96, 81 86 Z" fill="#e2e8f0" stroke="#161925" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M82 100 H91 M82 109 H92" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+                        <rect x="81.5" y="115.5" width="10" height="4.5" rx="2" fill="#facc15" stroke="#161925" stroke-width="1.6"/>
+                    </g>
+
+                    <!-- Main Crown of Judge's Wig -->
+                    <path d="M32 52 C32 26, 48 14, 66 14 C84 14, 100 26, 100 52 L100 66 C100 80, 91 90, 79 90 L53 90 C41 90, 32 80, 32 66 Z" fill="#ffffff" stroke="#161925" stroke-width="3.4" stroke-linejoin="round"/>
+
+                    <!-- Crown Parting & Ridges -->
+                    <path d="M66 15 V45" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M44 30 C51 27, 57 27, 62 29" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M88 30 C81 27, 75 27, 70 29" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+
+                    <!-- Left Tiered Horizontal Curls -->
+                    <g class="adwoa-wig-curls-left">
+                        <rect x="17" y="42" width="25" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="13" y="55" width="29" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="15" y="68" width="28" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="20" y="81" width="25" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                    </g>
+
+                    <!-- Right Tiered Horizontal Curls -->
+                    <g class="adwoa-wig-curls-right">
+                        <rect x="90" y="42" width="25" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="90" y="55" width="29" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="89" y="68" width="28" height="12" rx="6" fill="#f1f5f9" stroke="#161925" stroke-width="3.1"/>
+                        <rect x="87" y="81" width="25" height="12" rx="6" fill="#ffffff" stroke="#161925" stroke-width="3.1"/>
+                    </g>
+
+                    <!-- Inner Forehead Arch Cutout & Collar Band -->
+                    <path d="M46 90 V62 C46 50, 55 44, 66 44 C77 44, 86 50, 86 62 V90 Z" fill="#161925"/>
+                    <path d="M56 90 L60 100 H72 L76 90 Z" fill="#facc15" stroke="#161925" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="66" cy="59" r="4" fill="#10b981"/>
+                </g>
+            </svg>
+            <span class="adwoa-online-dot" aria-hidden="true"></span>
+            <span class="adwoa-launcher-badge">Adwoa</span>
+        </button>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var root = document.getElementById('adwoaChatbotRoot');
+    if (!root) return;
+
+    try {
+        if (window.self !== window.top) {
+            root.style.display = 'none';
+            return;
+        }
+    } catch (e) {
+        root.style.display = 'none';
+        return;
+    }
+
+    var ASK_URL = @json(route('adwoa.ask'));
+    var CSRF_FALLBACK = @json(csrf_token());
+    var TEASER_DISMISS_KEY = 'lf_adwoa_teaser_dismissed_v1';
+    var INITIAL_QUOTA = @json($adwoaQuota);
+    var IS_AUTH = @json($adwoaIsAuth);
+
+    var panel = document.getElementById('adwoaChatPanel');
+    var launcherBtn = document.getElementById('adwoaLauncherBtn');
+    var closeBtn = document.getElementById('adwoaCloseBtn');
+    var resetBtn = document.getElementById('adwoaResetBtn');
+    var teaser = document.getElementById('adwoaTeaserBubble');
+    var teaserCloseBtn = document.getElementById('adwoaTeaserCloseBtn');
+    var messagesEl = document.getElementById('adwoaMessages');
+    var formEl = document.getElementById('adwoaForm');
+    var inputEl = document.getElementById('adwoaInput');
+    var sendBtn = document.getElementById('adwoaSendBtn');
+    var quotaStrip = document.getElementById('adwoaQuotaStrip');
+    var quotaText = document.getElementById('adwoaQuotaText');
+    var quotaGate = document.getElementById('adwoaQuotaGate');
+    var quotaGateText = document.getElementById('adwoaQuotaGateText');
+    var gateSignInBtn = document.getElementById('adwoaGateSignInBtn');
+
+    var isSending = false;
+    var history = [];
+    var currentQuota = INITIAL_QUOTA || { is_guest: !IS_AUTH, unlimited: IS_AUTH };
+
+    var STARTER_PROMPTS = [
+        'When a police stops me, what should I do or say first?',
+        'Can my landlord lock me out or evict me without a court order?',
+        'What are some recent new laws and Acts passed in Ghana?',
+        'What should I check before buying land under the Land Act, 2020?'
+    ];
+
+    function getCsrfToken() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.getAttribute('content')) {
+            return meta.getAttribute('content');
+        }
+        return CSRF_FALLBACK;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatAssistantText(raw) {
+        var escaped = escapeHtml(raw);
+        // Inline markdown formatting after escaping HTML
+        escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        escaped = escaped.replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9\-_\/.?=&%#]+)\)/g, '<a href="$2">$1</a>');
+
+        var blocks = escaped.split(/\n{2,}/);
+        var html = [];
+        for (var i = 0; i < blocks.length; i++) {
+            var block = blocks[i].trim();
+            if (!block) continue;
+            var lines = block.split('\n');
+            var allBullets = lines.every(function (l) {
+                return /^\s*-\s+/.test(l);
+            });
+            if (allBullets) {
+                html.push('<ul>' + lines.map(function (l) {
+                    return '<li>' + l.replace(/^\s*-\s+/, '') + '</li>';
+                }).join('') + '</ul>');
+            } else {
+                html.push('<p>' + lines.join('<br>') + '</p>');
+            }
+        }
+        return html.join('');
+    }
+
+    function updateQuotaUi(quota) {
+        if (!quota) return;
+        currentQuota = quota;
+
+        if (!quota.is_guest || quota.unlimited) {
+            quotaStrip.classList.remove('is-low', 'is-exhausted');
+            quotaText.textContent = 'Unlimited daily questions (Signed-in Member)';
+            quotaGate.classList.remove('is-visible');
+            inputEl.disabled = false;
+            sendBtn.disabled = false;
+            return;
+        }
+
+        var remaining = Number(quota.remaining || 0);
+        var limit = Number(quota.limit || 7);
+        quotaStrip.classList.remove('is-low', 'is-exhausted');
+
+        if (quota.exhausted || remaining <= 0) {
+            quotaStrip.classList.add('is-exhausted');
+            quotaText.textContent = '0 of ' + limit + ' free guest questions left today';
+            quotaGateText.textContent = 'You have used all ' + limit + ' free guest questions for today. Sign up or sign in to continue chatting with Adwoa without daily limits.';
+            quotaGate.classList.add('is-visible');
+            inputEl.disabled = true;
+            sendBtn.disabled = true;
+        } else {
+            if (remaining <= 1) {
+                quotaStrip.classList.add('is-low');
+            }
+            quotaText.textContent = remaining + ' of ' + limit + ' free guest question' + (limit === 1 ? '' : 's') + ' left today';
+            quotaGate.classList.remove('is-visible');
+            inputEl.disabled = false;
+            sendBtn.disabled = false;
+        }
+    }
+
+    function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendWelcomeMessage() {
+        messagesEl.innerHTML = '';
+        history = [];
+        appendAssistantMessage(
+            "Akwaaba! I'm **Adwoa**, your Legals Forum Legal Assistant.\n\n"
+            + "Ask me everyday legal questions in Ghana, search our **1992 Constitution**, **Pre- & Post-1992 Acts**, **Case Laws**, and explore **new Ghana laws & legal updates**.",
+            [],
+            STARTER_PROMPTS
+        );
+    }
+
+    function appendUserMessage(text) {
+        var wrap = document.createElement('div');
+        wrap.className = 'adwoa-msg is-user';
+        var bubble = document.createElement('div');
+        bubble.className = 'adwoa-bubble';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        messagesEl.appendChild(wrap);
+        scrollToBottom();
+    }
+
+    function appendAssistantMessage(text, citations, followUps) {
+        var wrap = document.createElement('div');
+        wrap.className = 'adwoa-msg is-assistant';
+
+        var bubble = document.createElement('div');
+        bubble.className = 'adwoa-bubble';
+        bubble.innerHTML = formatAssistantText(text);
+        wrap.appendChild(bubble);
+
+        if (Array.isArray(citations) && citations.length > 0) {
+            var citeList = document.createElement('div');
+            citeList.className = 'adwoa-citations';
+            citations.forEach(function (cite) {
+                var a = document.createElement('a');
+                a.className = 'adwoa-cite-card';
+                a.href = cite.url || '#';
+                a.innerHTML =
+                    '<div class="adwoa-cite-meta">' +
+                        '<span class="adwoa-cite-badge">' + escapeHtml(cite.source_type || 'Legal Source') + '</span>' +
+                        '<span style="font-size:11px;color:#0f766e;font-weight:700;">Open &rarr;</span>' +
+                    '</div>' +
+                    '<div class="adwoa-cite-title">' + escapeHtml(cite.title || 'Legal Document') + '</div>' +
+                    (cite.reference ? '<div class="adwoa-cite-ref">' + escapeHtml(cite.reference) + '</div>' : '') +
+                    (cite.excerpt ? '<div class="adwoa-cite-excerpt">' + escapeHtml(cite.excerpt) + '</div>' : '');
+                citeList.appendChild(a);
+            });
+            wrap.appendChild(citeList);
+        }
+
+        if (Array.isArray(followUps) && followUps.length > 0) {
+            var chips = document.createElement('div');
+            chips.className = 'adwoa-chips';
+            followUps.forEach(function (promptText) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'adwoa-chip-btn';
+                btn.textContent = promptText;
+                btn.addEventListener('click', function () {
+                    submitQuestion(promptText);
+                });
+                chips.appendChild(btn);
+            });
+            wrap.appendChild(chips);
+        }
+
+        messagesEl.appendChild(wrap);
+        scrollToBottom();
+    }
+
+    function showTyping() {
+        var wrap = document.createElement('div');
+        wrap.className = 'adwoa-msg is-assistant';
+        wrap.id = 'adwoaTypingRow';
+        wrap.innerHTML = '<div class="adwoa-typing"><span></span><span></span><span></span></div>';
+        messagesEl.appendChild(wrap);
+        scrollToBottom();
+    }
+
+    function removeTyping() {
+        var row = document.getElementById('adwoaTypingRow');
+        if (row && row.parentNode) {
+            row.parentNode.removeChild(row);
+        }
+    }
+
+    function hideTeaser(persist) {
+        if (teaser) {
+            teaser.classList.remove('is-visible');
+        }
+        if (persist) {
+            try { sessionStorage.setItem(TEASER_DISMISS_KEY, '1'); } catch (e) {}
+        }
+    }
+
+    function openChat() {
+        hideTeaser(true);
+        panel.classList.add('is-open');
+        panel.setAttribute('aria-hidden', 'false');
+        launcherBtn.setAttribute('aria-expanded', 'true');
+        if (!currentQuota.exhausted) {
+            setTimeout(function () {
+                inputEl.focus();
+            }, 120);
+        }
+    }
+
+    function closeChat() {
+        panel.classList.remove('is-open');
+        panel.setAttribute('aria-hidden', 'true');
+        launcherBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    window.openAdwoaChat = openChat;
+    window.closeAdwoaChat = closeChat;
+
+    function submitQuestion(rawQuestion) {
+        var question = String(rawQuestion || '').trim();
+        if (!question || isSending) return;
+
+        if (currentQuota && currentQuota.is_guest && currentQuota.exhausted) {
+            updateQuotaUi(currentQuota);
+            return;
+        }
+
+        isSending = true;
+        sendBtn.disabled = true;
+        appendUserMessage(question);
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+        showTyping();
+
+        fetch(ASK_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': getCsrfToken(),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                message: question,
+                history: history.slice(-6)
+            })
+        })
+        .then(function (resp) {
+            return resp.json().then(function (data) {
+                return { status: resp.status, ok: resp.ok, data: data };
+            });
+        })
+        .then(function (res) {
+            removeTyping();
+            var data = res.data || {};
+
+            if (data.quota) {
+                updateQuotaUi(data.quota);
+            }
+
+            if (data.disabled) {
+                appendAssistantMessage(data.message || 'Adwoa is currently unavailable.', [], []);
+                root.style.display = 'none';
+                return;
+            }
+
+            if (res.status === 429 && data.quota_exceeded) {
+                appendAssistantMessage(data.message || 'Daily guest quota reached.', [], []);
+                return;
+            }
+
+            if (!res.ok) {
+                appendAssistantMessage(data.message || 'Sorry, something went wrong. Please try again in a moment.', [], []);
+                return;
+            }
+
+            history.push({ role: 'user', content: question });
+            history.push({ role: 'assistant', content: data.reply || '' });
+
+            appendAssistantMessage(data.reply || '', data.citations || [], data.follow_ups || []);
+        })
+        .catch(function () {
+            removeTyping();
+            appendAssistantMessage('Network error while contacting Adwoa. Please check your connection and try again.', [], []);
+        })
+        .finally(function () {
+            isSending = false;
+            if (!(currentQuota && currentQuota.is_guest && currentQuota.exhausted)) {
+                sendBtn.disabled = false;
+            }
+        });
+    }
+
+    launcherBtn.addEventListener('click', function () {
+        if (panel.classList.contains('is-open')) {
+            closeChat();
+        } else {
+            openChat();
+        }
+    });
+
+    closeBtn.addEventListener('click', closeChat);
+
+    resetBtn.addEventListener('click', function () {
+        appendWelcomeMessage();
+    });
+
+    if (teaser) {
+        teaser.addEventListener('click', function (ev) {
+            if (ev.target === teaserCloseBtn) return;
+            openChat();
+        });
+        teaser.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                openChat();
+            }
+        });
+    }
+
+    if (teaserCloseBtn) {
+        teaserCloseBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            hideTeaser(true);
+        });
+    }
+
+    if (gateSignInBtn) {
+        gateSignInBtn.addEventListener('click', function () {
+            closeChat();
+            if (typeof window.openLoginModal === 'function') {
+                window.openLoginModal();
+            } else {
+                window.location.href = '/login';
+            }
+        });
+    }
+
+    formEl.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        submitQuestion(inputEl.value);
+    });
+
+    inputEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && !ev.shiftKey) {
+            ev.preventDefault();
+            submitQuestion(inputEl.value);
+        }
+    });
+
+    inputEl.addEventListener('input', function () {
+        inputEl.style.height = 'auto';
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 96) + 'px';
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && panel.classList.contains('is-open')) {
+            closeChat();
+        }
+    });
+
+    // Initialize state
+    appendWelcomeMessage();
+    updateQuotaUi(currentQuota);
+
+    try {
+        if (!sessionStorage.getItem(TEASER_DISMISS_KEY)) {
+            setTimeout(function () {
+                if (!panel.classList.contains('is-open')) {
+                    teaser.classList.add('is-visible');
+                }
+            }, 2200);
+        }
+    } catch (e) {}
+})();
+</script>
+@endif

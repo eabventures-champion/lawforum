@@ -57,6 +57,10 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('check-duplicate', function (Request $request) {
             return Limit::perMinute(20)->by('check-dup:' . $request->ip());
         });
+
+        RateLimiter::for('adwoa-chat', function (Request $request) {
+            return Limit::perMinute(20)->by(optional($request->user())->id ?: 'adwoa-ip:' . $request->ip());
+        });
     }
 
     /**

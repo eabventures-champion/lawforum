@@ -44,6 +44,8 @@ class GuestAccessMiddleware
         'blog/*',
         'ads',
         'ads/*',
+        'adwoa',
+        'adwoa/*',
     ];
 
     /**

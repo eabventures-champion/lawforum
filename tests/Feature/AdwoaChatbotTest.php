@@ -1,0 +1,356 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\BlogPost;
+use App\GhanaArticle;
+use App\Post1992Act;
+use App\Post1992Article;
+use App\RegistrationSetting;
+use App\Services\AdwoaLegalAssistantService;
+use App\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class AdwoaChatbotTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->setUpSqliteSchema();
+        Cache::flush();
+
+        config([
+            'services.adwoa.provider' => 'local',
+        ]);
+    }
+
+    protected function setUpSqliteSchema(): void
+    {
+        foreach ([
+            'blog_posts',
+            'news_contents',
+            'gh_law_judgments',
+            'pre1992_legislation_articles',
+            'pre1992_legislation_acts',
+            'amended_articles',
+            'regulation_articles',
+            'post1992_articles',
+            'post1992_acts',
+            'gh_amended_articles',
+            'ghana_articles',
+            'payment_settings',
+            'maintenance_settings',
+            'admin_notifications',
+            'subscription_team_members',
+            'registration_settings',
+            'users',
+        ] as $table) {
+            Schema::dropIfExists($table);
+        }
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->string('lname')->nullable();
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->unsignedInteger('role_id')->nullable();
+            $table->string('user_type')->nullable();
+            $table->boolean('is_admin')->default(0);
+            $table->string('admin_role', 60)->nullable();
+            $table->text('admin_permissions')->nullable();
+            $table->string('admin_status', 30)->nullable();
+            $table->string('status_reason')->nullable();
+            $table->boolean('in_all_users')->default(1);
+            $table->boolean('migrated_from_data')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('payment_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('maintenance_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('admin_notifications', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('type')->nullable();
+            $table->text('data')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('subscription_team_members', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('owner_id')->nullable();
+            $table->unsignedBigInteger('member_id')->nullable();
+            $table->string('status', 30)->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('registration_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('ghana_articles', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('gh_title')->nullable();
+            $table->string('chapter')->nullable();
+            $table->string('section')->nullable();
+            $table->text('articles')->nullable();
+            $table->integer('priority')->default(1);
+            $table->timestamps();
+        });
+
+        Schema::create('post1992_acts', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('title');
+            $table->text('preamble')->nullable();
+            $table->string('year')->nullable();
+            $table->string('post_category')->nullable();
+            $table->string('post_group')->nullable();
+            $table->string('upload_pdf')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('post1992_articles', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('post_act')->nullable();
+            $table->string('part')->nullable();
+            $table->string('section')->nullable();
+            $table->text('content')->nullable();
+            $table->integer('priority')->default(1);
+            $table->timestamps();
+        });
+
+        Schema::create('blog_posts', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->unsignedBigInteger('blog_category_id')->nullable();
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->text('excerpt')->nullable();
+            $table->text('content')->nullable();
+            $table->string('cover_image')->nullable();
+            $table->text('tags')->nullable();
+            $table->string('status')->default('published');
+            $table->boolean('show_ads')->default(false);
+            $table->timestamp('ads_confirmed_at')->nullable();
+            $table->boolean('is_featured')->default(false);
+            $table->string('meta_title')->nullable();
+            $table->string('meta_description')->nullable();
+            $table->integer('reading_time')->default(1);
+            $table->integer('views_count')->default(0);
+            $table->timestamp('published_at')->nullable();
+            $table->timestamps();
+        });
+
+        // Seed sample legal corpus records
+        DB::table('ghana_articles')->insert([
+            'id' => 14,
+            'gh_title' => '1992 Constitution of the Republic of Ghana',
+            'chapter' => 'Chapter 5 — Fundamental Human Rights',
+            'section' => 'Article 14 (Protection of Personal Liberty)',
+            'articles' => 'A person who is arrested, restricted or detained shall be informed immediately, in a language that he understands, of the reasons for his arrest, restriction or detention and of his right to a lawyer of his choice.',
+            'priority' => 1,
+        ]);
+
+        DB::table('post1992_acts')->insert([
+            'id' => 1036,
+            'title' => 'Land Act, 2020 (Act 1036)',
+            'preamble' => 'An Act to revise, harmonise and consolidate the laws on land and landguard offences in Ghana.',
+            'year' => '2020',
+            'post_group' => 'Acts of Parliament',
+        ]);
+
+        DB::table('post1992_articles')->insert([
+            'id' => 501,
+            'post_act' => 'Land Act, 2020 (Act 1036)',
+            'part' => 'Part One',
+            'section' => 'Section 12 — Prohibition of Landguards',
+            'content' => 'A person who uses force, violence or intimidation including landguards commits an offence.',
+            'priority' => 1,
+        ]);
+
+        DB::table('blog_posts')->insert([
+            'id' => 1,
+            'title' => 'Understanding the Affirmative Action (Gender Equity) Act, 2024',
+            'slug' => 'affirmative-action-act-2024',
+            'excerpt' => 'Highlights of Ghana new law promoting women representation across public governance.',
+            'content' => 'Parliament passed the Affirmative Action (Gender Equity) Act, 2024 in Ghana.',
+            'status' => BlogPost::STATUS_PUBLISHED,
+            'published_at' => now()->subDay(),
+        ]);
+    }
+
+    public function test_guest_can_ask_adwoa_and_receives_citations_and_quota(): void
+    {
+        $response = $this->postJson('/adwoa/ask', [
+            'message' => 'When a police stops me, what should I do or say first?',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('topic', 'police_stop')
+            ->assertJsonPath('quota.is_guest', true)
+            ->assertJsonPath('quota.limit', 7)
+            ->assertJsonPath('quota.used', 1)
+            ->assertJsonPath('quota.remaining', 6)
+            ->assertJsonPath('quota.exhausted', false);
+
+        $data = $response->json();
+        $this->assertStringContainsString('Article 14', $data['reply']);
+        $this->assertNotEmpty($data['citations']);
+        $this->assertSame('/constitution/Republic/constitution_content/14', $data['citations'][0]['url']);
+    }
+
+    public function test_guest_daily_quota_blocks_requests_when_exhausted(): void
+    {
+        RegistrationSetting::set(AdwoaLegalAssistantService::SETTING_GUEST_QUOTA_KEY, '2');
+
+        $this->postJson('/adwoa/ask', ['message' => 'What are my police stop rights?'])
+            ->assertStatus(200)
+            ->assertJsonPath('quota.remaining', 1);
+
+        $this->postJson('/adwoa/ask', ['message' => 'Can my landlord evict me without court order?'])
+            ->assertStatus(200)
+            ->assertJsonPath('quota.remaining', 0)
+            ->assertJsonPath('quota.exhausted', true);
+
+        $this->postJson('/adwoa/ask', ['message' => 'Third guest question should be blocked'])
+            ->assertStatus(429)
+            ->assertJsonPath('quota_exceeded', true)
+            ->assertJsonPath('quota.remaining', 0)
+            ->assertJsonPath('quota.exhausted', true);
+    }
+
+    public function test_authenticated_user_bypasses_guest_daily_quota(): void
+    {
+        RegistrationSetting::set(AdwoaLegalAssistantService::SETTING_GUEST_QUOTA_KEY, '1');
+
+        $user = (new User())->forceFill([
+            'name' => 'Ama',
+            'lname' => 'Mensah',
+            'email' => 'ama@example.com',
+            'password' => bcrypt('secret123'),
+            'email_verified_at' => now(),
+            'is_admin' => 0,
+        ]);
+        $user->save();
+
+        for ($i = 1; $i <= 3; $i++) {
+            $this->actingAs($user)
+                ->postJson('/adwoa/ask', ['message' => "What are some new laws in Ghana? ({$i})"])
+                ->assertStatus(200)
+                ->assertJsonPath('quota.is_guest', false)
+                ->assertJsonPath('quota.unlimited', true)
+                ->assertJsonPath('quota.exhausted', false);
+        }
+    }
+
+    public function test_super_admin_can_toggle_adwoa_and_update_guest_quota(): void
+    {
+        $superAdmin = (new User())->forceFill([
+            'name' => 'Super',
+            'lname' => 'Admin',
+            'email' => User::SUPER_ADMIN_EMAIL,
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'super_admin',
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $superAdmin->save();
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/adwoa-settings')
+            ->assertStatus(200)
+            ->assertSee('Adwoa AI Legal Chatbot');
+
+        // Disable Adwoa & change guest daily quota to 8
+        $this->actingAs($superAdmin)
+            ->post('/admin/adwoa-settings/update', [
+                'adwoa_guest_daily_quota' => 8,
+            ])
+            ->assertRedirect(route('admin.adwoa-settings.index'));
+
+        $this->assertFalse(AdwoaLegalAssistantService::isEnabled());
+        $this->assertSame(8, AdwoaLegalAssistantService::guestDailyQuota());
+
+        // Disabled state blocks /adwoa/ask
+        auth()->logout();
+        $this->postJson('/adwoa/ask', ['message' => 'Test question while disabled'])
+            ->assertStatus(403)
+            ->assertJsonPath('disabled', true);
+
+        // Re-enable Adwoa
+        $this->actingAs($superAdmin)
+            ->post('/admin/adwoa-settings/update', [
+                'adwoa_enabled' => '1',
+                'adwoa_guest_daily_quota' => 7,
+            ])
+            ->assertRedirect(route('admin.adwoa-settings.index'));
+
+        $this->assertTrue(AdwoaLegalAssistantService::isEnabled());
+        $this->assertSame(7, AdwoaLegalAssistantService::guestDailyQuota());
+    }
+
+    public function test_non_super_admin_cannot_access_adwoa_settings(): void
+    {
+        $subAdmin = (new User())->forceFill([
+            'name' => 'Sub',
+            'lname' => 'Admin',
+            'email' => 'subadmin@legalsforum.com',
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'administrator',
+            'admin_permissions' => ['dashboard', 'users'],
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $subAdmin->save();
+
+        $this->actingAs($subAdmin)
+            ->get('/admin/adwoa-settings')
+            ->assertRedirect();
+
+        $this->actingAs($subAdmin)
+            ->post('/admin/adwoa-settings/update', [
+                'adwoa_enabled' => '1',
+                'adwoa_guest_daily_quota' => 3,
+            ])
+            ->assertRedirect();
+    }
+
+    public function test_recent_laws_query_returns_new_acts_and_blog_citations(): void
+    {
+        $response = $this->postJson('/adwoa/ask', [
+            'message' => 'What are some recent new laws and acts passed in Ghana?',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('topic', 'recent_laws');
+
+        $citations = $response->json('citations');
+        $urls = array_column($citations, 'url');
+        $this->assertNotEmpty($citations);
+        $this->assertContains('/blog/affirmative-action-act-2024', $urls);
+    }
+}
