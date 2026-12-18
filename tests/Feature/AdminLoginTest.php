@@ -43,7 +43,9 @@ class AdminLoginTest extends TestCase
      */
     public function testGuestCanViewAdminLoginForm()
     {
-        $response = $this->get('/admin/login');
+        $this->get('/admin/login')->assertStatus(404);
+
+        $response = $this->get('/admin/forum/login');
         $response->assertStatus(200);
         $response->assertSee('Administration Portal');
         $response->assertSee('Authenticate Admin');
@@ -54,12 +56,12 @@ class AdminLoginTest extends TestCase
      */
     public function testValidAdminCredentialsInitiatesTwoFactor()
     {
-        $response = $this->post('/admin/login', [
+        $response = $this->post('/admin/forum/login', [
             'email' => 'admin@admin.com',
             'password' => 'password',
         ]);
 
-        $response->assertRedirect('/admin/login/verify-2fa');
+        $response->assertRedirect('/admin/forum/login/verify-2fa');
         $response->assertSessionHas('admin_2fa_pending');
         $this->assertGuest(); // Not authenticated until 2FA code is verified
 
@@ -74,12 +76,12 @@ class AdminLoginTest extends TestCase
      */
     public function testAdminCanViewTwoFactorVerificationScreen()
     {
-        $this->post('/admin/login', [
+        $this->post('/admin/forum/login', [
             'email' => 'admin@admin.com',
             'password' => 'password',
         ]);
 
-        $response = $this->get('/admin/login/verify-2fa');
+        $response = $this->get('/admin/forum/login/verify-2fa');
         $response->assertStatus(200);
         $response->assertSee('Two-Factor Authentication');
         $response->assertSee('Verify & Enter Dashboard');
@@ -90,14 +92,14 @@ class AdminLoginTest extends TestCase
      */
     public function testValidTwoFactorCodeAuthenticatesAdmin()
     {
-        $this->post('/admin/login', [
+        $this->post('/admin/forum/login', [
             'email' => 'admin@admin.com',
             'password' => 'password',
         ]);
 
         $codeRecord = AdminTwoFactorCode::where('user_id', $this->adminUser->id)->latest()->first();
 
-        $response = $this->post('/admin/login/verify-2fa', [
+        $response = $this->post('/admin/forum/login/verify-2fa', [
             'code' => $codeRecord->code,
         ]);
 
@@ -111,12 +113,12 @@ class AdminLoginTest extends TestCase
      */
     public function testInvalidTwoFactorCodeFails()
     {
-        $this->post('/admin/login', [
+        $this->post('/admin/forum/login', [
             'email' => 'admin@admin.com',
             'password' => 'password',
         ]);
 
-        $response = $this->post('/admin/login/verify-2fa', [
+        $response = $this->post('/admin/forum/login/verify-2fa', [
             'code' => '000000',
         ]);
 
@@ -129,7 +131,7 @@ class AdminLoginTest extends TestCase
      */
     public function testNormalUserRejectedFromAdminPortal()
     {
-        $response = $this->post('/admin/login', [
+        $response = $this->post('/admin/forum/login', [
             'email' => 'user@user.com',
             'password' => 'password',
         ]);
@@ -144,7 +146,7 @@ class AdminLoginTest extends TestCase
      */
     public function testIncorrectCredentialsFail()
     {
-        $response = $this->post('/admin/login', [
+        $response = $this->post('/admin/forum/login', [
             'email' => 'admin@admin.com',
             'password' => 'wrongpassword',
         ]);

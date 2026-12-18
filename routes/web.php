@@ -889,12 +889,12 @@ Route::get('/impersonate/leave', 'Admin\UserController@leaveImpersonation')->nam
 Route::post('/impersonate/update-demo', 'Admin\UserController@updateImpersonatedDemoDuration')->middleware('auth')->name('impersonate.update-demo');
 
 // Dedicated Admin Login & 2FA Routes
-Route::get('/admin/login', 'Admin\LoginController@showLoginForm')->name('admin.login');
-Route::post('/admin/login', 'Admin\LoginController@login')->name('admin.login.submit');
-Route::get('/admin/login/verify-2fa', 'Admin\LoginController@show2faForm')->name('admin.login.2fa');
-Route::post('/admin/login/verify-2fa', 'Admin\LoginController@verify2fa')->name('admin.login.2fa.verify');
-Route::post('/admin/login/resend-2fa', 'Admin\LoginController@resend2fa')->name('admin.login.2fa.resend');
-Route::get('/admin/login/cancel-2fa', 'Admin\LoginController@cancel2fa')->name('admin.login.cancel');
+Route::get('/admin/forum/login', 'Admin\LoginController@showLoginForm')->name('admin.login');
+Route::post('/admin/forum/login', 'Admin\LoginController@login')->name('admin.login.submit');
+Route::get('/admin/forum/login/verify-2fa', 'Admin\LoginController@show2faForm')->name('admin.login.2fa');
+Route::post('/admin/forum/login/verify-2fa', 'Admin\LoginController@verify2fa')->name('admin.login.2fa.verify');
+Route::post('/admin/forum/login/resend-2fa', 'Admin\LoginController@resend2fa')->name('admin.login.2fa.resend');
+Route::get('/admin/forum/login/cancel-2fa', 'Admin\LoginController@cancel2fa')->name('admin.login.cancel');
 
 // Admin Email Invitation Setup Routes (Public token-verified)
 Route::get('/admin/invite/{token}', 'Admin\AdminInviteController@show')->name('admin.invite.accept');
