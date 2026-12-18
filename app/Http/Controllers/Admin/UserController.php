@@ -132,9 +132,11 @@ class UserController extends Controller
                 });
             } elseif ($filter === 'admins') {
                 $countryQuery->admins();
-            } elseif ($filter === 'welcome_back') {
-                $countryQuery->welcomeBack();
+            } elseif ($filter === 'data' || $filter === 'welcome_back') {
+                $countryQuery->dataArchive();
             }
+        } else {
+            $countryQuery->activeDirectory();
         }
         
         $countryCounts = $countryQuery->whereNotNull('country')
@@ -158,13 +160,13 @@ class UserController extends Controller
         }
 
         $allCountQuery = clone $tabCountsQuery;
-        $totalAll = $allCountQuery->count();
+        $totalAll = $allCountQuery->activeDirectory()->count();
 
         $adminsQuery = clone $tabCountsQuery;
         $totalAdmins = $adminsQuery->admins()->count();
 
-        $welcomeBackQuery = clone $tabCountsQuery;
-        $totalWelcomeBack = $welcomeBackQuery->welcomeBack()->count();
+        $dataQuery = clone $tabCountsQuery;
+        $totalData = $dataQuery->dataArchive()->count();
 
         $withPhoneQuery = clone $tabCountsQuery;
         $totalWithPhone = $withPhoneQuery->whereNotNull('phone')
@@ -233,8 +235,8 @@ class UserController extends Controller
             $filter = $request->input('filter');
             if ($filter === 'admins') {
                 $query->admins();
-            } elseif ($filter === 'welcome_back') {
-                $query->welcomeBack();
+            } elseif ($filter === 'data' || $filter === 'welcome_back') {
+                $query->dataArchive();
             } elseif ($filter === 'with_phone') {
                 $query->whereNotNull('phone')
                       ->where('phone', '<>', '')
@@ -273,11 +275,15 @@ class UserController extends Controller
                     }
                 }
             }
+        } else {
+            $query->activeDirectory();
         }
 
         $usersQuery = $query->with(['subscription', 'teamMembership.owner', 'teamMembers.member']);
-        if ($request->input('filter') === 'welcome_back') {
-            $usersQuery->orderBy('reclaimed_at', 'desc');
+        if (!$request->filled('filter')) {
+            $usersQuery->orderByRaw(
+                "COALESCE((SELECT COALESCE(owner.reclaimed_at, owner.created_at) FROM subscription_team_members stm JOIN users owner ON owner.id = stm.owner_id WHERE stm.member_id = users.id AND stm.status = 'accepted' LIMIT 1), COALESCE(users.reclaimed_at, users.created_at)) DESC"
+            );
         }
         $users = $usersQuery
             ->orderByRaw("COALESCE((SELECT owner_id FROM subscription_team_members WHERE member_id = users.id AND status = 'accepted' LIMIT 1), users.id) DESC")
@@ -291,7 +297,7 @@ class UserController extends Controller
                 'html' => view('admin.users.table_data', compact('users'))->render(),
                 'totalAll' => $totalAll,
                 'totalAdmins' => $totalAdmins,
-                'totalWelcomeBack' => $totalWelcomeBack,
+                'totalData' => $totalData,
                 'totalWithPhone' => $totalWithPhone,
                 'totalEmailOnly' => $totalEmailOnly,
                 'totalAccountHolders' => $totalAccountHolders,
@@ -303,7 +309,7 @@ class UserController extends Controller
             ]);
         }
 
-        return view('admin.users.index', compact('users', 'totalAll', 'totalAdmins', 'totalWelcomeBack', 'totalWithPhone', 'totalEmailOnly', 'totalAccountHolders', 'totalCollaborators', 'totalTeams', 'totalGhana', 'continentCounts', 'countries'));
+        return view('admin.users.index', compact('users', 'totalAll', 'totalAdmins', 'totalData', 'totalWithPhone', 'totalEmailOnly', 'totalAccountHolders', 'totalCollaborators', 'totalTeams', 'totalGhana', 'continentCounts', 'countries'));
     }
 
     public function continentsPreview(Request $request)
@@ -428,8 +434,9 @@ class UserController extends Controller
             case 'admins':
                 $query->admins();
                 break;
+            case 'data':
             case 'welcome_back':
-                $query->welcomeBack()->orderBy('reclaimed_at', 'desc');
+                $query->dataArchive();
                 break;
             case 'with_phone':
                 $query->whereNotNull('phone')
@@ -459,6 +466,10 @@ class UserController extends Controller
                             ->orWhere('phone', '')
                             ->orWhere('phone', 'N/A');
                       });
+                break;
+            case 'all':
+            default:
+                $query->activeDirectory();
                 break;
         }
 

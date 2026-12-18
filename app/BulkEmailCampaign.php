@@ -207,7 +207,8 @@ class BulkEmailCampaign extends Model
             if (!empty($filters['quick_filter'])) {
                 $quickMap = [
                     'admins' => 'Admin Accounts',
-                    'welcome_back' => 'Welcome Back',
+                    'data' => 'Data',
+                    'welcome_back' => 'Data',
                     'with_phone' => 'With Phone',
                     'email_only' => 'Email Only',
                     'account_holders' => 'Account Holders',

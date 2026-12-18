@@ -172,8 +172,8 @@ class BulkEmailService
             $qf = (string) $filters['quick_filter'];
             if ($qf === 'admins') {
                 $query->admins();
-            } elseif ($qf === 'welcome_back') {
-                $query->welcomeBack();
+            } elseif ($qf === 'data' || $qf === 'welcome_back') {
+                $query->dataArchive();
             } elseif ($qf === 'with_phone') {
                 $query->whereNotNull('phone')->where('phone', '<>', '')->where('phone', '<>', 'N/A');
             } elseif ($qf === 'email_only') {

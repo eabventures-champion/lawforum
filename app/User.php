@@ -447,6 +447,60 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Resolve the Super Admin user ID used as the lower boundary for the active directory.
+     */
+    public static function getActiveUsersCutoffId(): ?int
+    {
+        $superAdmin = self::findByNormalizedEmail(self::SUPER_ADMIN_EMAIL);
+
+        return $superAdmin ? (int) $superAdmin->id : null;
+    }
+
+    /**
+     * Scope query to active users from the newest signup down through Super Admin,
+     * plus any Data users who have registered/reclaimed their accounts.
+     */
+    public function scopeActiveDirectory($query)
+    {
+        self::ensureRegistrationLockColumn();
+        $cutoffId = self::getActiveUsersCutoffId();
+        if ($cutoffId === null) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($cutoffId) {
+            $q->where('users.id', '>=', $cutoffId)
+              ->orWhereNotNull('users.reclaimed_at');
+        });
+    }
+
+    /**
+     * Scope query to archived/data users older than the Super Admin cutoff who have not yet migrated.
+     */
+    public function scopeDataArchive($query)
+    {
+        self::ensureRegistrationLockColumn();
+        $cutoffId = self::getActiveUsersCutoffId();
+        if ($cutoffId === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('users.id', '<', $cutoffId)
+            ->whereNull('users.reclaimed_at');
+    }
+
+    /**
+     * Determine whether this user originally belonged to Data and migrated into All Users upon registering.
+     */
+    public function isMigratedFromData(): bool
+    {
+        $cutoffId = self::getActiveUsersCutoffId();
+
+        return !empty($this->reclaimed_at)
+            && ($cutoffId === null || (int) $this->id < $cutoffId);
+    }
+
+    /**
      * Scope query to existing/legacy accounts that re-registered via one-time override.
      */
     public function scopeWelcomeBack($query)

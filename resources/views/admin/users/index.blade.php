@@ -490,10 +490,10 @@
                     <span>Admin Accounts</span>
                     <span id="tab-count-admins" class="tab-badge-count">{{ $totalAdmins }}</span>
                 </a>
-                <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'welcome_back'])) }}" class="filter-tab tab-btn {{ request('filter') === 'welcome_back' ? 'active' : '' }}" data-filter="welcome_back">
-                    <i class="fa-solid fa-hand-sparkles" style="font-size: 10.5px; color: #34d399;"></i>
-                    <span>Welcome Back</span>
-                    <span id="tab-count-welcome-back" class="tab-badge-count">{{ $totalWelcomeBack }}</span>
+                <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'data'])) }}" class="filter-tab tab-btn {{ request('filter') === 'data' ? 'active' : '' }}" data-filter="data">
+                    <i class="fa-solid fa-database" style="font-size: 10.5px; color: #34d399;"></i>
+                    <span>Data</span>
+                    <span id="tab-count-data" class="tab-badge-count">{{ $totalData }}</span>
                 </a>
                 <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'account_holders'])) }}" class="filter-tab tab-btn {{ request('filter') === 'account_holders' ? 'active' : '' }}" data-filter="account_holders">
                     <i class="fa-solid fa-crown" style="font-size: 10px; color: #10b981;"></i>
@@ -683,8 +683,8 @@
                 if (countAll) countAll.textContent = data.totalAll;
                 const countAdmins = document.getElementById('tab-count-admins');
                 if (countAdmins && data.totalAdmins !== undefined) countAdmins.textContent = data.totalAdmins;
-                const countWelcomeBack = document.getElementById('tab-count-welcome-back');
-                if (countWelcomeBack && data.totalWelcomeBack !== undefined) countWelcomeBack.textContent = data.totalWelcomeBack;
+                const countData = document.getElementById('tab-count-data');
+                if (countData && data.totalData !== undefined) countData.textContent = data.totalData;
                 if (countPhone) countPhone.textContent = data.totalWithPhone;
                 if (countEmail) countEmail.textContent = data.totalEmailOnly;
                 
@@ -973,7 +973,7 @@
                         <input type="radio" name="segment" value="admins" style="cursor: pointer; width: 16px; height: 16px;"> Admin Accounts only
                     </label>
                     <label style="display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; cursor: pointer; margin-bottom: 0;">
-                        <input type="radio" name="segment" value="welcome_back" style="cursor: pointer; width: 16px; height: 16px;"> Welcome Back Users only
+                        <input type="radio" name="segment" value="data" style="cursor: pointer; width: 16px; height: 16px;"> Data Users only
                     </label>
                     <label style="display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; cursor: pointer; margin-bottom: 0;">
                         <input type="radio" name="segment" value="with_phone" style="cursor: pointer; width: 16px; height: 16px;"> With Phone Number only
