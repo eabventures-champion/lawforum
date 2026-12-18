@@ -485,15 +485,15 @@
                     <span>All Users</span>
                     <span id="tab-count-all" class="tab-badge-count">{{ $totalAll }}</span>
                 </a>
-                <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'admins'])) }}" class="filter-tab tab-btn {{ request('filter') === 'admins' ? 'active' : '' }}" data-filter="admins">
-                    <i class="fa-solid fa-user-shield" style="font-size: 10px; color: #f59e0b;"></i>
-                    <span>Admin Accounts</span>
-                    <span id="tab-count-admins" class="tab-badge-count">{{ $totalAdmins }}</span>
-                </a>
                 <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'data'])) }}" class="filter-tab tab-btn {{ request('filter') === 'data' ? 'active' : '' }}" data-filter="data">
                     <i class="fa-solid fa-database" style="font-size: 10.5px; color: #34d399;"></i>
                     <span>Data</span>
                     <span id="tab-count-data" class="tab-badge-count">{{ $totalData }}</span>
+                </a>
+                <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'admins'])) }}" class="filter-tab tab-btn {{ request('filter') === 'admins' ? 'active' : '' }}" data-filter="admins">
+                    <i class="fa-solid fa-user-shield" style="font-size: 10px; color: #f59e0b;"></i>
+                    <span>Admin Accounts</span>
+                    <span id="tab-count-admins" class="tab-badge-count">{{ $totalAdmins }}</span>
                 </a>
                 <a href="{{ route('admin.users.index', array_merge(request()->except(['page']), ['filter' => 'account_holders'])) }}" class="filter-tab tab-btn {{ request('filter') === 'account_holders' ? 'active' : '' }}" data-filter="account_holders">
                     <i class="fa-solid fa-crown" style="font-size: 10px; color: #10b981;"></i>
@@ -970,10 +970,10 @@
                         <input type="radio" name="segment" value="all" checked style="cursor: pointer; width: 16px; height: 16px;"> All Users
                     </label>
                     <label style="display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; cursor: pointer; margin-bottom: 0;">
-                        <input type="radio" name="segment" value="admins" style="cursor: pointer; width: 16px; height: 16px;"> Admin Accounts only
+                        <input type="radio" name="segment" value="data" style="cursor: pointer; width: 16px; height: 16px;"> Data Users only
                     </label>
                     <label style="display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; cursor: pointer; margin-bottom: 0;">
-                        <input type="radio" name="segment" value="data" style="cursor: pointer; width: 16px; height: 16px;"> Data Users only
+                        <input type="radio" name="segment" value="admins" style="cursor: pointer; width: 16px; height: 16px;"> Admin Accounts only
                     </label>
                     <label style="display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; cursor: pointer; margin-bottom: 0;">
                         <input type="radio" name="segment" value="with_phone" style="cursor: pointer; width: 16px; height: 16px;"> With Phone Number only
