@@ -804,6 +804,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('adwoa-settings', 'Admin\AdwoaSettingController@index')->name('admin.adwoa-settings.index');
     Route::post('adwoa-settings/update', 'Admin\AdwoaSettingController@update')->name('admin.adwoa-settings.update');
 
+    // Footer Contact Settings (Super Admin Only)
+    Route::get('footer-contact', 'Admin\FooterContactSettingController@index')->name('admin.footer-contact.index');
+    Route::post('footer-contact/update', 'Admin\FooterContactSettingController@update')->name('admin.footer-contact.update');
+
     // System Operating Mode (Standard Mode vs Researcher Event Mode)
     Route::post('system-mode/update', 'Admin\DashboardController@updateSystemMode')->name('admin.system-mode.update');
 

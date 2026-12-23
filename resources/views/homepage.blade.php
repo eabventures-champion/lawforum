@@ -4271,10 +4271,17 @@
                     <a href="{{ route('register') }}">Sign Up</a>
                     <a href="{{ route('pricing') }}">Subscription</a>
                 </div>
+                @php
+                    $showFooterContact = \App\RegistrationSetting::shouldDisplayFooterContact();
+                    $footerContactPhone = \App\RegistrationSetting::getFooterContactPhone();
+                    $footerContactTelHref = \App\RegistrationSetting::getFooterContactTelHref();
+                @endphp
                 <div class="footer-col">
                     <h4>Contact</h4>
                     <a href="mailto:info@legalsforum.com"><i class="fa-solid fa-envelope" style="width: 18px;"></i> info@legalsforum.com</a>
-                    <a href="tel:+233550688597"><i class="fa-solid fa-phone" style="width: 18px;"></i> Contact Us</a>
+                    @if($showFooterContact)
+                        <a href="tel:{{ $footerContactTelHref }}" title="{{ $footerContactPhone }}"><i class="fa-solid fa-phone" style="width: 18px;"></i> Contact Us</a>
+                    @endif
                 </div>
             </div>
             <div class="footer-bottom">
