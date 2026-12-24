@@ -2219,15 +2219,6 @@
                         @if(!empty($allGhanaLaw['date']))
                             <span class="year-badge"><i class="fa-regular fa-calendar-check mr-1"></i> {{ $allGhanaLaw['date'] }}</span>
                         @endif
-                        <div style="margin-top: 14px;">
-                            @include('partials._adwoa_explain_button', [
-                                'adwoaDocTitle' => $allGhanaLaw['case_title'] ?? 'Ghana Case Law',
-                                'adwoaDocSection' => trim(($allGhanaLaw['court_name'] ?? '') . ' ' . ($allGhanaLaw['reference_number'] ?? '')),
-                                'adwoaDocType' => 'case_law',
-                                'adwoaDocLabel' => 'Explain this case in plain English',
-                                'adwoaDocExcerpt' => $allGhanaLaw['content'] ?? '',
-                            ])
-                        </div>
                     </div>
 
                     <!-- Preamble & Document Text Body -->
@@ -2276,6 +2267,13 @@
                             </div>
                         </div>
                     </div>
+                    @include('partials._adwoa_explain_button', [
+                        'adwoaDocTitle' => $allGhanaLaw['case_title'] ?? 'Ghana Case Law',
+                        'adwoaDocSection' => trim(($allGhanaLaw['court_name'] ?? '') . ' ' . ($allGhanaLaw['reference_number'] ?? '')),
+                        'adwoaDocType' => 'case_law',
+                        'adwoaDocLabel' => 'Summarize Case',
+                        'adwoaDocExcerpt' => $allGhanaLaw['content'] ?? '',
+                    ])
                 </div>
             </div>
 
