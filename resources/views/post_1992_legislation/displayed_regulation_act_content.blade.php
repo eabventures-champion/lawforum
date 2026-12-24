@@ -12,7 +12,16 @@
 <div class="content-header-wrap">
     <div class="content-meta-header">
         <div class="content-section-title">
-            <span>{{ $regulationAct['section'] }}</span>
+            <div class="adwoa-section-heading-stack">
+                <span class="adwoa-section-heading-title">{{ $regulationAct['section'] }}</span>
+                @include('partials._adwoa_explain_button', [
+                    'adwoaDocTitle' => $regulationAct['regulation_title'] ?? 'Regulation',
+                    'adwoaDocSection' => $regulationAct['section'] ?? '',
+                    'adwoaDocType' => 'act',
+                    'adwoaDocLabel' => 'Explain Simply',
+                    'adwoaDocExcerpt' => $regulationAct['content'] ?? '',
+                ])
+            </div>
         </div>
         <div class="content-act-header">
             <button type="button"
@@ -38,13 +47,6 @@
         <div class="content">
             {!! $regulationAct['content'] !!}
         </div>
-        @include('partials._adwoa_explain_button', [
-            'adwoaDocTitle' => $regulationAct['regulation_title'] ?? 'Regulation',
-            'adwoaDocSection' => $regulationAct['section'] ?? '',
-            'adwoaDocType' => 'act',
-            'adwoaDocLabel' => 'Explain Simply',
-            'adwoaDocExcerpt' => $regulationAct['content'] ?? '',
-        ])
     </div>
 </div>
 

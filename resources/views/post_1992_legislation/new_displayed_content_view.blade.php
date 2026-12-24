@@ -721,7 +721,28 @@
                         @if($sectionTitle)
                             <div class="content-section-title">
                                 <i class="fa-solid fa-balance-scale"></i>
-                                <span>{{ $sectionTitle }}</span>
+                                <div class="adwoa-section-heading-stack">
+                                    <span class="adwoa-section-heading-title">{{ $sectionTitle }}</span>
+                                    @include('partials._adwoa_explain_button', [
+                                        'adwoaDocTitle' => $actTitle,
+                                        'adwoaDocSection' => $sectionTitle,
+                                        'adwoaDocType' => 'act',
+                                        'adwoaDocLabel' => 'Explain Simply',
+                                        'adwoaDocExcerpt' => $allPost1992Article['content'] ?? '',
+                                    ])
+                                </div>
+                            </div>
+                        @else
+                            <div class="content-section-title">
+                                <div class="adwoa-section-heading-stack">
+                                    @include('partials._adwoa_explain_button', [
+                                        'adwoaDocTitle' => $actTitle,
+                                        'adwoaDocSection' => $sectionTitle,
+                                        'adwoaDocType' => 'act',
+                                        'adwoaDocLabel' => 'Explain Simply',
+                                        'adwoaDocExcerpt' => $allPost1992Article['content'] ?? '',
+                                    ])
+                                </div>
                             </div>
                         @endif
                     </div>
@@ -732,13 +753,6 @@
                         <div class="content">
                             {!! $allPost1992Article['content'] !!}
                         </div>
-                        @include('partials._adwoa_explain_button', [
-                            'adwoaDocTitle' => $actTitle,
-                            'adwoaDocSection' => $sectionTitle,
-                            'adwoaDocType' => 'act',
-                            'adwoaDocLabel' => 'Explain Simply',
-                            'adwoaDocExcerpt' => $allPost1992Article['content'] ?? '',
-                        ])
                     </div>
                 </div>
             </section>

@@ -719,7 +719,28 @@
             @if($sectionTitle)
                 <div class="content-section-title">
                     <i class="fa-solid fa-balance-scale"></i>
-                    <span>{{ $sectionTitle }}</span>
+                    <div class="adwoa-section-heading-stack">
+                        <span class="adwoa-section-heading-title">{{ $sectionTitle }}</span>
+                        @include('partials._adwoa_explain_button', [
+                            'adwoaDocTitle' => $actTitle,
+                            'adwoaDocSection' => $sectionTitle,
+                            'adwoaDocType' => 'constitution',
+                            'adwoaDocLabel' => 'Explain Simply',
+                            'adwoaDocExcerpt' => $constitutionContent['articles'] ?? '',
+                        ])
+                    </div>
+                </div>
+            @else
+                <div class="content-section-title">
+                    <div class="adwoa-section-heading-stack">
+                        @include('partials._adwoa_explain_button', [
+                            'adwoaDocTitle' => $actTitle,
+                            'adwoaDocSection' => $sectionTitle,
+                            'adwoaDocType' => 'constitution',
+                            'adwoaDocLabel' => 'Explain Simply',
+                            'adwoaDocExcerpt' => $constitutionContent['articles'] ?? '',
+                        ])
+                    </div>
                 </div>
             @endif
         </div>
@@ -731,13 +752,6 @@
             <div class="content">
                 {!! $constitutionContent['articles'] !!}
             </div>
-            @include('partials._adwoa_explain_button', [
-                'adwoaDocTitle' => $actTitle,
-                'adwoaDocSection' => $sectionTitle,
-                'adwoaDocType' => 'constitution',
-                'adwoaDocLabel' => 'Explain Simply',
-                'adwoaDocExcerpt' => $constitutionContent['articles'] ?? '',
-            ])
         </div>
     </div>
 

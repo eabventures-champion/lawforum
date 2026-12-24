@@ -789,46 +789,58 @@
         text-align: center;
     }
 
-    .adwoa-explain-bar {
+    .adwoa-section-heading-stack {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin: 22px 0 0 0;
-        padding: 10px 14px;
-        border-radius: 11px;
-        background: rgba(16, 185, 129, 0.09);
-        border: 1px solid rgba(16, 185, 129, 0.28);
-        user-select: none;
-        box-sizing: border-box;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .adwoa-section-heading-title {
+        display: block;
         width: 100%;
     }
 
+    .adwoa-explain-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: none;
+        user-select: none;
+        max-width: 100%;
+    }
+
     .adwoa-explain-text {
-        font-size: 12.5px;
-        line-height: 1.4;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.35;
         color: inherit;
-        opacity: 0.9;
-        min-width: 0;
+        opacity: 0.72;
+        letter-spacing: 0;
     }
 
     .adwoa-explain-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
         border: 1px solid #059669;
         background: linear-gradient(135deg, #10b981 0%, #047857 100%);
         color: #ffffff;
         font-family: inherit;
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 700;
+        line-height: 1.25;
         cursor: pointer;
         white-space: nowrap;
-        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+        box-shadow: 0 3px 10px rgba(4, 120, 87, 0.22);
         transition: transform 0.15s ease, opacity 0.15s ease;
         box-sizing: border-box;
     }
@@ -839,27 +851,31 @@
     }
 
     @media (max-width: 640px) {
+        .adwoa-section-heading-stack {
+            gap: 6px;
+        }
+
         .adwoa-explain-bar {
+            display: flex;
             flex-direction: column;
-            align-items: stretch;
-            gap: 9px;
-            padding: 12px;
-            margin-top: 18px;
+            align-items: flex-start;
+            gap: 5px;
+            width: 100%;
         }
 
         .adwoa-explain-text {
-            text-align: center;
-            font-size: 12.5px;
+            font-size: 11.5px;
+            text-align: left;
         }
 
         .adwoa-explain-btn {
             width: 100%;
-            min-height: 40px;
-            padding: 10px 14px;
-            font-size: 13px;
+            max-width: 240px;
+            min-height: 36px;
+            padding: 7px 14px;
+            font-size: 12px;
             white-space: normal;
             text-align: center;
-            line-height: 1.3;
         }
 
         .adwoa-root {

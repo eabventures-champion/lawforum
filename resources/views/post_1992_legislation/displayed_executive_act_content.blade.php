@@ -12,7 +12,16 @@
 <div class="content-header-wrap">
     <div class="content-meta-header">
         <div class="content-section-title">
-            <span>{{ $allExecutiveAct['section'] }}</span>
+            <div class="adwoa-section-heading-stack">
+                <span class="adwoa-section-heading-title">{{ $allExecutiveAct['section'] }}</span>
+                @include('partials._adwoa_explain_button', [
+                    'adwoaDocTitle' => $allExecutiveAct['executive_act'] ?? 'Executive Act',
+                    'adwoaDocSection' => $allExecutiveAct['section'] ?? '',
+                    'adwoaDocType' => 'act',
+                    'adwoaDocLabel' => 'Explain Simply',
+                    'adwoaDocExcerpt' => $allExecutiveAct['content'] ?? '',
+                ])
+            </div>
         </div>
         <div class="content-act-header">
             <button type="button"
@@ -38,13 +47,6 @@
         <div class="content">
             {!! $allExecutiveAct['content'] !!}
         </div>
-        @include('partials._adwoa_explain_button', [
-            'adwoaDocTitle' => $allExecutiveAct['executive_act'] ?? 'Executive Act',
-            'adwoaDocSection' => $allExecutiveAct['section'] ?? '',
-            'adwoaDocType' => 'act',
-            'adwoaDocLabel' => 'Explain Simply',
-            'adwoaDocExcerpt' => $allExecutiveAct['content'] ?? '',
-        ])
     </div>
 </div>
 

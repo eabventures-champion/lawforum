@@ -17,7 +17,16 @@
 <div class="content-header-wrap">
     <div class="content-meta-header">
         <div class="content-section-title">
-            <span>{{ $sectionTitle }}</span>
+            <div class="adwoa-section-heading-stack">
+                <span class="adwoa-section-heading-title">{{ $sectionTitle }}</span>
+                @include('partials._adwoa_explain_button', [
+                    'adwoaDocTitle' => $actTitle,
+                    'adwoaDocSection' => $sectionTitle,
+                    'adwoaDocType' => 'act',
+                    'adwoaDocLabel' => 'Explain Simply',
+                    'adwoaDocExcerpt' => $amendedAct['content'] ?? '',
+                ])
+            </div>
         </div>
         <div class="content-act-header">
             <button type="button"
@@ -43,13 +52,6 @@
         <div class="content">
             {!! $amendedAct['content'] !!}
         </div>
-        @include('partials._adwoa_explain_button', [
-            'adwoaDocTitle' => $actTitle,
-            'adwoaDocSection' => $sectionTitle,
-            'adwoaDocType' => 'act',
-            'adwoaDocLabel' => 'Explain Simply',
-            'adwoaDocExcerpt' => $amendedAct['content'] ?? '',
-        ])
     </div>
 </div>
 

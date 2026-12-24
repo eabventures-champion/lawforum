@@ -12,7 +12,16 @@
 <div class="content-header-wrap">
     <div class="content-meta-header">
         <div class="content-section-title">
-            <span>{{ $allConstitutionalAct['section'] }}</span>
+            <div class="adwoa-section-heading-stack">
+                <span class="adwoa-section-heading-title">{{ $allConstitutionalAct['section'] }}</span>
+                @include('partials._adwoa_explain_button', [
+                    'adwoaDocTitle' => $allConstitutionalAct['constitutional_act'] ?? 'Constitutional Act',
+                    'adwoaDocSection' => $allConstitutionalAct['section'] ?? '',
+                    'adwoaDocType' => 'act',
+                    'adwoaDocLabel' => 'Explain Simply',
+                    'adwoaDocExcerpt' => $allConstitutionalAct['content'] ?? '',
+                ])
+            </div>
         </div>
         <div class="content-act-header">
             <button type="button"
@@ -38,13 +47,6 @@
         <div class="content">
             {!! $allConstitutionalAct['content'] !!}
         </div>
-        @include('partials._adwoa_explain_button', [
-            'adwoaDocTitle' => $allConstitutionalAct['constitutional_act'] ?? 'Constitutional Act',
-            'adwoaDocSection' => $allConstitutionalAct['section'] ?? '',
-            'adwoaDocType' => 'act',
-            'adwoaDocLabel' => 'Explain Simply',
-            'adwoaDocExcerpt' => $allConstitutionalAct['content'] ?? '',
-        ])
     </div>
 </div>
 

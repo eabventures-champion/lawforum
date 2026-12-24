@@ -13,7 +13,16 @@
 <div class="content-header-wrap">
     <div class="content-meta-header">
         <div class="content-section-title">
-            <span>{{ $amendedContent['section'] }}</span>
+            <div class="adwoa-section-heading-stack">
+                <span class="adwoa-section-heading-title">{{ $amendedContent['section'] }}</span>
+                @include('partials._adwoa_explain_button', [
+                    'adwoaDocTitle' => $amendedContent['act_title'] ?? 'Amended Act',
+                    'adwoaDocSection' => $amendedContent['section'] ?? '',
+                    'adwoaDocType' => 'act',
+                    'adwoaDocLabel' => 'Explain Simply',
+                    'adwoaDocExcerpt' => $amendedContent['content'] ?? '',
+                ])
+            </div>
         </div>
         <div class="content-act-header">
             <button type="button"
@@ -39,13 +48,6 @@
         <div class="content">
             {!! $amendedContent['content'] !!}
         </div>
-        @include('partials._adwoa_explain_button', [
-            'adwoaDocTitle' => $amendedContent['act_title'] ?? 'Amended Act',
-            'adwoaDocSection' => $amendedContent['section'] ?? '',
-            'adwoaDocType' => 'act',
-            'adwoaDocLabel' => 'Explain Simply',
-            'adwoaDocExcerpt' => $amendedContent['content'] ?? '',
-        ])
     </div>
 </div>
 
