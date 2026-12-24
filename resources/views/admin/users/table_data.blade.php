@@ -255,11 +255,11 @@
                     </div>
                     @if($user->reclaimed_at && $user->created_at)
                         @php $originalCreatedAt = \Carbon\Carbon::parse($user->created_at); @endphp
-                        <div style="font-size: 10.5px; color: #64748b; display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap;"
-                             title="Original Data record created on {{ $originalCreatedAt->format('M d, Y g:i:s A') }}">
-                            <i class="fa-solid fa-database" style="font-size: 9px; opacity: 0.7;"></i>
+                        <span class="badge" style="font-size: 10.5px; font-weight: 500; color: #ffffff; background: #000000; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; padding: 2px 7px; width: fit-content; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; white-space: nowrap;"
+                              title="Original Data record created on {{ $originalCreatedAt->format('M d, Y g:i:s A') }}">
+                            <i class="fa-solid fa-database" style="font-size: 9px; opacity: 0.85;"></i>
                             <span>Data: {{ $originalCreatedAt->format('M d, Y · g:i A') }}</span>
-                        </div>
+                        </span>
                     @endif
                 </td>
                 <td>
