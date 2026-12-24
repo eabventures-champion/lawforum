@@ -280,16 +280,9 @@ class UserController extends Controller
             $query->activeDirectory();
         }
 
-        $usersQuery = $query->with(['subscription', 'teamMembership.owner', 'teamMembers.member']);
-        if (!$request->filled('filter')) {
-            $usersQuery->orderByRaw(
-                "COALESCE((SELECT COALESCE(owner.reclaimed_at, owner.created_at) FROM subscription_team_members stm JOIN users owner ON owner.id = stm.owner_id WHERE stm.member_id = users.id AND stm.status = 'accepted' LIMIT 1), COALESCE(users.reclaimed_at, users.created_at)) DESC"
-            );
-        }
-        $users = $usersQuery
-            ->orderByRaw("COALESCE((SELECT owner_id FROM subscription_team_members WHERE member_id = users.id AND status = 'accepted' LIMIT 1), users.id) DESC")
-            ->orderByRaw("CASE WHEN (SELECT 1 FROM subscription_team_members WHERE member_id = users.id AND status = 'accepted' LIMIT 1) IS NULL THEN 0 ELSE 1 END ASC")
-            ->orderBy('created_at', 'desc')
+        $users = $query->with(['subscription', 'teamMembership.owner', 'teamMembers.member'])
+            ->orderBy('users.created_at', 'desc')
+            ->orderBy('users.id', 'desc')
             ->paginate(10)
             ->withQueryString();
 

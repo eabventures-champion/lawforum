@@ -1,0 +1,383 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\RegistrationGuard;
+use App\User;
+use Carbon\Carbon;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class AdminUsersDirectoryTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->setUpSqliteSchema();
+
+        Mail::fake();
+        Notification::fake();
+
+        RateLimiter::clear('reg-ip-min:127.0.0.1');
+        RateLimiter::clear('reg-ip-hr:127.0.0.1');
+
+        config([
+            'services.turnstile.enabled' => false,
+            'registration_protection.timing_enabled' => true,
+            'registration_protection.min_submit_seconds' => 3,
+            'registration_protection.check_email_dns' => false,
+        ]);
+    }
+
+    protected function setUpSqliteSchema(): void
+    {
+        Schema::dropIfExists('subscription_team_members');
+        Schema::dropIfExists('subscriptions');
+        Schema::dropIfExists('payment_settings');
+        Schema::dropIfExists('maintenance_settings');
+        Schema::dropIfExists('demo_settings');
+        Schema::dropIfExists('researcher_types');
+        Schema::dropIfExists('registration_settings');
+        Schema::dropIfExists('admin_notifications');
+        Schema::dropIfExists('users');
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->string('lname')->nullable();
+            $table->string('email')->unique();
+            $table->string('phone')->nullable();
+            $table->string('country')->nullable();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->unsignedInteger('role_id')->nullable();
+            $table->string('user_type')->nullable();
+            $table->string('admin_role', 60)->nullable();
+            $table->text('admin_permissions')->nullable();
+            $table->string('admin_status', 30)->nullable();
+            $table->text('status_reason')->nullable();
+            $table->timestamp('status_updated_at')->nullable();
+            $table->string('researcher_type')->nullable();
+            $table->string('researcher_type_other')->nullable();
+            $table->string('id_card_no', 100)->nullable();
+            $table->unsignedSmallInteger('year_of_completion')->nullable();
+            $table->string('institution')->nullable();
+            $table->boolean('check_subscription')->default(0);
+            $table->unsignedBigInteger('subscription_id')->nullable();
+            $table->date('subscription_expiry')->nullable();
+            $table->boolean('registration_locked')->default(false);
+            $table->timestamp('reclaimed_at')->nullable();
+            $table->boolean('in_all_users')->default(false);
+            $table->boolean('is_demo_mode')->default(false);
+            $table->timestamp('demo_started_at')->nullable();
+            $table->timestamp('demo_custom_end_at')->nullable();
+            $table->unsignedInteger('demo_custom_total_days')->nullable();
+            $table->boolean('demo_extended')->default(false);
+            $table->boolean('demo_used')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('subscriptions', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('type')->nullable();
+            $table->decimal('price', 10, 2)->default(0);
+            $table->unsignedInteger('max_users')->default(1);
+            $table->timestamps();
+        });
+
+        Schema::create('subscription_team_members', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('owner_id')->nullable();
+            $table->unsignedBigInteger('member_id')->nullable();
+            $table->string('email')->nullable();
+            $table->string('invite_token')->nullable();
+            $table->string('status')->default('pending');
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('admin_notifications', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('type')->nullable();
+            $table->text('data')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('registration_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('researcher_types', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('demo_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('payment_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('maintenance_settings', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->string('label')->nullable();
+            $table->string('type')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    protected function makeSuperAdmin(): User
+    {
+        return User::create([
+            'name' => 'Super',
+            'lname' => 'Admin',
+            'email' => User::SUPER_ADMIN_EMAIL,
+            'password' => bcrypt('AdminPass123!'),
+            'role_id' => 1,
+            'admin_role' => 'super_admin',
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+            'email_verified_at' => now(),
+            'registration_locked' => true,
+            'in_all_users' => true,
+        ]);
+    }
+
+    protected function validPayload(array $overrides = []): array
+    {
+        $tsField = RegistrationGuard::timestampFieldName();
+        $hpField = RegistrationGuard::honeypotFieldName();
+
+        return array_merge([
+            'name' => 'Kwame',
+            'lname' => 'Addo',
+            'country' => 'Ghana',
+            'phone' => '+233241234567',
+            'email' => 'kwame.new@example.com',
+            'user_type' => 'lawyer',
+            'password' => 'SecretPass123!',
+            'password_confirmation' => 'SecretPass123!',
+            $tsField => RegistrationGuard::generateTimestampToken(now()->subSeconds(10)->timestamp),
+            $hpField => '',
+        ], $overrides);
+    }
+
+    public function test_admin_users_table_shows_created_at_signup_date_and_time_below_subscription_status(): void
+    {
+        $admin = $this->makeSuperAdmin();
+
+        $activeTime = Carbon::create(2026, 12, 20, 14, 35, 10);
+        $activeUser = User::create([
+            'name' => 'Active',
+            'lname' => 'Subscriber',
+            'email' => 'active.sub@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'lawyer',
+            'check_subscription' => 1,
+            'subscription_expiry' => now()->addDays(30)->toDateString(),
+            'in_all_users' => true,
+        ]);
+        $activeUser->forceFill(['created_at' => $activeTime])->save();
+
+        $inactiveTime = Carbon::create(2026, 12, 18, 9, 5, 42);
+        $inactiveUser = User::create([
+            'name' => 'Inactive',
+            'lname' => 'Member',
+            'email' => 'inactive.mem@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'researcher',
+            'check_subscription' => 0,
+            'in_all_users' => true,
+        ]);
+        $inactiveUser->forceFill(['created_at' => $inactiveTime])->save();
+
+        $response = $this->actingAs($admin)->get('/admin/users');
+
+        $response->assertStatus(200);
+        $response->assertSee($activeTime->format('M d, Y · g:i A'), false);
+        $response->assertSee('Signed up on ' . $activeTime->format('M d, Y g:i:s A'), false);
+        $response->assertSee($inactiveTime->format('M d, Y · g:i A'), false);
+        $response->assertSee('Signed up on ' . $inactiveTime->format('M d, Y g:i:s A'), false);
+    }
+
+    public function test_new_and_reclaimed_registrations_appear_in_all_users_not_data(): void
+    {
+        $admin = $this->makeSuperAdmin();
+
+        // Pre-existing legacy Data account eligible for one-time reclaim
+        $legacy = User::create([
+            'name' => 'Legacy',
+            'lname' => 'Archive',
+            'email' => 'legacy.reclaim@example.com',
+            'phone' => '+233240000111',
+            'country' => 'Ghana',
+            'password' => bcrypt('OldPass123!'),
+            'registration_locked' => false,
+            'in_all_users' => false,
+        ]);
+        $legacy->forceFill(['created_at' => Carbon::create(2022, 5, 1, 10, 0, 0)])->save();
+
+        // 1. Fresh registration
+        $freshResp = $this->post('/register', $this->validPayload([
+            'email' => 'fresh.user@example.com',
+            'phone' => '+233241234901',
+        ]));
+        $freshResp->assertRedirect(route('register.choose-plan'));
+        auth()->logout();
+
+        // 2. Reclaimed legacy registration
+        $reclaimResp = $this->post('/register', $this->validPayload([
+            'name' => 'Reclaimed',
+            'lname' => 'User',
+            'email' => 'legacy.reclaim@example.com',
+            'phone' => '+233241234902',
+        ]));
+        $reclaimResp->assertRedirect(route('register.choose-plan'));
+        auth()->logout();
+
+        $freshUser = User::where('email', 'fresh.user@example.com')->firstOrFail();
+        $reclaimedUser = User::where('email', 'legacy.reclaim@example.com')->firstOrFail();
+
+        $this->assertTrue((bool) $freshUser->in_all_users);
+        $this->assertTrue((bool) $reclaimedUser->in_all_users);
+
+        $allUsersResp = $this->actingAs($admin)->get('/admin/users');
+        $allUsersResp->assertStatus(200);
+        $allUsersResp->assertSee('fresh.user@example.com');
+        $allUsersResp->assertSee('legacy.reclaim@example.com');
+
+        $dataUsersResp = $this->actingAs($admin)->get('/admin/users?filter=data');
+        $dataUsersResp->assertStatus(200);
+        $dataUsersResp->assertDontSee('fresh.user@example.com');
+        $dataUsersResp->assertDontSee('legacy.reclaim@example.com');
+    }
+
+    public function test_user_create_defaults_in_all_users_to_true_unless_explicitly_false(): void
+    {
+        $defaulted = User::create([
+            'name' => 'Default',
+            'lname' => 'User',
+            'email' => 'default.inall@example.com',
+            'password' => bcrypt('SecretPass123!'),
+        ]);
+
+        $explicitFalse = User::create([
+            'name' => 'Archive',
+            'lname' => 'Row',
+            'email' => 'archive.row@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'in_all_users' => false,
+        ]);
+
+        $this->assertTrue((bool) $defaulted->fresh()->in_all_users);
+        $this->assertFalse((bool) $explicitFalse->fresh()->in_all_users);
+    }
+
+    public function test_sync_new_registrations_promotes_post_dec16_and_preserves_legacy_locked_rows(): void
+    {
+        $newLocked = User::create([
+            'name' => 'Recent',
+            'lname' => 'Signup',
+            'email' => 'recent.locked@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'registration_locked' => true,
+            'in_all_users' => false,
+        ]);
+        $newLocked->forceFill(['created_at' => '2026-12-17 15:00:00'])->save();
+
+        $reclaimedOld = User::create([
+            'name' => 'Reclaimed',
+            'lname' => 'Old',
+            'email' => 'reclaimed.old@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'registration_locked' => true,
+            'reclaimed_at' => '2026-12-17 16:00:00',
+            'in_all_users' => false,
+        ]);
+        $reclaimedOld->forceFill(['created_at' => '2021-01-10 10:00:00'])->save();
+
+        $legacyLocked = User::create([
+            'name' => 'Legacy',
+            'lname' => 'Locked',
+            'email' => 'legacy.locked@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'registration_locked' => true,
+            'in_all_users' => false,
+        ]);
+        $legacyLocked->forceFill(['created_at' => '2020-11-26 11:46:18'])->save();
+
+        User::syncNewRegistrationsToAllUsers();
+
+        $this->assertTrue((bool) $newLocked->fresh()->in_all_users);
+        $this->assertTrue((bool) $reclaimedOld->fresh()->in_all_users);
+        $this->assertFalse((bool) $legacyLocked->fresh()->in_all_users);
+    }
+
+    public function test_admin_users_table_is_ordered_by_created_at_descending_newest_first(): void
+    {
+        $admin = $this->makeSuperAdmin();
+        $admin->forceFill(['created_at' => Carbon::create(2026, 1, 1, 8, 0, 0)])->save();
+
+        // Created first (oldest), even though reclaimed_at is newest — must appear AFTER newer created_at users
+        $oldestWithReclaim = User::create([
+            'name' => 'Oldest',
+            'lname' => 'Reclaimed',
+            'email' => 'oldest.reclaimed@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'reclaimed_at' => Carbon::create(2026, 12, 24, 12, 0, 0),
+            'in_all_users' => true,
+        ]);
+        $oldestWithReclaim->forceFill(['created_at' => Carbon::create(2026, 12, 10, 9, 0, 0)])->save();
+
+        // Created most recently (newest) — must appear FIRST
+        $newest = User::create([
+            'name' => 'Newest',
+            'lname' => 'Signup',
+            'email' => 'newest.signup@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'in_all_users' => true,
+        ]);
+        $newest->forceFill(['created_at' => Carbon::create(2026, 12, 23, 18, 30, 0)])->save();
+
+        // Created in between — must appear SECOND
+        $middle = User::create([
+            'name' => 'Middle',
+            'lname' => 'Signup',
+            'email' => 'middle.signup@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'in_all_users' => true,
+        ]);
+        $middle->forceFill(['created_at' => Carbon::create(2026, 12, 19, 14, 15, 0)])->save();
+
+        $response = $this->actingAs($admin)->get('/admin/users');
+
+        $response->assertStatus(200);
+        $response->assertSeeInOrder([
+            'newest.signup@example.com',
+            'middle.signup@example.com',
+            'oldest.reclaimed@example.com',
+            User::SUPER_ADMIN_EMAIL,
+        ]);
+    }
+}

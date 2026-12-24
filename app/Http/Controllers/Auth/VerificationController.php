@@ -63,6 +63,10 @@ class VerificationController extends Controller
         $wasAlreadyVerified = $user->hasVerifiedEmail();
         if (!$wasAlreadyVerified) {
             $user->markEmailAsVerified();
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'in_all_users') && !$user->in_all_users && ($user->registration_locked || $user->reclaimed_at)) {
+                $user->in_all_users = true;
+                $user->save();
+            }
             event(new Verified($user));
             app(UserSignupNotifier::class)->handleVerifiedSignup($user);
         }

@@ -243,6 +243,10 @@ class TeamController extends Controller
                 $invitee->email_verified_at = now();
                 $dirty = true;
             }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'in_all_users') && !$invitee->in_all_users) {
+                $invitee->in_all_users = true;
+                $dirty = true;
+            }
             $hasOwnActivePaidSub = $invitee->check_subscription && $invitee->subscription_expiry && \Carbon\Carbon::parse($invitee->subscription_expiry)->isFuture();
             if (!$hasOwnActivePaidSub && ($invitee->is_demo_mode || $invitee->demo_started_at)) {
                 $invitee->is_demo_mode = false;

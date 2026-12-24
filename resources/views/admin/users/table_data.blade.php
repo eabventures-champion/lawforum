@@ -238,6 +238,14 @@
                             @endif
                         </div>
                     @endif
+                    @php
+                        $signupCreatedAt = $user->created_at ? \Carbon\Carbon::parse($user->created_at) : null;
+                    @endphp
+                    <div style="font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 5px; margin-top: 5px; white-space: nowrap;"
+                         @if($signupCreatedAt) title="Signed up on {{ $signupCreatedAt->format('M d, Y g:i:s A') }}" @endif>
+                        <i class="fa-regular fa-clock" style="font-size: 10px; opacity: 0.75;"></i>
+                        <span>{{ $signupCreatedAt ? $signupCreatedAt->format('M d, Y · g:i A') : 'N/A' }}</span>
+                    </div>
                 </td>
                 <td>
                     <div class="user-action-dropdown">

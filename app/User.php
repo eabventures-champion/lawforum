@@ -229,6 +229,24 @@ class User extends Authenticatable implements MustVerifyEmail
         'info@legalsforum.com',
     ];
 
+    protected static function booted()
+    {
+        static::creating(function (self $user) {
+            if (
+                !array_key_exists('in_all_users', $user->getAttributes())
+                || $user->getAttributes()['in_all_users'] === null
+            ) {
+                try {
+                    if (Schema::hasColumn('users', 'in_all_users')) {
+                        $user->in_all_users = true;
+                    }
+                } catch (\Throwable $e) {
+                    // Ignore if schema check is unavailable during early bootstrap
+                }
+            }
+        });
+    }
+
     /**
      * Ensure the in_all_users partition column exists and is backfilled for existing accounts.
      */
@@ -246,6 +264,8 @@ class User extends Authenticatable implements MustVerifyEmail
                     $table->boolean('in_all_users')->default(false)->index()->after('reclaimed_at');
                 });
                 static::backfillActiveDirectoryEmails();
+            } else {
+                static::syncNewRegistrationsToAllUsers();
             }
         } catch (\Throwable $e) {
             logger()->warning('Could not verify in_all_users column: ' . $e->getMessage());
@@ -253,7 +273,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Mark the 16 seed allowlist accounts and any reclaimed accounts as belonging to All Users.
+     * Mark the 16 seed allowlist accounts and any reclaimed or newly registered accounts as belonging to All Users.
      */
     public static function backfillActiveDirectoryEmails(): void
     {
@@ -272,6 +292,45 @@ class User extends Authenticatable implements MustVerifyEmail
                 $q->whereRaw("LOWER(TRIM(email)) IN ({$placeholders})", $emails);
                 if (Schema::hasColumn('users', 'reclaimed_at')) {
                     $q->orWhereNotNull('reclaimed_at');
+                }
+            })
+            ->update(['in_all_users' => true]);
+
+        static::syncNewRegistrationsToAllUsers();
+    }
+
+    /**
+     * Ensure any reclaimed accounts and newly registered accounts created since the registration lock
+     * rollout (2026-12-16) are promoted into All Users without pulling pre-Dec-16 legacy Data rows.
+     */
+    public static function syncNewRegistrationsToAllUsers(): void
+    {
+        if (!Schema::hasColumn('users', 'in_all_users')) {
+            return;
+        }
+
+        $hasReclaimed = Schema::hasColumn('users', 'reclaimed_at');
+        $hasRegLocked = Schema::hasColumn('users', 'registration_locked');
+
+        if (!$hasReclaimed && !$hasRegLocked) {
+            return;
+        }
+
+        self::query()
+            ->where(function ($q) {
+                $q->where('in_all_users', false)
+                  ->orWhereNull('in_all_users');
+            })
+            ->where(function ($q) use ($hasReclaimed, $hasRegLocked) {
+                if ($hasReclaimed) {
+                    $q->whereNotNull('reclaimed_at');
+                }
+                if ($hasRegLocked) {
+                    $method = $hasReclaimed ? 'orWhere' : 'where';
+                    $q->{$method}(function ($lockedQuery) {
+                        $lockedQuery->where('registration_locked', true)
+                                    ->where('created_at', '>=', '2026-12-16 00:00:00');
+                    });
                 }
             })
             ->update(['in_all_users' => true]);

@@ -346,6 +346,7 @@ class RegisterController extends Controller
         $existingUser = User::findByNormalizedEmail($cleanEmail);
         if ($existingUser && User::canReclaimForRegistration($existingUser)) {
             $existingUser->fill($attributes);
+            $existingUser->in_all_users = true;
             $existingUser->email_verified_at = null;
             $existingUser->remember_token = null;
             $existingUser->reclaimed_at = \Carbon\Carbon::now();
