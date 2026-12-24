@@ -312,39 +312,12 @@
         border: 1px solid #e2e8f0;
         border-radius: 13px;
         padding: 16px;
-        display: grid;
-        grid-template-columns: 46px minmax(0, 1fr);
-        column-gap: 14px;
-        row-gap: 6px;
-        align-items: start;
-    }
-
-    .lf-di-fpanel-icon {
-        grid-column: 1;
-        grid-row: 1 / span 3;
-        width: 46px;
-        height: 46px;
-        border-radius: 12px;
-        background: #10b981;
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        flex-shrink: 0;
-    }
-
-    .lf-di-fpanel-title {
-        grid-column: 2;
-        font-size: 11.5px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #0f766e;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
     }
 
     .lf-di-fpanel-headline {
-        grid-column: 2;
         margin: 0;
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         font-size: 16px;
@@ -354,7 +327,6 @@
     }
 
     .lf-di-fpanel-desc {
-        grid-column: 2;
         margin: 2px 0 8px;
         font-size: 13px;
         line-height: 1.5;
@@ -362,7 +334,6 @@
     }
 
     .lf-di-fpanel-benefits {
-        grid-column: 2;
         list-style: none;
         margin: 0;
         padding: 0;
@@ -630,21 +601,7 @@
         }
 
         .lf-di-fpanel {
-            grid-template-columns: 38px minmax(0, 1fr);
-            column-gap: 10px;
             padding: 13px;
-        }
-
-        .lf-di-fpanel-icon {
-            width: 38px;
-            height: 38px;
-            font-size: 15px;
-            grid-row: 1 / span 2;
-        }
-
-        .lf-di-fpanel-desc,
-        .lf-di-fpanel-benefits {
-            grid-column: 1 / -1;
         }
 
         .lf-di-roles-grid {
@@ -724,10 +681,6 @@
                 </div>
 
                 <div class="lf-di-fpanel" role="tabpanel">
-                    <div class="lf-di-fpanel-icon" id="lfDiFeatureIcon">
-                        <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
-                    </div>
-                    <div class="lf-di-fpanel-title" id="lfDiFeatureTitle">Bookmarks</div>
                     <h3 class="lf-di-fpanel-headline" id="lfDiFeatureHeadline">Save Key Statutes &amp; Case Laws Instantly</h3>
                     <p class="lf-di-fpanel-desc" id="lfDiFeatureDesc">Keep key sections of the Constitution, Acts, and judgments one click away.</p>
                     <ul class="lf-di-fpanel-benefits" id="lfDiFeatureBenefits">
@@ -939,25 +892,11 @@
                 return;
             }
 
-            var iconEl = document.getElementById('lfDiFeatureIcon');
-            var titleEl = document.getElementById('lfDiFeatureTitle');
             var headlineEl = document.getElementById('lfDiFeatureHeadline');
             var descEl = document.getElementById('lfDiFeatureDesc');
             var stepEl = document.getElementById('lfDiFeatureStep');
             var listEl = document.getElementById('lfDiFeatureBenefits');
 
-            if (iconEl) {
-                iconEl.style.background = data.accent;
-                iconEl.innerHTML = '';
-                var iTag = document.createElement('i');
-                iTag.className = data.icon;
-                iTag.setAttribute('aria-hidden', 'true');
-                iconEl.appendChild(iTag);
-            }
-            if (titleEl) {
-                titleEl.textContent = data.title;
-                titleEl.style.color = data.accent;
-            }
             if (headlineEl) {
                 headlineEl.textContent = data.headline;
             }
