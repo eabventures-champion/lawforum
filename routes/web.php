@@ -820,6 +820,14 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::put('tawk-visits/{visit}', 'Admin\TawkVisitController@update')->name('admin.tawk-visits.update');
     Route::delete('tawk-visits/{visit}', 'Admin\TawkVisitController@destroy')->name('admin.tawk-visits.destroy');
 
+    // Homepage Events & Seasonal Gift Packages (Super Admin Only)
+    Route::get('homepage-events', 'Admin\HomepageEventController@index')->name('admin.homepage-events.index');
+    Route::post('homepage-events', 'Admin\HomepageEventController@store')->name('admin.homepage-events.store');
+    Route::put('homepage-events/{event}', 'Admin\HomepageEventController@update')->name('admin.homepage-events.update');
+    Route::post('homepage-events/{event}/toggle', 'Admin\HomepageEventController@toggleActive')->name('admin.homepage-events.toggle');
+    Route::get('homepage-events/{event}/preview', 'Admin\HomepageEventController@preview')->name('admin.homepage-events.preview');
+    Route::delete('homepage-events/{event}', 'Admin\HomepageEventController@destroy')->name('admin.homepage-events.destroy');
+
     // System Operating Mode (Standard Mode vs Researcher Event Mode)
     Route::post('system-mode/update', 'Admin\DashboardController@updateSystemMode')->name('admin.system-mode.update');
 
@@ -935,6 +943,9 @@ Route::post('maintenance/verify', 'MaintenanceController@verify')->name('mainten
 Route::post('/adwoa/ask', 'AdwoaChatController@ask')->middleware('throttle:adwoa-chat')->name('adwoa.ask');
 Route::post('/adwoa/feedback', 'AdwoaChatController@feedback')->middleware('throttle:adwoa-events')->name('adwoa.feedback');
 Route::post('/adwoa/event', 'AdwoaChatController@trackEvent')->middleware('throttle:adwoa-events')->name('adwoa.event');
+
+// Public Homepage Seasonal Events PDF Download (No login/guest-gate required)
+Route::get('/events/{slug}/download', 'HomepageEventPublicController@download')->name('homepage-events.download');
 
 // Fallback route to serve gavel favicon assets if missing from webroot (e.g. Hostinger public_html)
 Route::get('/logo/favicon/{file}', function (string $file) {

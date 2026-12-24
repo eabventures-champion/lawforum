@@ -1,0 +1,331 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\HomepageEvent;
+use App\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class HomepageEventsTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+        $this->setUpSqliteSchema();
+        Cache::flush();
+    }
+
+    protected function setUpSqliteSchema(): void
+    {
+        foreach ([
+            'homepage_events',
+            'payment_settings',
+            'maintenance_settings',
+            'admin_notifications',
+            'subscription_team_members',
+            'registration_settings',
+            'ad_campaigns',
+            'users',
+            'news_contents',
+            'post1992_acts',
+            'pre1992_legislation_acts',
+            'constitutional_acts',
+            'executive_acts',
+            'subscriptions',
+        ] as $table) {
+            Schema::dropIfExists($table);
+        }
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->string('lname')->nullable();
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->unsignedInteger('role_id')->nullable();
+            $table->string('user_type')->nullable();
+            $table->string('country')->nullable();
+            $table->string('phone')->nullable();
+            $table->boolean('check_subscription')->default(0);
+            $table->unsignedBigInteger('subscription_id')->nullable();
+            $table->date('subscription_expiry')->nullable();
+            $table->boolean('is_admin')->default(0);
+            $table->string('admin_role', 60)->nullable();
+            $table->text('admin_permissions')->nullable();
+            $table->string('admin_status', 30)->nullable();
+            $table->string('status_reason')->nullable();
+            $table->boolean('in_all_users')->default(1);
+            $table->boolean('migrated_from_data')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('subscriptions', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('type')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('news_contents', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('title')->nullable();
+            $table->text('extract')->nullable();
+            $table->string('news_category')->nullable();
+            $table->string('image')->nullable();
+            $table->timestamps();
+        });
+
+        foreach (['post1992_acts', 'pre1992_legislation_acts', 'constitutional_acts', 'executive_acts'] as $lawTable) {
+            Schema::create($lawTable, function (Blueprint $table) {
+                $table->bigIncrements('id');
+                $table->string('title')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        foreach (['payment_settings', 'maintenance_settings', 'registration_settings'] as $kvTable) {
+            Schema::create($kvTable, function (Blueprint $table) {
+                $table->bigIncrements('id');
+                $table->string('key')->unique();
+                $table->text('value')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        Schema::create('admin_notifications', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('type')->nullable();
+            $table->text('data')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('subscription_team_members', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('owner_id')->nullable();
+            $table->unsignedBigInteger('member_id')->nullable();
+            $table->string('status', 30)->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('ad_campaigns', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('status')->nullable();
+            $table->timestamps();
+        });
+
+        $migration = require database_path('migrations/2026_12_24_210000_create_homepage_events_table.php');
+        $migration->up();
+    }
+
+    protected function makeSuperAdmin(): User
+    {
+        $user = (new User())->forceFill([
+            'name' => 'Super',
+            'lname' => 'Admin',
+            'email' => User::SUPER_ADMIN_EMAIL,
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'super_admin',
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $user->save();
+
+        return $user;
+    }
+
+    protected function makeSubAdmin(): User
+    {
+        $user = (new User())->forceFill([
+            'name' => 'Sub',
+            'lname' => 'Admin',
+            'email' => 'subadmin@legalsforum.com',
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'administrator',
+            'admin_permissions' => ['dashboard', 'site_appearance'],
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $user->save();
+
+        return $user;
+    }
+
+    protected function makeFakePdf(string $name = 'christmas-pack.pdf'): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent(
+            $name,
+            "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF"
+        );
+    }
+
+    public function test_migration_seeds_active_christmas_event(): void
+    {
+        $event = HomepageEvent::activeForHomepage();
+        $this->assertNotNull($event);
+        $this->assertSame('christmas-gift-package', $event->slug);
+        $this->assertSame('christmas', $event->theme);
+        $this->assertSame('FREE GIFT', $event->badge_label);
+        $this->assertTrue($event->is_active);
+        $this->assertFalse($event->hasPdfFile());
+    }
+
+    public function test_guests_regular_users_and_sub_admins_cannot_manage_events(): void
+    {
+        $this->get('/admin/homepage-events')->assertRedirect('/login');
+        $this->post('/admin/homepage-events', [])->assertRedirect('/login');
+
+        $regular = (new User())->forceFill([
+            'name' => 'Regular',
+            'email' => 'regular@example.com',
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 0,
+        ]);
+        $regular->save();
+        $this->actingAs($regular)->get('/admin/homepage-events')->assertStatus(403);
+
+        $subAdmin = $this->makeSubAdmin();
+        $this->actingAs($subAdmin)->get('/admin/homepage-events')->assertRedirect();
+        $this->actingAs($subAdmin)->post('/admin/homepage-events', [
+            'title' => 'Unauthorized Event',
+            'theme' => 'easter',
+        ])->assertRedirect();
+
+        $this->actingAs($subAdmin)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertDontSee('Event Gift Downloads');
+
+        $this->assertSame(1, HomepageEvent::count());
+    }
+
+    public function test_super_admin_can_upload_pdf_create_switch_preview_and_delete_events(): void
+    {
+        $superAdmin = $this->makeSuperAdmin();
+        $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/homepage-events')
+            ->assertStatus(200)
+            ->assertSee('Homepage Events &amp; Gift Packages', false)
+            ->assertSee('Christmas Gift Package')
+            ->assertSee('lfevt-svg-christmas')
+            ->assertSee('title="Edit event"', false)
+            ->assertSee('title="Delete event"', false)
+            ->assertSee('title="Hide from homepage"', false);
+
+        // Quick upload PDF to Christmas event
+        $this->actingAs($superAdmin)
+            ->put('/admin/homepage-events/' . $christmas->id, [
+                'quick_pdf_upload' => '1',
+                'pdf_file' => $this->makeFakePdf('christmas-legal-guide.pdf'),
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'))
+            ->assertSessionHas('success');
+
+        $christmas->refresh();
+        $this->assertTrue($christmas->hasPdfFile());
+        $this->assertSame('christmas-legal-guide.pdf', $christmas->file_name);
+        $this->assertGreaterThan(0, $christmas->file_size);
+
+        // Preview PDF inline
+        $this->actingAs($superAdmin)
+            ->get('/admin/homepage-events/' . $christmas->id . '/preview')
+            ->assertStatus(200);
+
+        // First-time guest can download free PDF directly (no guest gate!)
+        auth()->logout();
+        $downloadResp = $this->get('/events/' . $christmas->slug . '/download');
+        $downloadResp->assertStatus(200);
+        $this->assertStringContainsString('application/pdf', (string) $downloadResp->headers->get('Content-Type'));
+        $this->assertSame(1, $christmas->fresh()->downloads_count);
+
+        // Super Admin dashboard displays the live Event Gift Downloads count
+        $this->actingAs($superAdmin)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Event Gift Downloads')
+            ->assertSee('1 Christmas');
+
+        // Create New Year event & activate it (automatically deactivates Christmas)
+        $this->actingAs($superAdmin)
+            ->post('/admin/homepage-events', [
+                'title' => 'New Year Legal Kit',
+                'theme' => 'new_year',
+                'badge_label' => 'NEW YEAR',
+                'teaser_title' => 'Happy New Year!',
+                'teaser_text' => 'Grab your free 2027 legal guide!',
+                'pdf_file' => $this->makeFakePdf('new-year-kit.pdf'),
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'))
+            ->assertSessionHas('success');
+
+        $this->assertFalse($christmas->fresh()->is_active);
+        $newYear = HomepageEvent::where('slug', 'new-year-legal-kit')->firstOrFail();
+        $this->assertTrue($newYear->is_active);
+        $storedPath = $newYear->file_path;
+
+        // Guest cannot download deactivated Christmas event
+        auth()->logout();
+        $this->get('/events/' . $christmas->slug . '/download')->assertStatus(404);
+
+        // Rejects non-PDF upload & invalid date range
+        $this->actingAs($superAdmin)
+            ->post('/admin/homepage-events', [
+                'title' => 'Bad Event',
+                'theme' => 'easter',
+                'starts_at' => '2027-04-10',
+                'ends_at' => '2027-04-01',
+                'pdf_file' => UploadedFile::fake()->create('notes.txt', 10, 'text/plain'),
+            ])
+            ->assertSessionHasErrors(['ends_at', 'pdf_file']);
+
+        // Toggle New Year off -> no active event
+        $this->actingAs($superAdmin)
+            ->post('/admin/homepage-events/' . $newYear->id . '/toggle')
+            ->assertRedirect(route('admin.homepage-events.index'));
+        $this->assertNull(HomepageEvent::activeForHomepage());
+
+        // Delete New Year event cleans up stored PDF
+        $this->actingAs($superAdmin)
+            ->delete('/admin/homepage-events/' . $newYear->id)
+            ->assertRedirect(route('admin.homepage-events.index'));
+        $this->assertFalse(Storage::disk('public')->exists($storedPath));
+    }
+
+    public function test_widget_renders_animated_christmas_svg_and_hides_when_inactive(): void
+    {
+        $rendered = Blade::render('@include("partials._homepage_event_widget")');
+        $this->assertStringContainsString('lfHomepageEventRoot', $rendered);
+        $this->assertStringContainsString('Merry Christmas!', $rendered);
+        $this->assertStringContainsString('FREE GIFT', $rendered);
+        $this->assertStringContainsString('lfevt-svg-christmas', $rendered);
+        $this->assertStringContainsString('lfevt-tree-group', $rendered);
+        $this->assertStringContainsString('lfevt-bells-group', $rendered);
+        $this->assertStringContainsString('lfevt-box-group', $rendered);
+
+        HomepageEvent::query()->update(['is_active' => false]);
+        request()->attributes->remove('_homepage_event_widget_rendered');
+        $hidden = Blade::render('@include("partials._homepage_event_widget")');
+        $this->assertStringNotContainsString('lfHomepageEventRoot', $hidden);
+    }
+
+    public function test_download_returns_404_when_no_pdf_uploaded(): void
+    {
+        $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
+        $this->get('/events/' . $christmas->slug . '/download')->assertStatus(404);
+    }
+}

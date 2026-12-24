@@ -171,6 +171,28 @@
             {{ (int) ($tawkSummary['weeks_count'] ?? 0) }} wks &middot; {{ number_format($tawkSummary['weekly_avg'] ?? 0, 1) }} avg/wk &rarr;
         </div>
     </a>
+
+    <a href="{{ route('admin.homepage-events.index') }}" class="stat-card clickable-card" style="text-decoration: none; color: inherit; cursor: pointer; transition: transform 0.2s, border-color 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(248,113,113,0.4)';" onmouseout="this.style.transform='none'; this.style.borderColor='';" title="Click to manage Homepage Events & Gift PDFs">
+        <div class="stat-header">
+            <span class="stat-title">Event Gift Downloads</span>
+            <div class="stat-icon" style="color: #f87171;"><i class="fa-solid fa-gift"></i></div>
+        </div>
+        <div class="stat-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>{{ number_format($totalEventDownloads ?? 0) }}</span>
+            @if(!empty($activeHomepageEvent))
+                <span style="font-size: 11px; font-weight: 600; color: #fca5a5; background: rgba(248, 113, 113, 0.14); padding: 2px 8px; border-radius: 10px;">
+                    {{ number_format($activeHomepageEvent->downloads_count) }} {{ $activeHomepageEvent->themeConfig()['name'] }}
+                </span>
+            @else
+                <span style="font-size: 11px; font-weight: 600; color: #94a3b8; background: rgba(148, 163, 184, 0.14); padding: 2px 8px; border-radius: 10px;">
+                    Paused
+                </span>
+            @endif
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            {{ !empty($activeHomepageEvent) ? $activeHomepageEvent->title . ' · ' : '' }}Manage Events &rarr;
+        </div>
+    </a>
     @endif
 </div>
 

@@ -106,6 +106,10 @@ class AdminMiddleware
             return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage Tawk.to weekly visit reports.');
         }
 
+        if ($request->is('admin/homepage-events*')) {
+            return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage Homepage Events.');
+        }
+
         $required = $this->resolveRequiredPermission($request);
         if ($required !== null && !$user->hasAdminPermission($required)) {
             $label = \App\User::ADMIN_PRIVILEGES[$required]['label'] ?? $required;

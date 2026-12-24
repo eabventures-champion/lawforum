@@ -1,0 +1,650 @@
+@extends('layouts.admin')
+
+@section('title', 'Homepage Events & Gift Packages')
+
+@section('styles')
+<style>
+    .page-header.ev-page-header {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+
+    .ev-header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .ev-panel {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+    }
+
+    .ev-spotlight-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 24px;
+        align-items: center;
+    }
+
+    @media (max-width: 960px) {
+        .ev-spotlight-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .ev-preview-stage {
+        border-radius: 16px;
+        padding: 24px 16px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .ev-preview-circle {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(251, 191, 36, 0.6);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 22px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Include keyframe animations for live admin preview */
+    .lfevt-svg { display: block; overflow: visible; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35)); }
+    .lfevt-box-group { transform-box: fill-box; transform-origin: 50% 100%; animation: lfevtBoxHop 2.8s ease-in-out infinite; }
+    .lfevt-lid-group { transform-box: fill-box; transform-origin: 20% 100%; animation: lfevtLidBounce 2.8s ease-in-out infinite; }
+    .lfevt-tree-group { transform-box: fill-box; transform-origin: 50% 95%; animation: lfevtTreeSway 3.6s ease-in-out infinite; }
+    .lfevt-bell-left { transform-box: fill-box; transform-origin: 50% 8%; animation: lfevtBellSwingL 1.8s ease-in-out infinite; }
+    .lfevt-bell-right { transform-box: fill-box; transform-origin: 50% 8%; animation: lfevtBellSwingR 1.8s ease-in-out infinite; }
+    .lfevt-star-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: lfevtStarPulse 2s ease-in-out infinite; }
+    .lfevt-orn-1 { animation: lfevtTwinkle 1.4s ease-in-out infinite; }
+    .lfevt-orn-2 { animation: lfevtTwinkle 1.9s ease-in-out 0.4s infinite; }
+    .lfevt-orn-3 { animation: lfevtTwinkle 1.6s ease-in-out 0.8s infinite; }
+    .lfevt-sp-1 { transform-box: fill-box; transform-origin: center; animation: lfevtSparkleFloat 2.4s ease-in-out infinite; }
+    .lfevt-sp-2 { transform-box: fill-box; transform-origin: center; animation: lfevtSparkleFloat 2.4s ease-in-out 0.7s infinite; }
+    .lfevt-sp-3 { transform-box: fill-box; transform-origin: center; animation: lfevtSparkleFloat 2.4s ease-in-out 1.3s infinite; }
+    @keyframes lfevtBoxHop { 0%,60%,100% { transform: translateY(0); } 70% { transform: translateY(-2.5px) scale(1.03,0.98); } 80% { transform: translateY(0); } }
+    @keyframes lfevtLidBounce { 0%,55%,100% { transform: translateY(0) rotate(0); } 68% { transform: translateY(-6px) rotate(-14deg); } 80% { transform: translateY(-2px) rotate(6deg); } }
+    @keyframes lfevtTreeSway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+    @keyframes lfevtBellSwingL { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(10deg); } }
+    @keyframes lfevtBellSwingR { 0%,100% { transform: rotate(12deg); } 50% { transform: rotate(-10deg); } }
+    @keyframes lfevtStarPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+    @keyframes lfevtTwinkle { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes lfevtSparkleFloat { 0% { transform: translateY(4px) scale(0.5); opacity: 0; } 45% { transform: translateY(-4px) scale(1.1); opacity: 1; } 100% { transform: translateY(-10px) scale(0.6); opacity: 0; } }
+
+    .ev-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ev-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .ev-btn-primary {
+        border: none;
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+    .ev-btn-primary:hover { filter: brightness(1.08); color: #fff; }
+    .ev-btn-emerald {
+        border: none;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+    }
+    .ev-btn-emerald:hover { filter: brightness(1.08); color: #fff; }
+
+    .ev-icon-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .ev-input {
+        width: 100%;
+        padding: 9px 12px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 9px;
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+    }
+    .ev-input:focus { border-color: #f87171; }
+
+    .ev-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+    }
+
+    .ev-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .ev-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        background: rgba(0, 0, 0, 0.68);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    .ev-modal-card {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        width: 620px;
+        max-width: 100%;
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: 24px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+</style>
+@endsection
+
+@section('content')
+<div class="page-header ev-page-header">
+    <div style="width: 100%;">
+        <h1 class="page-title" style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-gift" style="color: #f87171;"></i>
+            Homepage Events &amp; Gift Packages
+        </h1>
+        <p class="page-subtitle">Manage the animated seasonal gift widget opposite Adwoa on the homepage (Christmas, New Year, Easter &amp; more) and upload the free downloadable PDF package.</p>
+    </div>
+
+    <div class="ev-header-bar">
+        <a href="{{ url('/') }}" target="_blank" class="ev-btn">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>View Live Homepage</span>
+        </a>
+        <button type="button" class="ev-btn ev-btn-primary" onclick="openEventModal()">
+            <i class="fa-solid fa-plus"></i>
+            <span>Create New Event</span>
+        </button>
+    </div>
+</div>
+
+@if($errors->any())
+    <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); border-left: 4px solid #ef4444; border-radius: 12px; padding: 14px 18px; margin-bottom: 22px; color: #fecaca; font-size: 13px;">
+        <strong>Please check your input:</strong>
+        <ul style="margin: 6px 0 0 18px; padding: 0;">
+            @foreach($errors->all() as $err)
+                <li>{{ $err }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+@if(!$hasTable)
+    <div class="ev-panel" style="border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); color: #fde68a;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        The <code>homepage_events</code> table has not been migrated yet. Run <code>php artisan migrate</code>.
+    </div>
+@endif
+
+<!-- KPI Strip -->
+<div class="grid-stats" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Active Homepage Event</span>
+            <div class="stat-icon" style="color: #f87171;"><i class="fa-solid fa-gift"></i></div>
+        </div>
+        <div class="stat-value" style="font-size: 20px;">
+            {{ $activeEvent ? $activeEvent->title : 'None Active' }}
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            @if($activeEvent)
+                Theme: {{ $activeEvent->themeConfig()['name'] }}
+            @else
+                Hidden from homepage
+            @endif
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Active PDF Package</span>
+            <div class="stat-icon" style="color: {{ ($activeEvent && $activeEvent->hasPdfFile()) ? '#10b981' : '#f59e0b' }};"><i class="fa-solid fa-file-pdf"></i></div>
+        </div>
+        <div class="stat-value" style="font-size: 20px; color: {{ ($activeEvent && $activeEvent->hasPdfFile()) ? '#34d399' : '#fcd34d' }};">
+            {{ ($activeEvent && $activeEvent->hasPdfFile()) ? 'Ready to Claim' : 'PDF Missing' }}
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            {{ ($activeEvent && $activeEvent->hasPdfFile()) ? ($activeEvent->file_name . ' · ' . $activeEvent->formattedFileSize()) : 'Upload a PDF below to activate downloads' }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Total Free Downloads</span>
+            <div class="stat-icon" style="color: #22d3ee;"><i class="fa-solid fa-download"></i></div>
+        </div>
+        <div class="stat-value">{{ number_format($totalDownloads) }}</div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">Across all events</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Saved Events</span>
+            <div class="stat-icon" style="color: #a78bfa;"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+        <div class="stat-value">{{ $totalEvents }}</div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">Christmas, New Year, Easter &amp; more</div>
+    </div>
+</div>
+
+<!-- Active Event Spotlight & Quick PDF Upload -->
+@if($activeEvent)
+    @php $spotTheme = $activeEvent->themeConfig(); @endphp
+    <div class="ev-panel" style="border-color: {{ $spotTheme['border'] }};">
+        <div class="ev-spotlight-grid">
+            <div class="ev-preview-stage" style="background: {{ $spotTheme['hero_gradient'] }};">
+                <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: {{ $spotTheme['accent_soft'] }}; margin-bottom: 10px;">
+                    Live Widget Preview
+                </div>
+                <div class="ev-preview-circle" style="background: {{ $spotTheme['gradient'] }};">
+                    @include('partials._homepage_event_svg', ['theme' => $activeEvent->theme, 'size' => 62, 'uid' => 'adm_spot'])
+                </div>
+                <div style="display: inline-block; background: #0f172a; color: {{ $spotTheme['accent_soft'] }}; border: 1px solid {{ $spotTheme['border'] }}; font-size: 10px; font-weight: 800; padding: 2px 9px; border-radius: 999px; letter-spacing: 0.05em;">
+                    {{ $activeEvent->badge_label ?: 'FREE GIFT' }}
+                </div>
+                <div style="font-size: 12px; color: #f8fafc; font-weight: 700; margin-top: 8px;">{{ $activeEvent->teaser_title }}</div>
+                <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">{{ $activeEvent->teaser_text }}</div>
+            </div>
+
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff;">{{ $activeEvent->title }}</h2>
+                    <span class="ev-pill" style="background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);">
+                        <i class="fa-solid fa-circle-dot"></i> Active on Homepage
+                    </span>
+                </div>
+                <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; line-height: 1.55;">
+                    {{ $activeEvent->description }}
+                </p>
+
+                <!-- Quick PDF Upload Form -->
+                <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 12px; padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        <strong style="font-size: 13px; color: #fff;">
+                            <i class="fa-solid fa-file-arrow-up" style="color: #f87171;"></i>
+                            {{ $activeEvent->hasPdfFile() ? 'Replace Free Gift PDF Package' : 'Upload Free Gift PDF Package' }}
+                        </strong>
+                        @if($activeEvent->hasPdfFile())
+                            <a href="{{ route('admin.homepage-events.preview', $activeEvent->id) }}" target="_blank" style="font-size: 12px; color: #38bdf8; text-decoration: none; font-weight: 600;">
+                                <i class="fa-solid fa-eye"></i> Preview Current PDF ({{ $activeEvent->formattedFileSize() }})
+                            </a>
+                        @endif
+                    </div>
+
+                    <form action="{{ route('admin.homepage-events.update', $activeEvent->id) }}" method="POST" enctype="multipart/form-data" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="quick_pdf_upload" value="1">
+                        <input type="file" name="pdf_file" accept="application/pdf,.pdf" required class="ev-input" style="flex: 1; min-width: 220px; padding: 7px 10px;">
+                        <button type="submit" class="ev-btn ev-btn-emerald">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>{{ $activeEvent->hasPdfFile() ? 'Replace PDF' : 'Upload PDF Package' }}</span>
+                        </button>
+                    </form>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
+                        Accepts PDF files up to 50 MB. Visitors download this package directly for free from the homepage gift box.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- All Events Table -->
+<div class="card-table" style="width: 100%; margin-bottom: 40px;">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 20px 24px;">
+        <div>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff;">All Seasonal Events</h3>
+            <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">Switch between Christmas, New Year, Easter, Independence Day, or custom events anytime. Only one event is active on the homepage at a time.</p>
+        </div>
+        <button type="button" class="ev-btn ev-btn-primary" onclick="openEventModal()" style="padding: 8px 14px; font-size: 12.5px;">
+            <i class="fa-solid fa-plus"></i> Add Event
+        </button>
+    </div>
+
+    <div style="overflow-x: auto; width: 100%;">
+        <table class="custom-table" style="width: 100%; min-width: 680px;">
+            <thead>
+                <tr>
+                    <th style="padding-left: 24px;">Event</th>
+                    <th>Theme</th>
+                    <th>Gift PDF Package</th>
+                    <th>Downloads</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th style="text-align: right; padding-right: 24px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($events as $evt)
+                    @php
+                        $tc = $evt->themeConfig();
+                        $evtPayload = [
+                            'id' => $evt->id,
+                            'title' => $evt->title,
+                            'theme' => $evt->theme,
+                            'badge_label' => $evt->badge_label,
+                            'teaser_title' => $evt->teaser_title,
+                            'teaser_text' => $evt->teaser_text,
+                            'description' => $evt->description,
+                            'cta_label' => $evt->cta_label,
+                            'starts_at' => $evt->starts_at ? $evt->starts_at->format('Y-m-d') : '',
+                            'ends_at' => $evt->ends_at ? $evt->ends_at->format('Y-m-d') : '',
+                            'is_active' => (bool) $evt->is_active,
+                            'has_pdf' => $evt->hasPdfFile(),
+                            'file_name' => $evt->file_name,
+                        ];
+                    @endphp
+                    <tr>
+                        <td style="padding-left: 24px;">
+                            <div style="font-weight: 700; color: #fff; font-size: 14px;">{{ $evt->title }}</div>
+                            <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">{{ $evt->badge_label }} &middot; {{ $evt->teaser_title }}</div>
+                        </td>
+                        <td>
+                            <span class="ev-pill" style="background: rgba(255,255,255,0.06); color: {{ $tc['accent_soft'] }}; border: 1px solid {{ $tc['border'] }};">
+                                <i class="{{ $tc['icon'] }}" style="color: {{ $tc['accent'] }};"></i>
+                                {{ $tc['name'] }}
+                            </span>
+                        </td>
+                        <td>
+                            @if($evt->hasPdfFile())
+                                <div style="display: flex; align-items: center; gap: 7px;">
+                                    <i class="fa-solid fa-file-pdf" style="color: #f87171;"></i>
+                                    <a href="{{ route('admin.homepage-events.preview', $evt->id) }}" target="_blank" style="color: #67e8f9; text-decoration: none; font-size: 12.5px; font-weight: 600;">
+                                        {{ \Illuminate\Support\Str::limit($evt->file_name ?: $evt->downloadFilename(), 28) }}
+                                    </a>
+                                </div>
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">{{ $evt->formattedFileSize() }}</div>
+                            @else
+                                <span class="ev-pill" style="background: rgba(245,158,11,0.14); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3);">
+                                    No PDF uploaded
+                                </span>
+                            @endif
+                        </td>
+                        <td>
+                            <strong style="color: #e2e8f0; font-size: 14px;">{{ number_format($evt->downloads_count) }}</strong>
+                        </td>
+                        <td>
+                            @if($evt->starts_at || $evt->ends_at)
+                                <div style="font-size: 12px; color: #cbd5e1;">
+                                    {{ $evt->starts_at ? $evt->starts_at->format('M j, Y') : 'Any' }}
+                                    &rarr;
+                                    {{ $evt->ends_at ? $evt->ends_at->format('M j, Y') : 'Any' }}
+                                </div>
+                            @else
+                                <span style="font-size: 12px; color: var(--text-secondary);">Always (while active)</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($evt->is_active)
+                                <span class="ev-pill" style="background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);">Active</span>
+                            @else
+                                <span class="ev-pill" style="background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.25);">Paused</span>
+                            @endif
+                        </td>
+                        <td style="text-align: right; padding-right: 24px; white-space: nowrap;">
+                            <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <form action="{{ route('admin.homepage-events.toggle', $evt->id) }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    <button type="submit" class="ev-btn ev-icon-btn" title="{{ $evt->is_active ? 'Hide from homepage' : 'Activate on homepage' }}" aria-label="{{ $evt->is_active ? 'Hide from homepage' : 'Activate on homepage' }}">
+                                        <i class="fa-solid {{ $evt->is_active ? 'fa-eye-slash' : 'fa-play' }}"></i>
+                                    </button>
+                                </form>
+                                <button type="button" class="ev-btn ev-icon-btn" title="Edit event" aria-label="Edit event" onclick='openEventModal(@json($evtPayload))'>
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <form action="{{ route('admin.homepage-events.destroy', $evt->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete event &quot;{{ addslashes($evt->title) }}&quot; and its uploaded PDF?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="ev-btn ev-icon-btn" title="Delete event" aria-label="Delete event" style="border-color: rgba(239,68,68,0.3); color: #fca5a5;">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
+                            No homepage events created yet. Click <strong>Create New Event</strong> to add Christmas, New Year, or Easter.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create / Edit Event Modal -->
+<div class="ev-modal-overlay" id="event-modal">
+    <div class="ev-modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <h3 id="event-modal-title" style="margin: 0; font-size: 17px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-gift" style="color: #f87171;"></i>
+                <span>Create Seasonal Event</span>
+            </h3>
+            <button type="button" onclick="closeEventModal()" style="background: transparent; border: none; color: var(--text-secondary); font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+
+        <form id="event-modal-form" method="POST" action="{{ route('admin.homepage-events.store') }}" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="_method" id="ev_method" value="POST">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div>
+                    <label class="ev-label">Event Theme</label>
+                    <select name="theme" id="ev_theme" class="ev-input" required>
+                        @foreach($themes as $tKey => $tCfg)
+                            <option value="{{ $tKey }}">{{ $tCfg['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ev-label">Badge Label (Under Icon)</label>
+                    <input type="text" name="badge_label" id="ev_badge_label" class="ev-input" maxlength="40" placeholder="FREE GIFT">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label class="ev-label">Event Title</label>
+                <input type="text" name="title" id="ev_title" class="ev-input" maxlength="160" required placeholder="e.g. New Year Legal Starter Kit">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div>
+                    <label class="ev-label">Teaser Heading</label>
+                    <input type="text" name="teaser_title" id="ev_teaser_title" class="ev-input" maxlength="80" placeholder="Merry Christmas!">
+                </div>
+                <div>
+                    <label class="ev-label">CTA Button Label</label>
+                    <input type="text" name="cta_label" id="ev_cta_label" class="ev-input" maxlength="80" placeholder="Download Free Gift (PDF)">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label class="ev-label">Teaser Bubble Message</label>
+                <input type="text" name="teaser_text" id="ev_teaser_text" class="ev-input" maxlength="180" placeholder="Unwrap your free Christmas legal package!">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label class="ev-label">Modal Description</label>
+                <textarea name="description" id="ev_description" class="ev-input" rows="3" maxlength="2000" placeholder="Describe what visitors get inside the free PDF package..."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div>
+                    <label class="ev-label">Start Date (Optional)</label>
+                    <input type="date" name="starts_at" id="ev_starts_at" class="ev-input">
+                </div>
+                <div>
+                    <label class="ev-label">End Date (Optional)</label>
+                    <input type="date" name="ends_at" id="ev_ends_at" class="ev-input">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label class="ev-label">Gift Package PDF (Optional — max 50 MB)</label>
+                <input type="file" name="pdf_file" id="ev_pdf_file" accept="application/pdf,.pdf" class="ev-input" style="padding: 7px 10px;">
+                <div id="ev_current_pdf_wrap" style="display: none; margin-top: 8px; font-size: 12px; color: #cbd5e1;">
+                    Current file: <strong id="ev_current_pdf_name" style="color: #67e8f9;"></strong>
+                    <label style="margin-left: 12px; color: #fca5a5; cursor: pointer;">
+                        <input type="checkbox" name="remove_pdf" value="1"> Remove PDF
+                    </label>
+                </div>
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e2e8f0; margin-bottom: 18px; cursor: pointer;">
+                <input type="checkbox" name="is_active" id="ev_is_active" value="1">
+                <span>Activate this event on the homepage (automatically hides any other active event)</span>
+            </label>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="ev-btn" onclick="closeEventModal()">Cancel</button>
+                <button type="submit" class="ev-btn ev-btn-emerald">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Save Event</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+    const evThemes = @json($themes);
+    const evStoreUrl = @json(route('admin.homepage-events.store'));
+    const evUpdateUrlTemplate = @json(route('admin.homepage-events.update', ['event' => '__ID__']));
+    let evIsCreating = true;
+
+    function applyThemeDefaults(themeKey) {
+        const cfg = evThemes[themeKey];
+        if (!cfg) return;
+        document.getElementById('ev_title').value = cfg.default_title || '';
+        document.getElementById('ev_badge_label').value = cfg.default_badge || '';
+        document.getElementById('ev_teaser_title').value = cfg.default_teaser_title || '';
+        document.getElementById('ev_teaser_text').value = cfg.default_teaser_text || '';
+        document.getElementById('ev_description').value = cfg.default_description || '';
+        document.getElementById('ev_cta_label').value = cfg.default_cta || '';
+    }
+
+    function openEventModal(existing = null) {
+        const modal = document.getElementById('event-modal');
+        const form = document.getElementById('event-modal-form');
+        const methodEl = document.getElementById('ev_method');
+        const titleEl = document.getElementById('event-modal-title');
+        const currentPdfWrap = document.getElementById('ev_current_pdf_wrap');
+        const currentPdfName = document.getElementById('ev_current_pdf_name');
+        document.getElementById('ev_pdf_file').value = '';
+
+        if (existing) {
+            evIsCreating = false;
+            form.action = evUpdateUrlTemplate.replace('__ID__', existing.id);
+            methodEl.value = 'PUT';
+            titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color: #f87171;"></i><span>Edit Seasonal Event</span>';
+            document.getElementById('ev_theme').value = existing.theme || 'christmas';
+            document.getElementById('ev_title').value = existing.title || '';
+            document.getElementById('ev_badge_label').value = existing.badge_label || '';
+            document.getElementById('ev_teaser_title').value = existing.teaser_title || '';
+            document.getElementById('ev_teaser_text').value = existing.teaser_text || '';
+            document.getElementById('ev_description').value = existing.description || '';
+            document.getElementById('ev_cta_label').value = existing.cta_label || '';
+            document.getElementById('ev_starts_at').value = existing.starts_at || '';
+            document.getElementById('ev_ends_at').value = existing.ends_at || '';
+            document.getElementById('ev_is_active').checked = !!existing.is_active;
+
+            if (existing.has_pdf && existing.file_name) {
+                currentPdfWrap.style.display = 'block';
+                currentPdfName.textContent = existing.file_name;
+            } else {
+                currentPdfWrap.style.display = 'none';
+            }
+        } else {
+            evIsCreating = true;
+            form.action = evStoreUrl;
+            methodEl.value = 'POST';
+            titleEl.innerHTML = '<i class="fa-solid fa-gift" style="color: #f87171;"></i><span>Create Seasonal Event</span>';
+            document.getElementById('ev_theme').value = 'new_year';
+            applyThemeDefaults('new_year');
+            document.getElementById('ev_starts_at').value = '';
+            document.getElementById('ev_ends_at').value = '';
+            document.getElementById('ev_is_active').checked = false;
+            currentPdfWrap.style.display = 'none';
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function closeEventModal() {
+        document.getElementById('event-modal').style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const themeSel = document.getElementById('ev_theme');
+        if (themeSel) {
+            themeSel.addEventListener('change', function () {
+                if (evIsCreating) {
+                    applyThemeDefaults(this.value);
+                }
+            });
+        }
+        const modal = document.getElementById('event-modal');
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeEventModal();
+            });
+        }
+    });
+</script>
+@endsection

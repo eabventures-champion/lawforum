@@ -177,6 +177,40 @@
                     @endif
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/homepage-events*') ? 'active' : '' }}">
+                @php
+                    $eventNavStatus = 'OFF';
+                    $eventNavBg = 'rgba(148, 163, 184, 0.18)';
+                    $eventNavColor = '#94a3b8';
+                    try {
+                        if (\Illuminate\Support\Facades\Schema::hasTable('homepage_events')) {
+                            $activeEvtNav = \App\HomepageEvent::where('is_active', true)->first();
+                            if ($activeEvtNav) {
+                                if ($activeEvtNav->hasPdfFile()) {
+                                    $eventNavStatus = 'LIVE';
+                                    $eventNavBg = 'rgba(16, 185, 129, 0.22)';
+                                    $eventNavColor = '#34d399';
+                                } else {
+                                    $eventNavStatus = 'NO PDF';
+                                    $eventNavBg = 'rgba(245, 158, 11, 0.22)';
+                                    $eventNavColor = '#fcd34d';
+                                }
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                        $eventNavStatus = 'OFF';
+                    }
+                @endphp
+                <a href="{{ route('admin.homepage-events.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fa-solid fa-gift" style="color: #f87171;"></i>
+                        <span>Homepage Events</span>
+                    </div>
+                    <span style="background-color: {{ $eventNavBg }}; color: {{ $eventNavColor }}; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.04em;">
+                        {{ $eventNavStatus }}
+                    </span>
+                </a>
+            </li>
             @endif
             @if(Auth::user()->hasAdminPermission('users'))
             <li class="menu-item {{ Request::is('admin/users*') ? 'active' : '' }}">

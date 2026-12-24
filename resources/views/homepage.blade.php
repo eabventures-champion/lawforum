@@ -5197,6 +5197,7 @@
     <!--End of Tawk.to Script-->
 
     @include('partials._adwoa_chatbot')
+    @include('partials._homepage_event_widget')
     @include('partials._premium_guest_gate')
     @include('partials._researcher_event_modal')
     @include('partials._advertise_modal')

@@ -11,6 +11,7 @@ use App\ConstitutionalAct;
 use App\ExecutiveAct;
 use App\AdwoaInteraction;
 use App\GuestAccessClick;
+use App\HomepageEvent;
 use App\RegistrationSetting;
 use App\TawkWeeklyVisit;
 use Carbon\Carbon;
@@ -83,6 +84,17 @@ class DashboardController extends Controller
             // Keep dashboard resilient if analytics table is unavailable
         }
 
+        $totalEventDownloads = 0;
+        $activeHomepageEvent = null;
+        try {
+            if (Auth::check() && Auth::user()->isSuperAdmin() && Schema::hasTable('homepage_events')) {
+                $totalEventDownloads = (int) HomepageEvent::sum('downloads_count');
+                $activeHomepageEvent = HomepageEvent::where('is_active', true)->orderByDesc('updated_at')->first();
+            }
+        } catch (\Throwable $e) {
+            // Keep dashboard resilient if analytics table is unavailable
+        }
+
         return view('admin.dashboard', compact(
             'totalUsers', 
             'activeSubscriptions', 
@@ -98,7 +110,9 @@ class DashboardController extends Controller
             'totalAdwoaQuestions',
             'todayAdwoaQuestions',
             'adwoaHelpfulRate',
-            'tawkAnalytics'
+            'tawkAnalytics',
+            'totalEventDownloads',
+            'activeHomepageEvent'
         ));
     }
 
