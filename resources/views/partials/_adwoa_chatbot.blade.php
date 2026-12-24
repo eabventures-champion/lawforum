@@ -856,26 +856,28 @@
         }
 
         .adwoa-explain-bar {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 5px;
-            width: 100%;
+            display: inline-flex;
+            flex-direction: row;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            width: auto;
         }
 
         .adwoa-explain-text {
-            font-size: 11.5px;
+            font-size: 11px;
             text-align: left;
+            white-space: nowrap;
         }
 
         .adwoa-explain-btn {
-            width: 100%;
-            max-width: 240px;
-            min-height: 36px;
-            padding: 7px 14px;
-            font-size: 12px;
-            white-space: normal;
-            text-align: center;
+            width: auto;
+            max-width: none;
+            min-height: 0;
+            padding: 3.5px 9px;
+            font-size: 11px;
+            line-height: 1.2;
+            white-space: nowrap;
         }
 
         .adwoa-root {
