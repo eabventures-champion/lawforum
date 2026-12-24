@@ -789,7 +789,79 @@
         text-align: center;
     }
 
+    .adwoa-explain-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 22px 0 0 0;
+        padding: 10px 14px;
+        border-radius: 11px;
+        background: rgba(16, 185, 129, 0.09);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        user-select: none;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .adwoa-explain-text {
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: inherit;
+        opacity: 0.9;
+        min-width: 0;
+    }
+
+    .adwoa-explain-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #059669;
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+        transition: transform 0.15s ease, opacity 0.15s ease;
+        box-sizing: border-box;
+    }
+
+    .adwoa-explain-btn:hover {
+        opacity: 0.94;
+        transform: translateY(-1px);
+    }
+
     @media (max-width: 640px) {
+        .adwoa-explain-bar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 9px;
+            padding: 12px;
+            margin-top: 18px;
+        }
+
+        .adwoa-explain-text {
+            text-align: center;
+            font-size: 12.5px;
+        }
+
+        .adwoa-explain-btn {
+            width: 100%;
+            min-height: 40px;
+            padding: 10px 14px;
+            font-size: 13px;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.3;
+        }
+
         .adwoa-root {
             right: 14px;
             bottom: 78px;

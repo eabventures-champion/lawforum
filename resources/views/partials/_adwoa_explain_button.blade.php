@@ -15,18 +15,17 @@
             : trim("Explain {$__adwoaTitle}" . ($__adwoaSection !== '' ? " ({$__adwoaSection})" : '') . " in plain English");
         $__adwoaPrompt = \Illuminate\Support\Str::limit($__adwoaPrompt, 260, '');
     @endphp
-    <div class="adwoa-explain-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 22px 0 0 0; padding: 10px 14px; border-radius: 11px; background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.28); user-select: none;">
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: inherit; opacity: 0.9; min-width: 0;">
+    <div class="adwoa-explain-bar">
+        <div class="adwoa-explain-text">
             <span>Want a simpler summary?</span>
         </div>
         <button type="button"
-                class="js-adwoa-explain-btn"
+                class="adwoa-explain-btn js-adwoa-explain-btn"
                 data-adwoa-title="{{ $__adwoaTitle }}"
                 data-adwoa-section="{{ $__adwoaSection }}"
                 data-adwoa-doc-type="{{ $__adwoaDocType }}"
                 data-adwoa-prompt="{{ $__adwoaPrompt }}"
-                data-adwoa-excerpt="{{ $__adwoaExcerpt }}"
-                style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 8px; border: 1px solid #059669; background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22); transition: transform 0.15s ease, opacity 0.15s ease;">
+                data-adwoa-excerpt="{{ $__adwoaExcerpt }}">
             <span>Ask Adwoa: {{ $__adwoaLabel }}</span>
         </button>
     </div>
