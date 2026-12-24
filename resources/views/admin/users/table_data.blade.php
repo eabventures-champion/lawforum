@@ -17,6 +17,40 @@
                 $teamOwner = $isTeamMember ? $user->getTeamOwner() : null;
                 $acceptedMembers = $isTeamOwner ? $user->teamMembers->where('status', 'accepted') : collect();
                 $hasCollaborators = $isTeamOwner && $acceptedMembers->count() > 0;
+                $migrationDiff = $user->getDataMigrationDiff();
+                $migrationDiffJson = null;
+                $nameChanged = false;
+                $prevFullName = '';
+                $phoneDiff = null;
+                $countryDiff = null;
+                if ($migrationDiff) {
+                    $fieldMap = $migrationDiff['field_map'];
+                    $firstDiff = $fieldMap['name'] ?? null;
+                    $lastDiff = $fieldMap['lname'] ?? null;
+                    if (($firstDiff && in_array($firstDiff['status'], ['changed', 'removed'], true))
+                        || ($lastDiff && in_array($lastDiff['status'], ['changed', 'removed'], true))) {
+                        $nameChanged = true;
+                        $prevFullName = trim(($firstDiff['previous'] ?? '') . ' ' . ($lastDiff['previous'] ?? ''));
+                    }
+                    $pDiff = $fieldMap['phone'] ?? null;
+                    if ($pDiff && in_array($pDiff['status'], ['changed', 'removed'], true)) {
+                        $phoneDiff = $pDiff;
+                    }
+                    $cDiff = $fieldMap['country'] ?? null;
+                    if ($cDiff && in_array($cDiff['status'], ['changed', 'removed'], true)) {
+                        $countryDiff = $cDiff;
+                    }
+                    $migrationDiffJson = json_encode([
+                        'user_name' => trim($user->name . ' ' . $user->lname),
+                        'email' => $user->email,
+                        'migrated_at' => $user->reclaimed_at ? \Carbon\Carbon::parse($user->reclaimed_at)->format('M d, Y · g:i A') : null,
+                        'original_created_at' => $user->created_at ? \Carbon\Carbon::parse($user->created_at)->format('M d, Y · g:i A') : null,
+                        'changed_count' => $migrationDiff['changed_count'],
+                        'added_count' => $migrationDiff['added_count'],
+                        'matched_count' => $migrationDiff['matched_count'],
+                        'fields' => $migrationDiff['fields'],
+                    ]);
+                }
             @endphp
             <tr class="{{ $isTeamMember ? 'is-collaborator-row' : '' }}">
                 <td style="text-align: center; vertical-align: middle;">
@@ -50,6 +84,13 @@
                             </span>
                         @endif
                     </div>
+
+                    @if($nameChanged && $prevFullName !== '')
+                        <div style="font-size: 11px; color: #fbbf24; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;" title="Previous full name in Data before registration">
+                            <i class="fa-solid fa-clock-rotate-left" style="font-size: 9.5px;"></i>
+                            <span>Was (Data): <del style="opacity: 0.9;">{{ $prevFullName }}</del></span>
+                        </div>
+                    @endif
 
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                         @if($user->isSuperAdmin())
@@ -86,6 +127,30 @@
                             <span class="badge" title="Re-registered on {{ \Carbon\Carbon::parse($user->reclaimed_at)->format('M d, Y g:i A') }}" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
                                 <i class="fa-solid fa-rotate" style="font-size: 10px;"></i> Re-registered
                             </span>
+                        @endif
+
+                        @if($migrationDiff && $migrationDiffJson)
+                            @if($migrationDiff['has_changes'])
+                                <button type="button"
+                                    class="badge"
+                                    data-diff="{{ $migrationDiffJson }}"
+                                    onclick="openDataMigrationDiffModal(this)"
+                                    title="Compare previous Data details against new registration details"
+                                    style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.42); display: inline-flex; align-items: center; gap: 4px; font-weight: 600; cursor: pointer;">
+                                    <i class="fa-solid fa-code-compare" style="font-size: 10px;"></i>
+                                    {{ $migrationDiff['changed_count'] }} Detail{{ $migrationDiff['changed_count'] === 1 ? '' : 's' }} Changed &middot; View Diff
+                                </button>
+                            @else
+                                <button type="button"
+                                    class="badge"
+                                    data-diff="{{ $migrationDiffJson }}"
+                                    onclick="openDataMigrationDiffModal(this)"
+                                    title="All previous Data details matched on registration — click to inspect"
+                                    style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600; cursor: pointer;">
+                                    <i class="fa-solid fa-check-double" style="font-size: 10px;"></i>
+                                    Details Matched &middot; View
+                                </button>
+                            @endif
                         @endif
 
                         @if($user->isBlocked())
@@ -157,6 +222,16 @@
                                 </span>
                             @endif
                         </div>
+                        @if($phoneDiff || $countryDiff)
+                            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #fbbf24;">
+                                @if($phoneDiff)
+                                    <span><i class="fa-solid fa-code-compare" style="font-size: 9.5px;"></i> Data phone: <del style="opacity: 0.85;">{{ $phoneDiff['previous'] ?? 'Empty' }}</del> &rarr; {{ $phoneDiff['new'] ?? 'Cleared' }}</span>
+                                @endif
+                                @if($countryDiff)
+                                    <span><i class="fa-solid fa-code-compare" style="font-size: 9.5px;"></i> Data country: <del style="opacity: 0.85;">{{ $countryDiff['previous'] ?? 'Empty' }}</del> &rarr; {{ $countryDiff['new'] ?? 'Cleared' }}</span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 </td>
                 <td>
@@ -293,6 +368,17 @@
                                 <i class="fa-solid fa-envelope"></i>
                                 <span>Send Email</span>
                             </a>
+
+                            @if($migrationDiff && $migrationDiffJson)
+                                <button type="button"
+                                    class="action-dropdown-item"
+                                    style="color: {{ $migrationDiff['has_changes'] ? '#fbbf24' : '#34d399' }};"
+                                    data-diff="{{ $migrationDiffJson }}"
+                                    onclick="openDataMigrationDiffModal(this)">
+                                    <i class="fa-solid fa-code-compare"></i>
+                                    <span>Compare Data Changes</span>
+                                </button>
+                            @endif
 
                             @if(!$user->isAdmin() || auth()->user()->isSuperAdmin())
                                 @if($user->isAdmin() && !$user->isSuperAdmin() && auth()->user()->isSuperAdmin())

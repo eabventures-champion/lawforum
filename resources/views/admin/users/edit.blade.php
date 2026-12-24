@@ -33,6 +33,96 @@
 </div>
 @endif
 
+@php
+    $migrationDiff = $user->getDataMigrationDiff();
+@endphp
+@if($migrationDiff)
+<div class="card-table" style="max-width: 800px; padding: 22px 24px; margin-bottom: 20px; border-left: 4px solid {{ $migrationDiff['has_changes'] ? '#f59e0b' : '#10b981' }};">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div>
+            <div style="font-size: 15px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-code-compare" style="color: {{ $migrationDiff['has_changes'] ? '#fbbf24' : '#34d399' }};"></i>
+                <span>Data &rarr; Registration Comparison</span>
+            </div>
+            <div style="font-size: 12.5px; color: {{ $migrationDiff['has_changes'] ? '#fde68a' : '#a7f3d0' }}; margin-top: 3px; font-weight: 600;">
+                @if($migrationDiff['has_changes'])
+                    {{ $migrationDiff['changed_count'] }} detail{{ $migrationDiff['changed_count'] === 1 ? '' : 's' }} changed from original Data record
+                    @if($migrationDiff['added_count'] > 0)
+                        ({{ $migrationDiff['added_count'] }} newly added)
+                    @endif
+                @else
+                    All previous Data details matched on registration
+                    @if($migrationDiff['added_count'] > 0)
+                        ({{ $migrationDiff['added_count'] }} new detail{{ $migrationDiff['added_count'] === 1 ? '' : 's' }} added)
+                    @endif
+                @endif
+            </div>
+            <div style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">
+                @if($user->created_at)
+                    Original Data date: {{ \Carbon\Carbon::parse($user->created_at)->format('M d, Y · g:i A') }}
+                @endif
+                @if($user->reclaimed_at)
+                    &nbsp;&bull;&nbsp; Migrated: {{ \Carbon\Carbon::parse($user->reclaimed_at)->format('M d, Y · g:i A') }}
+                @endif
+                &nbsp;&bull;&nbsp; Email unchanged: {{ $user->email }}
+            </div>
+        </div>
+    </div>
+
+    <div style="border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(15, 23, 42, 0.75);">
+                    <th style="padding: 9px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Field</th>
+                    <th style="padding: 9px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Previous (Data)</th>
+                    <th style="padding: 9px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">New (Registration)</th>
+                    <th style="padding: 9px 14px; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($migrationDiff['fields'] as $field)
+                    @php $fStatus = $field['status'] ?? 'matched'; @endphp
+                    <tr style="border-top: 1px solid rgba(255, 255, 255, 0.07); {{ in_array($fStatus, ['changed', 'removed'], true) ? 'background: rgba(245, 158, 11, 0.06);' : '' }}">
+                        <td style="padding: 10px 14px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; white-space: nowrap;">
+                            {{ $field['label'] }}
+                        </td>
+                        <td style="padding: 10px 14px; font-size: 12.5px; color: {{ in_array($fStatus, ['changed', 'removed'], true) ? '#fca5a5' : '#94a3b8' }};">
+                            @if(!empty($field['previous']))
+                                @if(in_array($fStatus, ['changed', 'removed'], true))
+                                    <del>{{ $field['previous'] }}</del>
+                                @else
+                                    {{ $field['previous'] }}
+                                @endif
+                            @else
+                                <span style="font-style: italic; opacity: 0.65;">&mdash; empty &mdash;</span>
+                            @endif
+                        </td>
+                        <td style="padding: 10px 14px; font-size: 12.5px; color: {{ $fStatus === 'changed' ? '#fde68a' : ($fStatus === 'added' ? '#93c5fd' : '#e2e8f0') }}; font-weight: {{ in_array($fStatus, ['changed', 'added'], true) ? '600' : '400' }};">
+                            @if(!empty($field['new']))
+                                {{ $field['new'] }}
+                            @else
+                                <span style="font-style: italic; opacity: 0.65;">&mdash; empty &mdash;</span>
+                            @endif
+                        </td>
+                        <td style="padding: 10px 14px; text-align: right; white-space: nowrap;">
+                            @if($fStatus === 'changed')
+                                <span class="badge" style="font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-weight: 700;">Changed</span>
+                            @elseif($fStatus === 'removed')
+                                <span class="badge" style="font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); font-weight: 700;">Cleared</span>
+                            @elseif($fStatus === 'added')
+                                <span class="badge" style="font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); font-weight: 700;">Newly Added</span>
+                            @else
+                                <span class="badge" style="font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 700;">Matched</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
+
 <div class="card-table" style="max-width: 800px; padding: 32px;">
     <form action="{{ route('admin.users.update', $user->id) }}" method="POST">
         @csrf

@@ -14,6 +14,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Validation\ValidationException;
@@ -229,6 +230,7 @@ class RegisterController extends Controller
     {
         User::ensureRegistrationLockColumn();
         User::ensureDirectoryPartitionColumn();
+        User::ensureDataMigrationSnapshotColumn();
 
         $country = $data['country'] ?? null;
         $normalizedPhone = $this->normalizePhone($data['phone'] ?? '', $country);
@@ -318,6 +320,7 @@ class RegisterController extends Controller
     {
         User::ensureRegistrationLockColumn();
         User::ensureDirectoryPartitionColumn();
+        User::ensureDataMigrationSnapshotColumn();
 
         $isResearcherEvent = function_exists('is_researcher_event_mode') && is_researcher_event_mode();
         $userType = $isResearcherEvent ? 'researcher' : ($data['user_type'] ?? null);
@@ -345,11 +348,15 @@ class RegisterController extends Controller
 
         $existingUser = User::findByNormalizedEmail($cleanEmail);
         if ($existingUser && User::canReclaimForRegistration($existingUser)) {
+            $migrationSnapshot = User::buildDataMigrationSnapshot($existingUser, $attributes);
             $existingUser->fill($attributes);
             $existingUser->in_all_users = true;
             $existingUser->email_verified_at = null;
             $existingUser->remember_token = null;
             $existingUser->reclaimed_at = \Carbon\Carbon::now();
+            if (Schema::hasColumn('users', 'data_migration_snapshot')) {
+                $existingUser->data_migration_snapshot = $migrationSnapshot;
+            }
             $existingUser->save();
             $user = $existingUser;
         } else {
@@ -394,6 +401,7 @@ class RegisterController extends Controller
     {
         User::ensureRegistrationLockColumn();
         User::ensureDirectoryPartitionColumn();
+        User::ensureDataMigrationSnapshotColumn();
 
         $email = $request->input('email');
         $phone = $request->input('phone');

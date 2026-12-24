@@ -77,6 +77,7 @@ class AdminUsersDirectoryTest extends TestCase
             $table->date('subscription_expiry')->nullable();
             $table->boolean('registration_locked')->default(false);
             $table->timestamp('reclaimed_at')->nullable();
+            $table->json('data_migration_snapshot')->nullable();
             $table->boolean('in_all_users')->default(false);
             $table->boolean('is_demo_mode')->default(false);
             $table->timestamp('demo_started_at')->nullable();
@@ -618,5 +619,125 @@ class AdminUsersDirectoryTest extends TestCase
         $allResp = $this->actingAs($admin)->get('/admin/users');
         $allResp->assertStatus(200);
         $this->assertSame(1, substr_count($allResp->getContent(), 'Primary Subscriber / Team Account Holder'));
+    }
+
+    public function test_migrated_data_user_records_and_displays_detail_changes_on_registration(): void
+    {
+        $admin = $this->makeSuperAdmin();
+
+        $legacyUser = User::create([
+            'name' => 'Kwabena',
+            'lname' => 'Adu-Gyamfi',
+            'email' => 'kumaninadugyamfi@yahoo.com',
+            'phone' => '0265633308',
+            'country' => 'Ghana',
+            'password' => bcrypt('OldPass123!'),
+            'user_type' => null,
+            'registration_locked' => false,
+            'in_all_users' => false,
+        ]);
+        $legacyUser->forceFill(['created_at' => Carbon::create(2020, 5, 2, 3, 49, 0)])->save();
+
+        $response = $this->post('/register', $this->validPayload([
+            'name' => 'Gabriel Anthony',
+            'lname' => 'Doe',
+            'email' => 'kumaninadugyamfi@yahoo.com',
+            'user_type' => 'researcher',
+            'researcher_type' => 'Legal Practitioner',
+            'country' => 'Nigeria',
+            'phone' => '+2348012345678',
+        ]));
+        $response->assertRedirect();
+
+        $legacyUser->refresh();
+        $this->assertTrue((bool) $legacyUser->in_all_users);
+        $this->assertNotNull($legacyUser->reclaimed_at);
+
+        $diff = $legacyUser->getDataMigrationDiff();
+        $this->assertNotNull($diff);
+        $this->assertSame(4, $diff['changed_count']);
+        $this->assertSame(2, $diff['added_count']);
+        $this->assertTrue($diff['has_changes']);
+        $this->assertFalse($diff['all_matched']);
+
+        $this->assertSame('Kwabena', $diff['field_map']['name']['previous']);
+        $this->assertSame('Gabriel Anthony', $diff['field_map']['name']['new']);
+        $this->assertSame('changed', $diff['field_map']['name']['status']);
+
+        $this->assertSame('Adu-Gyamfi', $diff['field_map']['lname']['previous']);
+        $this->assertSame('Doe', $diff['field_map']['lname']['new']);
+        $this->assertSame('changed', $diff['field_map']['lname']['status']);
+
+        $this->assertSame('Ghana', $diff['field_map']['country']['previous']);
+        $this->assertSame('Nigeria', $diff['field_map']['country']['new']);
+        $this->assertSame('changed', $diff['field_map']['country']['status']);
+
+        $this->assertSame('0265633308', $diff['field_map']['phone']['previous']);
+        $this->assertSame('+2348012345678', $diff['field_map']['phone']['new']);
+        $this->assertSame('changed', $diff['field_map']['phone']['status']);
+
+        $this->assertSame('added', $diff['field_map']['user_type']['status']);
+        $this->assertSame('added', $diff['field_map']['profession']['status']);
+
+        // Users Management table displays inline diff cues & clickable badge
+        $listResp = $this->actingAs($admin)->get('/admin/users');
+        $listResp->assertStatus(200);
+        $listResp->assertSee('4 Details Changed');
+        $listResp->assertSee('Was (Data):');
+        $listResp->assertSee('Kwabena Adu-Gyamfi');
+        $listResp->assertSee('0265633308');
+        $listResp->assertSee('Compare Data Changes');
+
+        // Edit User page displays full Data -> Registration Comparison card
+        $editResp = $this->actingAs($admin)->get('/admin/users/' . $legacyUser->id . '/edit');
+        $editResp->assertStatus(200);
+        $editResp->assertSee('Registration Comparison');
+        $editResp->assertSee('Kwabena');
+        $editResp->assertSee('Gabriel Anthony');
+        $editResp->assertSee('Adu-Gyamfi');
+        $editResp->assertSee('0265633308');
+        $editResp->assertSee('+2348012345678');
+        $editResp->assertSee('Legal Practitioner');
+    }
+
+    public function test_migrated_data_user_marks_matching_details_including_ghana_phone_format(): void
+    {
+        $admin = $this->makeSuperAdmin();
+
+        $legacyUser = User::create([
+            'name' => 'Kwabena',
+            'lname' => 'Adu-Gyamfi',
+            'email' => 'kwabena.match@example.com',
+            'phone' => '0265633308',
+            'country' => 'Ghana',
+            'password' => bcrypt('OldPass123!'),
+            'user_type' => null,
+            'registration_locked' => false,
+            'in_all_users' => false,
+        ]);
+
+        $response = $this->post('/register', $this->validPayload([
+            'name' => 'kwabena',
+            'lname' => 'adu-gyamfi',
+            'email' => 'kwabena.match@example.com',
+            'user_type' => 'lawyer',
+            'country' => 'Ghana',
+            'phone' => '0265633308',
+        ]));
+        $response->assertRedirect();
+
+        $legacyUser->refresh();
+        $diff = $legacyUser->getDataMigrationDiff();
+        $this->assertNotNull($diff);
+        $this->assertSame(0, $diff['changed_count']);
+        $this->assertTrue($diff['all_matched']);
+        $this->assertSame('matched', $diff['field_map']['name']['status']);
+        $this->assertSame('matched', $diff['field_map']['lname']['status']);
+        $this->assertSame('matched', $diff['field_map']['country']['status']);
+        $this->assertSame('matched', $diff['field_map']['phone']['status']);
+
+        $listResp = $this->actingAs($admin)->get('/admin/users');
+        $listResp->assertStatus(200);
+        $listResp->assertSee('Details Matched');
     }
 }

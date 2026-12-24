@@ -949,7 +949,173 @@
         const modal = document.getElementById('demo-duration-modal');
         if (modal) modal.style.display = 'none';
     }
+
+    function openDataMigrationDiffModal(triggerEl) {
+        const modal = document.getElementById('data-migration-diff-modal');
+        if (!modal || !triggerEl) return;
+
+        let payload;
+        try {
+            payload = JSON.parse(triggerEl.getAttribute('data-diff') || '{}');
+        } catch (e) {
+            return;
+        }
+
+        const emailEl = document.getElementById('diff-modal-email');
+        const datesEl = document.getElementById('diff-modal-dates');
+        const bannerEl = document.getElementById('diff-modal-banner');
+        const tbody = document.getElementById('diff-modal-tbody');
+
+        emailEl.textContent = payload.email || '';
+
+        const dateParts = [];
+        if (payload.original_created_at) dateParts.push('Data record: ' + payload.original_created_at);
+        if (payload.migrated_at) dateParts.push('Registered/migrated: ' + payload.migrated_at);
+        datesEl.textContent = dateParts.join('  •  ');
+
+        const changedCount = Number(payload.changed_count || 0);
+        const addedCount = Number(payload.added_count || 0);
+        if (changedCount > 0) {
+            bannerEl.style.background = 'rgba(245, 158, 11, 0.14)';
+            bannerEl.style.borderColor = 'rgba(245, 158, 11, 0.38)';
+            bannerEl.style.color = '#fde68a';
+            bannerEl.textContent = `${changedCount} existing detail${changedCount === 1 ? '' : 's'} changed from the original Data record` + (addedCount > 0 ? ` (${addedCount} newly added)` : '') + '. Email remained unchanged.';
+        } else {
+            bannerEl.style.background = 'rgba(16, 185, 129, 0.14)';
+            bannerEl.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+            bannerEl.style.color = '#a7f3d0';
+            bannerEl.textContent = 'All previous Data details matched the new registration' + (addedCount > 0 ? ` (${addedCount} new detail${addedCount === 1 ? '' : 's'} added)` : '') + '.';
+        }
+
+        tbody.innerHTML = '';
+        const fields = Array.isArray(payload.fields) ? payload.fields : [];
+        fields.forEach(function (field) {
+            const tr = document.createElement('tr');
+            tr.style.borderTop = '1px solid rgba(255, 255, 255, 0.08)';
+            const status = field.status || 'matched';
+            if (status === 'changed' || status === 'removed') {
+                tr.style.background = 'rgba(245, 158, 11, 0.06)';
+            }
+
+            const tdLabel = document.createElement('td');
+            tdLabel.style.cssText = 'padding: 11px 14px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; white-space: nowrap;';
+            tdLabel.textContent = field.label || field.key || '';
+
+            const tdPrev = document.createElement('td');
+            tdPrev.style.cssText = 'padding: 11px 14px; font-size: 12.5px; color: ' + ((status === 'changed' || status === 'removed') ? '#fca5a5' : '#94a3b8') + ';';
+            if (field.previous) {
+                if (status === 'changed' || status === 'removed') {
+                    const del = document.createElement('del');
+                    del.textContent = field.previous;
+                    tdPrev.appendChild(del);
+                } else {
+                    tdPrev.textContent = field.previous;
+                }
+            } else {
+                const em = document.createElement('span');
+                em.style.cssText = 'font-style: italic; opacity: 0.65;';
+                em.textContent = '— empty —';
+                tdPrev.appendChild(em);
+            }
+
+            const tdNew = document.createElement('td');
+            tdNew.style.cssText = 'padding: 11px 14px; font-size: 12.5px; color: ' + (status === 'changed' ? '#fde68a' : (status === 'added' ? '#93c5fd' : '#e2e8f0')) + '; font-weight: ' + ((status === 'changed' || status === 'added') ? '600' : '400') + ';';
+            if (field.new) {
+                tdNew.textContent = field.new;
+            } else {
+                const em = document.createElement('span');
+                em.style.cssText = 'font-style: italic; opacity: 0.65;';
+                em.textContent = '— empty —';
+                tdNew.appendChild(em);
+            }
+
+            const tdStatus = document.createElement('td');
+            tdStatus.style.cssText = 'padding: 11px 14px; white-space: nowrap; text-align: right;';
+            const pill = document.createElement('span');
+            pill.style.cssText = 'display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;';
+            if (status === 'changed') {
+                pill.textContent = 'Changed';
+                pill.style.background = 'rgba(245, 158, 11, 0.2)';
+                pill.style.color = '#fbbf24';
+                pill.style.border = '1px solid rgba(245, 158, 11, 0.4)';
+            } else if (status === 'removed') {
+                pill.textContent = 'Cleared';
+                pill.style.background = 'rgba(239, 68, 68, 0.18)';
+                pill.style.color = '#fca5a5';
+                pill.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+            } else if (status === 'added') {
+                pill.textContent = 'Newly Added';
+                pill.style.background = 'rgba(59, 130, 246, 0.18)';
+                pill.style.color = '#93c5fd';
+                pill.style.border = '1px solid rgba(59, 130, 246, 0.35)';
+            } else {
+                pill.textContent = 'Matched';
+                pill.style.background = 'rgba(16, 185, 129, 0.16)';
+                pill.style.color = '#34d399';
+                pill.style.border = '1px solid rgba(16, 185, 129, 0.35)';
+            }
+            tdStatus.appendChild(pill);
+
+            tr.appendChild(tdLabel);
+            tr.appendChild(tdPrev);
+            tr.appendChild(tdNew);
+            tr.appendChild(tdStatus);
+            tbody.appendChild(tr);
+        });
+
+        modal.style.display = 'flex';
+    }
+
+    function closeDataMigrationDiffModal() {
+        const modal = document.getElementById('data-migration-diff-modal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeDataMigrationDiffModal();
+        }
+    });
 </script>
+
+<!-- Data → Registration Comparison Modal -->
+<div id="data-migration-diff-modal" onclick="if (event.target === this) closeDataMigrationDiffModal();" style="display: none; position: fixed; inset: 0; z-index: 1250; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #111827; border: 1px solid var(--border-color); border-radius: 16px; width: 680px; max-width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+            <div>
+                <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-code-compare" style="color: #fbbf24;"></i>
+                    <span>Data &rarr; Registration Comparison</span>
+                </h3>
+                <div style="font-size: 12.5px; color: #94a3b8; margin-top: 4px;">
+                    Email (unchanged): <strong id="diff-modal-email" style="color: #f8fafc;"></strong>
+                </div>
+                <div id="diff-modal-dates" style="font-size: 11.5px; color: #64748b; margin-top: 2px;"></div>
+            </div>
+            <button type="button" onclick="closeDataMigrationDiffModal()" aria-label="Close comparison" style="background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 22px; line-height: 1;">&times;</button>
+        </div>
+
+        <div id="diff-modal-banner" style="padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 12.5px; font-weight: 600; margin-bottom: 16px;"></div>
+
+        <div style="border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: rgba(15, 23, 42, 0.85);">
+                        <th style="padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Field</th>
+                        <th style="padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Previous (Data)</th>
+                        <th style="padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">New (Registration)</th>
+                        <th style="padding: 10px 14px; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="diff-modal-tbody"></tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
+            <button type="button" class="btn btn-secondary btn-action" onclick="closeDataMigrationDiffModal()" style="height: 38px; padding: 0 18px;">Close</button>
+        </div>
+    </div>
+</div>
 
 <!-- Export Modal -->
 <div id="export-modal" style="display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); align-items: center; justify-content: center;">

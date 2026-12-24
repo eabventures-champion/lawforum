@@ -22,7 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'country', 'lname', 'check_subscription', 'subscription_id', 'subscription_expiry', 'role_id', 'user_type',
         'admin_role', 'admin_permissions', 'admin_status', 'status_reason', 'status_updated_at',
-        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked', 'reclaimed_at', 'in_all_users',
+        'researcher_type', 'researcher_type_other', 'id_card_no', 'year_of_completion', 'institution', 'registration_locked', 'reclaimed_at', 'data_migration_snapshot', 'in_all_users',
         'is_demo_mode', 'demo_started_at', 'demo_custom_end_at', 'demo_custom_total_days', 'demo_extended', 'demo_used',
         'demo_expiry_notified_at', 'demo_extension_started_notified_at', 'demo_extension_notified_at', 'demo_final_expired_notified_at'
     ];
@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'registration_locked' => 'boolean',
         'reclaimed_at' => 'datetime',
+        'data_migration_snapshot' => 'array',
         'in_all_users' => 'boolean',
         'admin_permissions' => 'array',
         'status_updated_at' => 'datetime',
@@ -204,6 +205,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected static bool $registrationLockColumnChecked = false;
     protected static bool $directoryPartitionColumnChecked = false;
     protected static bool $demoOverrideColumnsChecked = false;
+    protected static bool $dataMigrationSnapshotColumnChecked = false;
 
     /**
      * Exact seed email allowlist that belongs under "All Users" (others live in "Data").
@@ -502,6 +504,253 @@ class User extends Authenticatable implements MustVerifyEmail
         } catch (\Throwable $e) {
             logger()->warning('Could not verify registration_locked column: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Ensure the data_migration_snapshot JSON column exists on users.
+     */
+    public static function ensureDataMigrationSnapshotColumn(): void
+    {
+        if (static::$dataMigrationSnapshotColumnChecked) {
+            return;
+        }
+
+        static::$dataMigrationSnapshotColumnChecked = true;
+
+        try {
+            if (!Schema::hasColumn('users', 'data_migration_snapshot')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->json('data_migration_snapshot')->nullable()->after('reclaimed_at');
+                });
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not verify data_migration_snapshot column: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Build a structured before/after snapshot comparing a legacy Data record against new registration inputs.
+     */
+    public static function buildDataMigrationSnapshot(self $existingUser, array $newAttributes): array
+    {
+        $clean = static function ($value): ?string {
+            if ($value === null) {
+                return null;
+            }
+            $str = preg_replace('/\s+/u', ' ', trim((string) $value));
+            if ($str === '' || strcasecmp($str, 'N/A') === 0) {
+                return null;
+            }
+            return $str;
+        };
+
+        $formatRole = static function (?string $role): ?string {
+            if ($role === null) {
+                return null;
+            }
+            $lower = strtolower($role);
+            $map = [
+                'lawyer' => 'Lawyer',
+                'researcher' => 'Researcher',
+                'student' => 'Student',
+            ];
+            return $map[$lower] ?? ucfirst($lower);
+        };
+
+        $resolveProfession = static function ($type, $other) use ($clean): ?string {
+            $t = $clean($type);
+            if ($t === null) {
+                return null;
+            }
+            if (strcasecmp($t, 'Other') === 0) {
+                return $clean($other) ?? 'Other';
+            }
+            return $t;
+        };
+
+        $previousRaw = [
+            'name' => $clean($existingUser->name),
+            'lname' => $clean($existingUser->lname),
+            'user_type' => $clean($existingUser->user_type),
+            'profession' => $resolveProfession($existingUser->researcher_type, $existingUser->researcher_type_other),
+            'country' => $clean($existingUser->country),
+            'phone' => $clean($existingUser->phone),
+            'institution' => $clean($existingUser->institution),
+            'id_card_no' => $clean($existingUser->id_card_no),
+            'year_of_completion' => $clean($existingUser->year_of_completion),
+        ];
+
+        $registeredRaw = [
+            'name' => $clean($newAttributes['name'] ?? null),
+            'lname' => $clean($newAttributes['lname'] ?? null),
+            'user_type' => $clean($newAttributes['user_type'] ?? null),
+            'profession' => $resolveProfession($newAttributes['researcher_type'] ?? null, $newAttributes['researcher_type_other'] ?? null),
+            'country' => $clean($newAttributes['country'] ?? null),
+            'phone' => $clean($newAttributes['phone'] ?? null),
+            'institution' => $clean($newAttributes['institution'] ?? null),
+            'id_card_no' => $clean($newAttributes['id_card_no'] ?? null),
+            'year_of_completion' => $clean($newAttributes['year_of_completion'] ?? null),
+        ];
+
+        $fieldDefs = [
+            'name' => ['label' => 'First Name', 'always' => true],
+            'lname' => ['label' => 'Last Name', 'always' => true],
+            'user_type' => ['label' => 'Account Role', 'always' => true],
+            'profession' => ['label' => 'Profession', 'always' => false],
+            'country' => ['label' => 'Country', 'always' => true],
+            'phone' => ['label' => 'Phone / Contact', 'always' => true],
+            'institution' => ['label' => 'Institution', 'always' => false],
+            'id_card_no' => ['label' => 'ID Card No.', 'always' => false],
+            'year_of_completion' => ['label' => 'Year of Completion', 'always' => false],
+        ];
+
+        $fields = [];
+        $changedCount = 0;
+        $addedCount = 0;
+        $matchedCount = 0;
+
+        foreach ($fieldDefs as $key => $meta) {
+            $prevVal = $previousRaw[$key];
+            $newVal = $registeredRaw[$key];
+
+            if (!$meta['always'] && $prevVal === null && $newVal === null) {
+                continue;
+            }
+
+            if ($prevVal === null && $newVal === null) {
+                $status = 'matched';
+                $matchedCount++;
+            } elseif ($prevVal === null && $newVal !== null) {
+                $status = 'added';
+                $addedCount++;
+            } elseif ($prevVal !== null && $newVal === null) {
+                $status = 'removed';
+                $changedCount++;
+            } elseif (self::migrationFieldValuesMatch($key, $prevVal, $newVal, $previousRaw['country'], $registeredRaw['country'])) {
+                $status = 'matched';
+                $matchedCount++;
+            } else {
+                $status = 'changed';
+                $changedCount++;
+            }
+
+            $fields[] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'previous' => $key === 'user_type' ? $formatRole($prevVal) : $prevVal,
+                'new' => $key === 'user_type' ? $formatRole($newVal) : $newVal,
+                'status' => $status,
+            ];
+        }
+
+        return [
+            'captured_at' => Carbon::now()->toIso8601String(),
+            'email' => strtolower(trim((string) $existingUser->email)),
+            'previous' => $previousRaw,
+            'registered' => $registeredRaw,
+            'fields' => $fields,
+            'changed_count' => $changedCount,
+            'added_count' => $addedCount,
+            'matched_count' => $matchedCount,
+        ];
+    }
+
+    /**
+     * Compare a single registration field value, normalizing phone formats (including Ghana 0/+233).
+     */
+    protected static function migrationFieldValuesMatch(
+        string $key,
+        string $prevVal,
+        string $newVal,
+        ?string $prevCountry,
+        ?string $newCountry
+    ): bool {
+        if ($key === 'phone') {
+            $canonicalPhone = static function (string $phone, ?string $country): string {
+                $compact = preg_replace('/[\s\-\(\)\.]+/', '', trim($phone));
+                $digits = preg_replace('/\D/', '', $compact);
+                if ($digits === '') {
+                    return '';
+                }
+
+                $isGhana = ($country && strcasecmp($country, 'Ghana') === 0)
+                    || strpos($compact, '+233') === 0
+                    || strpos($digits, '233') === 0;
+
+                if ($isGhana) {
+                    if (preg_match('/^2330(\d{9})$/', $digits, $m)) {
+                        return '+233' . $m[1];
+                    }
+                    if (preg_match('/^233(\d{9})$/', $digits, $m)) {
+                        return '+233' . $m[1];
+                    }
+                    if (preg_match('/^0(\d{9})$/', $digits, $m)) {
+                        return '+233' . $m[1];
+                    }
+                    if (preg_match('/^(\d{9})$/', $digits, $m)) {
+                        return '+233' . $m[1];
+                    }
+                }
+
+                return (strpos($compact, '+') === 0 ? '+' : '') . $digits;
+            };
+
+            return $canonicalPhone($prevVal, $prevCountry) === $canonicalPhone($newVal, $newCountry);
+        }
+
+        return mb_strtolower(preg_replace('/\s+/u', ' ', trim($prevVal)))
+            === mb_strtolower(preg_replace('/\s+/u', ' ', trim($newVal)));
+    }
+
+    /**
+     * Return an enriched diff summary if this user migrated from Data with a captured snapshot.
+     */
+    public function getDataMigrationDiff(): ?array
+    {
+        $snapshot = $this->data_migration_snapshot;
+        if (!is_array($snapshot) || empty($snapshot['fields']) || !is_array($snapshot['fields'])) {
+            return null;
+        }
+
+        $fields = $snapshot['fields'];
+        $changedFields = [];
+        $addedFields = [];
+        $matchedFields = [];
+        $fieldMap = [];
+
+        foreach ($fields as $field) {
+            if (!is_array($field) || empty($field['key'])) {
+                continue;
+            }
+            $fieldMap[$field['key']] = $field;
+            $status = $field['status'] ?? 'matched';
+            if ($status === 'changed' || $status === 'removed') {
+                $changedFields[] = $field;
+            } elseif ($status === 'added') {
+                $addedFields[] = $field;
+            } else {
+                $matchedFields[] = $field;
+            }
+        }
+
+        $changedCount = count($changedFields);
+        $addedCount = count($addedFields);
+        $matchedCount = count($matchedFields);
+
+        return [
+            'captured_at' => $snapshot['captured_at'] ?? null,
+            'email' => $snapshot['email'] ?? strtolower(trim((string) $this->email)),
+            'fields' => $fields,
+            'field_map' => $fieldMap,
+            'changed_fields' => $changedFields,
+            'added_fields' => $addedFields,
+            'matched_fields' => $matchedFields,
+            'changed_count' => $changedCount,
+            'added_count' => $addedCount,
+            'matched_count' => $matchedCount,
+            'has_changes' => $changedCount > 0,
+            'all_matched' => $changedCount === 0,
+        ];
     }
 
     /**

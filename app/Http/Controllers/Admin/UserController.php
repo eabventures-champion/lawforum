@@ -103,6 +103,7 @@ class UserController extends Controller
         User::ensureDirectoryPartitionColumn();
         User::ensureAdminRbacColumns();
         User::ensureDemoOverrideColumns();
+        User::ensureDataMigrationSnapshotColumn();
 
         // 1. Base query with search filter
         $baseQuery = User::query();
@@ -519,6 +520,7 @@ class UserController extends Controller
     public function edit($id)
     {
         User::ensureAdminRbacColumns();
+        User::ensureDataMigrationSnapshotColumn();
         $user = User::with('subscription')->findOrFail($id);
 
         if ($user->isAdmin() && !auth()->user()->isSuperAdmin()) {
