@@ -1090,11 +1090,54 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Check whether this user holds an active, non-expired paid subscription of their own.
+     */
+    public function hasActiveOwnSubscription(): bool
+    {
+        return (bool) (
+            $this->check_subscription
+            && $this->subscription_id
+            && $this->subscription_expiry
+            && Carbon::parse($this->subscription_expiry)->endOfDay()->isFuture()
+        );
+    }
+
+    /**
+     * Check if user is an active Account Holder (holds a non-expired paid multi-user subscription).
+     */
+    public function isPaidAccountHolder(): bool
+    {
+        if (!$this->hasActiveOwnSubscription()) {
+            return false;
+        }
+
+        $sub = ($this->relationLoaded('subscription') && $this->subscription)
+            ? $this->subscription
+            : Subscription::find($this->subscription_id);
+
+        return $sub !== null && (int) $sub->max_users > 1;
+    }
+
+    /**
+     * Scope query to active Account Holders (non-expired paid multi-user subscribers).
+     */
+    public function scopePaidAccountHolders($query)
+    {
+        return $query->where('check_subscription', 1)
+            ->whereNotNull('subscription_id')
+            ->whereNotNull('subscription_expiry')
+            ->whereDate('subscription_expiry', '>=', Carbon::today())
+            ->whereHas('subscription', function ($q) {
+                $q->where('max_users', '>', 1);
+            });
+    }
+
+    /**
      * Effective maximum team seat limit for this user's workspace (3 users for Demo accounts).
      */
     public function getTeamSeatLimit(): int
     {
-        if ($this->check_subscription && $this->subscription_id) {
+        if ($this->hasActiveOwnSubscription()) {
             $sub = Subscription::find($this->subscription_id);
             return $sub ? max(1, (int) $sub->max_users) : 1;
         }
@@ -1112,15 +1155,12 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Check if user is the primary owner of a multi-user team plan (paid or active 3-seat demo).
+     * Check if user is the primary owner of a multi-user team plan (active paid multi-user or active 3-seat demo).
      */
     public function isTeamOwner(): bool
     {
-        if ($this->check_subscription && $this->subscription_id) {
-            $sub = Subscription::find($this->subscription_id);
-            if ($sub && (int) $sub->max_users > 1) {
-                return true;
-            }
+        if ($this->isPaidAccountHolder()) {
+            return true;
         }
 
         if ($this->isActiveDemoAccount() && !$this->isTeamMember() && $this->getTeamSeatLimit() > 1) {

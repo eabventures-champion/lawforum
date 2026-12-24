@@ -181,10 +181,7 @@ class BulkEmailService
                     $q->whereNull('phone')->orWhere('phone', '')->orWhere('phone', 'N/A');
                 });
             } elseif ($qf === 'account_holders') {
-                $ownerIds = User::where('check_subscription', 1)
-                    ->whereHas('subscription', function ($q) {
-                        $q->where('max_users', '>', 1);
-                    })->pluck('id')->all();
+                $ownerIds = User::paidAccountHolders()->pluck('id')->all();
                 $query->whereIn('id', !empty($ownerIds) ? $ownerIds : [0]);
             } elseif ($qf === 'collaborators') {
                 $memberIds = SubscriptionTeamMember::where('status', 'accepted')
@@ -193,10 +190,7 @@ class BulkEmailService
             } elseif ($qf === 'teams') {
                 $memberIds = SubscriptionTeamMember::where('status', 'accepted')
                     ->pluck('member_id')->filter()->unique()->all();
-                $ownerIds = User::where('check_subscription', 1)
-                    ->whereHas('subscription', function ($q) {
-                        $q->where('max_users', '>', 1);
-                    })->pluck('id')->all();
+                $ownerIds = User::paidAccountHolders()->pluck('id')->all();
                 $allTeamIds = array_unique(array_merge($memberIds, $ownerIds));
                 $query->whereIn('id', !empty($allTeamIds) ? $allTeamIds : [0]);
             } else {

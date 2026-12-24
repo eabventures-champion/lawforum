@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\AdminNotification;
 use App\Services\RegistrationGuard;
+use App\Subscription;
+use App\SubscriptionTeamMember;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
@@ -509,5 +511,112 @@ class AdminUsersDirectoryTest extends TestCase
 
         $preDec18->refresh();
         $this->assertFalse((bool) $preDec18->in_all_users);
+    }
+
+    public function test_account_holder_badge_and_privilege_require_active_non_expired_paid_multi_user_subscription(): void
+    {
+        $admin = $this->makeSuperAdmin();
+        $admin->forceFill(['created_at' => Carbon::create(2026, 1, 1, 8, 0, 0)])->save();
+
+        $teamPlan = Subscription::create([
+            'type' => 'Team Plan',
+            'price' => 250,
+            'max_users' => 5,
+        ]);
+
+        $soloPlan = Subscription::create([
+            'type' => 'Solo Plan',
+            'price' => 100,
+            'max_users' => 1,
+        ]);
+
+        // 1. Active paid multi-user subscriber — SHOULD be Account Holder
+        $activeTeamOwner = User::create([
+            'name' => 'Active',
+            'lname' => 'TeamOwner',
+            'email' => 'active.teamowner@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'lawyer',
+            'check_subscription' => 1,
+            'subscription_id' => $teamPlan->id,
+            'subscription_expiry' => now()->addDays(30)->toDateString(),
+            'in_all_users' => true,
+        ]);
+
+        // 2. Expired paid multi-user subscriber — MUST be stripped of Account Holder privilege
+        $expiredTeamOwner = User::create([
+            'name' => 'Expired',
+            'lname' => 'TeamOwner',
+            'email' => 'expired.teamowner@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'lawyer',
+            'check_subscription' => 1,
+            'subscription_id' => $teamPlan->id,
+            'subscription_expiry' => now()->subDay()->toDateString(),
+            'in_all_users' => true,
+        ]);
+
+        // 3. Active Demo user — retains 3-seat demo collaboration, NO Account Holder badge
+        $activeDemoUser = User::create([
+            'name' => 'Demo',
+            'lname' => 'Host',
+            'email' => 'demo.host@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'researcher',
+            'check_subscription' => 0,
+            'is_demo_mode' => true,
+            'demo_started_at' => now(),
+            'in_all_users' => true,
+        ]);
+
+        // 4. Active single-user paid subscriber — NOT an Account Holder
+        $soloSubscriber = User::create([
+            'name' => 'Solo',
+            'lname' => 'Subscriber',
+            'email' => 'solo.subscriber@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'lawyer',
+            'check_subscription' => 1,
+            'subscription_id' => $soloPlan->id,
+            'subscription_expiry' => now()->addDays(30)->toDateString(),
+            'in_all_users' => true,
+        ]);
+
+        // Model assertions
+        $this->assertTrue($activeTeamOwner->isPaidAccountHolder());
+        $this->assertTrue($activeTeamOwner->isTeamOwner());
+        $this->assertSame(5, $activeTeamOwner->getTeamSeatLimit());
+
+        $this->assertFalse($expiredTeamOwner->isPaidAccountHolder());
+        $this->assertFalse($expiredTeamOwner->isTeamOwner());
+        $this->assertSame(1, $expiredTeamOwner->getTeamSeatLimit());
+
+        $this->assertFalse($activeDemoUser->isPaidAccountHolder());
+        $this->assertTrue($activeDemoUser->isTeamOwner());
+
+        $this->assertFalse($soloSubscriber->isPaidAccountHolder());
+        $this->assertFalse($soloSubscriber->isTeamOwner());
+
+        // Expired paid multi-user user cannot invite team members
+        $inviteResp = $this->actingAs($expiredTeamOwner)->from('/team')->post('/team/invite', [
+            'email' => 'new.teammate@example.com',
+        ]);
+        $inviteResp->assertRedirect('/team');
+        $inviteResp->assertSessionHas('error');
+        $this->assertSame(0, SubscriptionTeamMember::count());
+
+        // Account Holders filter tab shows ONLY the active paid multi-user subscriber
+        $accountHoldersResp = $this->actingAs($admin)->get('/admin/users?filter=account_holders');
+        $accountHoldersResp->assertStatus(200);
+        $accountHoldersResp->assertSee('active.teamowner@example.com');
+        $accountHoldersResp->assertSee('Account Holder');
+        $accountHoldersResp->assertDontSee('expired.teamowner@example.com');
+        $accountHoldersResp->assertDontSee('demo.host@example.com');
+        $accountHoldersResp->assertDontSee('solo.subscriber@example.com');
+
+        // All Users tab renders the Account Holder crown badge ONLY once (for the active paid multi-user owner)
+        $allResp = $this->actingAs($admin)->get('/admin/users');
+        $allResp->assertStatus(200);
+        $this->assertSame(1, substr_count($allResp->getContent(), 'Primary Subscriber / Team Account Holder'));
     }
 }

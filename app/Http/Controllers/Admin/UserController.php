@@ -184,10 +184,7 @@ class UserController extends Controller
 
         // Calculate Account Holders, Collaborators, and Teams counts
         $teamMemberIds = \App\SubscriptionTeamMember::where('status', 'accepted')->pluck('member_id')->filter()->unique()->all();
-        $teamOwnerIds = User::where('check_subscription', 1)
-            ->whereHas('subscription', function($q) {
-                $q->where('max_users', '>', 1);
-            })->pluck('id')->unique()->all();
+        $teamOwnerIds = User::paidAccountHolders()->pluck('id')->unique()->all();
         $allTeamUserIds = array_unique(array_merge($teamMemberIds, $teamOwnerIds));
 
         $accountHoldersQuery = clone $tabCountsQuery;

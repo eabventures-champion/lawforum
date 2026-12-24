@@ -11,6 +11,7 @@
     <tbody>
         @forelse($users as $user)
             @php
+                $isPaidAccountHolder = $user->isPaidAccountHolder();
                 $isTeamOwner = $user->isTeamOwner();
                 $isTeamMember = $user->isTeamMember();
                 $teamOwner = $isTeamMember ? $user->getTeamOwner() : null;
@@ -31,18 +32,19 @@
                     <div style="font-weight: 600; color: #fff; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span>{{ $user->name }} {{ $user->lname }}</span>
 
-                        @if($isTeamOwner)
+                        @if($isPaidAccountHolder)
                             <span class="badge" style="font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: rgba(15, 118, 110, 0.15); color: #10b981; border: 1px solid rgba(15, 118, 110, 0.35); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="Primary Subscriber / Team Account Holder">
                                 <i class="fa-solid fa-crown" style="font-size: 9.5px;"></i> Account Holder
                             </span>
-                            @if($hasCollaborators)
-                                <button type="button" class="btn-toggle-team-drawer" onclick="toggleTeamDrawer({{ $user->id }})" title="Toggle collaborators list under {{ $user->name }}" style="background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-                                    <i class="fa-solid fa-users" style="font-size: 9.5px;"></i>
-                                    <span>{{ $acceptedMembers->count() }} Collaborator{{ $acceptedMembers->count() === 1 ? '' : 's' }}</span>
-                                    <i class="fa-solid fa-chevron-down" id="chevron-drawer-{{ $user->id }}" style="font-size: 8.5px; transition: transform 0.2s;"></i>
-                                </button>
-                            @endif
-                        @elseif($isTeamMember && $teamOwner)
+                        @endif
+                        @if($isTeamOwner && $hasCollaborators)
+                            <button type="button" class="btn-toggle-team-drawer" onclick="toggleTeamDrawer({{ $user->id }})" title="Toggle collaborators list under {{ $user->name }}" style="background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fa-solid fa-users" style="font-size: 9.5px;"></i>
+                                <span>{{ $acceptedMembers->count() }} Collaborator{{ $acceptedMembers->count() === 1 ? '' : 's' }}</span>
+                                <i class="fa-solid fa-chevron-down" id="chevron-drawer-{{ $user->id }}" style="font-size: 8.5px; transition: transform 0.2s;"></i>
+                            </button>
+                        @endif
+                        @if(!$isPaidAccountHolder && $isTeamMember && $teamOwner)
                             <span class="badge" style="font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="Collaborator on {{ $teamOwner->name }}'s Team Subscription">
                                 <i class="fa-solid fa-user-group" style="font-size: 9.5px;"></i> Collaborator
                             </span>
@@ -204,7 +206,7 @@
                                         <div style="color: #64748b;">Expires: {{ \Carbon\Carbon::parse($teamOwner->subscription_expiry)->format('M d, Y') }}</div>
                                     @endif
                                 </div>
-                            @elseif($isTeamOwner)
+                            @elseif($isPaidAccountHolder)
                                 @php
                                     $maxSeats = $subPlan ? (int) $subPlan->max_users : 1;
                                     $usedSeats = $acceptedMembers->count() + 1;
@@ -354,7 +356,7 @@
                                     <i class="fa-solid fa-users-viewfinder"></i> Collaborators Under {{ $user->name }} {{ $user->lname }} ({{ $acceptedMembers->count() }})
                                 </span>
                                 @php
-                                    $maxSeats = $subPlan ? (int) $subPlan->max_users : 1;
+                                    $maxSeats = $user->getTeamSeatLimit();
                                     $usedSeats = $acceptedMembers->count() + 1;
                                 @endphp
                                 <span style="font-size: 11.5px; color: #94a3b8;">
