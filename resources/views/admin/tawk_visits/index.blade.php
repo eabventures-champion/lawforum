@@ -4,11 +4,24 @@
 
 @section('styles')
 <style>
+    .page-header.tv-page-header {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 14px !important;
+    }
+
+    .tv-page-header-intro {
+        width: 100%;
+    }
+
     .tv-header-actions {
         display: flex;
         align-items: center;
         gap: 10px;
         flex-wrap: wrap;
+        width: 100%;
     }
 
     .tv-filter-select {
@@ -381,8 +394,8 @@
     $availableYears = $analytics['available_years'];
 @endphp
 
-<div class="page-header">
-    <div>
+<div class="page-header tv-page-header">
+    <div class="tv-page-header-intro">
         <h1 class="page-title" style="display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-chart-line" style="color: #22d3ee;"></i>
             Tawk.to Weekly Visits Analytics
