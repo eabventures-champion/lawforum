@@ -23,7 +23,7 @@
         position: fixed;
         right: 20px;
         bottom: 86px;
-        z-index: 9995;
+        z-index: 100050;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         display: flex;
         flex-direction: column;
@@ -264,7 +264,8 @@
     .adwoa-panel {
         pointer-events: none;
         width: min(415px, calc(100vw - 24px));
-        height: min(550px, calc(100dvh - 170px));
+        height: min(500px, calc(100dvh - 245px));
+        min-height: 290px;
         margin-bottom: 14px;
         background: #ffffff;
         color: #0f172a;
@@ -903,8 +904,25 @@
 
         .adwoa-panel {
             width: calc(100vw - 20px);
-            height: min(490px, calc(100dvh - 154px));
+            height: min(470px, calc(100dvh - 215px));
+            min-height: 280px;
         }
+    }
+
+    @media (max-height: 700px) {
+        .adwoa-root {
+            bottom: 66px;
+        }
+
+        .adwoa-panel {
+            margin-bottom: 10px;
+            height: min(460px, calc(100dvh - 210px));
+        }
+    }
+
+    .adwoa-launcher-btn[aria-expanded="true"] .adwoa-launcher-badge {
+        background: #047857;
+        border-color: rgba(167, 243, 208, 0.7);
     }
 </style>
 
@@ -1460,6 +1478,9 @@
         panel.classList.add('is-open');
         panel.setAttribute('aria-hidden', 'false');
         launcherBtn.setAttribute('aria-expanded', 'true');
+        launcherBtn.setAttribute('title', 'Close Adwoa');
+        var badge = launcherBtn.querySelector('.adwoa-launcher-badge');
+        if (badge) badge.textContent = 'Close';
         if (!currentQuota.exhausted) {
             setTimeout(function () {
                 inputEl.focus();
@@ -1471,6 +1492,9 @@
         panel.classList.remove('is-open');
         panel.setAttribute('aria-hidden', 'true');
         launcherBtn.setAttribute('aria-expanded', 'false');
+        launcherBtn.setAttribute('title', 'Chat with Adwoa');
+        var badge = launcherBtn.querySelector('.adwoa-launcher-badge');
+        if (badge) badge.textContent = 'Adwoa';
     }
 
     window.openAdwoaChat = openChat;
