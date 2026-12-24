@@ -17,7 +17,6 @@
     @endphp
     <div class="adwoa-explain-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 18px 0; padding: 10px 14px; border-radius: 11px; background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.28);">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: inherit; opacity: 0.9; min-width: 0;">
-            <i class="fa-solid fa-sparkles" aria-hidden="true" style="color: #10b981; flex-shrink: 0;"></i>
             <span>Need a simpler breakdown of this {{ $__adwoaDocType === 'case_law' ? 'judgment' : 'provision' }}?</span>
         </div>
         <button type="button"
@@ -28,7 +27,6 @@
                 data-adwoa-prompt="{{ $__adwoaPrompt }}"
                 data-adwoa-excerpt="{{ $__adwoaExcerpt }}"
                 style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 8px; border: 1px solid #059669; background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22); transition: transform 0.15s ease, opacity 0.15s ease;">
-            <i class="fa-solid fa-scale-balanced" aria-hidden="true" style="font-size: 11.5px;"></i>
             <span>Ask Adwoa: {{ $__adwoaLabel }}</span>
         </button>
     </div>
