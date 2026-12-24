@@ -566,6 +566,56 @@
         color: #059669;
     }
 
+    .adwoa-lawyer-cta {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .adwoa-lawyer-cta-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #92400e;
+    }
+
+    .adwoa-lawyer-cta-text {
+        font-size: 11.5px;
+        line-height: 1.42;
+        color: #78350f;
+        margin: 0;
+    }
+
+    .adwoa-lawyer-cta-btn {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #0f172a;
+        background: #0f172a;
+        color: #ffffff !important;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none !important;
+        transition: background 0.16s ease;
+    }
+
+    .adwoa-lawyer-cta-btn:hover {
+        background: #047857;
+        border-color: #047857;
+    }
+
     .adwoa-chips {
         margin-top: 8px;
         display: flex;
@@ -1007,7 +1057,45 @@
         } catch (e) {}
     }
 
-    function sendFeedback(interactionId, vote, upBtn, downBtn, statusEl) {
+    function buildLawyerHandoffCard(handoff, interactionId) {
+        var box = document.createElement('div');
+        box.className = 'adwoa-lawyer-cta';
+
+        var head = document.createElement('div');
+        head.className = 'adwoa-lawyer-cta-head';
+        head.innerHTML = '<i class="fa-solid fa-gavel" aria-hidden="true"></i>';
+        var headText = document.createElement('span');
+        headText.textContent = (handoff && handoff.heading) ? handoff.heading : 'Need direct help from a Ghanaian lawyer?';
+        head.appendChild(headText);
+        box.appendChild(head);
+
+        var p = document.createElement('p');
+        p.className = 'adwoa-lawyer-cta-text';
+        p.textContent = (handoff && handoff.text) ? handoff.text : 'Connect with a qualified Ghanaian lawyer for urgent legal matters or tailored advice.';
+        box.appendChild(p);
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'adwoa-lawyer-cta-btn';
+        btn.innerHTML = '<span>' + escapeHtml((handoff && handoff.cta_label) ? handoff.cta_label : 'Find a Lawyer') + '</span> <span aria-hidden="true">&rarr;</span>';
+        btn.addEventListener('click', function () {
+            trackEvent('find_lawyer_click', {
+                interaction_id: interactionId || null,
+                target_label: (handoff && handoff.reason) ? handoff.reason : 'handoff',
+                target_url: '#find-a-lawyer'
+            });
+            if (typeof window.openFindLawyerModal === 'function') {
+                window.openFindLawyerModal();
+            } else {
+                window.location.href = '/chatroom';
+            }
+        });
+        box.appendChild(btn);
+
+        return box;
+    }
+
+    function sendFeedback(interactionId, vote, upBtn, downBtn, statusEl, bubbleEl) {
         if (!interactionId) return;
         upBtn.disabled = true;
         downBtn.disabled = true;
@@ -1032,6 +1120,15 @@
                 upBtn.classList.toggle('is-active-up', vote === 1);
                 downBtn.classList.toggle('is-active-down', vote === -1);
                 statusEl.textContent = 'Thanks!';
+                if (vote === -1 && bubbleEl && !bubbleEl.querySelector('.adwoa-lawyer-cta')) {
+                    bubbleEl.appendChild(buildLawyerHandoffCard({
+                        reason: 'thumbs_down',
+                        heading: 'Need a human Ghanaian lawyer instead?',
+                        text: 'Not quite what you needed? Reach out through our Find a Lawyer flow for tailored legal guidance.',
+                        cta_label: 'Find a Lawyer'
+                    }, interactionId));
+                    scrollToBottom();
+                }
             }
         })
         .catch(function () {})
@@ -1140,7 +1237,7 @@
         scrollToBottom();
     }
 
-    function appendAssistantMessage(text, citations, followUps, interactionId, chipSource) {
+    function appendAssistantMessage(text, citations, followUps, interactionId, chipSource, lawyerHandoff) {
         var wrap = document.createElement('div');
         wrap.className = 'adwoa-msg is-assistant';
 
@@ -1180,6 +1277,10 @@
             bubble.appendChild(refsBox);
         }
 
+        if (lawyerHandoff && lawyerHandoff.show) {
+            bubble.appendChild(buildLawyerHandoffCard(lawyerHandoff, interactionId));
+        }
+
         if (interactionId) {
             var fbRow = document.createElement('div');
             fbRow.className = 'adwoa-feedback-row';
@@ -1204,10 +1305,10 @@
             statusEl.className = 'adwoa-fb-status';
 
             upBtn.addEventListener('click', function () {
-                sendFeedback(interactionId, 1, upBtn, downBtn, statusEl);
+                sendFeedback(interactionId, 1, upBtn, downBtn, statusEl, bubble);
             });
             downBtn.addEventListener('click', function () {
-                sendFeedback(interactionId, -1, upBtn, downBtn, statusEl);
+                sendFeedback(interactionId, -1, upBtn, downBtn, statusEl, bubble);
             });
 
             fbRow.appendChild(upBtn);
@@ -1285,7 +1386,7 @@
     window.openAdwoaChat = openChat;
     window.closeAdwoaChat = closeChat;
 
-    function submitQuestion(rawQuestion, source) {
+    function submitQuestion(rawQuestion, source, docContext) {
         var question = String(rawQuestion || '').trim();
         if (!question || isSending) return;
 
@@ -1303,6 +1404,17 @@
         inputEl.style.height = 'auto';
         showTyping();
 
+        var requestBody = {
+            message: question,
+            history: history.slice(-6),
+            conversation_id: conversationId,
+            source: promptSource,
+            page_url: getCurrentPageUrl()
+        };
+        if (docContext && typeof docContext === 'object') {
+            requestBody.context = docContext;
+        }
+
         fetch(ASK_URL, {
             method: 'POST',
             credentials: 'same-origin',
@@ -1312,13 +1424,7 @@
                 'X-CSRF-TOKEN': getCsrfToken(),
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: JSON.stringify({
-                message: question,
-                history: history.slice(-6),
-                conversation_id: conversationId,
-                source: promptSource,
-                page_url: getCurrentPageUrl()
-            })
+            body: JSON.stringify(requestBody)
         })
         .then(function (resp) {
             return resp.json().then(function (data) {
@@ -1352,7 +1458,7 @@
             history.push({ role: 'user', content: question });
             history.push({ role: 'assistant', content: String(data.reply || '').slice(0, 450) });
 
-            appendAssistantMessage(data.reply || '', data.citations || [], data.follow_ups || [], data.interaction_id || null, 'follow_up_chip');
+            appendAssistantMessage(data.reply || '', data.citations || [], data.follow_ups || [], data.interaction_id || null, 'follow_up_chip', data.lawyer_handoff || null);
         })
         .catch(function () {
             removeTyping();
@@ -1365,6 +1471,35 @@
             }
         });
     }
+
+    window.askAdwoaWithContext = function (ctx) {
+        if (!ctx || typeof ctx !== 'object') return;
+        openChat();
+        var promptText = ctx.prompt || ('Explain ' + (ctx.title || 'this legal section') + ' in plain English');
+        trackEvent('contextual_ask_click', {
+            target_label: (ctx.section ? (ctx.title + ' — ' + ctx.section) : (ctx.title || 'Document')).slice(0, 200),
+            target_url: getCurrentPageUrl()
+        });
+        submitQuestion(promptText, 'contextual_button', {
+            title: String(ctx.title || '').slice(0, 220),
+            section: String(ctx.section || '').slice(0, 220),
+            doc_type: ctx.doc_type || 'act',
+            excerpt: String(ctx.excerpt || '').slice(0, 1500)
+        });
+    };
+
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.js-adwoa-explain-btn') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        window.askAdwoaWithContext({
+            title: btn.getAttribute('data-adwoa-title') || '',
+            section: btn.getAttribute('data-adwoa-section') || '',
+            doc_type: btn.getAttribute('data-adwoa-doc-type') || 'act',
+            prompt: btn.getAttribute('data-adwoa-prompt') || '',
+            excerpt: btn.getAttribute('data-adwoa-excerpt') || ''
+        });
+    });
 
     launcherBtn.addEventListener('click', function () {
         if (panel.classList.contains('is-open')) {
@@ -1468,4 +1603,5 @@
     } catch (e) {}
 })();
 </script>
+@include('partials._find_lawyer_modal')
 @endif

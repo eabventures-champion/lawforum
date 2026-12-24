@@ -728,6 +728,13 @@
     <!-- ====== ARTICLE CONTENT ====== -->
     <div class="premium-article-container" data-sid="{{ $constitutionContent['id'] }}" style="animation: fadeInUp 0.5s ease 0.1s both;">
         <div class="article-card">
+            @include('partials._adwoa_explain_button', [
+                'adwoaDocTitle' => $actTitle,
+                'adwoaDocSection' => $sectionTitle,
+                'adwoaDocType' => 'constitution',
+                'adwoaDocLabel' => 'Explain this section in plain English',
+                'adwoaDocExcerpt' => $constitutionContent['articles'] ?? '',
+            ])
             <div class="content">
                 {!! $constitutionContent['articles'] !!}
             </div>

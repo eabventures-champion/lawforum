@@ -35,6 +35,13 @@
 
 <div class="premium-article-container" data-sid="{{ $regulationAct['id'] }}">
     <div class="article-card">
+        @include('partials._adwoa_explain_button', [
+            'adwoaDocTitle' => $regulationAct['regulation_title'] ?? 'Regulation',
+            'adwoaDocSection' => $regulationAct['section'] ?? '',
+            'adwoaDocType' => 'act',
+            'adwoaDocLabel' => 'Explain this section in plain English',
+            'adwoaDocExcerpt' => $regulationAct['content'] ?? '',
+        ])
         <div class="content">
             {!! $regulationAct['content'] !!}
         </div>

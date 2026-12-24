@@ -36,6 +36,13 @@
 
 <div class="premium-article-container" data-sid="{{ $amendedContent['id'] }}">
     <div class="article-card">
+        @include('partials._adwoa_explain_button', [
+            'adwoaDocTitle' => $amendedContent['act_title'] ?? 'Amended Act',
+            'adwoaDocSection' => $amendedContent['section'] ?? '',
+            'adwoaDocType' => 'act',
+            'adwoaDocLabel' => 'Explain this section in plain English',
+            'adwoaDocExcerpt' => $amendedContent['content'] ?? '',
+        ])
         <div class="content">
             {!! $amendedContent['content'] !!}
         </div>

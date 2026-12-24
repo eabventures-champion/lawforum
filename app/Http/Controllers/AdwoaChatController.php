@@ -31,8 +31,13 @@ class AdwoaChatController extends Controller
             'history.*.role' => 'nullable|string|in:user,assistant',
             'history.*.content' => 'nullable|string',
             'conversation_id' => 'nullable|string|max:64',
-            'source' => 'nullable|string|in:typed,starter_chip,follow_up_chip',
+            'source' => 'nullable|string|in:typed,starter_chip,follow_up_chip,contextual_button',
             'page_url' => 'nullable|string|max:500',
+            'context' => 'nullable|array',
+            'context.title' => 'nullable|string|max:240',
+            'context.section' => 'nullable|string|max:240',
+            'context.doc_type' => 'nullable|string|in:constitution,act,case_law',
+            'context.excerpt' => 'nullable|string|max:1600',
         ]);
 
         $normalizedHistory = [];
@@ -69,7 +74,7 @@ class AdwoaChatController extends Controller
         }
 
         $startedAt = microtime(true);
-        $result = $assistant->answer($validated['message'], $normalizedHistory);
+        $result = $assistant->answer($validated['message'], $normalizedHistory, $validated['context'] ?? null);
         $responseTimeMs = max(0, (int) round((microtime(true) - $startedAt) * 1000));
 
         if (!empty($quota['is_guest'])) {

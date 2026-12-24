@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\AdwoaEvent;
 use App\AdwoaInteraction;
+use App\AdwoaPlaybook;
 use App\BlogPost;
 use App\GhanaArticle;
 use App\Post1992Act;
@@ -34,6 +35,7 @@ class AdwoaChatbotTest extends TestCase
     protected function setUpSqliteSchema(): void
     {
         foreach ([
+            'adwoa_playbooks',
             'adwoa_events',
             'adwoa_interactions',
             'blog_posts',
@@ -204,6 +206,22 @@ class AdwoaChatbotTest extends TestCase
             $table->string('page_url', 500)->nullable();
             $table->string('ip_address', 45)->nullable()->index();
             $table->string('device_type', 20)->default('desktop')->index();
+            $table->timestamps();
+        });
+
+        Schema::create('adwoa_playbooks', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('slug', 80)->unique();
+            $table->string('title', 160);
+            $table->text('triggers');
+            $table->text('search_terms')->nullable();
+            $table->string('summary', 300);
+            $table->json('steps');
+            $table->json('follow_ups')->nullable();
+            $table->boolean('is_urgent')->default(false);
+            $table->boolean('is_active')->default(true)->index();
+            $table->string('source_gap_question', 300)->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
         });
 
@@ -586,5 +604,166 @@ class AdwoaChatbotTest extends TestCase
         $this->actingAs($subAdmin)
             ->get('/admin/adwoa-settings/export')
             ->assertRedirect();
+    }
+
+    public function test_new_built_in_playbooks_and_urgent_lawyer_handoff(): void
+    {
+        // Company registration (non-urgent) -> no lawyer handoff CTA
+        $orc = $this->postJson('/adwoa/ask', [
+            'message' => 'How do I register a company at ORC in Ghana?',
+        ])->assertStatus(200)
+          ->assertJsonPath('topic', 'company_business')
+          ->assertJsonPath('lawyer_handoff', null);
+        $this->assertStringContainsString('Act 992', $orc->json('reply'));
+
+        // Tax (non-urgent)
+        $tax = $this->postJson('/adwoa/ask', [
+            'message' => 'How do I get a GRA Tax Clearance Certificate?',
+        ])->assertStatus(200)
+          ->assertJsonPath('topic', 'tax_gra');
+        $this->assertStringContainsString('GRA', $tax->json('reply'));
+
+        // Immigration (non-urgent)
+        $imm = $this->postJson('/adwoa/ask', [
+            'message' => 'How do foreigners get a work permit and residence permit in Ghana?',
+        ])->assertStatus(200)
+          ->assertJsonPath('topic', 'immigration_passports');
+        $this->assertStringContainsString('Act 573', $imm->json('reply'));
+
+        // Tenancy dispute (urgent) -> triggers Find a Lawyer handoff CTA
+        $this->postJson('/adwoa/ask', [
+            'message' => 'My landlord cut electricity and I need to go to rent control',
+        ])->assertStatus(200)
+          ->assertJsonPath('topic', 'tenancy_dispute')
+          ->assertJsonPath('lawyer_handoff.show', true)
+          ->assertJsonPath('lawyer_handoff.cta_label', 'Find a Lawyer');
+
+        // Consumer/debt dispute (urgent)
+        $this->postJson('/adwoa/ask', [
+            'message' => 'Someone gave me a bounced cheque and owes me money',
+        ])->assertStatus(200)
+          ->assertJsonPath('topic', 'consumer_debt')
+          ->assertJsonPath('lawyer_handoff.show', true);
+    }
+
+    public function test_contextual_explain_button_and_new_events(): void
+    {
+        $response = $this->postJson('/adwoa/ask', [
+            'message' => 'Explain Land Act, 2020 (Section 12) in plain English',
+            'source' => 'contextual_button',
+            'page_url' => '/new-laws/content/501',
+            'context' => [
+                'title' => 'Land Act, 2020 (Act 1036)',
+                'section' => 'Section 12 — Prohibition of Landguards',
+                'doc_type' => 'act',
+                'excerpt' => 'A person who uses force, violence or intimidation including landguards commits an offence and is liable on conviction to imprisonment.',
+            ],
+        ])->assertStatus(200);
+
+        $data = $response->json();
+        $this->assertStringContainsString('Plain-English Breakdown', $data['reply']);
+        $this->assertStringContainsString('Land Act, 2020', $data['reply']);
+        $this->assertTrue((bool) ($data['lawyer_handoff']['show'] ?? false));
+
+        $interaction = AdwoaInteraction::find($data['interaction_id']);
+        $this->assertNotNull($interaction);
+        $this->assertSame('contextual_button', $interaction->source);
+        $this->assertFalse((bool) $interaction->was_fallback);
+
+        // New event types are accepted and stored
+        $this->postJson('/adwoa/event', [
+            'event_type' => 'contextual_ask_click',
+            'target_label' => 'Land Act, 2020 — Section 12',
+            'page_url' => '/new-laws/content/501',
+        ])->assertStatus(200)->assertJsonPath('ok', true);
+
+        $this->postJson('/adwoa/event', [
+            'event_type' => 'find_lawyer_click',
+            'interaction_id' => $interaction->id,
+            'target_label' => 'land_property',
+            'target_url' => '#find-a-lawyer',
+        ])->assertStatus(200)->assertJsonPath('ok', true);
+
+        $this->assertSame(1, AdwoaEvent::where('event_type', 'contextual_ask_click')->count());
+        $this->assertSame(1, AdwoaEvent::where('event_type', 'find_lawyer_click')->count());
+    }
+
+    public function test_super_admin_can_create_match_toggle_and_delete_custom_playbook(): void
+    {
+        $superAdmin = (new User())->forceFill([
+            'name' => 'Super',
+            'lname' => 'Admin',
+            'email' => User::SUPER_ADMIN_EMAIL,
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'super_admin',
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $superAdmin->save();
+
+        // Create a custom playbook directly from a Content Gap
+        $this->actingAs($superAdmin)
+            ->post('/admin/adwoa-settings/playbooks', [
+                'title' => 'Trademark Registration in Ghana',
+                'triggers' => 'trademark, brand logo, register logo',
+                'search_terms' => 'trademarks, intellectual property',
+                'summary' => 'Protect your brand name and logo under Ghana law:',
+                'steps' => "**Run a search**: Check availability first.\n**File Form TM2**: Submit your logo and pay the filing fee.",
+                'follow_ups' => 'How long does a trademark last in Ghana?',
+                'is_urgent' => '1',
+                'source_gap_question' => 'How do I register a trademark logo in Ghana?',
+            ])
+            ->assertRedirect(route('admin.adwoa-settings.index'));
+
+        $playbook = AdwoaPlaybook::where('title', 'Trademark Registration in Ghana')->first();
+        $this->assertNotNull($playbook);
+        $this->assertTrue($playbook->is_active);
+        $this->assertTrue($playbook->is_urgent);
+
+        // User asks matching question -> Adwoa serves the custom playbook + urgent CTA
+        auth()->logout();
+        $askResp = $this->postJson('/adwoa/ask', [
+            'message' => 'Can you explain how to register logo trademark?',
+        ])->assertStatus(200)
+          ->assertJsonPath('topic', $playbook->slug)
+          ->assertJsonPath('lawyer_handoff.show', true);
+        $this->assertStringContainsString('File Form TM2', $askResp->json('reply'));
+
+        // Toggle off -> stops matching
+        $this->actingAs($superAdmin)
+            ->post("/admin/adwoa-settings/playbooks/{$playbook->id}/toggle")
+            ->assertRedirect(route('admin.adwoa-settings.index'));
+        $this->assertFalse($playbook->fresh()->is_active);
+
+        // Delete
+        $this->actingAs($superAdmin)
+            ->delete("/admin/adwoa-settings/playbooks/{$playbook->id}")
+            ->assertRedirect(route('admin.adwoa-settings.index'));
+        $this->assertNull(AdwoaPlaybook::find($playbook->id));
+
+        // Non-super-admin cannot create playbooks
+        $subAdmin = (new User())->forceFill([
+            'name' => 'Sub',
+            'lname' => 'Admin',
+            'email' => 'subadmin3@legalsforum.com',
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'administrator',
+            'admin_permissions' => ['dashboard'],
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $subAdmin->save();
+
+        $this->actingAs($subAdmin)
+            ->post('/admin/adwoa-settings/playbooks', [
+                'title' => 'Blocked',
+                'triggers' => 'blocked',
+                'summary' => 'Nope',
+                'steps' => 'Nope',
+            ])
+            ->assertRedirect();
+        $this->assertSame(0, AdwoaPlaybook::count());
     }
 }

@@ -35,6 +35,13 @@
 
 <div class="premium-article-container" data-sid="{{ $allExecutiveAct['id'] }}">
     <div class="article-card">
+        @include('partials._adwoa_explain_button', [
+            'adwoaDocTitle' => $allExecutiveAct['executive_act'] ?? 'Executive Act',
+            'adwoaDocSection' => $allExecutiveAct['section'] ?? '',
+            'adwoaDocType' => 'act',
+            'adwoaDocLabel' => 'Explain this section in plain English',
+            'adwoaDocExcerpt' => $allExecutiveAct['content'] ?? '',
+        ])
         <div class="content">
             {!! $allExecutiveAct['content'] !!}
         </div>

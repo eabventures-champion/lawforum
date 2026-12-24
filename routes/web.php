@@ -804,6 +804,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('adwoa-settings', 'Admin\AdwoaSettingController@index')->name('admin.adwoa-settings.index');
     Route::get('adwoa-settings/export', 'Admin\AdwoaSettingController@export')->name('admin.adwoa-settings.export');
     Route::post('adwoa-settings/update', 'Admin\AdwoaSettingController@update')->name('admin.adwoa-settings.update');
+    Route::post('adwoa-settings/playbooks', 'Admin\AdwoaSettingController@storePlaybook')->name('admin.adwoa-settings.playbooks.store');
+    Route::post('adwoa-settings/playbooks/{playbook}/toggle', 'Admin\AdwoaSettingController@togglePlaybook')->name('admin.adwoa-settings.playbooks.toggle');
+    Route::delete('adwoa-settings/playbooks/{playbook}', 'Admin\AdwoaSettingController@destroyPlaybook')->name('admin.adwoa-settings.playbooks.destroy');
 
     // Footer Contact Settings (Super Admin Only)
     Route::get('footer-contact', 'Admin\FooterContactSettingController@index')->name('admin.footer-contact.index');

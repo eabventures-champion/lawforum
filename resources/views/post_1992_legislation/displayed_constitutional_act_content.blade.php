@@ -35,6 +35,13 @@
 
 <div class="premium-article-container" data-sid="{{ $allConstitutionalAct['id'] }}">
     <div class="article-card">
+        @include('partials._adwoa_explain_button', [
+            'adwoaDocTitle' => $allConstitutionalAct['constitutional_act'] ?? 'Constitutional Act',
+            'adwoaDocSection' => $allConstitutionalAct['section'] ?? '',
+            'adwoaDocType' => 'act',
+            'adwoaDocLabel' => 'Explain this section in plain English',
+            'adwoaDocExcerpt' => $allConstitutionalAct['content'] ?? '',
+        ])
         <div class="content">
             {!! $allConstitutionalAct['content'] !!}
         </div>

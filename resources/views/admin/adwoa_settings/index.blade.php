@@ -498,6 +498,14 @@
             <div class="adv-funnel-label">Sign-Up / Sign-In CTAs</div>
             <div class="adv-funnel-value" style="color: #34d399;">{{ number_format($quotaSignupClicks) }} / {{ number_format($quotaSigninClicks) }}</div>
         </div>
+        <div class="adv-funnel-chip">
+            <div class="adv-funnel-label">Law / Case Page Asks</div>
+            <div class="adv-funnel-value" style="color: #60a5fa;">{{ number_format($contextualAskClicks ?? 0) }}</div>
+        </div>
+        <div class="adv-funnel-chip">
+            <div class="adv-funnel-label">Find a Lawyer Clicks</div>
+            <div class="adv-funnel-value" style="color: #fbbf24;">{{ number_format($findLawyerClicks ?? 0) }}</div>
+        </div>
     </div>
 </div>
 
@@ -607,6 +615,12 @@
             <span class="adv-gap-pill" title="{{ $gap->created_at ? $gap->created_at->format('M d, Y H:i') : '' }}">
                 <i class="fa-regular fa-circle-question"></i>
                 <span>{{ \Illuminate\Support\Str::limit($gap->question, 80) }}</span>
+                <button type="button"
+                    data-gap-question="{{ $gap->question }}"
+                    onclick="openAdwoaPlaybookModal(this.getAttribute('data-gap-question'))"
+                    style="background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 8px; cursor: pointer; white-space: nowrap;">
+                    + Playbook
+                </button>
             </span>
         @endforeach
     </div>
@@ -808,6 +822,180 @@
         </div>
     @endif
 </div>
+
+{{-- Custom Playbooks Manager --}}
+<div class="adv-panel" style="margin-bottom: 28px;" id="adwoa-playbooks-panel">
+    <div class="adv-panel-header">
+        <div>
+            <h2 class="adv-panel-title">
+                <i class="fa-solid fa-book-medical" style="color: #10b981;"></i>
+                <span>Custom Ghana Legal Playbooks ({{ isset($customPlaybooks) ? $customPlaybooks->count() : 0 }})</span>
+            </h2>
+            <div class="adv-panel-sub">Turn weekly Content Gaps into instant, plain-English playbooks with optional "Find a Lawyer" urgent handoff. Built-in topics already cover Police, Bail, Rent &amp; Tenancy Disputes, Labour, Land, Road Traffic, Family, Cyber/Contracts, Company Registration (ORC), Tax (GRA), Immigration, Consumer/Debt &amp; Recent Laws.</div>
+        </div>
+        <button type="button" onclick="openAdwoaPlaybookModal('')" style="background: #10b981; color: #fff; border: none; padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;">
+            <i class="fa-solid fa-plus"></i> New Playbook
+        </button>
+    </div>
+
+    @if(!empty($hasPlaybooksTable) && isset($customPlaybooks) && $customPlaybooks->isNotEmpty())
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Playbook Title</th>
+                        <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Triggers</th>
+                        <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Status / CTA</th>
+                        <th style="padding: 10px 12px; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($customPlaybooks as $pb)
+                        <tr style="border-top: 1px solid var(--border-color); vertical-align: top;">
+                            <td style="padding: 12px; font-size: 13px; color: var(--text-primary); font-weight: 600;">
+                                {{ $pb->title }}
+                                @if($pb->source_gap_question)
+                                    <div style="font-size: 11px; font-weight: 400; color: #fde68a; margin-top: 3px;">
+                                        From gap: "{{ \Illuminate\Support\Str::limit($pb->source_gap_question, 65) }}"
+                                    </div>
+                                @endif
+                            </td>
+                            <td style="padding: 12px; font-size: 12px; color: var(--text-secondary); max-width: 280px;">
+                                {{ $pb->triggers }}
+                            </td>
+                            <td style="padding: 12px; white-space: nowrap;">
+                                <span class="adv-pill {{ $pb->is_active ? 'adv-pill--up' : 'adv-pill--guest' }}">
+                                    {{ $pb->is_active ? 'Active' : 'Paused' }}
+                                </span>
+                                @if($pb->is_urgent)
+                                    <span class="adv-pill adv-pill--gap" style="margin-left: 4px;">
+                                        <i class="fa-solid fa-gavel"></i> Find a Lawyer CTA
+                                    </span>
+                                @endif
+                            </td>
+                            <td style="padding: 12px; text-align: right; white-space: nowrap;">
+                                <form action="{{ route('admin.adwoa-settings.playbooks.toggle', $pb->id) }}" method="POST" style="display: inline-block; margin-right: 6px;">
+                                    @csrf
+                                    <button type="submit" style="background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 7px; cursor: pointer;">
+                                        {{ $pb->is_active ? 'Pause' : 'Activate' }}
+                                    </button>
+                                </form>
+                                <form action="{{ route('admin.adwoa-settings.playbooks.destroy', $pb->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Delete this custom playbook?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 7px; cursor: pointer;">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @else
+        <div style="font-size: 13px; color: var(--text-secondary); padding: 8px 0;">
+            No custom playbooks yet. Click <strong>+ Playbook</strong> on any unmatched Content Gap above or <strong>New Playbook</strong> to add one.
+        </div>
+    @endif
+</div>
+
+{{-- Create Custom Playbook Modal --}}
+<div id="adwoa-playbook-modal" onclick="if (event.target === this) closeAdwoaPlaybookModal();" style="display: none; position: fixed; inset: 0; z-index: 1250; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #111827; border: 1px solid var(--border-color); border-radius: 16px; width: 620px; max-width: 100%; max-height: 92vh; overflow-y: auto; padding: 24px; box-shadow: 0 24px 50px rgba(0,0,0,0.55);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-book-medical" style="color: #10b981;"></i>
+                <span>Create Adwoa Playbook</span>
+            </h3>
+            <button type="button" onclick="closeAdwoaPlaybookModal()" style="background: transparent; border: none; color: var(--text-secondary); font-size: 22px; cursor: pointer;">&times;</button>
+        </div>
+
+        <form action="{{ route('admin.adwoa-settings.playbooks.store') }}" method="POST" style="display: flex; flex-direction: column; gap: 14px;">
+            @csrf
+            <input type="hidden" name="source_gap_question" id="pb-source-gap">
+
+            <div>
+                <label class="form-label" style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Headline / Title *</label>
+                <input type="text" name="title" id="pb-title" class="adv-filter-control" required maxlength="160" placeholder="e.g., Trademark Registration in Ghana">
+            </div>
+
+            <div>
+                <label class="form-label" style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Trigger Keywords / Phrases (comma-separated) *</label>
+                <input type="text" name="triggers" id="pb-triggers" class="adv-filter-control" required maxlength="1000" placeholder="e.g., trademark, brand name, register logo, intellectual property">
+            </div>
+
+            <div>
+                <label class="form-label" style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Short Plain-English Summary *</label>
+                <input type="text" name="summary" id="pb-summary" class="adv-filter-control" required maxlength="300" placeholder="e.g., Here is how to protect your brand name in Ghana in simple steps:">
+            </div>
+
+            <div>
+                <label class="form-label" style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Guidance Bullet Points (one per line, up to 6) *</label>
+                <textarea name="steps" id="pb-steps" rows="4" class="adv-filter-control" required maxlength="3000" placeholder="**Search first**: Check if the name is already taken at the Registrar General.&#10;**Submit application**: File Form TM2 with your logo and pay the fee."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label class="form-label" style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Law Search Terms (optional)</label>
+                    <input type="text" name="search_terms" id="pb-search-terms" class="adv-filter-control" maxlength="500" placeholder="e.g., trademarks act, act 664">
+                </div>
+                <div>
+                    <label class="form-label" style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Follow-up Chips (optional, 1 per line)</label>
+                    <textarea name="follow_ups" id="pb-follow-ups" rows="2" class="adv-filter-control" maxlength="1000" placeholder="How long does a trademark last in Ghana?"></textarea>
+                </div>
+            </div>
+
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #fde68a; cursor: pointer;">
+                <input type="checkbox" name="is_urgent" value="1" id="pb-is-urgent" style="width: 16px; height: 16px;">
+                <span>Urgent legal topic — show <strong>Find a Lawyer</strong> handoff CTA inside Adwoa's reply</span>
+            </label>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+                <button type="button" onclick="closeAdwoaPlaybookModal()" style="padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.05); color: #cbd5e1; font-weight: 600; cursor: pointer;">Cancel</button>
+                <button type="submit" style="padding: 9px 20px; border-radius: 9px; border: none; background: #10b981; color: #fff; font-weight: 700; cursor: pointer;">Save &amp; Publish Playbook</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openAdwoaPlaybookModal(gapQuestion) {
+        const modal = document.getElementById('adwoa-playbook-modal');
+        if (!modal) return;
+        const sourceEl = document.getElementById('pb-source-gap');
+        const titleEl = document.getElementById('pb-title');
+        const triggersEl = document.getElementById('pb-triggers');
+        const summaryEl = document.getElementById('pb-summary');
+        const stepsEl = document.getElementById('pb-steps');
+
+        const rawGap = (gapQuestion || '').trim();
+        sourceEl.value = rawGap;
+
+        if (rawGap) {
+            const cleanTitle = rawGap.replace(/[?!.]+$/, '');
+            titleEl.value = cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1, 100);
+            const stop = new Set(['what','when','where','how','who','why','can','does','did','the','and','for','with','from','about','your','ghana','law','laws','under','are','this','that','have','has','will','into']);
+            const kws = Array.from(new Set(
+                rawGap.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !stop.has(w))
+            )).slice(0, 5);
+            triggersEl.value = kws.join(', ');
+            summaryEl.value = 'Here is what you should know in Ghana in simple, plain English:';
+            stepsEl.value = '';
+        } else {
+            titleEl.value = '';
+            triggersEl.value = '';
+            summaryEl.value = '';
+            stepsEl.value = '';
+        }
+        modal.style.display = 'flex';
+    }
+
+    function closeAdwoaPlaybookModal() {
+        const modal = document.getElementById('adwoa-playbook-modal');
+        if (modal) modal.style.display = 'none';
+    }
+</script>
 
 {{-- Settings & Controls Section --}}
 <div id="adwoa-settings-controls" style="scroll-margin-top: 24px;">

@@ -47,6 +47,12 @@ class AdwoaInteraction extends Model
         'traffic_driving' => 'Road & Driving',
         'family_inheritance' => 'Family & Inheritance',
         'cyber_contracts' => 'Cyber & Contracts',
+        'company_business' => 'Company & Business (ORC)',
+        'tax_gra' => 'Tax & GRA Compliance',
+        'immigration_passports' => 'Immigration & Passports',
+        'tenancy_dispute' => 'Tenancy & Rent Control',
+        'consumer_debt' => 'Consumer & Debt Recovery',
+        'section_explain' => 'Plain-English Section/Case',
         'recent_laws' => 'Recent Ghana Laws',
         'greeting' => 'Greeting',
         'general' => 'General Query',
@@ -56,6 +62,7 @@ class AdwoaInteraction extends Model
         'typed' => 'Typed Question',
         'starter_chip' => 'Starter Prompt',
         'follow_up_chip' => 'Follow-up Chip',
+        'contextual_button' => 'Contextual Page Button',
     ];
 
     public function user()

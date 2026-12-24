@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\AdwoaPlaybook;
 use App\AmendedArticle;
 use App\BlogPost;
 use App\GhAmendedArticle;
@@ -171,58 +172,71 @@ class AdwoaLegalAssistantService
     /**
      * Answer a user's legal question grounded in Legals Forum's platform corpora and Ghana law updates.
      */
-    public function answer(string $message, array $history = []): array
+    public function answer(string $message, array $history = [], ?array $context = null): array
     {
         $cleanQuestion = trim(preg_replace('/\s+/', ' ', $message));
+        $normalizedContext = $this->normalizeContext($context);
 
-        if ($this->isGreeting($cleanQuestion)) {
+        if ($normalizedContext === null && $this->isGreeting($cleanQuestion)) {
             return [
                 'reply' => "Akwaaba! I'm **Adwoa**, your Legals Forum Legal Assistant.\n\n"
                     . "Ask me everyday legal questions in Ghana or search across our **1992 Constitution**, **Pre- & Post-1992 Acts**, **Ghana Case Laws**, and **recent Acts of Parliament & legal updates**.\n\n"
                     . "For example, try asking:\n"
                     . "- *When a police officer stops me, what should I do or say first?*\n"
                     . "- *Can my landlord lock me out or increase rent without notice?*\n"
-                    . "- *What are some recent new laws and Acts passed in Ghana?*",
+                    . "- *How do I register a company at ORC in Ghana?*",
                 'citations' => [],
                 'follow_ups' => [
                     'When a police stops me, what should I do or say first?',
-                    'Can my landlord evict me without a court order?',
+                    'How do I register a company at ORC in Ghana?',
                     'What are some recent new laws and Acts passed in Ghana?',
                 ],
                 'topic' => 'greeting',
                 'engine' => 'platform_corpus',
+                'lawyer_handoff' => null,
             ];
         }
 
-        $topicMatch = $this->matchTopicPlaybook($cleanQuestion);
+        $lookupText = $normalizedContext !== null
+            ? trim(implode(' ', array_filter([$cleanQuestion, $normalizedContext['title'], $normalizedContext['section']])))
+            : $cleanQuestion;
+
+        $topicMatch = $this->matchTopicPlaybook($lookupText);
         $isRecentUpdatesQuery = ($topicMatch && $topicMatch['slug'] === 'recent_laws')
             || $this->looksLikeRecentLawsQuery($cleanQuestion);
 
         $extraTerms = $topicMatch ? $topicMatch['search_terms'] : [];
-        $citations = $this->searchPlatformDocuments($cleanQuestion, $extraTerms, $isRecentUpdatesQuery);
+        $citations = $this->searchPlatformDocuments($lookupText, $extraTerms, $isRecentUpdatesQuery);
+
+        $lawyerHandoff = $this->resolveLawyerHandoff($lookupText, $topicMatch);
+        $resolvedTopic = $topicMatch['slug'] ?? ($normalizedContext !== null ? 'section_explain' : 'general');
 
         // Try optional grounded LLM synthesis first when configured
         $llmEngine = null;
-        $llmReply = $this->tryExternalLlmSynthesis($cleanQuestion, $citations, $topicMatch, $history, $llmEngine);
+        $llmReply = $this->tryExternalLlmSynthesis($cleanQuestion, $citations, $topicMatch, $history, $llmEngine, $normalizedContext);
 
         if ($llmReply !== null && $llmEngine !== null) {
             return [
                 'reply' => $llmReply,
                 'citations' => $citations,
-                'follow_ups' => $this->resolveFollowUps($topicMatch, $isRecentUpdatesQuery),
-                'topic' => $topicMatch['slug'] ?? 'general',
+                'follow_ups' => $this->resolveFollowUps($topicMatch, $isRecentUpdatesQuery, $normalizedContext),
+                'topic' => $resolvedTopic,
                 'engine' => $llmEngine,
+                'lawyer_handoff' => $lawyerHandoff,
             ];
         }
 
-        $composedReply = $this->composeGroundedReply($cleanQuestion, $topicMatch, $citations, $isRecentUpdatesQuery);
+        $composedReply = $normalizedContext !== null
+            ? $this->composeContextualExplanation($cleanQuestion, $normalizedContext, $topicMatch, $citations)
+            : $this->composeGroundedReply($cleanQuestion, $topicMatch, $citations, $isRecentUpdatesQuery);
 
         return [
             'reply' => $composedReply,
             'citations' => $citations,
-            'follow_ups' => $this->resolveFollowUps($topicMatch, $isRecentUpdatesQuery),
-            'topic' => $topicMatch['slug'] ?? 'general',
+            'follow_ups' => $this->resolveFollowUps($topicMatch, $isRecentUpdatesQuery, $normalizedContext),
+            'topic' => $resolvedTopic,
             'engine' => 'platform_corpus',
+            'lawyer_handoff' => $lawyerHandoff,
         ];
     }
 
@@ -722,6 +736,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['article 18', 'privacy', 'search', 'warrant', 'property'],
                 'headline' => 'Police Searches of Your Car, Bag, Home, or Phone',
                 'summary' => "Stay calm and know where the police need a warrant and where they don't:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Your home & personal phone**: Under **Article 18(2) of the 1992 Constitution**, your home and private phone communications are protected. Police normally need a **court warrant** to search them, unless an offence is actively taking place or you clearly agree.",
                     "**Your car or bag at a checkpoint**: Police may check your vehicle or boot if they have a **genuine, reasonable suspicion** that stolen goods, weapons, or illegal items are inside (under **Act 30**).",
@@ -738,6 +753,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['arrest', 'personal liberty', 'article 14', 'language he understands', 'forty-eight hours'],
                 'headline' => 'What to Do First When Stopped by Police in Ghana',
                 'summary' => "Stay calm and polite — here is what to say first and what the law protects:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Greet & ask why respectfully**: Say, *\"Good morning/afternoon, Officer. Please why am I being stopped?\"* Note the officer's name or service number.",
                     "**You have the right to know the reason**: Under **Article 14(2) of the 1992 Constitution**, police must tell you right away why you are being stopped or arrested, in a language you understand.",
@@ -756,6 +772,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['bail', 'forty-eight hours', 'article 14', 'remand'],
                 'headline' => 'Bail & the 48-Hour Rule in Ghana',
                 'summary' => "The police cannot hold someone at the station indefinitely:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Bail is free**: You should never pay cash to officers as a \"bail fee\". Usually a trusted person (a surety) simply signs a paper promising you will return.",
                     "**48-hour limit (Article 14(3))**: Within **48 hours** of arrest (including weekends and holidays), the police must either grant bail or bring the person before a judge.",
@@ -767,11 +784,29 @@ class AdwoaLegalAssistantService
                 ],
             ],
             [
+                'slug' => 'tenancy_dispute',
+                'triggers' => ['rent control', 'tenancy dispute', 'rent increase', 'security deposit', 'rent refund', 'notice to quit', 'landlord dispute', 'repair', 'disconnect water', 'cut electricity', 'light off'],
+                'search_terms' => ['rent control', 'rent act', 'act 220', 'recovery of possession', 'landlord'],
+                'headline' => 'Handling Tenancy & Rent Control Disputes in Ghana',
+                'summary' => "Both landlords and tenants must follow the **Rent Act, 1963 (Act 220)** — no self-help lockouts or utility cut-offs:",
+                'is_urgent' => true,
+                'steps' => [
+                    "**File a complaint at Rent Control**: Take your tenancy agreement, rent receipts, and any chat screenshots to the nearest **Rent Control Department** office.",
+                    "**Utility cut-offs & lockouts are unlawful**: A landlord cannot disconnect your water/electricity, remove your roof/door, or lock you out to force you to pay or leave.",
+                    "**Notice to quit rules**: Proper written notice is required (usually 3 months for certain breaches or 6 months when the landlord needs the premises for personal use) and only a **Rent Magistrate / court** can order eviction.",
+                ],
+                'follow_ups' => [
+                    'Can my landlord lock me out or evict me without a court order?',
+                    'What is the maximum rent advance allowed in Ghana?',
+                ],
+            ],
+            [
                 'slug' => 'rent_tenant',
                 'triggers' => ['landlord', 'tenant', 'rent', 'evict', 'eviction', 'quit notice', 'lock out', 'landlady', 'advance'],
                 'search_terms' => ['rent', 'landlord', 'tenant', 'recovery of possession', 'act 220'],
                 'headline' => 'Rent & Landlord Rules in Ghana (Rent Act, Act 220)',
                 'summary' => "A landlord cannot legally throw your things out, remove your door, or lock you out without a court order:",
+                'is_urgent' => true,
                 'steps' => [
                     "**6-month rent advance limit**: Under the **Rent Act, 1963 (Act 220)**, demanding more than **6 months' rent advance** for a residential home is unlawful.",
                     "**Only a court can order an eviction**: Even if your rent has ended or you owe rent, your landlord must give proper notice and get a **District Court / Rent Magistrate order** first.",
@@ -788,6 +823,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['labour', 'employment', 'termination', 'unfair termination', 'wages', 'act 651'],
                 'headline' => 'Your Workplace Rights (Labour Act, Act 651)',
                 'summary' => "Workers in Ghana are protected by the **Labour Act, 2003 (Act 651)**:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Written terms of work**: Your employer should give you written job terms within **2 months** of starting work (Section 12, Act 651).",
                     "**Notice before dismissal**: Ending a job normally requires written notice (or pay instead of notice).",
@@ -804,6 +840,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['land', 'stool land', 'registration', 'landguard', 'act 1036'],
                 'headline' => 'Buying Land Safely in Ghana (Land Act, 2020 — Act 1036)',
                 'summary' => "Protect yourself before paying for any plot of land:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Search at the Lands Commission first**: Always check who truly owns the land at the **Lands Commission** before paying money.",
                     "**Landguards are a crime**: Under **Section 12 of the Land Act, 2020 (Act 1036)**, using landguards or threats to stop someone from building carries heavy prison penalties.",
@@ -820,6 +857,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['motor', 'driving', 'road traffic', 'licence', 'act 683'],
                 'headline' => 'Road & Driving Checks in Ghana (Act 683)',
                 'summary' => "Here is what keeps you safe during a road check under the **Road Traffic Act, 2004 (Act 683)**:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Keep 3 documents handy**: Your valid **DVLA Driver's Licence**, **Roadworthy Certificate**, and **Motor Insurance**.",
                     "**Do not pay cash bribes on the roadside**: Real traffic offences go through an official ticket or court summons.",
@@ -836,6 +874,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['marriage', 'child', 'maintenance', 'intestate', 'domestic violence', 'pndcl 111'],
                 'headline' => 'Family, Child Care, Abuse & Inheritance in Ghana',
                 'summary' => "Ghana's laws protect children, spouses, and anyone facing abuse at home:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Child support**: Under the **Children's Act, 1998 (Act 560)**, both parents must care for and support their child whether they are married or not.",
                     "**Protection from abuse**: Under the **Domestic Violence Act, 2007 (Act 732)**, hitting, threatening, or denying support at home is an offence — report to **DOVVSU** at the Police Station.",
@@ -847,11 +886,80 @@ class AdwoaLegalAssistantService
                 ],
             ],
             [
+                'slug' => 'company_business',
+                'triggers' => ['company registration', 'register a company', 'register business', 'business name', 'orc', 'rgd', 'registrar general', 'incorporate', 'limited liability', 'sole proprietorship', 'annual return', 'companies act', 'act 992', 'shareholder', 'director'],
+                'search_terms' => ['companies act', 'act 992', 'company', 'incorporation', 'director'],
+                'headline' => 'Registering a Company or Business in Ghana (Act 992)',
+                'summary' => "Business registration in Ghana is handled by the **Office of the Registrar of Companies (ORC)** under the **Companies Act, 2019 (Act 992)**:",
+                'is_urgent' => false,
+                'steps' => [
+                    "**Pick your structure**: Choose a **Sole Proprietorship** (simpler, owned by one person) or a **Company Limited by Shares (Ltd)** (protects personal assets and allows shareholders).",
+                    "**Prepare key details**: Have a unique business name, your **Ghana Card** (which doubles as your TIN), a registered office address, digital address (GhanaPost GPS), and directors'/shareholders' details.",
+                    "**File online or at ORC & stay compliant**: Submit incorporation forms and pay the stamp duty/filing fee through the ORC portal. Remember to file **Annual Returns** every year (after 18 months initially) to avoid penalties or being struck off.",
+                ],
+                'follow_ups' => [
+                    'How do I register for tax and get a Tax Clearance Certificate at GRA?',
+                    'What is the difference between a Sole Proprietorship and Ltd company in Ghana?',
+                ],
+            ],
+            [
+                'slug' => 'tax_gra',
+                'triggers' => ['tax', 'gra', 'ghana revenue', 'tin', 'paye', 'vat', 'withholding tax', 'tax clearance', 'tcc', 'income tax', 'corporate tax', 'tax return', 'act 896', 'filing deadline'],
+                'search_terms' => ['income tax', 'act 896', 'value added tax', 'revenue administration', 'taxpayer'],
+                'headline' => 'Taxes & GRA Compliance in Ghana (Act 896 & VAT)',
+                'summary' => "Most individuals and businesses interact with the **Ghana Revenue Authority (GRA)** using their **Ghana Card** as their TIN:",
+                'is_urgent' => false,
+                'steps' => [
+                    "**Use your Ghana Card / TIN**: You need a Taxpayer Identification Number (Ghana Card PIN for Ghanaians) to register a business, open corporate bank accounts, clear goods, or file returns.",
+                    "**Key filings & deadlines**: Employers remit **PAYE** tax deducted from salaries by the **15th of the next month**. Annual income tax returns are generally due within **4 months** after the end of your accounting year.",
+                    "**Tax Clearance Certificate (TCC)**: Keep filings and payments up to date on the GRA Taxpayers' Portal so you can request a TCC easily for tenders, contracts, or permits.",
+                ],
+                'follow_ups' => [
+                    'How do I register a company at ORC in Ghana?',
+                    'What are the penalties for late tax filing in Ghana?',
+                ],
+            ],
+            [
+                'slug' => 'immigration_passports',
+                'triggers' => ['immigration', 'visa', 'work permit', 'residence permit', 'passport', 'overstay', 'ecowas', 'dual citizenship', 'foreigner', 'expat', 'gis', 'act 573', 'ghana card foreigner'],
+                'search_terms' => ['immigration', 'act 573', 'residence permit', 'work permit', 'citizenship'],
+                'headline' => 'Visas, Work Permits & Residency in Ghana (Act 573)',
+                'summary' => "Entry, stay, and work for non-citizens in Ghana are managed by the **Ghana Immigration Service (GIS)** under the **Immigration Act, 2000 (Act 573)**:",
+                'is_urgent' => false,
+                'steps' => [
+                    "**Entry & ECOWAS stays**: ECOWAS citizens can enter visa-free for up to **90 days**. Other visitors generally need an entry visa or visa-on-arrival approval before travelling.",
+                    "**Working legally in Ghana**: Foreign nationals cannot work on a tourist visa — the sponsoring employer must apply for a **Work Permit** (or GIPC quota) and **Residence Permit**.",
+                    "**Avoid overstays & keep documents current**: Renew permits before expiry to avoid daily overstay penalties or removal orders. Ghanaians who hold another nationality can apply for **Dual Citizenship** through the Ministry of the Interior.",
+                ],
+                'follow_ups' => [
+                    'How does a company apply for a work permit in Ghana?',
+                    'How do I register a company at ORC in Ghana?',
+                ],
+            ],
+            [
+                'slug' => 'consumer_debt',
+                'triggers' => ['refund', 'defective', 'faulty product', 'consumer', 'bounced cheque', 'dishonoured cheque', 'owes me money', 'recover debt', 'unpaid debt', 'small claims', 'breach of contract', 'warranty'],
+                'search_terms' => ['sale of goods', 'contracts act', 'debt', 'cheque', 'act 137'],
+                'headline' => 'Defective Goods, Refunds & Debt Recovery in Ghana',
+                'summary' => "You have legal options when someone sells you faulty goods, issues a bounced cheque, or refuses to repay a debt:",
+                'is_urgent' => true,
+                'steps' => [
+                    "**Gather clear proof**: Keep receipts, invoices, delivery notes, bounced cheque slips, bank/MoMo transfer records, and WhatsApp chats showing the agreement.",
+                    "**Faulty goods & refunds**: Under the **Sale of Goods Act, 1962 (Act 137)**, goods sold must match their description and be reasonably fit for purpose — demand a repair, replacement, or refund in writing first.",
+                    "**Unpaid debts & bounced cheques**: Send a formal written demand letter giving a clear deadline. If unpaid, you can recover money through the **District Court** (faster for smaller sums) or **Circuit/High Court**; knowingly issuing a dud cheque can also be reported to the Police.",
+                ],
+                'follow_ups' => [
+                    'Are WhatsApp agreements valid in Ghana?',
+                    'How do I report Mobile Money fraud in Ghana?',
+                ],
+            ],
+            [
                 'slug' => 'cyber_contracts',
                 'triggers' => ['scam', 'momo', 'mobile money', 'cyber', 'online', 'blackmail', 'sextortion', 'defamation', 'contract', 'debt', 'loan', 'fraud'],
                 'search_terms' => ['electronic', 'cybersecurity', 'fraud', 'contract', 'act 772', 'act 1038'],
                 'headline' => 'MoMo Scams, Online Blackmail & Agreements in Ghana',
                 'summary' => "You have clear steps to take if someone scams or blackmails you online:",
+                'is_urgent' => true,
                 'steps' => [
                     "**Save proof right away**: Take screenshots of chats, MoMo transaction IDs, and phone numbers before blocking the person.",
                     "**Call your network & report to CSA**: Alert your telco fraud line to freeze the wallet and report online blackmail or cyber fraud to the **Cyber Security Authority (CSA)** under the **Cybersecurity Act, 2020 (Act 1038)**.",
@@ -868,6 +976,7 @@ class AdwoaLegalAssistantService
                 'search_terms' => ['land act', 'cybersecurity', 'companies act', 'amendment', 'affirmative action'],
                 'headline' => 'Important Recent Laws Passed in Ghana',
                 'summary' => "Here are major new Acts passed by Ghana's Parliament in plain terms:",
+                'is_urgent' => false,
                 'steps' => [
                     "**Affirmative Action (Gender Equity) Act, 2024 (Act 1121)**: Helps more women take leadership and board seats in public institutions.",
                     "**Criminal Offences (Amendment) Act, 2023 (Act 1101)**: Removed the death penalty for ordinary civilian offences and replaced it with life imprisonment.",
@@ -880,6 +989,21 @@ class AdwoaLegalAssistantService
                 ],
             ],
         ];
+
+        // Append active custom playbooks created by Super Admin (e.g. from Content Gaps)
+        try {
+            if (Schema::hasTable('adwoa_playbooks')) {
+                $customRows = AdwoaPlaybook::where('is_active', true)->orderByDesc('id')->get();
+                foreach ($customRows as $row) {
+                    $converted = $row->toPlaybookArray();
+                    if (!empty($converted['triggers']) && !empty($converted['steps'])) {
+                        $playbooks[] = $converted;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Gracefully continue with built-in playbooks
+        }
 
         $best = null;
         $bestHits = 0;
@@ -900,6 +1024,128 @@ class AdwoaLegalAssistantService
         return $bestHits > 0 ? $best : null;
     }
 
+    protected function normalizeContext(?array $context): ?array
+    {
+        if (!is_array($context)) {
+            return null;
+        }
+
+        $title = trim((string) ($context['title'] ?? ''));
+        $section = trim((string) ($context['section'] ?? ''));
+        $docType = trim((string) ($context['doc_type'] ?? 'act'));
+        $excerpt = $this->cleanText($context['excerpt'] ?? '');
+
+        if ($title === '' && $excerpt === '') {
+            return null;
+        }
+
+        return [
+            'title' => Str::limit($title, 200, ''),
+            'section' => Str::limit($section, 200, ''),
+            'doc_type' => in_array($docType, ['constitution', 'act', 'case_law'], true) ? $docType : 'act',
+            'excerpt' => Str::limit($excerpt, 1400, ''),
+        ];
+    }
+
+    protected function resolveLawyerHandoff(string $question, ?array $playbook): ?array
+    {
+        $isUrgentPlaybook = $playbook !== null && !empty($playbook['is_urgent']);
+        $q = Str::lower($question);
+        $urgentTerms = [
+            'arrest', 'arrested', 'detained', 'custody', 'police station', 'bail',
+            'evict', 'eviction', 'lock out', 'locked out', 'landlord dispute', 'rent control',
+            'abuse', 'domestic violence', 'assault', 'threat', 'blackmail', 'sextortion',
+            'scam', 'fraud', 'sued', 'sue ', 'summons', 'court order', 'landguard',
+            'fired', 'dismissed', 'unfair termination', 'divorce', 'custody', 'dispute', 'urgent',
+        ];
+
+        $matchedUrgentTerm = false;
+        foreach ($urgentTerms as $term) {
+            if (Str::contains($q, $term)) {
+                $matchedUrgentTerm = true;
+                break;
+            }
+        }
+
+        if (!$isUrgentPlaybook && !$matchedUrgentTerm) {
+            return null;
+        }
+
+        return [
+            'show' => true,
+            'reason' => $playbook['slug'] ?? 'urgent_query',
+            'heading' => 'Need direct help from a Ghanaian lawyer?',
+            'text' => 'For arrests, evictions, abuse, scams, or active legal disputes, speaking with a qualified lawyer is the safest next step.',
+            'cta_label' => 'Find a Lawyer',
+        ];
+    }
+
+    protected function composeContextualExplanation(string $question, array $context, ?array $playbook, array $citations): string
+    {
+        $docLabel = $context['doc_type'] === 'case_law'
+            ? 'Case Summary'
+            : ($context['doc_type'] === 'constitution' ? 'Constitutional Provision' : 'Law Section');
+
+        $headingParts = array_filter([$context['title'], $context['section']]);
+        $heading = !empty($headingParts) ? implode(' — ', $headingParts) : $docLabel;
+
+        $bullets = [];
+        $excerpt = $context['excerpt'];
+
+        if ($excerpt !== '') {
+            $sentences = preg_split('/(?<=[.;?!])\s+/u', $excerpt, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $plainSentences = [];
+            foreach ($sentences as $sentence) {
+                $trimmed = trim($sentence);
+                if (mb_strlen($trimmed) < 18) {
+                    continue;
+                }
+                $plainSentences[] = Str::limit($trimmed, 210);
+                if (count($plainSentences) >= 2) {
+                    break;
+                }
+            }
+
+            if ($context['doc_type'] === 'case_law') {
+                $bullets[] = "**What this case is about**: " . ($plainSentences[0] ?? Str::limit($excerpt, 210));
+                if (!empty($plainSentences[1])) {
+                    $bullets[] = "**Key court context**: " . $plainSentences[1];
+                }
+            } else {
+                $bullets[] = "**In simple words**: This section sets out rules under **{$context['title']}**. Key wording: *\"" . ($plainSentences[0] ?? Str::limit($excerpt, 210)) . "\"*";
+                if (!empty($plainSentences[1])) {
+                    $bullets[] = "**What else to note**: " . $plainSentences[1];
+                }
+            }
+
+            $lowerExcerpt = Str::lower($excerpt);
+            $takeaways = [];
+            if (Str::contains($lowerExcerpt, ['shall not', 'must not', 'prohibited', 'unlawful', 'offence'])) {
+                $takeaways[] = 'sets a **rule or restriction** you must follow (or a protection against abuse)';
+            }
+            if (Str::contains($lowerExcerpt, ['right to', 'entitled to', 'may apply', 'protection'])) {
+                $takeaways[] = 'explains a **right or protection** you can rely on';
+            }
+            if (Str::contains($lowerExcerpt, ['fine', 'imprisonment', 'penalty', 'liable', 'convicted'])) {
+                $takeaways[] = 'states **penalties or consequences** for breaking the rule';
+            }
+            if (!empty($takeaways)) {
+                $bullets[] = "**Why it matters**: This text " . implode(' and ', $takeaways) . '.';
+            }
+        }
+
+        if ($playbook !== null && !empty($playbook['steps'])) {
+            $bullets[] = "**Practical Ghana guidance**: " . $playbook['steps'][0];
+        }
+
+        if (empty($bullets)) {
+            $bullets[] = "This {$docLabel} comes from **{$heading}**. Read the full wording above and ask me a specific question about any word, right, or penalty in it.";
+        }
+
+        return "**Plain-English Breakdown: {$heading}**\n\n"
+            . implode("\n", array_map(fn ($b) => "- {$b}", $bullets));
+    }
+
     protected function composeGroundedReply(string $question, ?array $playbook, array $citations, bool $isRecentUpdatesQuery): string
     {
         if ($playbook !== null) {
@@ -917,10 +1163,10 @@ class AdwoaLegalAssistantService
             return "You can explore Ghana's latest Acts of Parliament on the [New Laws](/new-laws) page, or ask about a specific law like the Land Act or Cybersecurity Act.";
         }
 
-        return "I couldn't find a clear match for *\"{$question}\"* yet. Try asking in simple everyday words (like *\"police stop\"*, *\"landlord rent\"*, *\"bail\"*, or *\"buying land\"*) and I will explain it simply with reference links.";
+        return "I couldn't find a clear match for *\"{$question}\"* yet. Try asking in simple everyday words (like *\"police stop\"*, *\"landlord rent\"*, *\"company registration\"*, *\"tax\"*, or *\"immigration\"*) and I will explain it simply with reference links.";
     }
 
-    protected function tryExternalLlmSynthesis(string $question, array $citations, ?array $playbook, array $history, ?string &$usedEngine): ?string
+    protected function tryExternalLlmSynthesis(string $question, array $citations, ?array $playbook, array $history, ?string &$usedEngine, ?array $context = null): ?string
     {
         $provider = strtolower((string) config('services.adwoa.provider', 'auto'));
         if ($provider === 'local') {
@@ -935,6 +1181,10 @@ class AdwoaLegalAssistantService
         }
 
         $contextBlocks = [];
+        if ($context !== null) {
+            $heading = trim(implode(' — ', array_filter([$context['title'], $context['section']])));
+            $contextBlocks[] = "DOCUMENT CURRENTLY BEING READ ({$heading}):\n" . $context['excerpt'];
+        }
         if ($playbook !== null) {
             $contextBlocks[] = "GHANA PRACTICAL GUIDANCE (" . $playbook['headline'] . "):\n- " . implode("\n- ", $playbook['steps']);
         }
@@ -1010,8 +1260,20 @@ class AdwoaLegalAssistantService
         return null;
     }
 
-    protected function resolveFollowUps(?array $playbook, bool $isRecentUpdatesQuery): array
+    protected function resolveFollowUps(?array $playbook, bool $isRecentUpdatesQuery, ?array $context = null): array
     {
+        if ($context !== null) {
+            $target = $context['doc_type'] === 'case_law' ? 'this judgment' : 'this section';
+            $contextual = [
+                "How does {$target} affect everyday people in Ghana?",
+                "What are the penalties or remedies under {$target}?",
+            ];
+            if ($playbook !== null && !empty($playbook['follow_ups'])) {
+                $contextual[] = $playbook['follow_ups'][0];
+            }
+            return $contextual;
+        }
+
         if ($playbook !== null && !empty($playbook['follow_ups'])) {
             return $playbook['follow_ups'];
         }
@@ -1027,7 +1289,7 @@ class AdwoaLegalAssistantService
         return [
             'When a police stops me, what should I do or say first?',
             'Can a landlord evict a tenant without a court order in Ghana?',
-            'What are some recent new laws and Acts passed in Ghana?',
+            'How do I register a company at ORC in Ghana?',
         ];
     }
 

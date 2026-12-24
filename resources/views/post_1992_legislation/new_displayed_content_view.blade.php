@@ -729,6 +729,13 @@
 
                 <div class="premium-article-container" data-sid="{{ $allPost1992Article['id'] }}">
                     <div class="article-card">
+                        @include('partials._adwoa_explain_button', [
+                            'adwoaDocTitle' => $actTitle,
+                            'adwoaDocSection' => $sectionTitle,
+                            'adwoaDocType' => 'act',
+                            'adwoaDocLabel' => 'Explain this section in plain English',
+                            'adwoaDocExcerpt' => $allPost1992Article['content'] ?? '',
+                        ])
                         <div class="content">
                             {!! $allPost1992Article['content'] !!}
                         </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\AdwoaEvent;
 use App\AdwoaInteraction;
+use App\AdwoaPlaybook;
 use App\Http\Controllers\Controller;
 use App\RegistrationSetting;
 use App\Services\AdwoaLegalAssistantService;
@@ -23,6 +24,10 @@ class AdwoaSettingController extends Controller
 
         $hasInteractionsTable = Schema::hasTable('adwoa_interactions');
         $hasEventsTable = Schema::hasTable('adwoa_events');
+        $hasPlaybooksTable = Schema::hasTable('adwoa_playbooks');
+        $customPlaybooks = $hasPlaybooksTable
+            ? AdwoaPlaybook::orderByDesc('created_at')->get()
+            : collect();
 
         $totalQuestions = 0;
         $todayQuestions = 0;
@@ -212,6 +217,8 @@ class AdwoaSettingController extends Controller
         $quotaHits = 0;
         $quotaSignupClicks = 0;
         $quotaSigninClicks = 0;
+        $contextualAskClicks = 0;
+        $findLawyerClicks = 0;
 
         if ($hasEventsTable) {
             $eventCounts = AdwoaEvent::select('event_type', DB::raw('COUNT(*) as total'))
@@ -225,6 +232,8 @@ class AdwoaSettingController extends Controller
             $quotaHits = (int) ($eventCounts['quota_hit'] ?? 0);
             $quotaSignupClicks = (int) ($eventCounts['quota_signup_click'] ?? 0);
             $quotaSigninClicks = (int) ($eventCounts['quota_signin_click'] ?? 0);
+            $contextualAskClicks = (int) ($eventCounts['contextual_ask_click'] ?? 0);
+            $findLawyerClicks = (int) ($eventCounts['find_lawyer_click'] ?? 0);
         }
 
         $totalOpens = $launcherOpens + $teaserOpens;
@@ -259,6 +268,10 @@ class AdwoaSettingController extends Controller
             'quotaHits' => $quotaHits,
             'quotaSignupClicks' => $quotaSignupClicks,
             'quotaSigninClicks' => $quotaSigninClicks,
+            'contextualAskClicks' => $contextualAskClicks,
+            'findLawyerClicks' => $findLawyerClicks,
+            'hasPlaybooksTable' => $hasPlaybooksTable,
+            'customPlaybooks' => $customPlaybooks,
             'openToAskRate' => $openToAskRate,
             'dailyTrend' => $dailyTrend,
             'topicBreakdown' => $topicBreakdown,
@@ -368,6 +381,89 @@ class AdwoaSettingController extends Controller
         return redirect()
             ->route('admin.adwoa-settings.index')
             ->with('success', "Adwoa AI Chatbot is now {$statusLabel}. Guest daily quota is set to {$validated['adwoa_guest_daily_quota']} question(s)/day.");
+    }
+
+    public function storePlaybook(Request $request)
+    {
+        abort_unless(Auth::check() && Auth::user()->isSuperAdmin(), 403, 'Only the Main Super Admin can manage Adwoa playbooks.');
+
+        if (!Schema::hasTable('adwoa_playbooks')) {
+            return redirect()->route('admin.adwoa-settings.index')
+                ->with('error', 'Playbooks table is not migrated yet. Please run php artisan migrate.');
+        }
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:160',
+            'triggers' => 'required|string|max:1000',
+            'search_terms' => 'nullable|string|max:500',
+            'summary' => 'required|string|max:300',
+            'steps' => 'required|string|max:3000',
+            'follow_ups' => 'nullable|string|max:1000',
+            'source_gap_question' => 'nullable|string|max:300',
+        ]);
+
+        $steps = AdwoaPlaybook::parseLinesList($validated['steps'], 6);
+        if (empty($steps)) {
+            return redirect()->route('admin.adwoa-settings.index')
+                ->with('error', 'Please enter at least one guidance bullet point for the playbook.');
+        }
+
+        $triggers = AdwoaPlaybook::parseCsvList($validated['triggers']);
+        if (empty($triggers)) {
+            return redirect()->route('admin.adwoa-settings.index')
+                ->with('error', 'Please enter at least one trigger keyword or phrase.');
+        }
+
+        $baseSlug = Str::slug($validated['title'], '_') ?: 'custom_playbook';
+        $baseSlug = Str::limit($baseSlug, 70, '');
+        $slug = $baseSlug;
+        $counter = 2;
+        while (AdwoaPlaybook::where('slug', $slug)->exists()) {
+            $slug = Str::limit($baseSlug, 65, '') . '_' . $counter++;
+        }
+
+        AdwoaPlaybook::create([
+            'slug' => $slug,
+            'title' => trim($validated['title']),
+            'triggers' => implode(', ', $triggers),
+            'search_terms' => isset($validated['search_terms']) ? implode(', ', AdwoaPlaybook::parseCsvList($validated['search_terms'])) : null,
+            'summary' => trim($validated['summary']),
+            'steps' => $steps,
+            'follow_ups' => AdwoaPlaybook::parseLinesList($validated['follow_ups'] ?? null, 4),
+            'is_urgent' => $request->has('is_urgent'),
+            'is_active' => true,
+            'source_gap_question' => isset($validated['source_gap_question']) ? trim($validated['source_gap_question']) : null,
+            'created_by' => Auth::id(),
+        ]);
+
+        return redirect()
+            ->route('admin.adwoa-settings.index')
+            ->with('success', "Custom playbook \"{$validated['title']}\" is now live inside Adwoa!");
+    }
+
+    public function togglePlaybook(AdwoaPlaybook $playbook)
+    {
+        abort_unless(Auth::check() && Auth::user()->isSuperAdmin(), 403, 'Only the Main Super Admin can manage Adwoa playbooks.');
+
+        $playbook->is_active = !$playbook->is_active;
+        $playbook->save();
+
+        $label = $playbook->is_active ? 'activated' : 'paused';
+        return redirect()
+            ->route('admin.adwoa-settings.index')
+            ->with('success', "Playbook \"{$playbook->title}\" has been {$label}.");
+    }
+
+    public function destroyPlaybook(AdwoaPlaybook $playbook)
+    {
+        abort_unless(Auth::check() && Auth::user()->isSuperAdmin(), 403, 'Only the Main Super Admin can manage Adwoa playbooks.');
+
+        $title = $playbook->title;
+        $playbook->delete();
+
+        return redirect()
+            ->route('admin.adwoa-settings.index')
+            ->with('success', "Playbook \"{$title}\" was deleted.");
     }
 
     protected function buildFilteredQuery(Request $request): Builder

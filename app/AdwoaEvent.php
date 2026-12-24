@@ -34,6 +34,8 @@ class AdwoaEvent extends Model
         'quota_signup_click',
         'quota_signin_click',
         'conversation_reset',
+        'contextual_ask_click',
+        'find_lawyer_click',
     ];
 
     public const EVENT_LABELS = [
@@ -45,6 +47,8 @@ class AdwoaEvent extends Model
         'quota_signup_click' => 'Clicked Sign Up CTA',
         'quota_signin_click' => 'Clicked Sign In CTA',
         'conversation_reset' => 'Reset Conversation',
+        'contextual_ask_click' => 'Asked from Law/Case Page',
+        'find_lawyer_click' => 'Clicked Find a Lawyer CTA',
     ];
 
     public function user()
