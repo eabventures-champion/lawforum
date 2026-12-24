@@ -516,6 +516,56 @@
         border-color: #10b981;
     }
 
+    .adwoa-feedback-row {
+        margin-top: 9px;
+        padding-top: 7px;
+        border-top: 1px dashed #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .adwoa-fb-btn {
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #64748b;
+        border-radius: 6px;
+        padding: 3px 7px;
+        font-size: 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.16s ease;
+    }
+
+    .adwoa-fb-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #cbd5e1;
+    }
+
+    .adwoa-fb-btn.is-active-up {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #059669;
+    }
+
+    .adwoa-fb-btn.is-active-down {
+        background: #fef2f2;
+        border-color: #ef4444;
+        color: #dc2626;
+    }
+
+    .adwoa-fb-status {
+        margin-left: auto;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #059669;
+    }
+
     .adwoa-chips {
         margin-top: 8px;
         display: flex;
@@ -769,7 +819,7 @@
                 @endif
             </span>
             @if(!$adwoaIsAuth)
-                <a href="/get-started" style="color: inherit; text-decoration: underline; font-weight: 700; white-space: nowrap;">Get Unlimited</a>
+                <a href="/get-started" id="adwoaQuotaStripSignupLink" style="color: inherit; text-decoration: underline; font-weight: 700; white-space: nowrap;">Get Unlimited</a>
             @endif
         </div>
 
@@ -780,7 +830,7 @@
                 You've used your free daily guest questions. Sign up for a free account or sign in for unlimited daily access to Adwoa.
             </p>
             <div class="adwoa-quota-actions">
-                <a href="/get-started" class="adwoa-gate-btn adwoa-gate-btn--primary">Sign Up Free</a>
+                <a href="/get-started" id="adwoaGateSignUpLink" class="adwoa-gate-btn adwoa-gate-btn--primary">Sign Up Free</a>
                 <button type="button" id="adwoaGateSignInBtn" class="adwoa-gate-btn adwoa-gate-btn--secondary">Sign In</button>
             </div>
         </div>
@@ -881,6 +931,8 @@
     }
 
     var ASK_URL = @json(route('adwoa.ask'));
+    var FEEDBACK_URL = @json(route('adwoa.feedback'));
+    var EVENT_URL = @json(route('adwoa.event'));
     var CSRF_FALLBACK = @json(csrf_token());
     var TEASER_DISMISS_KEY = 'lf_adwoa_teaser_dismissed_v1';
     var INITIAL_QUOTA = @json($adwoaQuota);
@@ -898,12 +950,23 @@
     var sendBtn = document.getElementById('adwoaSendBtn');
     var quotaStrip = document.getElementById('adwoaQuotaStrip');
     var quotaText = document.getElementById('adwoaQuotaText');
+    var quotaStripSignupLink = document.getElementById('adwoaQuotaStripSignupLink');
     var quotaGate = document.getElementById('adwoaQuotaGate');
     var quotaGateText = document.getElementById('adwoaQuotaGateText');
+    var gateSignUpLink = document.getElementById('adwoaGateSignUpLink');
     var gateSignInBtn = document.getElementById('adwoaGateSignInBtn');
+
+    function generateConversationId() {
+        return 'adv_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function getCurrentPageUrl() {
+        return (window.location.pathname || '/') + (window.location.search || '');
+    }
 
     var isSending = false;
     var history = [];
+    var conversationId = generateConversationId();
     var currentQuota = INITIAL_QUOTA || { is_guest: !IS_AUTH, unlimited: IS_AUTH };
 
     var STARTER_PROMPTS = [
@@ -919,6 +982,63 @@
             return meta.getAttribute('content');
         }
         return CSRF_FALLBACK;
+    }
+
+    function trackEvent(eventType, extra) {
+        try {
+            var payload = Object.assign({
+                event_type: eventType,
+                conversation_id: conversationId,
+                page_url: getCurrentPageUrl()
+            }, extra || {});
+
+            fetch(EVENT_URL, {
+                method: 'POST',
+                keepalive: true,
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(payload)
+            }).catch(function () {});
+        } catch (e) {}
+    }
+
+    function sendFeedback(interactionId, vote, upBtn, downBtn, statusEl) {
+        if (!interactionId) return;
+        upBtn.disabled = true;
+        downBtn.disabled = true;
+
+        fetch(FEEDBACK_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': getCsrfToken(),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                interaction_id: interactionId,
+                feedback: vote
+            })
+        })
+        .then(function (resp) { return resp.ok ? resp.json() : null; })
+        .then(function (data) {
+            if (data && data.ok) {
+                upBtn.classList.toggle('is-active-up', vote === 1);
+                downBtn.classList.toggle('is-active-down', vote === -1);
+                statusEl.textContent = 'Thanks!';
+            }
+        })
+        .catch(function () {})
+        .finally(function () {
+            upBtn.disabled = false;
+            downBtn.disabled = false;
+        });
     }
 
     function escapeHtml(str) {
@@ -1003,7 +1123,9 @@
             "Akwaaba! I'm **Adwoa**, your Legals Forum Legal Assistant.\n\n"
             + "Ask me everyday legal questions in Ghana, search our **1992 Constitution**, **Pre- & Post-1992 Acts**, **Case Laws**, and explore **new Ghana laws & legal updates**.",
             [],
-            STARTER_PROMPTS
+            STARTER_PROMPTS,
+            null,
+            'starter_chip'
         );
     }
 
@@ -1018,7 +1140,7 @@
         scrollToBottom();
     }
 
-    function appendAssistantMessage(text, citations, followUps) {
+    function appendAssistantMessage(text, citations, followUps, interactionId, chipSource) {
         var wrap = document.createElement('div');
         wrap.className = 'adwoa-msg is-assistant';
 
@@ -1045,15 +1167,59 @@
                     '<i class="fa-solid fa-scale-balanced" aria-hidden="true" style="font-size:10px;"></i>' +
                     '<span>' + escapeHtml(cite.label || cite.title || 'View Law') + '</span>' +
                     '<span aria-hidden="true">&#8599;</span>';
+                a.addEventListener('click', function () {
+                    trackEvent('citation_click', {
+                        interaction_id: interactionId || null,
+                        target_url: cite.url || '',
+                        target_label: cite.label || cite.title || ''
+                    });
+                });
                 refsLinks.appendChild(a);
             });
             refsBox.appendChild(refsLinks);
             bubble.appendChild(refsBox);
         }
 
+        if (interactionId) {
+            var fbRow = document.createElement('div');
+            fbRow.className = 'adwoa-feedback-row';
+
+            var fbLabel = document.createElement('span');
+            fbLabel.textContent = 'Helpful?';
+            fbRow.appendChild(fbLabel);
+
+            var upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'adwoa-fb-btn';
+            upBtn.setAttribute('aria-label', 'Mark answer as helpful');
+            upBtn.innerHTML = '<i class="fa-regular fa-thumbs-up" aria-hidden="true"></i>';
+
+            var downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'adwoa-fb-btn';
+            downBtn.setAttribute('aria-label', 'Mark answer as not helpful');
+            downBtn.innerHTML = '<i class="fa-regular fa-thumbs-down" aria-hidden="true"></i>';
+
+            var statusEl = document.createElement('span');
+            statusEl.className = 'adwoa-fb-status';
+
+            upBtn.addEventListener('click', function () {
+                sendFeedback(interactionId, 1, upBtn, downBtn, statusEl);
+            });
+            downBtn.addEventListener('click', function () {
+                sendFeedback(interactionId, -1, upBtn, downBtn, statusEl);
+            });
+
+            fbRow.appendChild(upBtn);
+            fbRow.appendChild(downBtn);
+            fbRow.appendChild(statusEl);
+            bubble.appendChild(fbRow);
+        }
+
         wrap.appendChild(bubble);
 
         if (Array.isArray(followUps) && followUps.length > 0) {
+            var resolvedSource = chipSource || 'follow_up_chip';
             var chips = document.createElement('div');
             chips.className = 'adwoa-chips';
             followUps.forEach(function (promptText) {
@@ -1062,7 +1228,7 @@
                 btn.className = 'adwoa-chip-btn';
                 btn.textContent = promptText;
                 btn.addEventListener('click', function () {
-                    submitQuestion(promptText);
+                    submitQuestion(promptText, resolvedSource);
                 });
                 chips.appendChild(btn);
             });
@@ -1119,9 +1285,11 @@
     window.openAdwoaChat = openChat;
     window.closeAdwoaChat = closeChat;
 
-    function submitQuestion(rawQuestion) {
+    function submitQuestion(rawQuestion, source) {
         var question = String(rawQuestion || '').trim();
         if (!question || isSending) return;
+
+        var promptSource = source || 'typed';
 
         if (currentQuota && currentQuota.is_guest && currentQuota.exhausted) {
             updateQuotaUi(currentQuota);
@@ -1146,7 +1314,10 @@
             },
             body: JSON.stringify({
                 message: question,
-                history: history.slice(-6)
+                history: history.slice(-6),
+                conversation_id: conversationId,
+                source: promptSource,
+                page_url: getCurrentPageUrl()
             })
         })
         .then(function (resp) {
@@ -1181,7 +1352,7 @@
             history.push({ role: 'user', content: question });
             history.push({ role: 'assistant', content: String(data.reply || '').slice(0, 450) });
 
-            appendAssistantMessage(data.reply || '', data.citations || [], data.follow_ups || []);
+            appendAssistantMessage(data.reply || '', data.citations || [], data.follow_ups || [], data.interaction_id || null, 'follow_up_chip');
         })
         .catch(function () {
             removeTyping();
@@ -1200,12 +1371,15 @@
             closeChat();
         } else {
             openChat();
+            trackEvent('widget_open_launcher');
         }
     });
 
     closeBtn.addEventListener('click', closeChat);
 
     resetBtn.addEventListener('click', function () {
+        trackEvent('conversation_reset');
+        conversationId = generateConversationId();
         appendWelcomeMessage();
     });
 
@@ -1213,11 +1387,13 @@
         teaser.addEventListener('click', function (ev) {
             if (ev.target === teaserCloseBtn) return;
             openChat();
+            trackEvent('widget_open_teaser');
         });
         teaser.addEventListener('keydown', function (ev) {
             if (ev.key === 'Enter' || ev.key === ' ') {
                 ev.preventDefault();
                 openChat();
+                trackEvent('widget_open_teaser');
             }
         });
     }
@@ -1226,11 +1402,25 @@
         teaserCloseBtn.addEventListener('click', function (ev) {
             ev.stopPropagation();
             hideTeaser(true);
+            trackEvent('teaser_dismiss');
+        });
+    }
+
+    if (quotaStripSignupLink) {
+        quotaStripSignupLink.addEventListener('click', function () {
+            trackEvent('quota_signup_click', { target_url: '/get-started' });
+        });
+    }
+
+    if (gateSignUpLink) {
+        gateSignUpLink.addEventListener('click', function () {
+            trackEvent('quota_signup_click', { target_url: '/get-started' });
         });
     }
 
     if (gateSignInBtn) {
         gateSignInBtn.addEventListener('click', function () {
+            trackEvent('quota_signin_click');
             closeChat();
             if (typeof window.openLoginModal === 'function') {
                 window.openLoginModal();
@@ -1242,13 +1432,13 @@
 
     formEl.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        submitQuestion(inputEl.value);
+        submitQuestion(inputEl.value, 'typed');
     });
 
     inputEl.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' && !ev.shiftKey) {
             ev.preventDefault();
-            submitQuestion(inputEl.value);
+            submitQuestion(inputEl.value, 'typed');
         }
     });
 

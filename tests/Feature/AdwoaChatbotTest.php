@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\AdwoaEvent;
+use App\AdwoaInteraction;
 use App\BlogPost;
 use App\GhanaArticle;
 use App\Post1992Act;
@@ -32,6 +34,8 @@ class AdwoaChatbotTest extends TestCase
     protected function setUpSqliteSchema(): void
     {
         foreach ([
+            'adwoa_events',
+            'adwoa_interactions',
             'blog_posts',
             'news_contents',
             'gh_law_judgments',
@@ -160,6 +164,46 @@ class AdwoaChatbotTest extends TestCase
             $table->integer('reading_time')->default(1);
             $table->integer('views_count')->default(0);
             $table->timestamp('published_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('adwoa_interactions', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('conversation_id', 64)->nullable()->index();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
+            $table->string('guest_id', 64)->nullable()->index();
+            $table->boolean('is_guest')->default(true)->index();
+            $table->string('source', 30)->default('typed')->index();
+            $table->text('question');
+            $table->text('reply');
+            $table->string('topic', 60)->default('general')->index();
+            $table->string('engine', 40)->default('platform_corpus')->index();
+            $table->unsignedSmallInteger('citations_count')->default(0)->index();
+            $table->json('citations')->nullable();
+            $table->boolean('was_fallback')->default(false)->index();
+            $table->unsignedInteger('response_time_ms')->nullable();
+            $table->tinyInteger('feedback')->nullable()->index();
+            $table->timestamp('feedback_at')->nullable();
+            $table->string('page_url', 500)->nullable();
+            $table->string('ip_address', 45)->nullable()->index();
+            $table->string('device_type', 20)->default('desktop')->index();
+            $table->string('user_agent', 500)->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('adwoa_events', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('event_type', 40)->index();
+            $table->unsignedBigInteger('interaction_id')->nullable()->index();
+            $table->string('conversation_id', 64)->nullable()->index();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
+            $table->string('guest_id', 64)->nullable()->index();
+            $table->boolean('is_guest')->default(true)->index();
+            $table->string('target_url', 500)->nullable();
+            $table->string('target_label', 255)->nullable();
+            $table->string('page_url', 500)->nullable();
+            $table->string('ip_address', 45)->nullable()->index();
+            $table->string('device_type', 20)->default('desktop')->index();
             $table->timestamps();
         });
 
@@ -378,5 +422,169 @@ class AdwoaChatbotTest extends TestCase
             $this->assertArrayHasKey('title', $cite);
             $this->assertArrayHasKey('url', $cite);
         }
+    }
+
+    public function test_asking_adwoa_persists_interaction_and_returns_id(): void
+    {
+        $response = $this->postJson('/adwoa/ask', [
+            'message' => 'When a police stops me, what should I do or say first?',
+            'conversation_id' => 'adv_test_session_1',
+            'source' => 'starter_chip',
+            'page_url' => '/pricing?ref=nav',
+        ]);
+
+        $response->assertStatus(200);
+        $interactionId = $response->json('interaction_id');
+        $this->assertNotNull($interactionId);
+
+        $row = AdwoaInteraction::find($interactionId);
+        $this->assertNotNull($row);
+        $this->assertSame('adv_test_session_1', $row->conversation_id);
+        $this->assertSame('starter_chip', $row->source);
+        $this->assertSame('police_stop', $row->topic);
+        $this->assertTrue($row->is_guest);
+        $this->assertFalse($row->was_fallback);
+        $this->assertGreaterThan(0, $row->citations_count);
+        $this->assertSame('/pricing?ref=nav', $row->page_url);
+        $this->assertNotNull($row->response_time_ms);
+    }
+
+    public function test_feedback_endpoint_saves_vote_and_enforces_ownership(): void
+    {
+        $user = (new User())->forceFill([
+            'name' => 'Kofi',
+            'lname' => 'Boateng',
+            'email' => 'kofi@example.com',
+            'password' => bcrypt('secret123'),
+            'email_verified_at' => now(),
+            'is_admin' => 0,
+        ]);
+        $user->save();
+
+        $otherUser = (new User())->forceFill([
+            'name' => 'Esi',
+            'lname' => 'Owusu',
+            'email' => 'esi@example.com',
+            'password' => bcrypt('secret123'),
+            'email_verified_at' => now(),
+            'is_admin' => 0,
+        ]);
+        $otherUser->save();
+
+        $askResp = $this->actingAs($user)->postJson('/adwoa/ask', [
+            'message' => 'What does the Land Act say about landguards?',
+        ])->assertStatus(200);
+
+        $interactionId = $askResp->json('interaction_id');
+
+        // Another user cannot vote on Kofi's response
+        $this->actingAs($otherUser)->postJson('/adwoa/feedback', [
+            'interaction_id' => $interactionId,
+            'feedback' => -1,
+        ])->assertStatus(403);
+
+        // Owner can vote thumbs up
+        $this->actingAs($user)->postJson('/adwoa/feedback', [
+            'interaction_id' => $interactionId,
+            'feedback' => 1,
+        ])->assertStatus(200)
+          ->assertJsonPath('ok', true)
+          ->assertJsonPath('feedback', 1);
+
+        $row = AdwoaInteraction::find($interactionId);
+        $this->assertSame(1, (int) $row->feedback);
+        $this->assertNotNull($row->feedback_at);
+    }
+
+    public function test_events_and_quota_hits_are_recorded(): void
+    {
+        $this->postJson('/adwoa/event', [
+            'event_type' => 'widget_open_launcher',
+            'conversation_id' => 'adv_evt_01',
+            'page_url' => '/',
+        ])->assertStatus(200)->assertJsonPath('ok', true);
+
+        $this->postJson('/adwoa/event', [
+            'event_type' => 'citation_click',
+            'conversation_id' => 'adv_evt_01',
+            'target_url' => '/constitution/Republic/constitution_content/14',
+            'target_label' => '1992 Constitution · Article 14',
+            'page_url' => '/',
+        ])->assertStatus(200)->assertJsonPath('ok', true);
+
+        RegistrationSetting::set(AdwoaLegalAssistantService::SETTING_GUEST_QUOTA_KEY, '1');
+        $this->postJson('/adwoa/ask', ['message' => 'First guest question on bail'])->assertStatus(200);
+        $this->postJson('/adwoa/ask', ['message' => 'Second guest question hits quota'])->assertStatus(429);
+
+        $this->assertSame(1, AdwoaEvent::where('event_type', 'widget_open_launcher')->count());
+        $this->assertSame(1, AdwoaEvent::where('event_type', 'citation_click')->count());
+        $this->assertSame(1, AdwoaEvent::where('event_type', 'quota_hit')->count());
+    }
+
+    public function test_super_admin_analytics_dashboard_filters_and_csv_export(): void
+    {
+        $superAdmin = (new User())->forceFill([
+            'name' => 'Super',
+            'lname' => 'Admin',
+            'email' => User::SUPER_ADMIN_EMAIL,
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'super_admin',
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $superAdmin->save();
+
+        AdwoaInteraction::create([
+            'conversation_id' => 'adv_gap_1',
+            'is_guest' => true,
+            'guest_id' => 'guest_abc',
+            'source' => 'typed',
+            'question' => 'xyzzy unmatched legal query',
+            'reply' => 'I could not find a clear match.',
+            'topic' => 'general',
+            'engine' => 'platform_corpus',
+            'citations_count' => 0,
+            'was_fallback' => true,
+            'feedback' => -1,
+            'response_time_ms' => 42,
+            'page_url' => '/laws',
+            'ip_address' => '127.0.0.1',
+            'device_type' => 'mobile',
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/adwoa-settings')
+            ->assertStatus(200)
+            ->assertSee('Total Questions Asked')
+            ->assertSee('xyzzy unmatched legal query')
+            ->assertSee('Content Gaps');
+
+        $csvResp = $this->actingAs($superAdmin)
+            ->get('/admin/adwoa-settings/export?match=gaps');
+
+        $csvResp->assertStatus(200);
+        $this->assertStringContainsString('text/csv', (string) $csvResp->headers->get('content-type'));
+        $csvContent = $csvResp->streamedContent();
+        $this->assertStringContainsString('xyzzy unmatched legal query', $csvContent);
+        $this->assertStringContainsString('Not Helpful', $csvContent);
+
+        // Non-super-admin cannot export CSV
+        $subAdmin = (new User())->forceFill([
+            'name' => 'Sub',
+            'lname' => 'Admin',
+            'email' => 'subadmin2@legalsforum.com',
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 1,
+            'admin_role' => 'administrator',
+            'admin_permissions' => ['dashboard'],
+            'admin_status' => User::ADMIN_STATUS_ACTIVE,
+        ]);
+        $subAdmin->save();
+
+        $this->actingAs($subAdmin)
+            ->get('/admin/adwoa-settings/export')
+            ->assertRedirect();
     }
 }

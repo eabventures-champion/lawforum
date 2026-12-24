@@ -112,15 +112,28 @@
             <li class="menu-item {{ Request::is('admin/adwoa-settings*') ? 'active' : '' }}">
                 @php
                     $adwoaSidebarEnabled = \App\Services\AdwoaLegalAssistantService::isEnabled();
+                    $todayAdwoaCount = 0;
+                    try {
+                        if (\Illuminate\Support\Facades\Schema::hasTable('adwoa_interactions')) {
+                            $todayAdwoaCount = \App\AdwoaInteraction::whereDate('created_at', \Carbon\Carbon::today())->count();
+                        }
+                    } catch (\Throwable $e) {
+                        $todayAdwoaCount = 0;
+                    }
                 @endphp
                 <a href="{{ route('admin.adwoa-settings.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <i class="fa-solid fa-gavel" style="color: #10b981;"></i>
                         <span>Adwoa AI Chatbot</span>
                     </div>
-                    <span style="background-color: {{ $adwoaSidebarEnabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(148, 163, 184, 0.18)' }}; color: {{ $adwoaSidebarEnabled ? '#34d399' : '#94a3b8' }}; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.04em;">
-                        {{ $adwoaSidebarEnabled ? 'ON' : 'OFF' }}
-                    </span>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        @if($todayAdwoaCount > 0)
+                            <span style="background-color: #10b981; color: #052e16; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; line-height: 1;">{{ $todayAdwoaCount }}</span>
+                        @endif
+                        <span style="background-color: {{ $adwoaSidebarEnabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(148, 163, 184, 0.18)' }}; color: {{ $adwoaSidebarEnabled ? '#34d399' : '#94a3b8' }}; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.04em;">
+                            {{ $adwoaSidebarEnabled ? 'ON' : 'OFF' }}
+                        </span>
+                    </div>
                 </a>
             </li>
             <li class="menu-item {{ Request::is('admin/footer-contact*') ? 'active' : '' }}">

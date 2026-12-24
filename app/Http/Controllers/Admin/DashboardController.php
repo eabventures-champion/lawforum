@@ -9,6 +9,7 @@ use App\Post1992Act;
 use App\Pre1992LegislationAct;
 use App\ConstitutionalAct;
 use App\ExecutiveAct;
+use App\AdwoaInteraction;
 use App\GuestAccessClick;
 use App\RegistrationSetting;
 use Carbon\Carbon;
@@ -55,6 +56,22 @@ class DashboardController extends Controller
             // Keep dashboard resilient if analytics table is unavailable
         }
 
+        $totalAdwoaQuestions = 0;
+        $todayAdwoaQuestions = 0;
+        $adwoaHelpfulRate = null;
+        try {
+            if (Schema::hasTable('adwoa_interactions')) {
+                $totalAdwoaQuestions = AdwoaInteraction::count();
+                $todayAdwoaQuestions = AdwoaInteraction::whereDate('created_at', Carbon::today())->count();
+                $upVotes = AdwoaInteraction::where('feedback', 1)->count();
+                $downVotes = AdwoaInteraction::where('feedback', -1)->count();
+                $totalVotes = $upVotes + $downVotes;
+                $adwoaHelpfulRate = $totalVotes > 0 ? round(($upVotes / $totalVotes) * 100, 1) : null;
+            }
+        } catch (\Throwable $e) {
+            // Keep dashboard resilient if analytics table is unavailable
+        }
+
         return view('admin.dashboard', compact(
             'totalUsers', 
             'activeSubscriptions', 
@@ -66,7 +83,10 @@ class DashboardController extends Controller
             'systemMode',
             'totalGuestClicks',
             'todayGuestClicks',
-            'uniqueGuestVisitors'
+            'uniqueGuestVisitors',
+            'totalAdwoaQuestions',
+            'todayAdwoaQuestions',
+            'adwoaHelpfulRate'
         ));
     }
 

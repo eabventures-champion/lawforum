@@ -802,6 +802,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
 
     // Adwoa AI Legal Chatbot Settings (Super Admin Only)
     Route::get('adwoa-settings', 'Admin\AdwoaSettingController@index')->name('admin.adwoa-settings.index');
+    Route::get('adwoa-settings/export', 'Admin\AdwoaSettingController@export')->name('admin.adwoa-settings.export');
     Route::post('adwoa-settings/update', 'Admin\AdwoaSettingController@update')->name('admin.adwoa-settings.update');
 
     // Footer Contact Settings (Super Admin Only)
@@ -919,8 +920,10 @@ Route::get('page/{slug}', 'PageController@show')->name('dynamic.page');
 Route::get('maintenance', 'MaintenanceController@show')->name('maintenance.show');
 Route::post('maintenance/verify', 'MaintenanceController@verify')->name('maintenance.verify');
 
-// Adwoa Legal Assistant Chatbot Endpoint
+// Adwoa Legal Assistant Chatbot Endpoints
 Route::post('/adwoa/ask', 'AdwoaChatController@ask')->middleware('throttle:adwoa-chat')->name('adwoa.ask');
+Route::post('/adwoa/feedback', 'AdwoaChatController@feedback')->middleware('throttle:adwoa-events')->name('adwoa.feedback');
+Route::post('/adwoa/event', 'AdwoaChatController@trackEvent')->middleware('throttle:adwoa-events')->name('adwoa.event');
 
 
 /*

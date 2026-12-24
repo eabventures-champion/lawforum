@@ -132,6 +132,25 @@
             {{ number_format($uniqueGuestVisitors ?? 0) }} unique IPs &middot; View Monitor &rarr;
         </div>
     </a>
+
+    @if(Auth::user()->isSuperAdmin())
+    <a href="{{ route('admin.adwoa-settings.index') }}" class="stat-card clickable-card" style="text-decoration: none; color: inherit; cursor: pointer; transition: transform 0.2s, border-color 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(16,185,129,0.35)';" onmouseout="this.style.transform='none'; this.style.borderColor='';" title="Click to open Adwoa AI Analytics & Settings">
+        <div class="stat-header">
+            <span class="stat-title">Adwoa AI Engagement</span>
+            <div class="stat-icon" style="color: #34d399;"><i class="fa-solid fa-robot"></i></div>
+        </div>
+        <div class="stat-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>{{ number_format($totalAdwoaQuestions ?? 0) }}</span>
+            <span style="font-size: 11px; font-weight: 600; color: #34d399; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 10px;">+{{ number_format($todayAdwoaQuestions ?? 0) }} today</span>
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            @if($adwoaHelpfulRate !== null)
+                {{ $adwoaHelpfulRate }}% helpful &middot;
+            @endif
+            View Analytics &rarr;
+        </div>
+    </a>
+    @endif
 </div>
 
 <style>

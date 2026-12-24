@@ -61,6 +61,10 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('adwoa-chat', function (Request $request) {
             return Limit::perMinute(20)->by(optional($request->user())->id ?: 'adwoa-ip:' . $request->ip());
         });
+
+        RateLimiter::for('adwoa-events', function (Request $request) {
+            return Limit::perMinute(60)->by(optional($request->user())->id ?: 'adwoa-evt:' . $request->ip());
+        });
     }
 
     /**
