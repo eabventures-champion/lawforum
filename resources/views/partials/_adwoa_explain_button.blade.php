@@ -25,8 +25,9 @@
                 data-adwoa-section="{{ $__adwoaSection }}"
                 data-adwoa-doc-type="{{ $__adwoaDocType }}"
                 data-adwoa-prompt="{{ $__adwoaPrompt }}"
-                data-adwoa-excerpt="{{ $__adwoaExcerpt }}">
-            <span>Ask Adwoa: {{ $__adwoaLabel }}</span>
+                data-adwoa-excerpt="{{ $__adwoaExcerpt }}"
+                aria-label="Ask Adwoa: {{ $__adwoaLabel }}">
+            <span>Ask Adwoa</span>
         </button>
     </div>
 @endif
