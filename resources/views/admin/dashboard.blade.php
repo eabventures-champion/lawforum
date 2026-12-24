@@ -150,8 +150,188 @@
             View Analytics &rarr;
         </div>
     </a>
+
+    @php
+        $tawkSummary = $tawkAnalytics['summary'] ?? null;
+    @endphp
+    <a href="{{ route('admin.tawk-visits.index') }}" class="stat-card clickable-card" style="text-decoration: none; color: inherit; cursor: pointer; transition: transform 0.2s, border-color 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(6,182,212,0.4)';" onmouseout="this.style.transform='none'; this.style.borderColor='';" title="Click to open Tawk.to Weekly Visits Analytics">
+        <div class="stat-header">
+            <span class="stat-title">Tawk.to Weekly Visits</span>
+            <div class="stat-icon" style="color: #22d3ee;"><i class="fa-solid fa-chart-line"></i></div>
+        </div>
+        <div class="stat-value" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>{{ number_format($tawkSummary['total_visits'] ?? 0) }}</span>
+            @if(!empty($tawkSummary['latest_week']))
+                <span style="font-size: 11px; font-weight: 600; color: #22d3ee; background: rgba(6, 182, 212, 0.14); padding: 2px 8px; border-radius: 10px;">
+                    {{ number_format($tawkSummary['latest_week']['visits']) }} latest wk
+                </span>
+            @endif
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            {{ (int) ($tawkSummary['weeks_count'] ?? 0) }} wks &middot; {{ number_format($tawkSummary['weekly_avg'] ?? 0, 1) }} avg/wk &rarr;
+        </div>
+    </a>
     @endif
 </div>
+
+@if(Auth::user()->isSuperAdmin())
+@php
+    $dashTawkSummary = $tawkAnalytics['summary'] ?? [
+        'total_visits' => 0,
+        'weeks_count' => 0,
+        'weekly_avg' => 0,
+        'peak_week' => null,
+        'latest_week' => null,
+        'latest_wow_diff' => null,
+        'latest_wow_pct' => null,
+        'months_tracked' => 0,
+        'date_span_label' => 'No records yet',
+        'missing_months' => [],
+        'first_missing_month' => null,
+    ];
+    $dashTawkWeekly = $tawkAnalytics['weekly_series'] ?? [];
+    $dashTawkMonthly = $tawkAnalytics['monthly_series'] ?? [];
+    $dashTawkActiveYear = $tawkAnalytics['active_year'] ?? (int) now()->year;
+@endphp
+<!-- Tawk.to Weekly Visits Progress Card (Super Admin Only) -->
+<div class="tawk-dash-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 24, 39, 0.78) 100%); border: 1px solid rgba(6, 182, 212, 0.22); border-radius: 16px; padding: 22px 24px; margin-bottom: 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); backdrop-filter: blur(12px);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-chart-line" style="color: #22d3ee;"></i>
+                    Tawk.to Weekly Visits Progress
+                </h3>
+                <span style="font-size: 11px; font-weight: 600; color: #67e8f9; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.28); padding: 2px 9px; border-radius: 999px;">
+                    {{ $dashTawkSummary['date_span_label'] }}
+                </span>
+                @if(!empty($dashTawkSummary['missing_months']))
+                    <a href="{{ route('admin.tawk-visits.index', ['year' => $dashTawkActiveYear, 'entry_month' => $dashTawkSummary['first_missing_month']]) }}" style="text-decoration: none; font-size: 11px; font-weight: 600; color: #fcd34d; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.32); padding: 2px 9px; border-radius: 999px;">
+                        <i class="fa-solid fa-circle-exclamation" style="font-size: 10px;"></i>
+                        {{ implode(', ', array_map(fn ($m) => substr($m, 0, 3), $dashTawkSummary['missing_months'])) }} pending
+                    </a>
+                @endif
+            </div>
+            <p style="color: var(--text-secondary); font-size: 12.5px; margin: 4px 0 0 0;">
+                Weekly visitor counts with 3-week moving average trend line and monthly rollup comparison.
+            </p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div style="display: inline-flex; align-items: center; background: rgba(15, 23, 42, 0.9); padding: 4px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); gap: 4px;">
+                <button type="button" id="dash-tawk-mode-weekly" onclick="switchDashTawkMode('weekly')" style="padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; background: linear-gradient(135deg, #06b6d4, #0891b2); color: #fff; transition: all 0.2s;">
+                    Weekly Trend
+                </button>
+                <button type="button" id="dash-tawk-mode-monthly" onclick="switchDashTawkMode('monthly')" style="padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; background: transparent; color: var(--text-secondary); transition: all 0.2s;">
+                    Monthly Rollup
+                </button>
+            </div>
+            <button type="button" onclick="toggleDashTawkForm()" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.14); color: #6ee7b7; cursor: pointer;">
+                <i class="fa-solid fa-plus"></i>
+                <span>Quick Log Week</span>
+            </button>
+            <a href="{{ route('admin.tawk-visits.index') }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); color: #e2e8f0; text-decoration: none;">
+                <span>Manage &amp; Batch Fill</span>
+                <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Collapsible Inline Quick Log Form -->
+    <div id="dash-tawk-quick-form" style="display: none; background: rgba(11, 15, 23, 0.72); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+        <form action="{{ route('admin.tawk-visits.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="redirect_to" value="dashboard">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end;">
+                <div>
+                    <label style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Week Start</label>
+                    <input type="date" name="week_start" id="dash_tawk_week_start" required style="width: 100%; padding: 8px 10px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Week End</label>
+                    <input type="date" name="week_end" id="dash_tawk_week_end" required style="width: 100%; padding: 8px 10px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Visits</label>
+                    <input type="number" name="visits" min="0" max="10000000" required placeholder="e.g. 248" style="width: 100%; padding: 8px 10px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; font-size: 13px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Notes (Optional)</label>
+                    <input type="text" name="notes" maxlength="255" placeholder="Campaign, outage, event..." style="width: 100%; padding: 8px 10px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; font-size: 13px;">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" style="flex: 1; padding: 9px 14px; border-radius: 8px; border: none; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;">
+                        Save Week
+                    </button>
+                    <button type="button" onclick="toggleDashTawkForm()" style="padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font-size: 12px; cursor: pointer;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Chart Canvas -->
+    @if(!empty($dashTawkWeekly))
+        <div style="position: relative; height: 265px; width: 100%;">
+            <canvas id="dashboardTawkChart"></canvas>
+        </div>
+    @else
+        <div style="text-align: center; padding: 38px 16px; color: var(--text-secondary); border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
+            <i class="fa-solid fa-chart-column" style="font-size: 26px; opacity: 0.45; margin-bottom: 8px; display: block;"></i>
+            No Tawk.to weekly visit reports logged yet. Click <strong>Quick Log Week</strong> or <strong>Manage &amp; Batch Fill</strong> to add your first week.
+        </div>
+    @endif
+
+    <!-- Compact 4-Chip KPI Footer -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 14px;">
+            <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em;">Peak Week</div>
+            <div style="font-size: 16px; font-weight: 700; color: #fbbf24; margin-top: 3px;">
+                {{ !empty($dashTawkSummary['peak_week']) ? number_format($dashTawkSummary['peak_week']['visits']) : '—' }}
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 1px;">
+                {{ !empty($dashTawkSummary['peak_week']) ? $dashTawkSummary['peak_week']['label'] : 'No data' }}
+            </div>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 14px;">
+            <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em;">Weekly Average</div>
+            <div style="font-size: 16px; font-weight: 700; color: #38bdf8; margin-top: 3px;">
+                {{ number_format($dashTawkSummary['weekly_avg'] ?? 0, 1) }}
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 1px;">
+                Across {{ (int) ($dashTawkSummary['weeks_count'] ?? 0) }} logged week(s)
+            </div>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 14px;">
+            <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em;">Latest Week</div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap;">
+                <span style="font-size: 16px; font-weight: 700; color: #34d399;">
+                    {{ !empty($dashTawkSummary['latest_week']) ? number_format($dashTawkSummary['latest_week']['visits']) : '—' }}
+                </span>
+                @if($dashTawkSummary['latest_wow_pct'] !== null)
+                    @php $isUp = $dashTawkSummary['latest_wow_pct'] >= 0; @endphp
+                    <span style="font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; color: {{ $isUp ? '#6ee7b7' : '#fca5a5' }}; background: {{ $isUp ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)' }};">
+                        {{ $isUp ? '+' : '' }}{{ $dashTawkSummary['latest_wow_pct'] }}%
+                    </span>
+                @endif
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 1px;">
+                {{ !empty($dashTawkSummary['latest_week']) ? $dashTawkSummary['latest_week']['label'] : 'No data' }}
+            </div>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 14px;">
+            <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em;">Months Logged</div>
+            <div style="font-size: 16px; font-weight: 700; color: #c4b5fd; margin-top: 3px;">
+                {{ (int) ($dashTawkSummary['months_tracked'] ?? 0) }}
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 1px;">
+                {{ number_format($dashTawkSummary['total_visits'] ?? 0) }} total visits
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 
 <style>
     .recent-toggle-container {
@@ -582,4 +762,290 @@
         });
     }
 </script>
+@endsection
+
+@section('scripts')
+@if(Auth::user()->isSuperAdmin())
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const dashTawkWeeklyData = @json($dashTawkWeekly ?? []);
+    const dashTawkMonthlyData = @json($dashTawkMonthly ?? []);
+    let dashTawkChartInstance = null;
+
+    function toggleDashTawkForm() {
+        const panel = document.getElementById('dash-tawk-quick-form');
+        if (!panel) return;
+        const isHidden = panel.style.display === 'none' || !panel.style.display;
+        panel.style.display = isHidden ? 'block' : 'none';
+        if (isHidden) {
+            const startInput = document.getElementById('dash_tawk_week_start');
+            if (startInput && !startInput.value) {
+                const today = new Date();
+                const day = today.getDay();
+                const diffToMonday = day === 0 ? -6 : 1 - day;
+                const monday = new Date(today);
+                monday.setDate(today.getDate() + diffToMonday);
+                const sunday = new Date(monday);
+                sunday.setDate(monday.getDate() + 6);
+                startInput.value = monday.toISOString().slice(0, 10);
+                const endInput = document.getElementById('dash_tawk_week_end');
+                if (endInput) endInput.value = sunday.toISOString().slice(0, 10);
+            }
+        }
+    }
+
+    (function () {
+        const startInput = document.getElementById('dash_tawk_week_start');
+        const endInput = document.getElementById('dash_tawk_week_end');
+        if (startInput && endInput) {
+            startInput.addEventListener('change', function () {
+                if (!this.value) return;
+                const d = new Date(this.value + 'T00:00:00');
+                if (isNaN(d.getTime())) return;
+                d.setDate(d.getDate() + 6);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                endInput.value = `${yyyy}-${mm}-${dd}`;
+            });
+        }
+    })();
+
+    const dashTawkValueLabelPlugin = {
+        id: 'dashTawkValueLabels',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const meta = chart.getDatasetMeta(0);
+            if (!meta || !meta.data) return;
+            ctx.save();
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillStyle = '#e2e8f0';
+            meta.data.forEach((bar, index) => {
+                const value = chart.data.datasets[0].data[index];
+                if (value === null || value === undefined) return;
+                ctx.fillText(Number(value).toLocaleString(), bar.x, bar.y - 5);
+            });
+            ctx.restore();
+        }
+    };
+
+    function renderDashTawkChart(mode) {
+        if (typeof Chart === 'undefined') return;
+        const canvas = document.getElementById('dashboardTawkChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        if (dashTawkChartInstance) {
+            dashTawkChartInstance.destroy();
+            dashTawkChartInstance = null;
+        }
+
+        const barGradient = ctx.createLinearGradient(0, 0, 0, 260);
+        if (mode === 'weekly') {
+            barGradient.addColorStop(0, 'rgba(34, 211, 238, 0.92)');
+            barGradient.addColorStop(1, 'rgba(15, 118, 110, 0.65)');
+        } else {
+            barGradient.addColorStop(0, 'rgba(99, 102, 241, 0.92)');
+            barGradient.addColorStop(1, 'rgba(37, 99, 235, 0.6)');
+        }
+
+        const peakGradient = ctx.createLinearGradient(0, 0, 0, 260);
+        peakGradient.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
+        peakGradient.addColorStop(1, 'rgba(217, 119, 6, 0.7)');
+
+        if (mode === 'monthly') {
+            dashTawkChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashTawkMonthlyData.map(m => m.label),
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Monthly Total Visits',
+                            data: dashTawkMonthlyData.map(m => m.total_visits),
+                            backgroundColor: barGradient,
+                            borderRadius: 8,
+                            maxBarThickness: 56,
+                            order: 2,
+                        },
+                        {
+                            type: 'line',
+                            label: 'Avg Visits / Week',
+                            data: dashTawkMonthlyData.map(m => m.avg_visits),
+                            borderColor: '#fbbf24',
+                            backgroundColor: '#fbbf24',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.3,
+                            order: 1,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 20 } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: { color: '#cbd5e1', boxWidth: 12, usePointStyle: true, font: { size: 11.5 } }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                            titleColor: '#fff',
+                            bodyColor: '#cbd5e1',
+                            borderColor: 'rgba(99, 102, 241, 0.4)',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                afterBody(items) {
+                                    const row = dashTawkMonthlyData[items[0].dataIndex];
+                                    if (!row) return [];
+                                    const lines = [`Logged: ${row.weeks_logged}/${row.expected_weeks} weeks`];
+                                    if (row.mom_total_pct !== null) {
+                                        lines.push(`MoM Total: ${row.mom_total_pct >= 0 ? '+' : ''}${row.mom_total_pct}%`);
+                                    }
+                                    return lines;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 11.5 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                            ticks: { color: '#94a3b8', font: { size: 11 } }
+                        }
+                    }
+                },
+                plugins: [dashTawkValueLabelPlugin]
+            });
+            return;
+        }
+
+        dashTawkChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: dashTawkWeeklyData.map(w => w.label),
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Weekly Visits',
+                        data: dashTawkWeeklyData.map(w => w.visits),
+                        backgroundColor: dashTawkWeeklyData.map(w => w.is_peak ? peakGradient : barGradient),
+                        borderRadius: 7,
+                        maxBarThickness: 54,
+                        order: 2,
+                    },
+                    {
+                        type: 'line',
+                        label: '3-Week Moving Avg',
+                        data: dashTawkWeeklyData.map(w => w.moving_avg),
+                        borderColor: '#38bdf8',
+                        backgroundColor: '#38bdf8',
+                        borderWidth: 2.5,
+                        borderDash: [6, 4],
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.32,
+                        order: 1,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { top: 20 } },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { color: '#cbd5e1', boxWidth: 12, usePointStyle: true, font: { size: 11.5 } }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                        titleColor: '#fff',
+                        bodyColor: '#cbd5e1',
+                        borderColor: 'rgba(6, 182, 212, 0.45)',
+                        borderWidth: 1,
+                        padding: 12,
+                        callbacks: {
+                            title(items) {
+                                const row = dashTawkWeeklyData[items[0].dataIndex];
+                                return row ? `${row.full_label}${row.is_peak ? ' (Peak Week)' : ''}` : '';
+                            },
+                            afterBody(items) {
+                                const row = dashTawkWeeklyData[items[0].dataIndex];
+                                if (!row) return [];
+                                const lines = [];
+                                if (row.wow_diff !== null) {
+                                    const sign = row.wow_diff >= 0 ? '+' : '';
+                                    const pct = row.wow_pct !== null ? ` (${sign}${row.wow_pct}%)` : '';
+                                    lines.push(`WoW: ${sign}${row.wow_diff}${pct}`);
+                                }
+                                lines.push(`Share of ${row.month_name}: ${row.month_share_pct}%`);
+                                if (row.notes) lines.push(`Note: ${row.notes}`);
+                                return lines;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8', font: { size: 11.5 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                        ticks: { color: '#94a3b8', font: { size: 11 } }
+                    }
+                }
+            },
+            plugins: [dashTawkValueLabelPlugin]
+        });
+    }
+
+    function switchDashTawkMode(mode) {
+        const weeklyBtn = document.getElementById('dash-tawk-mode-weekly');
+        const monthlyBtn = document.getElementById('dash-tawk-mode-monthly');
+        if (mode === 'weekly') {
+            if (weeklyBtn) {
+                weeklyBtn.style.background = 'linear-gradient(135deg, #06b6d4, #0891b2)';
+                weeklyBtn.style.color = '#fff';
+            }
+            if (monthlyBtn) {
+                monthlyBtn.style.background = 'transparent';
+                monthlyBtn.style.color = 'var(--text-secondary)';
+            }
+        } else {
+            if (monthlyBtn) {
+                monthlyBtn.style.background = 'linear-gradient(135deg, #6366f1, #2563eb)';
+                monthlyBtn.style.color = '#fff';
+            }
+            if (weeklyBtn) {
+                weeklyBtn.style.background = 'transparent';
+                weeklyBtn.style.color = 'var(--text-secondary)';
+            }
+        }
+        renderDashTawkChart(mode);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (dashTawkWeeklyData.length > 0) {
+            renderDashTawkChart('weekly');
+        }
+    });
+</script>
+@endif
 @endsection

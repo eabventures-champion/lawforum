@@ -102,6 +102,10 @@ class AdminMiddleware
             return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage Footer Contact settings.');
         }
 
+        if ($request->is('admin/tawk-visits*')) {
+            return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage Tawk.to weekly visit reports.');
+        }
+
         $required = $this->resolveRequiredPermission($request);
         if ($required !== null && !$user->hasAdminPermission($required)) {
             $label = \App\User::ADMIN_PRIVILEGES[$required]['label'] ?? $required;

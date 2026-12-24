@@ -812,6 +812,14 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('footer-contact', 'Admin\FooterContactSettingController@index')->name('admin.footer-contact.index');
     Route::post('footer-contact/update', 'Admin\FooterContactSettingController@update')->name('admin.footer-contact.update');
 
+    // Tawk.to Weekly Visits Analytics & Reports (Super Admin Only)
+    Route::get('tawk-visits', 'Admin\TawkVisitController@index')->name('admin.tawk-visits.index');
+    Route::get('tawk-visits/export', 'Admin\TawkVisitController@export')->name('admin.tawk-visits.export');
+    Route::post('tawk-visits', 'Admin\TawkVisitController@store')->name('admin.tawk-visits.store');
+    Route::post('tawk-visits/batch', 'Admin\TawkVisitController@storeBatch')->name('admin.tawk-visits.batch');
+    Route::put('tawk-visits/{visit}', 'Admin\TawkVisitController@update')->name('admin.tawk-visits.update');
+    Route::delete('tawk-visits/{visit}', 'Admin\TawkVisitController@destroy')->name('admin.tawk-visits.destroy');
+
     // System Operating Mode (Standard Mode vs Researcher Event Mode)
     Route::post('system-mode/update', 'Admin\DashboardController@updateSystemMode')->name('admin.system-mode.update');
 

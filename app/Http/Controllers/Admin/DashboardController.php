@@ -12,8 +12,10 @@ use App\ExecutiveAct;
 use App\AdwoaInteraction;
 use App\GuestAccessClick;
 use App\RegistrationSetting;
+use App\TawkWeeklyVisit;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
@@ -72,6 +74,15 @@ class DashboardController extends Controller
             // Keep dashboard resilient if analytics table is unavailable
         }
 
+        $tawkAnalytics = null;
+        try {
+            if (Auth::check() && Auth::user()->isSuperAdmin() && Schema::hasTable('tawk_weekly_visits')) {
+                $tawkAnalytics = TawkWeeklyVisit::buildAnalytics();
+            }
+        } catch (\Throwable $e) {
+            // Keep dashboard resilient if analytics table is unavailable
+        }
+
         return view('admin.dashboard', compact(
             'totalUsers', 
             'activeSubscriptions', 
@@ -86,7 +97,8 @@ class DashboardController extends Controller
             'uniqueGuestVisitors',
             'totalAdwoaQuestions',
             'todayAdwoaQuestions',
-            'adwoaHelpfulRate'
+            'adwoaHelpfulRate',
+            'tawkAnalytics'
         ));
     }
 

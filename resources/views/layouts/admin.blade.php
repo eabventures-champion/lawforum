@@ -154,6 +154,29 @@
                     </span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/tawk-visits*') ? 'active' : '' }}">
+                @php
+                    $tawkWeeksBadge = 0;
+                    try {
+                        if (\Illuminate\Support\Facades\Schema::hasTable('tawk_weekly_visits')) {
+                            $tawkWeeksBadge = \App\TawkWeeklyVisit::count();
+                        }
+                    } catch (\Throwable $e) {
+                        $tawkWeeksBadge = 0;
+                    }
+                @endphp
+                <a href="{{ route('admin.tawk-visits.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fa-solid fa-chart-line" style="color: #06b6d4;"></i>
+                        <span>Tawk.to Visits</span>
+                    </div>
+                    @if($tawkWeeksBadge > 0)
+                        <span style="background-color: rgba(6, 182, 212, 0.18); color: #67e8f9; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.02em;">
+                            {{ $tawkWeeksBadge }} wks
+                        </span>
+                    @endif
+                </a>
+            </li>
             @endif
             @if(Auth::user()->hasAdminPermission('users'))
             <li class="menu-item {{ Request::is('admin/users*') ? 'active' : '' }}">
