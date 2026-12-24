@@ -279,6 +279,8 @@ class TawkWeeklyVisitsTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Tawk.to Weekly Visits Analytics')
             ->assertSee('Monthly Batch Quick-Fill (2026)')
+            ->assertSee('Print Report')
+            ->assertSee('printTawkReport()')
             ->assertSee('Aug 10 – Aug 16, 2026')
             ->assertSee('Dec 14 – Dec 20, 2026')
             ->assertSee('292');

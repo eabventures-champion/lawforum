@@ -323,6 +323,51 @@
         padding: 24px;
         box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
     }
+
+    @media print {
+        body {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+        .sidebar,
+        .tv-header-actions,
+        .tv-mode-switcher,
+        #batch-fill-panel,
+        .tv-modal-overlay,
+        .flash-alert,
+        iframe[src*="tawk"],
+        [class*="tawk"],
+        .table-header button,
+        table th:last-child,
+        table td:last-child {
+            display: none !important;
+        }
+        .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+        }
+        .page-header {
+            position: static !important;
+            background: #ffffff !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            padding: 0 0 12px 0 !important;
+            margin-bottom: 16px !important;
+        }
+        .tv-ops-grid {
+            grid-template-columns: 1fr !important;
+        }
+        .tv-panel,
+        .stat-card,
+        .card-table {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+    }
 </style>
 @endsection
 
@@ -360,6 +405,11 @@
                 @endforeach
             </select>
         </form>
+
+        <button type="button" class="tv-btn" onclick="printTawkReport()" title="Print chart and records report">
+            <i class="fa-solid fa-print"></i>
+            <span>Print Report</span>
+        </button>
 
         <button type="button" class="tv-btn" onclick="exportActiveChartPng()" title="Download active chart as PNG">
             <i class="fa-solid fa-image"></i>
@@ -815,6 +865,8 @@
     const tvMonthlySeries = @json($monthlySeries);
     const tvSlotComparison = @json($weekSlotComparison);
     const tvBatchGrid = @json($batchGridByMonth);
+    const tvSummary = @json($summary);
+    const tvReportScope = @json(($isAllYears ? 'All Years' : $selectedYear) . ' · ' . ($selectedMonth ? ($monthNames[$selectedMonth] ?? 'All Months') : 'All Months'));
     const tvStoreUrl = @json(route('admin.tawk-visits.store'));
     const tvUpdateUrlTemplate = @json(route('admin.tawk-visits.update', ['visit' => '__ID__']));
     const tvInitialBatchMonth = {{ (int) $batchMonth }};
@@ -1102,6 +1154,529 @@
         link.download = `tawk-weekly-visits-${tvActiveMode}.png`;
         link.href = canvas.toDataURL('image/png', 1.0);
         link.click();
+    }
+
+    function getChartModeTitle(mode) {
+        if (mode === 'monthly') return 'Monthly Rollup — Total Visits & Average per Week';
+        if (mode === 'compare') return 'Month-by-Month Week Comparison (W1 – W5)';
+        return 'Weekly Visits Progress & 3-Week Moving Average';
+    }
+
+    function renderPrintChartDataUrl(mode) {
+        if (typeof Chart === 'undefined' || tvWeeklySeries.length === 0) {
+            return '';
+        }
+
+        const offscreen = document.createElement('canvas');
+        offscreen.width = 1100;
+        offscreen.height = 400;
+        offscreen.style.width = '1100px';
+        offscreen.style.height = '400px';
+        offscreen.style.position = 'fixed';
+        offscreen.style.left = '-99999px';
+        offscreen.style.top = '0';
+        document.body.appendChild(offscreen);
+
+        const whiteBgPlugin = {
+            id: 'tvPrintWhiteBg',
+            beforeDraw(chart) {
+                const { ctx, width, height } = chart;
+                ctx.save();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+                ctx.restore();
+            }
+        };
+
+        const printValueLabelPlugin = {
+            id: 'tvPrintValueLabels',
+            afterDatasetsDraw(chart) {
+                if (mode === 'compare') return;
+                const { ctx } = chart;
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+                ctx.save();
+                ctx.font = '700 12px Inter, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillStyle = '#0f172a';
+                meta.data.forEach((bar, idx) => {
+                    const val = chart.data.datasets[0].data[idx];
+                    if (val === null || val === undefined) return;
+                    ctx.fillText(Number(val).toLocaleString(), bar.x, bar.y - 6);
+                });
+                ctx.restore();
+            }
+        };
+
+        let config;
+        if (mode === 'monthly') {
+            config = {
+                type: 'bar',
+                data: {
+                    labels: tvMonthlySeries.map(m => m.label),
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Monthly Total Visits',
+                            data: tvMonthlySeries.map(m => m.total_visits),
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6,
+                            maxBarThickness: 72,
+                            order: 2,
+                        },
+                        {
+                            type: 'line',
+                            label: 'Avg Visits / Week',
+                            data: tvMonthlySeries.map(m => m.avg_visits),
+                            borderColor: '#d97706',
+                            backgroundColor: '#d97706',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            tension: 0.28,
+                            order: 1,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: false,
+                    animation: false,
+                    devicePixelRatio: 2,
+                    layout: { padding: { top: 24, right: 16, left: 8, bottom: 8 } },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: { color: '#0f172a', usePointStyle: true, boxWidth: 12, font: { size: 12, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 12 } } },
+                        y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { color: '#475569', font: { size: 11.5 } } }
+                    }
+                },
+                plugins: [whiteBgPlugin, printValueLabelPlugin]
+            };
+        } else if (mode === 'compare') {
+            const printPalette = ['#0891b2', '#d97706', '#7c3aed', '#059669', '#e11d48', '#2563eb', '#ea580c'];
+            config = {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                    datasets: tvSlotComparison.map((series, idx) => {
+                        const color = printPalette[idx % printPalette.length];
+                        return {
+                            label: series.label,
+                            data: series.data,
+                            borderColor: color,
+                            backgroundColor: color,
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            spanGaps: true,
+                            tension: 0.3,
+                            fill: false,
+                        };
+                    })
+                },
+                options: {
+                    responsive: false,
+                    animation: false,
+                    devicePixelRatio: 2,
+                    layout: { padding: { top: 16, right: 16, left: 8, bottom: 8 } },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: { color: '#0f172a', usePointStyle: true, boxWidth: 12, font: { size: 12, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 12 } } },
+                        y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { color: '#475569', font: { size: 11.5 } } }
+                    }
+                },
+                plugins: [whiteBgPlugin]
+            };
+        } else {
+            config = {
+                type: 'bar',
+                data: {
+                    labels: tvWeeklySeries.map(w => w.label),
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Weekly Visits',
+                            data: tvWeeklySeries.map(w => w.visits),
+                            backgroundColor: tvWeeklySeries.map(w => w.is_peak ? '#d97706' : '#0d9488'),
+                            borderRadius: 6,
+                            maxBarThickness: 60,
+                            order: 2,
+                        },
+                        {
+                            type: 'line',
+                            label: '3-Week Moving Avg',
+                            data: tvWeeklySeries.map(w => w.moving_avg),
+                            borderColor: '#0284c7',
+                            backgroundColor: '#0284c7',
+                            borderWidth: 2.5,
+                            borderDash: [6, 4],
+                            pointRadius: 4,
+                            tension: 0.32,
+                            order: 1,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: false,
+                    animation: false,
+                    devicePixelRatio: 2,
+                    layout: { padding: { top: 24, right: 16, left: 8, bottom: 8 } },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: { color: '#0f172a', usePointStyle: true, boxWidth: 12, font: { size: 12, weight: '600' } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 12 } } },
+                        y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { color: '#475569', font: { size: 11.5 } } }
+                    }
+                },
+                plugins: [whiteBgPlugin, printValueLabelPlugin]
+            };
+        }
+
+        let dataUrl = '';
+        let tempChart = null;
+        try {
+            tempChart = new Chart(offscreen.getContext('2d'), config);
+            tempChart.update('none');
+            dataUrl = offscreen.toDataURL('image/png', 1.0);
+        } catch (err) {
+            console.error('Failed to render print chart:', err);
+        } finally {
+            if (tempChart) tempChart.destroy();
+            if (offscreen.parentNode) offscreen.parentNode.removeChild(offscreen);
+        }
+
+        return dataUrl;
+    }
+
+    function printTawkReport() {
+        const chartImgUrl = renderPrintChartDataUrl(tvActiveMode);
+        const modeTitle = getChartModeTitle(tvActiveMode);
+        const printedAt = new Date().toLocaleString();
+
+        const peakVal = tvSummary.peak_week ? Number(tvSummary.peak_week.visits).toLocaleString() : '—';
+        const peakSub = tvSummary.peak_week ? `${tvSummary.peak_week.label} (${tvSummary.peak_week.month_short})` : 'No data';
+        const latestVal = tvSummary.latest_week ? Number(tvSummary.latest_week.visits).toLocaleString() : '—';
+        const latestSub = tvSummary.latest_week ? tvSummary.latest_week.full_label : 'No data';
+        const latestWow = tvSummary.latest_wow_pct !== null && tvSummary.latest_wow_pct !== undefined
+            ? ` (${tvSummary.latest_wow_pct >= 0 ? '+' : ''}${tvSummary.latest_wow_pct}%)`
+            : '';
+
+        const monthlyRowsHtml = tvMonthlySeries.length > 0
+            ? tvMonthlySeries.map(m => {
+                const mom = m.mom_total_pct !== null && m.mom_total_pct !== undefined
+                    ? `${m.mom_total_pct >= 0 ? '+' : ''}${m.mom_total_pct}%`
+                    : '—';
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(m.month_name)} ${escapeHtml(m.year)}</strong></td>
+                        <td>${m.weeks_logged}/${m.expected_weeks}</td>
+                        <td><strong>${Number(m.total_visits).toLocaleString()}</strong></td>
+                        <td>${Number(m.avg_visits).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+                        <td>${Number(m.peak_week_visits).toLocaleString()}</td>
+                        <td>${escapeHtml(mom)}</td>
+                    </tr>
+                `;
+            }).join('')
+            : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:14px;">No monthly summary records available.</td></tr>';
+
+        const weeklyRowsHtml = tvMonthlySeries.length > 0
+            ? tvMonthlySeries.map(m => {
+                const groupHeader = `
+                    <tr class="group-row">
+                        <td colspan="6">
+                            <strong>${escapeHtml(m.month_name)} ${escapeHtml(m.year)}</strong>
+                            &nbsp;&middot;&nbsp; ${m.weeks_logged}/${m.expected_weeks} weeks
+                            &nbsp;&middot;&nbsp; Total: <strong>${Number(m.total_visits).toLocaleString()}</strong>
+                            &nbsp;&middot;&nbsp; Avg/Wk: <strong>${Number(m.avg_visits).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+                        </td>
+                    </tr>
+                `;
+                const items = (m.weeks || []).map(w => {
+                    let wowText = 'Baseline';
+                    if (w.wow_diff !== null && w.wow_diff !== undefined) {
+                        const sign = w.wow_diff >= 0 ? '+' : '';
+                        const pct = w.wow_pct !== null && w.wow_pct !== undefined ? ` (${sign}${w.wow_pct}%)` : '';
+                        wowText = `${sign}${Number(w.wow_diff).toLocaleString()}${pct}`;
+                    }
+                    const peakTag = w.is_peak ? ' <span class="peak-badge">Peak</span>' : '';
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtml(w.full_label)}</strong><div class="muted-sub">${escapeHtml(w.ordinal_range)}</div></td>
+                            <td><strong>${Number(w.visits).toLocaleString()}</strong>${peakTag}</td>
+                            <td>${Number(w.moving_avg).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+                            <td>${escapeHtml(wowText)}</td>
+                            <td>${escapeHtml(w.month_share_pct)}%</td>
+                            <td>${w.notes ? escapeHtml(w.notes) : '—'}</td>
+                        </tr>
+                    `;
+                }).join('');
+                return groupHeader + items;
+            }).join('')
+            : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:14px;">No weekly records available.</td></tr>';
+
+        const chartSectionHtml = chartImgUrl
+            ? `<div class="chart-box"><div class="section-heading">${escapeHtml(modeTitle)}</div><img src="${chartImgUrl}" alt="Tawk.to Weekly Visits Chart" class="chart-img"></div>`
+            : `<div class="chart-box empty-box">No chart data available for the selected filters.</div>`;
+
+        const reportHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tawk.to Weekly Visits Report — Legals Forum</title>
+<style>
+    @page { size: A4 landscape; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        color: #0f172a;
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+        font-size: 11.5px;
+        line-height: 1.4;
+    }
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0d9488;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+    }
+    .brand-title { font-size: 19px; font-weight: 800; color: #0f172a; margin: 0; }
+    .brand-sub { font-size: 11.5px; color: #475569; margin-top: 2px; }
+    .meta-right { text-align: right; font-size: 10.5px; color: #475569; }
+    .meta-right strong { color: #0f172a; }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 9px;
+        margin-bottom: 14px;
+    }
+    .kpi-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 9px 11px;
+        background: #f8fafc;
+        break-inside: avoid;
+    }
+    .kpi-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+    .kpi-val { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .kpi-sub { font-size: 9.5px; color: #475569; margin-top: 1px; }
+    .chart-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px 14px 10px;
+        margin-bottom: 16px;
+        background: #ffffff;
+        break-inside: avoid;
+    }
+    .section-heading {
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 8px;
+    }
+    .chart-img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    .empty-box {
+        text-align: center;
+        color: #64748b;
+        padding: 26px;
+    }
+    .table-section {
+        margin-bottom: 14px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5px;
+    }
+    th, td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 9px;
+        text-align: left;
+        vertical-align: top;
+    }
+    thead th {
+        background: #f1f5f9;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    tr { break-inside: avoid; }
+    .group-row td {
+        background: #ecfeff;
+        color: #0e7490;
+        font-size: 10.5px;
+    }
+    .muted-sub { font-size: 9.5px; color: #64748b; margin-top: 1px; }
+    .peak-badge {
+        display: inline-block;
+        margin-left: 5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        font-size: 9px;
+        font-weight: 700;
+    }
+    .report-footer {
+        margin-top: 14px;
+        padding-top: 8px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 9.5px;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+</head>
+<body>
+    <div class="report-header">
+        <div>
+            <h1 class="brand-title">Legals Forum — Tawk.to Weekly Visits Report</h1>
+            <div class="brand-sub">Filter Scope: <strong>${escapeHtml(tvReportScope)}</strong> &middot; Date Span: ${escapeHtml(tvSummary.date_span_label || 'No records yet')}</div>
+        </div>
+        <div class="meta-right">
+            <div><strong>Printed:</strong> ${escapeHtml(printedAt)}</div>
+            <div><strong>Chart View:</strong> ${escapeHtml(modeTitle)}</div>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Visits</div>
+            <div class="kpi-val">${Number(tvSummary.total_visits || 0).toLocaleString()}</div>
+            <div class="kpi-sub">${Number(tvSummary.weeks_count || 0)} logged week(s)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Weekly Average</div>
+            <div class="kpi-val">${Number(tvSummary.weekly_avg || 0).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
+            <div class="kpi-sub">Visits per week</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Peak Week</div>
+            <div class="kpi-val">${escapeHtml(peakVal)}</div>
+            <div class="kpi-sub">${escapeHtml(peakSub)}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Latest Week</div>
+            <div class="kpi-val">${escapeHtml(latestVal)}</div>
+            <div class="kpi-sub">${escapeHtml(latestSub)}${escapeHtml(latestWow)}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Months Tracked</div>
+            <div class="kpi-val">${Number(tvSummary.months_tracked || 0)}</div>
+            <div class="kpi-sub">${(tvSummary.missing_months && tvSummary.missing_months.length) ? 'Pending: ' + escapeHtml(tvSummary.missing_months.map(m => m.slice(0, 3)).join(', ')) : 'No gaps in span'}</div>
+        </div>
+    </div>
+
+    ${chartSectionHtml}
+
+    <div class="table-section" style="break-inside: avoid;">
+        <div class="section-heading">Monthly Summary Breakdown</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Weeks Logged</th>
+                    <th>Total Visits</th>
+                    <th>Weekly Avg</th>
+                    <th>Peak Week</th>
+                    <th>MoM Total %</th>
+                </tr>
+            </thead>
+            <tbody>${monthlyRowsHtml}</tbody>
+        </table>
+    </div>
+
+    <div class="table-section">
+        <div class="section-heading">Weekly Reports Log</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Week Date Range</th>
+                    <th>Visits</th>
+                    <th>3-Wk Avg</th>
+                    <th>Week-over-Week</th>
+                    <th>Share of Month</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>${weeklyRowsHtml}</tbody>
+        </table>
+    </div>
+
+    <div class="report-footer">
+        <span>Legals Forum Super Admin Analytics</span>
+        <span>Source: Tawk.to Weekly Reports</span>
+    </div>
+</body>
+</html>`;
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        iframe.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(iframe);
+
+        const cleanup = () => {
+            if (iframe.parentNode) {
+                iframe.parentNode.removeChild(iframe);
+            }
+        };
+
+        iframe.onload = function () {
+            const win = iframe.contentWindow;
+            if (!win) {
+                cleanup();
+                return;
+            }
+            const triggerPrint = () => {
+                win.onafterprint = cleanup;
+                win.focus();
+                win.print();
+                window.setTimeout(cleanup, 60000);
+            };
+            const img = win.document.querySelector('img.chart-img');
+            if (img && !img.complete) {
+                img.onload = triggerPrint;
+                img.onerror = triggerPrint;
+            } else {
+                window.setTimeout(triggerPrint, 120);
+            }
+        };
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(reportHtml);
+        doc.close();
     }
 
     function escapeHtml(str) {
