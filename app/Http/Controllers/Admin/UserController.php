@@ -281,7 +281,7 @@ class UserController extends Controller
         }
 
         $users = $query->with(['subscription', 'teamMembership.owner', 'teamMembers.member'])
-            ->orderBy('users.created_at', 'desc')
+            ->orderByRaw('COALESCE(users.reclaimed_at, users.created_at) DESC')
             ->orderBy('users.id', 'desc')
             ->paginate(10)
             ->withQueryString();

@@ -105,6 +105,10 @@ class LoginController extends Controller
         }
 
         // 4. Fully activated user -> intended dashboard
+        if (!$user->in_all_users) {
+            $user->migrateFromDataToAllUsers();
+        }
+
         $intendedUrl = session('url.intended');
         if (is_string($intendedUrl) && stripos($intendedUrl, '/email/verify') !== false) {
             session()->forget('url.intended');

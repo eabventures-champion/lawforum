@@ -89,6 +89,7 @@ class AccountUpgradeController extends Controller
         }
 
         $user->save();
+        $user->migrateFromDataToAllUsers();
 
         // Send email verification notification if email is unverified
         if (!$user->hasVerifiedEmail()) {

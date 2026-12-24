@@ -63,12 +63,11 @@ class VerificationController extends Controller
         $wasAlreadyVerified = $user->hasVerifiedEmail();
         if (!$wasAlreadyVerified) {
             $user->markEmailAsVerified();
-            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'in_all_users') && !$user->in_all_users && ($user->registration_locked || $user->reclaimed_at)) {
-                $user->in_all_users = true;
-                $user->save();
-            }
+            $user->migrateFromDataToAllUsers($user->email_verified_at ? \Carbon\Carbon::parse($user->email_verified_at) : \Carbon\Carbon::now());
             event(new Verified($user));
             app(UserSignupNotifier::class)->handleVerifiedSignup($user);
+        } elseif (!$user->in_all_users && !$user->isAdmin()) {
+            $user->migrateFromDataToAllUsers($user->email_verified_at ? \Carbon\Carbon::parse($user->email_verified_at) : \Carbon\Carbon::now());
         }
 
         $request->session()->forget('url.intended');

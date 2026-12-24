@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\AdminNotification;
 use App\Services\RegistrationGuard;
 use App\User;
 use Carbon\Carbon;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AdminUsersDirectoryTest extends TestCase
@@ -80,6 +82,10 @@ class AdminUsersDirectoryTest extends TestCase
             $table->unsignedInteger('demo_custom_total_days')->nullable();
             $table->boolean('demo_extended')->default(false);
             $table->boolean('demo_used')->default(false);
+            $table->timestamp('demo_expiry_notified_at')->nullable();
+            $table->timestamp('demo_extension_started_notified_at')->nullable();
+            $table->timestamp('demo_extension_notified_at')->nullable();
+            $table->timestamp('demo_final_expired_notified_at')->nullable();
             $table->timestamps();
         });
 
@@ -212,6 +218,20 @@ class AdminUsersDirectoryTest extends TestCase
         ]);
         $inactiveUser->forceFill(['created_at' => $inactiveTime])->save();
 
+        $migratedOriginalTime = Carbon::create(2026, 1, 17, 19, 20, 0);
+        $migratedAtTime = Carbon::create(2026, 12, 24, 11, 14, 0);
+        $migratedUser = User::create([
+            'name' => 'Bedima',
+            'lname' => 'Duut',
+            'email' => 'bedima.test@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'researcher',
+            'check_subscription' => 0,
+            'reclaimed_at' => $migratedAtTime,
+            'in_all_users' => true,
+        ]);
+        $migratedUser->forceFill(['created_at' => $migratedOriginalTime])->save();
+
         $response = $this->actingAs($admin)->get('/admin/users');
 
         $response->assertStatus(200);
@@ -219,6 +239,9 @@ class AdminUsersDirectoryTest extends TestCase
         $response->assertSee('Signed up on ' . $activeTime->format('M d, Y g:i:s A'), false);
         $response->assertSee($inactiveTime->format('M d, Y · g:i A'), false);
         $response->assertSee('Signed up on ' . $inactiveTime->format('M d, Y g:i:s A'), false);
+        $response->assertSee($migratedAtTime->format('M d, Y · g:i A'), false);
+        $response->assertSee('Migrated / registered on ' . $migratedAtTime->format('M d, Y g:i:s A'), false);
+        $response->assertSee('Data: ' . $migratedOriginalTime->format('M d, Y · g:i A'), false);
     }
 
     public function test_new_and_reclaimed_registrations_appear_in_all_users_not_data(): void
@@ -334,23 +357,23 @@ class AdminUsersDirectoryTest extends TestCase
         $this->assertFalse((bool) $legacyLocked->fresh()->in_all_users);
     }
 
-    public function test_admin_users_table_is_ordered_by_created_at_descending_newest_first(): void
+    public function test_admin_users_table_is_ordered_by_effective_signup_or_migration_timestamp_newest_first(): void
     {
         $admin = $this->makeSuperAdmin();
         $admin->forceFill(['created_at' => Carbon::create(2026, 1, 1, 8, 0, 0)])->save();
 
-        // Created first (oldest), even though reclaimed_at is newest — must appear AFTER newer created_at users
-        $oldestWithReclaim = User::create([
-            'name' => 'Oldest',
-            'lname' => 'Reclaimed',
-            'email' => 'oldest.reclaimed@example.com',
+        // Migrated Data user: original created_at is oldest, but reclaimed_at is newest — must appear FIRST
+        $migratedLatest = User::create([
+            'name' => 'Migrated',
+            'lname' => 'Latest',
+            'email' => 'migrated.latest@example.com',
             'password' => bcrypt('SecretPass123!'),
             'reclaimed_at' => Carbon::create(2026, 12, 24, 12, 0, 0),
             'in_all_users' => true,
         ]);
-        $oldestWithReclaim->forceFill(['created_at' => Carbon::create(2026, 12, 10, 9, 0, 0)])->save();
+        $migratedLatest->forceFill(['created_at' => Carbon::create(2026, 1, 17, 19, 20, 0)])->save();
 
-        // Created most recently (newest) — must appear FIRST
+        // Brand-new signup created Dec 23 — must appear SECOND
         $newest = User::create([
             'name' => 'Newest',
             'lname' => 'Signup',
@@ -360,7 +383,7 @@ class AdminUsersDirectoryTest extends TestCase
         ]);
         $newest->forceFill(['created_at' => Carbon::create(2026, 12, 23, 18, 30, 0)])->save();
 
-        // Created in between — must appear SECOND
+        // Created Dec 19 — must appear THIRD
         $middle = User::create([
             'name' => 'Middle',
             'lname' => 'Signup',
@@ -374,10 +397,117 @@ class AdminUsersDirectoryTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSeeInOrder([
+            'migrated.latest@example.com',
             'newest.signup@example.com',
             'middle.signup@example.com',
-            'oldest.reclaimed@example.com',
             User::SUPER_ADMIN_EMAIL,
         ]);
+    }
+
+    public function test_legacy_data_user_upgrading_role_and_verifying_migrates_to_all_users_with_badge(): void
+    {
+        $admin = $this->makeSuperAdmin();
+        $admin->forceFill(['created_at' => Carbon::create(2026, 7, 3, 0, 48, 25)])->save();
+
+        $returningUser = User::create([
+            'name' => 'Bedima',
+            'lname' => 'Duut',
+            'email' => 'bmd100@example.edu',
+            'country' => 'Ghana',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => null,
+            'registration_locked' => false,
+            'in_all_users' => false,
+            'email_verified_at' => null,
+        ]);
+        $returningUser->forceFill(['created_at' => Carbon::create(2026, 1, 17, 19, 20, 0)])->save();
+
+        $upgradeResp = $this->actingAs($returningUser)->post('/account/upgrade-role', [
+            'user_type' => 'researcher',
+            'researcher_type' => 'Academic Researcher',
+        ]);
+        $upgradeResp->assertRedirect(route('verification.notice'));
+
+        $verifyUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $returningUser->id, 'hash' => sha1($returningUser->getEmailForVerification())]
+        );
+
+        $this->actingAs($returningUser->fresh())->get($verifyUrl)->assertRedirect('/home');
+
+        $returningUser->refresh();
+        $this->assertTrue((bool) $returningUser->in_all_users);
+        $this->assertTrue((bool) $returningUser->registration_locked);
+        $this->assertTrue($returningUser->isMigratedFromData());
+        $this->assertNotNull($returningUser->reclaimed_at);
+
+        $allResp = $this->actingAs($admin)->get('/admin/users');
+        $allResp->assertStatus(200);
+        $allResp->assertSee('bmd100@example.edu');
+        $allResp->assertSee('Migrated from Data');
+        $allResp->assertSee('Data: Jan 17, 2026 · 7:20 PM', false);
+        $allResp->assertSeeInOrder([
+            'bmd100@example.edu',
+            User::SUPER_ADMIN_EMAIL,
+        ]);
+
+        $dataResp = $this->actingAs($admin)->get('/admin/users?filter=data');
+        $dataResp->assertStatus(200);
+        $dataResp->assertDontSee('bmd100@example.edu');
+    }
+
+    public function test_sync_promotes_already_verified_or_notified_returning_data_users_after_dec18(): void
+    {
+        $bedima = User::create([
+            'name' => 'Bedima',
+            'lname' => 'Duut',
+            'email' => 'bmd100@georgetown.example',
+            'country' => 'Ghana',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'researcher',
+            'registration_locked' => false,
+            'reclaimed_at' => null,
+            'in_all_users' => false,
+            'email_verified_at' => Carbon::create(2026, 12, 24, 11, 14, 0),
+            'demo_started_at' => Carbon::create(2026, 12, 24, 11, 14, 0),
+        ]);
+        $bedima->forceFill(['created_at' => Carbon::create(2026, 1, 17, 19, 20, 0)])->save();
+
+        $notification = AdminNotification::create([
+            'type' => 'signup',
+            'data' => [
+                'user_id' => $bedima->id,
+                'name' => 'Bedima Duut',
+                'email' => $bedima->email,
+                'country' => 'Ghana',
+                'verified' => true,
+            ],
+        ]);
+        $notification->forceFill(['created_at' => Carbon::create(2026, 12, 24, 11, 14, 0)])->save();
+
+        $preDec18 = User::create([
+            'name' => 'Older',
+            'lname' => 'Verified',
+            'email' => 'older.verified@example.com',
+            'password' => bcrypt('SecretPass123!'),
+            'user_type' => 'researcher',
+            'registration_locked' => false,
+            'reclaimed_at' => null,
+            'in_all_users' => false,
+            'email_verified_at' => Carbon::create(2026, 12, 16, 2, 18, 44),
+        ]);
+        $preDec18->forceFill(['created_at' => Carbon::create(2026, 12, 16, 2, 18, 36)])->save();
+
+        User::syncNewRegistrationsToAllUsers();
+
+        $bedima->refresh();
+        $this->assertTrue((bool) $bedima->in_all_users);
+        $this->assertTrue((bool) $bedima->registration_locked);
+        $this->assertTrue($bedima->isMigratedFromData());
+        $this->assertSame('2026-12-24 11:14:00', $bedima->reclaimed_at->format('Y-m-d H:i:s'));
+
+        $preDec18->refresh();
+        $this->assertFalse((bool) $preDec18->in_all_users);
     }
 }

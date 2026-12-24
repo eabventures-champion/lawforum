@@ -113,6 +113,7 @@ class DemoController extends Controller
         }
         
         $user->startDemo();
+        $user->migrateFromDataToAllUsers($user->demo_started_at ? \Carbon\Carbon::parse($user->demo_started_at) : \Carbon\Carbon::now());
         
         $demoDurationDays = (int) \App\DemoSetting::get('demo_duration_days', 60);
 

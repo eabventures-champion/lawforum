@@ -300,8 +300,52 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Ensure any reclaimed accounts and newly registered accounts created since the registration lock
-     * rollout (2026-12-16) are promoted into All Users without pulling pre-Dec-16 legacy Data rows.
+     * Promote a legacy Data user into All Users as migrated, recording their migration timestamp.
+     */
+    public function migrateFromDataToAllUsers(?Carbon $migratedAt = null): bool
+    {
+        if ($this->isAdmin()) {
+            return false;
+        }
+
+        if (!Schema::hasColumn('users', 'in_all_users')) {
+            return false;
+        }
+
+        $changed = false;
+        $wasInData = !(bool) $this->in_all_users;
+
+        if ($wasInData) {
+            $this->in_all_users = true;
+            $changed = true;
+        }
+
+        if (Schema::hasColumn('users', 'registration_locked') && !$this->registration_locked) {
+            $this->registration_locked = true;
+            $changed = true;
+        }
+
+        if (
+            $wasInData
+            && Schema::hasColumn('users', 'reclaimed_at')
+            && empty($this->reclaimed_at)
+            && !in_array(strtolower(trim((string) $this->email)), self::ALL_USERS_SEED_EMAILS, true)
+        ) {
+            $this->reclaimed_at = $migratedAt ? $migratedAt->copy() : Carbon::now();
+            $changed = true;
+        }
+
+        if ($changed) {
+            $this->save();
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Ensure any reclaimed accounts, newly registered accounts created since the registration lock
+     * rollout (2026-12-16), and returning legacy Data users activated after the Dec 18 partition
+     * are promoted into All Users without pulling inactive pre-Dec-18 legacy Data rows.
      */
     public static function syncNewRegistrationsToAllUsers(): void
     {
@@ -312,28 +356,97 @@ class User extends Authenticatable implements MustVerifyEmail
         $hasReclaimed = Schema::hasColumn('users', 'reclaimed_at');
         $hasRegLocked = Schema::hasColumn('users', 'registration_locked');
 
-        if (!$hasReclaimed && !$hasRegLocked) {
-            return;
+        if ($hasReclaimed || $hasRegLocked) {
+            self::query()
+                ->where(function ($q) {
+                    $q->where('in_all_users', false)
+                      ->orWhereNull('in_all_users');
+                })
+                ->where(function ($q) use ($hasReclaimed, $hasRegLocked) {
+                    if ($hasReclaimed) {
+                        $q->whereNotNull('reclaimed_at');
+                    }
+                    if ($hasRegLocked) {
+                        $method = $hasReclaimed ? 'orWhere' : 'where';
+                        $q->{$method}(function ($lockedQuery) {
+                            $lockedQuery->where('registration_locked', true)
+                                        ->where('created_at', '>=', '2026-12-16 00:00:00');
+                        });
+                    }
+                })
+                ->update(['in_all_users' => true]);
         }
 
-        self::query()
-            ->where(function ($q) {
-                $q->where('in_all_users', false)
-                  ->orWhereNull('in_all_users');
-            })
-            ->where(function ($q) use ($hasReclaimed, $hasRegLocked) {
-                if ($hasReclaimed) {
-                    $q->whereNotNull('reclaimed_at');
+        $partitionCutoff = '2026-12-18 17:00:00';
+        $hasVerifiedAt = Schema::hasColumn('users', 'email_verified_at');
+        $hasDemoStartedAt = Schema::hasColumn('users', 'demo_started_at');
+
+        if ($hasVerifiedAt || $hasDemoStartedAt) {
+            $returningUsers = self::query()
+                ->where(function ($q) {
+                    $q->where('in_all_users', false)
+                      ->orWhereNull('in_all_users');
+                })
+                ->where(function ($q) use ($hasVerifiedAt, $hasDemoStartedAt, $partitionCutoff) {
+                    if ($hasVerifiedAt) {
+                        $q->where('email_verified_at', '>=', $partitionCutoff);
+                    }
+                    if ($hasDemoStartedAt) {
+                        $method = $hasVerifiedAt ? 'orWhere' : 'where';
+                        $q->{$method}('demo_started_at', '>=', $partitionCutoff);
+                    }
+                })
+                ->get();
+
+            $cutoffCarbon = Carbon::parse($partitionCutoff);
+            foreach ($returningUsers as $returningUser) {
+                if ($returningUser->isAdmin()) {
+                    continue;
                 }
-                if ($hasRegLocked) {
-                    $method = $hasReclaimed ? 'orWhere' : 'where';
-                    $q->{$method}(function ($lockedQuery) {
-                        $lockedQuery->where('registration_locked', true)
-                                    ->where('created_at', '>=', '2026-12-16 00:00:00');
-                    });
+
+                $migratedAt = null;
+                if ($hasVerifiedAt && $returningUser->email_verified_at) {
+                    $verifiedAt = Carbon::parse($returningUser->email_verified_at);
+                    if ($verifiedAt->greaterThanOrEqualTo($cutoffCarbon)) {
+                        $migratedAt = $verifiedAt;
+                    }
                 }
-            })
-            ->update(['in_all_users' => true]);
+                if (!$migratedAt && $hasDemoStartedAt && $returningUser->demo_started_at) {
+                    $demoAt = Carbon::parse($returningUser->demo_started_at);
+                    if ($demoAt->greaterThanOrEqualTo($cutoffCarbon)) {
+                        $migratedAt = $demoAt;
+                    }
+                }
+
+                $returningUser->migrateFromDataToAllUsers($migratedAt ?: Carbon::now());
+            }
+        }
+
+        try {
+            if (Schema::hasTable('admin_notifications')) {
+                $signupNotifications = AdminNotification::where('type', 'signup')
+                    ->where('created_at', '>=', $partitionCutoff)
+                    ->get();
+
+                foreach ($signupNotifications as $notification) {
+                    $data = is_array($notification->data) ? $notification->data : [];
+                    $notifiedUser = null;
+
+                    if (!empty($data['user_id'])) {
+                        $notifiedUser = self::find($data['user_id']);
+                    }
+                    if (!$notifiedUser && !empty($data['email'])) {
+                        $notifiedUser = self::findByNormalizedEmail((string) $data['email']);
+                    }
+
+                    if ($notifiedUser && !$notifiedUser->isAdmin() && !(bool) $notifiedUser->in_all_users) {
+                        $notifiedUser->migrateFromDataToAllUsers($notification->created_at ?: Carbon::now());
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Could not sync signup notifications to All Users: ' . $e->getMessage());
+        }
     }
 
     /**

@@ -239,13 +239,26 @@
                         </div>
                     @endif
                     @php
-                        $signupCreatedAt = $user->created_at ? \Carbon\Carbon::parse($user->created_at) : null;
+                        $effectiveSignupAt = $user->reclaimed_at
+                            ? \Carbon\Carbon::parse($user->reclaimed_at)
+                            : ($user->created_at ? \Carbon\Carbon::parse($user->created_at) : null);
+                        $signupTitle = $user->reclaimed_at
+                            ? 'Migrated / registered on ' . $effectiveSignupAt->format('M d, Y g:i:s A')
+                            : ($effectiveSignupAt ? 'Signed up on ' . $effectiveSignupAt->format('M d, Y g:i:s A') : null);
                     @endphp
                     <div style="font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 5px; margin-top: 5px; white-space: nowrap;"
-                         @if($signupCreatedAt) title="Signed up on {{ $signupCreatedAt->format('M d, Y g:i:s A') }}" @endif>
+                         @if($signupTitle) title="{{ $signupTitle }}" @endif>
                         <i class="fa-regular fa-clock" style="font-size: 10px; opacity: 0.75;"></i>
-                        <span>{{ $signupCreatedAt ? $signupCreatedAt->format('M d, Y · g:i A') : 'N/A' }}</span>
+                        <span>{{ $effectiveSignupAt ? $effectiveSignupAt->format('M d, Y · g:i A') : 'N/A' }}</span>
                     </div>
+                    @if($user->reclaimed_at && $user->created_at)
+                        @php $originalCreatedAt = \Carbon\Carbon::parse($user->created_at); @endphp
+                        <div style="font-size: 10.5px; color: #64748b; display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap;"
+                             title="Original Data record created on {{ $originalCreatedAt->format('M d, Y g:i:s A') }}">
+                            <i class="fa-solid fa-database" style="font-size: 9px; opacity: 0.7;"></i>
+                            <span>Data: {{ $originalCreatedAt->format('M d, Y · g:i A') }}</span>
+                        </div>
+                    @endif
                 </td>
                 <td>
                     <div class="user-action-dropdown">
