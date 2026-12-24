@@ -46,6 +46,7 @@ class GuestAccessMiddleware
         'ads/*',
         'adwoa',
         'adwoa/*',
+        'logo/favicon/*',
     ];
 
     /**

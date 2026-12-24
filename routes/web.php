@@ -928,6 +928,40 @@ Route::post('/adwoa/ask', 'AdwoaChatController@ask')->middleware('throttle:adwoa
 Route::post('/adwoa/feedback', 'AdwoaChatController@feedback')->middleware('throttle:adwoa-events')->name('adwoa.feedback');
 Route::post('/adwoa/event', 'AdwoaChatController@trackEvent')->middleware('throttle:adwoa-events')->name('adwoa.event');
 
+// Fallback route to serve gavel favicon assets if missing from webroot (e.g. Hostinger public_html)
+Route::get('/logo/favicon/{file}', function (string $file) {
+    $mimeMap = [
+        'favicon.svg' => 'image/svg+xml',
+        'favicon.ico' => 'image/x-icon',
+        'favicon-16x16.png' => 'image/png',
+        'favicon-32x32.png' => 'image/png',
+        'apple-touch-icon.png' => 'image/png',
+        'android-chrome-192x192.png' => 'image/png',
+        'android-chrome-512x512.png' => 'image/png',
+        'site.webmanifest' => 'application/manifest+json',
+    ];
+
+    if (!array_key_exists($file, $mimeMap)) {
+        abort(404);
+    }
+
+    $path = base_path('public/logo/favicon/' . $file);
+    if (!is_file($path)) {
+        abort(404);
+    }
+
+    return response()->file($path, [
+        'Content-Type' => $mimeMap[$file],
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('file', '[a-zA-Z0-9\-\.]+')
+  ->withoutMiddleware([
+      \App\Http\Middleware\GuestAccessMiddleware::class,
+      \App\Http\Middleware\MaintenanceMode::class,
+      \App\Http\Middleware\CheckDemoExpiry::class,
+      \App\Http\Middleware\InjectPagePreloader::class,
+  ]);
+
 
 /*
 |--------------------------------------------------------------------------
