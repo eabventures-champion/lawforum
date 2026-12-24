@@ -328,4 +328,80 @@ class HomepageEventsTest extends TestCase
         $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
         $this->get('/events/' . $christmas->slug . '/download')->assertStatus(404);
     }
+
+    public function test_super_admin_can_upload_pdf_in_chunks_and_attach_via_token(): void
+    {
+        $superAdmin = $this->makeSuperAdmin();
+        $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/homepage-events')
+            ->assertStatus(200)
+            ->assertSee('up to 20 MB')
+            ->assertSee('max 20 MB');
+
+        $part1 = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n";
+        $part2 = "2 0 obj << /Title (Christmas Gift) >> endobj\n%%EOF";
+        $fullPdf = $part1 . $part2;
+        $totalSize = strlen($fullPdf);
+        $uploadId = 'evt_test_chunk_01';
+
+        $resp1 = $this->actingAs($superAdmin)->postJson('/admin/homepage-events/upload-chunk', [
+            'upload_id' => $uploadId,
+            'chunk_index' => 0,
+            'total_chunks' => 2,
+            'file_name' => 'big-christmas-gift.pdf',
+            'total_size' => $totalSize,
+            'chunk' => UploadedFile::fake()->createWithContent('chunk0.part', $part1),
+        ]);
+        $resp1->assertStatus(200)->assertJson(['complete' => false, 'chunk_index' => 0]);
+
+        $resp2 = $this->actingAs($superAdmin)->postJson('/admin/homepage-events/upload-chunk', [
+            'upload_id' => $uploadId,
+            'chunk_index' => 1,
+            'total_chunks' => 2,
+            'file_name' => 'big-christmas-gift.pdf',
+            'total_size' => $totalSize,
+            'chunk' => UploadedFile::fake()->createWithContent('chunk1.part', $part2),
+        ]);
+        $resp2->assertStatus(200)->assertJson(['complete' => true, 'file_name' => 'big-christmas-gift.pdf', 'file_size' => $totalSize]);
+
+        $token = $resp2->json('upload_token');
+        $this->assertNotEmpty($token);
+
+        // Attach via token on quick upload
+        $this->actingAs($superAdmin)
+            ->put('/admin/homepage-events/' . $christmas->id, [
+                'quick_pdf_upload' => '1',
+                'uploaded_pdf_token' => $token,
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'))
+            ->assertSessionHas('success');
+
+        $christmas->refresh();
+        $this->assertTrue($christmas->hasPdfFile());
+        $this->assertSame('big-christmas-gift.pdf', $christmas->file_name);
+        $this->assertSame($totalSize, $christmas->file_size);
+        $this->assertSame($fullPdf, Storage::disk('public')->get($christmas->file_path));
+
+        // Rejects chunk upload over 20 MB
+        $this->actingAs($superAdmin)->postJson('/admin/homepage-events/upload-chunk', [
+            'upload_id' => 'evt_too_big_01',
+            'chunk_index' => 0,
+            'total_chunks' => 1,
+            'file_name' => 'huge.pdf',
+            'total_size' => 21 * 1024 * 1024,
+            'chunk' => UploadedFile::fake()->createWithContent('chunk0.part', $part1),
+        ])->assertStatus(422)->assertJsonValidationErrors(['total_size']);
+
+        // Rejects non-PDF content disguised with .pdf extension
+        $this->actingAs($superAdmin)->postJson('/admin/homepage-events/upload-chunk', [
+            'upload_id' => 'evt_fake_pdf_01',
+            'chunk_index' => 0,
+            'total_chunks' => 1,
+            'file_name' => 'fake.pdf',
+            'total_size' => 20,
+            'chunk' => UploadedFile::fake()->createWithContent('chunk0.part', 'NOT A REAL PDF FILE!'),
+        ])->assertStatus(422)->assertJson(['message' => 'The uploaded file is not a valid PDF document.']);
+    }
 }

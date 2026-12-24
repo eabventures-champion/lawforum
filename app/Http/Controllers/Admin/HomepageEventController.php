@@ -6,12 +6,16 @@ use App\HomepageEvent;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class HomepageEventController extends Controller
 {
+    public const MAX_PDF_BYTES = 20971520; // 20 MB
+    public const MAX_PDF_KB = 20480; // 20 MB
     public function index()
     {
         $this->authorizeSuperAdmin();
@@ -49,7 +53,8 @@ class HomepageEventController extends Controller
             'cta_label' => 'nullable|string|max:80',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
-            'pdf_file' => 'nullable|file|mimes:pdf|max:51200',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
+            'uploaded_pdf_token' => 'nullable|string|max:80',
         ]);
 
         $themeCfg = HomepageEvent::THEMES[$validated['theme']] ?? HomepageEvent::THEMES['general'];
@@ -65,7 +70,12 @@ class HomepageEventController extends Controller
         $filePath = null;
         $fileName = null;
         $fileSize = null;
-        if ($request->hasFile('pdf_file')) {
+        $chunkedFile = $this->consumeUploadedPdfToken($validated['uploaded_pdf_token'] ?? null);
+        if ($chunkedFile) {
+            $filePath = $chunkedFile['file_path'];
+            $fileName = $chunkedFile['file_name'];
+            $fileSize = $chunkedFile['file_size'];
+        } elseif ($request->hasFile('pdf_file')) {
             $file = $request->file('pdf_file');
             $filePath = $file->store('homepage_events', 'public');
             $fileName = $file->getClientOriginalName();
@@ -110,20 +120,37 @@ class HomepageEventController extends Controller
 
         if ($quickUploadOnly) {
             $request->validate([
-                'pdf_file' => 'required|file|mimes:pdf|max:51200',
+                'pdf_file' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
+                'uploaded_pdf_token' => 'nullable|string|max:80',
             ]);
+
+            $chunkedFile = $this->consumeUploadedPdfToken($request->input('uploaded_pdf_token'));
+            if (!$chunkedFile && !$request->hasFile('pdf_file')) {
+                return redirect()
+                    ->route('admin.homepage-events.index')
+                    ->withErrors(['pdf_file' => 'Please select a PDF file (up to 20 MB) to upload.']);
+            }
 
             if ($event->file_path && Storage::disk('public')->exists($event->file_path)) {
                 Storage::disk('public')->delete($event->file_path);
             }
 
-            $file = $request->file('pdf_file');
-            $event->update([
-                'file_path' => $file->store('homepage_events', 'public'),
-                'file_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'updated_by' => Auth::id(),
-            ]);
+            if ($chunkedFile) {
+                $event->update([
+                    'file_path' => $chunkedFile['file_path'],
+                    'file_name' => $chunkedFile['file_name'],
+                    'file_size' => $chunkedFile['file_size'],
+                    'updated_by' => Auth::id(),
+                ]);
+            } else {
+                $file = $request->file('pdf_file');
+                $event->update([
+                    'file_path' => $file->store('homepage_events', 'public'),
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_size' => $file->getSize(),
+                    'updated_by' => Auth::id(),
+                ]);
+            }
 
             return redirect()
                 ->route('admin.homepage-events.index')
@@ -140,7 +167,8 @@ class HomepageEventController extends Controller
             'cta_label' => 'nullable|string|max:80',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
-            'pdf_file' => 'nullable|file|mimes:pdf|max:51200',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
+            'uploaded_pdf_token' => 'nullable|string|max:80',
         ]);
 
         $themeCfg = HomepageEvent::THEMES[$validated['theme']] ?? HomepageEvent::THEMES['general'];
@@ -167,7 +195,15 @@ class HomepageEventController extends Controller
             $data['file_size'] = null;
         }
 
-        if ($request->hasFile('pdf_file')) {
+        $chunkedFile = $this->consumeUploadedPdfToken($validated['uploaded_pdf_token'] ?? null);
+        if ($chunkedFile) {
+            if ($event->file_path && Storage::disk('public')->exists($event->file_path)) {
+                Storage::disk('public')->delete($event->file_path);
+            }
+            $data['file_path'] = $chunkedFile['file_path'];
+            $data['file_name'] = $chunkedFile['file_name'];
+            $data['file_size'] = $chunkedFile['file_size'];
+        } elseif ($request->hasFile('pdf_file')) {
             if ($event->file_path && Storage::disk('public')->exists($event->file_path)) {
                 Storage::disk('public')->delete($event->file_path);
             }
@@ -235,6 +271,133 @@ class HomepageEventController extends Controller
         return redirect()
             ->route('admin.homepage-events.index')
             ->with('success', "Event \"{$title}\" has been deleted.");
+    }
+
+    public function uploadChunk(Request $request)
+    {
+        $this->authorizeSuperAdmin();
+
+        $validated = $request->validate([
+            'upload_id' => ['required', 'string', 'regex:/^[a-zA-Z0-9_-]{8,64}$/'],
+            'chunk_index' => 'required|integer|min:0|max:25',
+            'total_chunks' => 'required|integer|min:1|max:25',
+            'file_name' => 'required|string|max:255',
+            'total_size' => 'required|integer|min:1|max:' . self::MAX_PDF_BYTES,
+            'chunk' => 'required|file|max:2048',
+        ]);
+
+        $fileName = basename(trim($validated['file_name']));
+        if (strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION)) !== 'pdf') {
+            return response()->json(['message' => 'Only PDF (.pdf) files are allowed.'], 422);
+        }
+
+        $uploadId = $validated['upload_id'];
+        $chunkIndex = (int) $validated['chunk_index'];
+        $totalChunks = (int) $validated['total_chunks'];
+        if ($chunkIndex >= $totalChunks) {
+            return response()->json(['message' => 'Invalid chunk index.'], 422);
+        }
+
+        $tmpDir = storage_path('app/homepage_events_tmp');
+        if (!File::isDirectory($tmpDir)) {
+            File::makeDirectory($tmpDir, 0755, true);
+        }
+
+        $tmpPath = $tmpDir . DIRECTORY_SEPARATOR . $uploadId . '.part';
+        $mode = $chunkIndex === 0 ? 'wb' : 'ab';
+        $chunkContents = file_get_contents($request->file('chunk')->getRealPath());
+        if ($chunkContents === false) {
+            return response()->json(['message' => 'Could not read uploaded chunk.'], 422);
+        }
+
+        $existingSize = ($chunkIndex > 0 && is_file($tmpPath)) ? (int) filesize($tmpPath) : 0;
+        if (($existingSize + strlen($chunkContents)) > self::MAX_PDF_BYTES) {
+            if (is_file($tmpPath)) {
+                @unlink($tmpPath);
+            }
+            return response()->json(['message' => 'PDF file exceeds the maximum allowed size of 20 MB.'], 422);
+        }
+
+        $handle = fopen($tmpPath, $mode);
+        if ($handle === false) {
+            return response()->json(['message' => 'Could not write temporary upload chunk.'], 500);
+        }
+        fwrite($handle, $chunkContents);
+        fclose($handle);
+        clearstatcache(true, $tmpPath);
+
+        if ($chunkIndex < $totalChunks - 1) {
+            return response()->json([
+                'complete' => false,
+                'chunk_index' => $chunkIndex,
+            ]);
+        }
+
+        // Final chunk received — validate PDF magic header
+        $headHandle = fopen($tmpPath, 'rb');
+        $headerBytes = $headHandle ? fread($headHandle, 1024) : '';
+        if ($headHandle) {
+            fclose($headHandle);
+        }
+        if (strpos((string) $headerBytes, '%PDF-') === false) {
+            @unlink($tmpPath);
+            return response()->json(['message' => 'The uploaded file is not a valid PDF document.'], 422);
+        }
+
+        $finalSize = (int) filesize($tmpPath);
+        if ($finalSize <= 0 || $finalSize > self::MAX_PDF_BYTES) {
+            @unlink($tmpPath);
+            return response()->json(['message' => 'PDF file must be between 1 byte and 20 MB.'], 422);
+        }
+
+        $destPath = 'homepage_events/' . Str::uuid()->toString() . '.pdf';
+        $readStream = fopen($tmpPath, 'rb');
+        Storage::disk('public')->put($destPath, $readStream);
+        if (is_resource($readStream)) {
+            fclose($readStream);
+        }
+        @unlink($tmpPath);
+
+        $token = Str::random(40);
+        Cache::put('homepage_event_upload:' . $token, [
+            'user_id' => Auth::id(),
+            'file_path' => $destPath,
+            'file_name' => $fileName,
+            'file_size' => $finalSize,
+        ], now()->addMinutes(30));
+
+        return response()->json([
+            'complete' => true,
+            'upload_token' => $token,
+            'file_name' => $fileName,
+            'file_size' => $finalSize,
+        ]);
+    }
+
+    protected function consumeUploadedPdfToken(?string $token): ?array
+    {
+        if (!$token || trim($token) === '') {
+            return null;
+        }
+
+        $cacheKey = 'homepage_event_upload:' . trim($token);
+        $payload = Cache::pull($cacheKey);
+        if (!is_array($payload)) {
+            return null;
+        }
+        if ((int) ($payload['user_id'] ?? 0) !== (int) Auth::id()) {
+            return null;
+        }
+        $path = $payload['file_path'] ?? '';
+        if ($path === '' || !Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return [
+            'file_path' => $path,
+            'file_name' => (string) ($payload['file_name'] ?? basename($path)),
+            'file_size' => (int) ($payload['file_size'] ?? 0),
+        ];
     }
 
     protected function authorizeSuperAdmin(): void

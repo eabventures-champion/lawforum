@@ -50,6 +50,15 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        if ($exception instanceof \Illuminate\Http\Exceptions\PostTooLargeException) {
+            $message = 'The uploaded file exceeds the server limit. Please ensure the file is under 20 MB and try again.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 413);
+            }
+
+            return redirect()->back()->with('error', $message);
+        }
+
         if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
             if ($request->expectsJson()) {
                 return response()->json([

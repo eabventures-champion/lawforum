@@ -322,18 +322,31 @@
                         @endif
                     </div>
 
-                    <form action="{{ route('admin.homepage-events.update', $activeEvent->id) }}" method="POST" enctype="multipart/form-data" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <form id="quick-pdf-upload-form" action="{{ route('admin.homepage-events.update', $activeEvent->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="quick_pdf_upload" value="1">
-                        <input type="file" name="pdf_file" accept="application/pdf,.pdf" required class="ev-input" style="flex: 1; min-width: 220px; padding: 7px 10px;">
-                        <button type="submit" class="ev-btn ev-btn-emerald">
-                            <i class="fa-solid fa-upload"></i>
-                            <span>{{ $activeEvent->hasPdfFile() ? 'Replace PDF' : 'Upload PDF Package' }}</span>
-                        </button>
+                        <input type="hidden" name="uploaded_pdf_token" id="quick_uploaded_pdf_token" value="">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <input type="file" name="pdf_file" id="quick_pdf_file" accept="application/pdf,.pdf" class="ev-input" style="flex: 1; min-width: 220px; padding: 7px 10px;">
+                            <button type="submit" id="quick_pdf_submit_btn" class="ev-btn ev-btn-emerald">
+                                <i class="fa-solid fa-upload"></i>
+                                <span>{{ $activeEvent->hasPdfFile() ? 'Replace PDF' : 'Upload PDF Package' }}</span>
+                            </button>
+                        </div>
+                        <div id="quick_upload_progress_wrap" style="display: none; margin-top: 10px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #67e8f9; margin-bottom: 4px;">
+                                <span id="quick_upload_status">Uploading PDF...</span>
+                                <span id="quick_upload_pct">0%</span>
+                            </div>
+                            <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                                <div id="quick_upload_bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #06b6d4, #10b981); transition: width 0.15s ease;"></div>
+                            </div>
+                        </div>
+                        <div id="quick_upload_error" style="display: none; margin-top: 8px; font-size: 12px; color: #fca5a5;"></div>
                     </form>
                     <div style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
-                        Accepts PDF files up to 50 MB. Visitors download this package directly for free from the homepage gift box.
+                        Accepts PDF files up to 20 MB (auto-uploaded in chunks so large PDFs never hit server POST limits).
                     </div>
                 </div>
             </div>
@@ -534,8 +547,19 @@
             </div>
 
             <div style="margin-bottom: 14px;">
-                <label class="ev-label">Gift Package PDF (Optional — max 50 MB)</label>
+                <label class="ev-label">Gift Package PDF (Optional — max 20 MB)</label>
+                <input type="hidden" name="uploaded_pdf_token" id="ev_uploaded_pdf_token" value="">
                 <input type="file" name="pdf_file" id="ev_pdf_file" accept="application/pdf,.pdf" class="ev-input" style="padding: 7px 10px;">
+                <div id="ev_upload_progress_wrap" style="display: none; margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #67e8f9; margin-bottom: 4px;">
+                        <span id="ev_upload_status">Uploading PDF...</span>
+                        <span id="ev_upload_pct">0%</span>
+                    </div>
+                    <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                        <div id="ev_upload_bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #06b6d4, #10b981); transition: width 0.15s ease;"></div>
+                    </div>
+                </div>
+                <div id="ev_upload_error" style="display: none; margin-top: 6px; font-size: 12px; color: #fca5a5;"></div>
                 <div id="ev_current_pdf_wrap" style="display: none; margin-top: 8px; font-size: 12px; color: #cbd5e1;">
                     Current file: <strong id="ev_current_pdf_name" style="color: #67e8f9;"></strong>
                     <label style="margin-left: 12px; color: #fca5a5; cursor: pointer;">
@@ -551,7 +575,7 @@
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
                 <button type="button" class="ev-btn" onclick="closeEventModal()">Cancel</button>
-                <button type="submit" class="ev-btn ev-btn-emerald">
+                <button type="submit" id="ev_submit_btn" class="ev-btn ev-btn-emerald">
                     <i class="fa-solid fa-floppy-disk"></i>
                     <span>Save Event</span>
                 </button>
@@ -566,7 +590,135 @@
     const evThemes = @json($themes);
     const evStoreUrl = @json(route('admin.homepage-events.store'));
     const evUpdateUrlTemplate = @json(route('admin.homepage-events.update', ['event' => '__ID__']));
+    const evChunkUploadUrl = @json(route('admin.homepage-events.upload-chunk'));
+    const evCsrfToken = @json(csrf_token());
+    const evMaxPdfBytes = 20 * 1024 * 1024;
+    const evChunkSize = 1024 * 1024; // 1 MB chunks bypass server post_max_size=8M
     let evIsCreating = true;
+
+    async function uploadPdfInChunks(file, onProgress) {
+        const uploadId = 'evt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12);
+        const totalChunks = Math.ceil(file.size / evChunkSize);
+
+        let finalResult = null;
+        for (let i = 0; i < totalChunks; i++) {
+            const start = i * evChunkSize;
+            const end = Math.min(file.size, start + evChunkSize);
+            const slice = file.slice(start, end);
+
+            const fd = new FormData();
+            fd.append('_token', evCsrfToken);
+            fd.append('upload_id', uploadId);
+            fd.append('chunk_index', String(i));
+            fd.append('total_chunks', String(totalChunks));
+            fd.append('file_name', file.name);
+            fd.append('total_size', String(file.size));
+            fd.append('chunk', slice, file.name + '.part');
+
+            const resp = await fetch(evChunkUploadUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': evCsrfToken,
+                },
+                body: fd,
+            });
+
+            let payload = {};
+            try { payload = await resp.json(); } catch (e) {}
+
+            if (!resp.ok) {
+                throw new Error(payload.message || ('Upload failed (HTTP ' + resp.status + ').'));
+            }
+
+            const pct = Math.round(((i + 1) / totalChunks) * 100);
+            onProgress(pct, i + 1, totalChunks);
+            if (payload.complete) {
+                finalResult = payload;
+            }
+        }
+
+        if (!finalResult || !finalResult.upload_token) {
+            throw new Error('Upload finished without a confirmation token. Please try again.');
+        }
+
+        return finalResult;
+    }
+
+    function bindChunkedPdfForm(opts) {
+        const form = document.getElementById(opts.formId);
+        const fileInput = document.getElementById(opts.fileInputId);
+        const tokenInput = document.getElementById(opts.tokenInputId);
+        const submitBtn = document.getElementById(opts.submitBtnId);
+        const progressWrap = document.getElementById(opts.progressWrapId);
+        const statusEl = document.getElementById(opts.statusId);
+        const pctEl = document.getElementById(opts.pctId);
+        const barEl = document.getElementById(opts.barId);
+        const errorEl = document.getElementById(opts.errorId);
+
+        if (!form || !fileInput || !tokenInput) return;
+
+        let uploading = false;
+
+        form.addEventListener('submit', async function (e) {
+            if (tokenInput.value) {
+                return;
+            }
+
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                if (opts.requireFile) {
+                    e.preventDefault();
+                    errorEl.textContent = 'Please select a PDF file (up to 20 MB) to upload.';
+                    errorEl.style.display = 'block';
+                }
+                return;
+            }
+
+            e.preventDefault();
+            if (uploading) return;
+
+            errorEl.style.display = 'none';
+            errorEl.textContent = '';
+
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                errorEl.textContent = 'Only PDF (.pdf) files are allowed.';
+                errorEl.style.display = 'block';
+                return;
+            }
+            if (file.size > evMaxPdfBytes) {
+                const mb = (file.size / (1024 * 1024)).toFixed(2);
+                errorEl.textContent = `This PDF is ${mb} MB, which exceeds the 20 MB maximum limit.`;
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            uploading = true;
+            if (submitBtn) submitBtn.disabled = true;
+            progressWrap.style.display = 'block';
+            barEl.style.width = '0%';
+            pctEl.textContent = '0%';
+            statusEl.textContent = 'Uploading ' + file.name + '...';
+
+            try {
+                const result = await uploadPdfInChunks(file, function (pct, done, total) {
+                    barEl.style.width = pct + '%';
+                    pctEl.textContent = pct + '%';
+                    statusEl.textContent = `Uploading chunk ${done} of ${total}...`;
+                });
+                tokenInput.value = result.upload_token;
+                fileInput.value = '';
+                statusEl.textContent = 'Finalizing and saving event...';
+                form.submit();
+            } catch (err) {
+                uploading = false;
+                if (submitBtn) submitBtn.disabled = false;
+                progressWrap.style.display = 'none';
+                errorEl.textContent = err.message || 'Upload failed. Please try again.';
+                errorEl.style.display = 'block';
+            }
+        });
+    }
 
     function applyThemeDefaults(themeKey) {
         const cfg = evThemes[themeKey];
@@ -587,6 +739,10 @@
         const currentPdfWrap = document.getElementById('ev_current_pdf_wrap');
         const currentPdfName = document.getElementById('ev_current_pdf_name');
         document.getElementById('ev_pdf_file').value = '';
+        document.getElementById('ev_uploaded_pdf_token').value = '';
+        document.getElementById('ev_upload_progress_wrap').style.display = 'none';
+        document.getElementById('ev_upload_error').style.display = 'none';
+        document.getElementById('ev_submit_btn').disabled = false;
 
         if (existing) {
             evIsCreating = false;
@@ -645,6 +801,32 @@
                 if (e.target === modal) closeEventModal();
             });
         }
+
+        bindChunkedPdfForm({
+            formId: 'quick-pdf-upload-form',
+            fileInputId: 'quick_pdf_file',
+            tokenInputId: 'quick_uploaded_pdf_token',
+            submitBtnId: 'quick_pdf_submit_btn',
+            progressWrapId: 'quick_upload_progress_wrap',
+            statusId: 'quick_upload_status',
+            pctId: 'quick_upload_pct',
+            barId: 'quick_upload_bar',
+            errorId: 'quick_upload_error',
+            requireFile: true,
+        });
+
+        bindChunkedPdfForm({
+            formId: 'event-modal-form',
+            fileInputId: 'ev_pdf_file',
+            tokenInputId: 'ev_uploaded_pdf_token',
+            submitBtnId: 'ev_submit_btn',
+            progressWrapId: 'ev_upload_progress_wrap',
+            statusId: 'ev_upload_status',
+            pctId: 'ev_upload_pct',
+            barId: 'ev_upload_bar',
+            errorId: 'ev_upload_error',
+            requireFile: false,
+        });
     });
 </script>
 @endsection

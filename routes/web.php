@@ -822,6 +822,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
 
     // Homepage Events & Seasonal Gift Packages (Super Admin Only)
     Route::get('homepage-events', 'Admin\HomepageEventController@index')->name('admin.homepage-events.index');
+    Route::post('homepage-events/upload-chunk', 'Admin\HomepageEventController@uploadChunk')->name('admin.homepage-events.upload-chunk');
     Route::post('homepage-events', 'Admin\HomepageEventController@store')->name('admin.homepage-events.store');
     Route::put('homepage-events/{event}', 'Admin\HomepageEventController@update')->name('admin.homepage-events.update');
     Route::post('homepage-events/{event}/toggle', 'Admin\HomepageEventController@toggleActive')->name('admin.homepage-events.toggle');
