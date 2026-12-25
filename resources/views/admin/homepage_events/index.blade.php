@@ -398,9 +398,6 @@
             <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff;">All Seasonal Events</h3>
             <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">Schedule Christmas, New Year, Easter &amp; more in advance &mdash; each event automatically activates on its Start Date and expires after its End Date.</p>
         </div>
-        <button type="button" class="ev-btn ev-btn-primary" onclick="openEventModal()" style="padding: 8px 14px; font-size: 12.5px;">
-            <i class="fa-solid fa-plus"></i> Add Event
-        </button>
     </div>
 
     <div style="overflow-x: auto; width: 100%;">
