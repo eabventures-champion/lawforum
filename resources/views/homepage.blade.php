@@ -4252,6 +4252,7 @@
                     <a href="/new-laws">New Laws</a>
                     <a href="/judgement/Ghana">Case Laws</a>
                     <a href="/blog">Legal Blog</a>
+                    <a href="{{ route('seo.sitemap.html') }}">Sitemap</a>
                     @if($showLegalNewsCard)
                         @if(homepage_setting('slide_1_news_coming_soon', '1') == '1')
                             <a href="javascript:void(0);" style="opacity: 0.65; cursor: default;" title="Coming Soon">

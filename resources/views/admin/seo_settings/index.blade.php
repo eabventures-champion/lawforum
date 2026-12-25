@@ -76,6 +76,7 @@
         <i class="fa-solid fa-sitemap" style="color: #10b981;"></i> Live Discovery Endpoints
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a href="{{ url('/sitemap') }}" target="_blank" style="padding: 7px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; font-size: 12.5px; font-weight: 700; text-decoration: none;">/sitemap (HTML)</a>
         <a href="{{ url('/sitemap.xml') }}" target="_blank" style="padding: 7px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); color: #34d399; font-size: 12.5px; text-decoration: none;">/sitemap.xml</a>
         <a href="{{ url('/sitemap-static.xml') }}" target="_blank" style="padding: 7px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.12); color: #7dd3fc; font-size: 12.5px; text-decoration: none;">/sitemap-static.xml</a>
         <a href="{{ url('/sitemap-constitutions.xml') }}" target="_blank" style="padding: 7px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.12); color: #7dd3fc; font-size: 12.5px; text-decoration: none;">/sitemap-constitutions.xml</a>

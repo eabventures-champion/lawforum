@@ -15,6 +15,13 @@ class SeoDiscoveryController extends Controller
         $this->sitemaps = $sitemaps;
     }
 
+    public function htmlSitemap(Request $request)
+    {
+        $data = $this->sitemaps->getHtmlSitemapData(SeoSettings::baseUrl($request));
+
+        return view('seo.sitemap', compact('data'));
+    }
+
     public function sitemapIndex(Request $request)
     {
         $xml = $this->sitemaps->buildIndexXml(SeoSettings::baseUrl($request));

@@ -315,4 +315,32 @@ class SeoOptimizationTest extends TestCase
         // Non-matching key returns 404
         $this->get('/wrong-indexnow-key-9999.txt')->assertStatus(404);
     }
+
+    public function test_html_sitemap_page_is_publicly_accessible_and_linked_from_homepage(): void
+    {
+        $response = $this->get('/sitemap');
+        $response->assertStatus(200);
+        $html = $response->getContent();
+
+        $this->assertStringContainsString('<h1>Platform Sitemap</h1>', $html);
+        $this->assertStringContainsString('<link rel="canonical"', $html);
+        $this->assertStringContainsString('/sitemap"', $html);
+        $this->assertStringContainsString('property="og:title"', $html);
+        $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
+        $this->assertStringContainsString('/constitution/Republic/Ghana/1', $html);
+        $this->assertStringContainsString('/new-laws', $html);
+        $this->assertStringContainsString('/existing-laws', $html);
+        $this->assertStringContainsString('/judgement/Ghana', $html);
+        $this->assertStringContainsString('/blog', $html);
+        $this->assertStringContainsString('/pricing', $html);
+        $this->assertStringContainsString('/sitemap.xml', $html);
+
+        $home = $this->get('/');
+        $home->assertStatus(200);
+        $this->assertStringContainsString('/sitemap', $home->getContent());
+
+        $staticXml = $this->get('/sitemap-static.xml');
+        $staticXml->assertStatus(200);
+        $this->assertStringContainsString('/sitemap</loc>', $staticXml->getContent());
+    }
 }

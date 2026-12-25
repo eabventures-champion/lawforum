@@ -79,6 +79,7 @@ class SitemapService
             $today = Carbon::now()->toDateString();
             $urls = [
                 ['loc' => $baseUrl . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $today],
+                ['loc' => $baseUrl . '/sitemap', 'changefreq' => 'daily', 'priority' => '0.8', 'lastmod' => $today],
                 ['loc' => $baseUrl . '/pricing', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $today],
                 ['loc' => $baseUrl . '/constitution/all_countries', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $today],
                 ['loc' => $baseUrl . '/constitution/all-countries/1/Africa', 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => $today],
@@ -522,6 +523,7 @@ class SitemapService
             "- [Pricing & Subscriptions]({$baseUrl}/pricing): Plans for students, researchers, and lawyers.",
             '',
             '## Discovery & Search',
+            "- [HTML Sitemap]({$baseUrl}/sitemap): Human-friendly directory of all platform sections, laws, constitutions, and case laws.",
             "- [XML Sitemap Index]({$baseUrl}/sitemap.xml)",
             "- [RSS Feed]({$baseUrl}/feed.xml)",
             "- Search endpoint: `{$baseUrl}/main_home_search?q={query}`",
@@ -631,6 +633,7 @@ class SitemapService
     {
         $urls = [
             $baseUrl . '/',
+            $baseUrl . '/sitemap',
             $baseUrl . '/pricing',
             $baseUrl . '/constitution/Republic/Ghana/1',
             $baseUrl . '/constitution/all_countries',
@@ -678,6 +681,363 @@ class SitemapService
         }
 
         return array_slice(array_values(array_unique($urls)), 0, 50);
+    }
+
+    /**
+     * Build structured data for the public, human-friendly HTML sitemap page (/sitemap).
+     *
+     * @return array<string, mixed>
+     */
+    public function getHtmlSitemapData(string $baseUrl): array
+    {
+        return $this->remember('seo_html_sitemap_data_' . md5($baseUrl), function () use ($baseUrl): array {
+            $stats = $this->getInventoryStats();
+
+            $corePages = [
+                ['label' => 'Homepage', 'url' => '/', 'desc' => "Ghana's premier cloud-based legal research platform"],
+                ['label' => '1992 Constitution of Ghana', 'url' => '/constitution/Republic/Ghana/1', 'desc' => 'Complete searchable text with chapters & articles'],
+                ['label' => 'New Laws (Post-1992)', 'url' => '/new-laws', 'desc' => 'Fourth Republic Acts, L.I., C.I., E.I. & Amendments'],
+                ['label' => 'Existing Laws (Pre-1992)', 'url' => '/existing-laws', 'desc' => '1st–3rd Republic Acts, PNDC Laws & Decrees'],
+                ['label' => 'Ghana Case Laws', 'url' => '/judgement/Ghana', 'desc' => 'Supreme Court, Court of Appeal, High Court & lower courts'],
+                ['label' => 'Legal Blog & Commentary', 'url' => '/blog', 'desc' => 'Articles from lawyers, researchers & law students'],
+                ['label' => 'Pricing & Plans', 'url' => '/pricing', 'desc' => 'Subscriptions for students, researchers & lawyers'],
+                ['label' => 'Legal Chatroom', 'url' => '/chatroom', 'desc' => 'Community discussions & legal forums'],
+                ['label' => 'Legal Jobs Board', 'url' => '/jobs', 'desc' => 'Careers, pupillage & chamber opportunities'],
+                ['label' => 'Legal Marketplace', 'url' => '/marketplace', 'desc' => 'Legal tools, publications & professional resources'],
+                ['label' => 'Global Search', 'url' => '/main_home_search', 'desc' => 'Search across laws, constitutions & judgments'],
+            ];
+
+            // Constitution section
+            $ghanaActs = [];
+            if ($this->hasTable('ghana_acts')) {
+                try {
+                    foreach (GhanaAct::select('id', 'title')->orderBy('id')->get() as $act) {
+                        $ghanaActs[] = [
+                            'title' => ucwords(strtolower((string) $act->title)),
+                            'url' => '/constitution/Republic/Ghana/' . $act->id,
+                            'badge' => '1992',
+                        ];
+                    }
+                } catch (\Throwable $e) {}
+            }
+            if (empty($ghanaActs)) {
+                $ghanaActs[] = [
+                    'title' => 'The Constitution of the Republic of Ghana 1992',
+                    'url' => '/constitution/Republic/Ghana/1',
+                    'badge' => '1992',
+                ];
+            }
+
+            if ($this->hasTable('gh_amended_acts')) {
+                try {
+                    foreach (GhAmendedAct::select('id', 'title')->orderBy('id')->get() as $act) {
+                        $ghanaActs[] = [
+                            'title' => ucwords(strtolower((string) $act->title)),
+                            'url' => '/constitution_amended/Republic/Ghana/' . $act->id,
+                            'badge' => 'Amended',
+                        ];
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            $ghanaChapters = [];
+            if ($this->hasTable('ghana_articles')) {
+                try {
+                    $rows = GhanaArticle::select('id', 'chapter')->orderBy('id')->get();
+                    $grouped = [];
+                    foreach ($rows as $row) {
+                        $chapter = trim((string) $row->chapter);
+                        if ($chapter === '') {
+                            continue;
+                        }
+                        if (!isset($grouped[$chapter])) {
+                            $grouped[$chapter] = [
+                                'title' => ucwords(strtolower($chapter)),
+                                'url' => '/constitution/Republic/constitution_content/' . $row->id,
+                                'count' => 0,
+                            ];
+                        }
+                        $grouped[$chapter]['count']++;
+                    }
+                    $ghanaChapters = array_values($grouped);
+                } catch (\Throwable $e) {}
+            }
+
+            $continents = [
+                ['title' => 'All World Constitutions', 'url' => '/constitution/all_countries'],
+                ['title' => 'Africa Constitutions', 'url' => '/constitution/all-countries/1/Africa'],
+                ['title' => 'Asia Constitutions', 'url' => '/constitution/all-countries/2/Asia'],
+                ['title' => 'Europe Constitutions', 'url' => '/constitution/all-countries/3/Europe'],
+                ['title' => 'North America Constitutions', 'url' => '/constitution/all-countries/4/North-America'],
+                ['title' => 'South America Constitutions', 'url' => '/constitution/all-countries/5/South-America'],
+            ];
+
+            $worldConstitutions = [];
+            if ($this->hasTable('all_constitutions')) {
+                try {
+                    foreach (AllConstitution::select('id', 'title', 'country', 'continent', 'year')->orderBy('country')->take(60)->get() as $row) {
+                        $cSeg = $this->encodeSegment((string) $row->continent);
+                        $countrySeg = $this->encodeSegment((string) $row->country);
+                        if ($cSeg !== null && $countrySeg !== null) {
+                            $worldConstitutions[] = [
+                                'title' => ucwords(strtolower((string) ($row->country ? "{$row->country} — {$row->title}" : $row->title))),
+                                'url' => "/constitution/1/{$cSeg}/{$countrySeg}/{$row->id}",
+                                'badge' => (string) ($row->year ?: $row->continent),
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            // New Laws (Post-1992)
+            $newLawHubs = [
+                ['title' => 'All New Laws (Post-1992)', 'url' => '/new-laws'],
+                ['title' => 'Acts of Parliament', 'url' => '/new-laws/1/Acts%20of%20Parliament'],
+                ['title' => 'Regulations & L.I.', 'url' => '/new-laws/only-regulations'],
+                ['title' => 'Amendment Acts', 'url' => '/new-laws/only-amendments'],
+                ['title' => 'Constitutional Instruments', 'url' => '/new-laws/Constitutional-Intruments'],
+                ['title' => 'Executive Instruments', 'url' => '/new-laws/Executive-Intruments'],
+            ];
+
+            $newLawItems = [];
+            if ($this->hasTable('post1992_acts')) {
+                try {
+                    foreach (Post1992Act::select('id', 'title', 'post_group', 'year')->orderBy('title')->take(120)->get() as $row) {
+                        $grp = $this->encodeSegment((string) ($row->post_group ?: 'Acts of Parliament'));
+                        $ttl = $this->encodeSegment((string) $row->title);
+                        if ($grp !== null && $ttl !== null) {
+                            $newLawItems[] = [
+                                'title' => ucwords(strtolower((string) $row->title)),
+                                'url' => "/new-laws/table-of-content/{$grp}/{$ttl}/{$row->id}",
+                                'year' => (string) ($row->year ?? ''),
+                                'group' => 'Act',
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+            if ($this->hasTable('regulation_titles')) {
+                try {
+                    foreach (RegulationTitle::select('id', 'title', 'act_category', 'year')->orderBy('title')->take(30)->get() as $row) {
+                        $grp = $this->encodeSegment((string) ($row->act_category ?: 'Regulations'));
+                        $ttl = $this->encodeSegment((string) $row->title);
+                        if ($grp !== null && $ttl !== null) {
+                            $newLawItems[] = [
+                                'title' => ucwords(strtolower((string) $row->title)),
+                                'url' => "/new-laws/regulation_acts_table_of_content/{$grp}/{$ttl}/{$row->id}",
+                                'year' => (string) ($row->year ?? ''),
+                                'group' => 'L.I.',
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+            if ($this->hasTable('amended_titles')) {
+                try {
+                    foreach (AmendedTitle::select('id', 'title', 'post_category', 'year')->orderBy('title')->take(30)->get() as $row) {
+                        $grp = $this->encodeSegment((string) ($row->post_category ?: 'Amendments'));
+                        $ttl = $this->encodeSegment((string) $row->title);
+                        if ($grp !== null && $ttl !== null) {
+                            $newLawItems[] = [
+                                'title' => ucwords(strtolower((string) $row->title)),
+                                'url' => "/new-laws/amended_acts_table_of_content/{$grp}/{$ttl}/{$row->id}",
+                                'year' => (string) ($row->year ?? ''),
+                                'group' => 'Amendment',
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            // Existing Laws (Pre-1992)
+            $existingLawHubs = [
+                ['title' => 'All Existing Laws', 'url' => '/existing-laws'],
+                ['title' => 'First Republic', 'url' => '/existing-laws/1/First-Republic'],
+                ['title' => 'Second Republic', 'url' => '/existing-laws/2/Second-Republic'],
+                ['title' => 'Third Republic', 'url' => '/existing-laws/3/Third-Republic'],
+                ['title' => 'PNDC Laws', 'url' => '/existing-laws/4/PNDC-Law'],
+                ['title' => 'NLC Decrees', 'url' => '/existing-laws/5/NLC-Decree'],
+                ['title' => 'NRC Decrees', 'url' => '/existing-laws/6/NRC-Decree'],
+                ['title' => 'SMC Decrees', 'url' => '/existing-laws/7/SMC-Decree'],
+                ['title' => 'AFRC Decrees', 'url' => '/existing-laws/8/AFRC-Decree'],
+            ];
+
+            $existingLawItems = [];
+            if ($this->hasTable('pre1992_legislation_acts')) {
+                try {
+                    foreach (Pre1992LegislationAct::select('id', 'title', 'pre_1992_group', 'year')->orderBy('title')->take(150)->get() as $row) {
+                        $grp = $this->encodeSegment((string) ($row->pre_1992_group ?: 'Existing Laws'));
+                        $ttl = $this->encodeSegment((string) $row->title);
+                        if ($grp !== null && $ttl !== null) {
+                            $existingLawItems[] = [
+                                'title' => ucwords(strtolower((string) $row->title)),
+                                'url' => "/existing-laws/{$grp}/{$ttl}/{$row->id}",
+                                'year' => (string) ($row->year ?? ''),
+                                'group' => (string) ($row->pre_1992_group ?: 'Pre-1992'),
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            // Case Laws
+            $caseLawHubs = [
+                ['title' => 'All Ghana Case Laws', 'url' => '/judgement/Ghana'],
+                ['title' => 'Supreme Court', 'url' => '/judgement/1/Supreme-Court'],
+                ['title' => 'Court of Appeal', 'url' => '/judgement/3/Court-of-Appeal'],
+                ['title' => 'High Court', 'url' => '/judgement/2/High-Court'],
+                ['title' => 'Circuit Court', 'url' => '/judgement/4/Circuit-Court'],
+                ['title' => 'District Court', 'url' => '/judgement/5/District-Court'],
+                ['title' => 'Foreign Case Laws', 'url' => '/judgement/all-countries'],
+            ];
+
+            $caseLawItems = [];
+            if ($this->hasTable('gh_law_judgments')) {
+                try {
+                    foreach (GhLawJudgment::select('id', 'case_title', 'reference_number', 'gh_law_judgment_group_name', 'year')->orderByDesc('year')->orderByDesc('id')->take(150)->get() as $row) {
+                        $grp = $this->encodeSegment((string) $row->gh_law_judgment_group_name);
+                        if ($grp !== null) {
+                            $caseLawItems[] = [
+                                'title' => ucwords(strtolower((string) $row->case_title)),
+                                'url' => "/judgement/Ghana/{$grp}/{$row->id}",
+                                'year' => (string) ($row->year ?? ''),
+                                'group' => str_replace('-', ' ', (string) $row->gh_law_judgment_group_name),
+                                'ref' => (string) ($row->reference_number ?? ''),
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            // Editorial (Blog & News)
+            $blogCategories = [];
+            if ($this->hasTable('blog_categories')) {
+                try {
+                    foreach (BlogCategory::where('is_active', true)->select('name', 'slug')->orderBy('sort_order')->get() as $cat) {
+                        $seg = $this->encodeSegment((string) $cat->slug);
+                        if ($seg !== null) {
+                            $blogCategories[] = [
+                                'title' => (string) $cat->name,
+                                'url' => "/blog?category={$seg}",
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            $blogPosts = [];
+            if ($this->hasTable('blog_posts')) {
+                try {
+                    foreach (BlogPost::live()->select('title', 'slug', 'published_at')->orderByDesc('published_at')->take(50)->get() as $post) {
+                        $seg = $this->encodeSegment((string) $post->slug);
+                        if ($seg !== null) {
+                            $blogPosts[] = [
+                                'title' => (string) $post->title,
+                                'url' => "/blog/{$seg}",
+                                'date' => $this->formatDate($post->published_at),
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            $newsCategories = [];
+            $newsArticles = [];
+            $newsComingSoon = (string) homepage_setting('slide_1_news_coming_soon', '1') === '1';
+            if (!$newsComingSoon) {
+                if ($this->hasTable('news_categories')) {
+                    try {
+                        foreach (NewsCategory::where('is_enabled', true)->select('id', 'name')->get() as $cat) {
+                            $seg = $this->encodeSegment((string) $cat->name);
+                            if ($seg !== null) {
+                                $newsCategories[] = [
+                                    'title' => (string) $cat->name,
+                                    'url' => "/News/{$seg}/{$cat->id}",
+                                ];
+                            }
+                        }
+                    } catch (\Throwable $e) {}
+                }
+                if ($this->hasTable('news_contents')) {
+                    try {
+                        foreach (NewsContent::select('id', 'title', 'news_category', 'created_at')->orderByDesc('created_at')->take(30)->get() as $row) {
+                            $catSeg = $this->encodeSegment((string) $row->news_category);
+                            $ttlSeg = $this->encodeSegment((string) $row->title);
+                            if ($catSeg !== null && $ttlSeg !== null) {
+                                $newsArticles[] = [
+                                    'title' => (string) $row->title,
+                                    'url' => "/News/{$catSeg}/{$ttlSeg}/{$row->id}",
+                                    'date' => $this->formatDate($row->created_at),
+                                ];
+                            }
+                        }
+                    } catch (\Throwable $e) {}
+                }
+            }
+
+            // Footer / Informational pages
+            $footerPages = [];
+            if ($this->hasTable('footer_contents')) {
+                try {
+                    foreach (FooterContent::select('id', 'footer_note')->get() as $fc) {
+                        $seg = $this->encodeSegment((string) $fc->footer_note);
+                        if ($seg !== null) {
+                            $footerPages[] = [
+                                'title' => (string) $fc->footer_note,
+                                'url' => "/caption/{$seg}/{$fc->id}",
+                            ];
+                        }
+                    }
+                } catch (\Throwable $e) {}
+            }
+
+            // Machine-readable XML / discovery endpoints
+            $xmlSitemaps = [
+                ['label' => 'XML Sitemap Index', 'url' => '/sitemap.xml', 'type' => 'XML Index'],
+                ['label' => 'Static & Hub Pages Sitemap', 'url' => '/sitemap-static.xml', 'type' => 'XML'],
+                ['label' => 'Constitutions Sitemap', 'url' => '/sitemap-constitutions.xml', 'type' => 'XML'],
+                ['label' => 'New Laws Sitemap (Part 1)', 'url' => '/sitemap-new-laws-1.xml', 'type' => 'XML'],
+                ['label' => 'Existing Laws Sitemap (Part 1)', 'url' => '/sitemap-existing-laws-1.xml', 'type' => 'XML'],
+                ['label' => 'Case Laws Sitemap (Part 1)', 'url' => '/sitemap-case-laws-1.xml', 'type' => 'XML'],
+                ['label' => 'Blog & News Sitemap', 'url' => '/sitemap-editorial.xml', 'type' => 'XML'],
+                ['label' => 'Robots Directives', 'url' => '/robots.txt', 'type' => 'TXT'],
+                ['label' => 'RSS 2.0 Feed', 'url' => '/feed.xml', 'type' => 'RSS'],
+                ['label' => 'AI Discovery Index (llms.txt)', 'url' => '/llms.txt', 'type' => 'TXT'],
+            ];
+
+            return [
+                'stats' => $stats,
+                'core_pages' => $corePages,
+                'constitution' => [
+                    'ghana_acts' => $ghanaActs,
+                    'ghana_chapters' => $ghanaChapters,
+                    'continents' => $continents,
+                    'world_constitutions' => $worldConstitutions,
+                ],
+                'new_laws' => [
+                    'hubs' => $newLawHubs,
+                    'items' => $newLawItems,
+                ],
+                'existing_laws' => [
+                    'hubs' => $existingLawHubs,
+                    'items' => $existingLawItems,
+                ],
+                'case_laws' => [
+                    'hubs' => $caseLawHubs,
+                    'items' => $caseLawItems,
+                ],
+                'editorial' => [
+                    'blog_categories' => $blogCategories,
+                    'blog_posts' => $blogPosts,
+                    'news_categories' => $newsCategories,
+                    'news_articles' => $newsArticles,
+                    'news_coming_soon' => $newsComingSoon,
+                ],
+                'footer_pages' => $footerPages,
+                'xml_sitemaps' => $xmlSitemaps,
+                'updated_at' => Carbon::now()->format('M j, Y'),
+            ];
+        });
     }
 
     public static function clearCache(): void

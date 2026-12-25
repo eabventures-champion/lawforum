@@ -50,6 +50,7 @@ class GuestAccessMiddleware
         'events',
         'events/*',
         'logo/favicon/*',
+        'sitemap',
         'sitemap.xml',
         'sitemap-*.xml',
         'robots.txt',

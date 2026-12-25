@@ -87,6 +87,10 @@ class SeoService
             return $this->resolvePricing($meta, $baseUrl, $siteName);
         }
 
+        if ($lowerPath === 'sitemap') {
+            return $this->resolveHtmlSitemap($meta, $baseUrl, $siteName);
+        }
+
         if (str_starts_with($lowerPath, 'constitution_amended')) {
             return $this->resolveGhanaAmendedConstitution($meta, $decodedPath, $baseUrl, $siteName);
         }
@@ -327,6 +331,27 @@ class SeoService
         ];
 
         $meta['schemas'] = [$orgSchema, $websiteSchema, $faqSchema];
+
+        return $meta;
+    }
+
+    protected function resolveHtmlSitemap(array $meta, string $baseUrl, string $siteName): array
+    {
+        $meta['title'] = 'Sitemap — Browse All Ghana Laws, Constitution & Case Laws | ' . $siteName;
+        $meta['description'] = 'Navigate the complete Legals Forum sitemap: Ghana 1992 Constitution, Post-1992 Acts of Parliament, Pre-1992 legislation, Supreme Court & High Court case laws, legal blog, and XML sitemaps.';
+        $meta['schemas'] = [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebPage',
+                'name' => 'Sitemap — ' . $siteName,
+                'url' => $meta['canonical'],
+                'description' => $meta['description'],
+            ],
+            $this->breadcrumbSchema($baseUrl, [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'Sitemap', 'url' => '/sitemap'],
+            ]),
+        ];
 
         return $meta;
     }

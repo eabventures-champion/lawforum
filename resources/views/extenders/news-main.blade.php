@@ -989,6 +989,7 @@
                 <div style="display: flex; gap: 18px;">
                     <a href="/"><i class="fa-solid fa-house"></i> Home</a>
                     <a href="/judgement/Ghana"><i class="fa-solid fa-gavel"></i> Cases</a>
+                    <a href="/sitemap"><i class="fa-solid fa-sitemap"></i> Sitemap</a>
                     <a href="mailto:info@legalsforum.com"><i class="fa-solid fa-envelope"></i> Contact</a>
                 </div>
             </div>

@@ -954,6 +954,9 @@ Route::post('/adwoa/event', 'AdwoaChatController@trackEvent')->middleware('throt
 // Public Homepage Seasonal Events PDF Download (No login/guest-gate required)
 Route::get('/events/{slug}/download', 'HomepageEventPublicController@download')->name('homepage-events.download');
 
+// Public HTML Sitemap (uses standard web middleware for SEO meta/canonical/JSON-LD)
+Route::get('/sitemap', 'SeoDiscoveryController@htmlSitemap')->name('seo.sitemap.html');
+
 // ============================================
 // SEO DISCOVERY ENDPOINTS (Sitemaps, Robots, RSS, llms.txt, IndexNow)
 // ============================================
