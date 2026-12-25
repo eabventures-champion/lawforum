@@ -640,3 +640,25 @@ textarea.form-control {
     }
 }
 
+/* Match 90% visual density on desktop while keeping browser zoom at 100% */
+@media (min-width: 992px) {
+    html {
+        zoom: 0.9;
+        height: 100%;
+    }
+
+    body {
+        min-height: 100%;
+    }
+
+    .sidebar {
+        top: 0;
+        bottom: 0;
+        height: auto;
+    }
+
+    .main-content {
+        min-height: 100%;
+    }
+}
+
