@@ -408,11 +408,10 @@
             <thead>
                 <tr>
                     <th style="padding-left: 24px;">Event</th>
-                    <th>Theme</th>
+                    <th>Theme / Status</th>
                     <th>Gift PDF Package</th>
                     <th>Downloads</th>
                     <th>Schedule</th>
-                    <th>Status</th>
                     <th style="text-align: right; padding-right: 24px;">Actions</th>
                 </tr>
             </thead>
@@ -442,10 +441,16 @@
                             <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">{{ $evt->badge_label }} &middot; {{ $evt->teaser_title }}</div>
                         </td>
                         <td>
-                            <span class="ev-pill" style="background: rgba(255,255,255,0.06); color: {{ $tc['accent_soft'] }}; border: 1px solid {{ $tc['border'] }};">
-                                <i class="{{ $tc['icon'] }}" style="color: {{ $tc['accent'] }};"></i>
-                                {{ $tc['name'] }}
-                            </span>
+                            @php $lc = $evt->lifecycleStatus(); @endphp
+                            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px;">
+                                <span class="ev-pill" style="background: rgba(255,255,255,0.06); color: {{ $tc['accent_soft'] }}; border: 1px solid {{ $tc['border'] }};">
+                                    <i class="{{ $tc['icon'] }}" style="color: {{ $tc['accent'] }};"></i>
+                                    {{ $tc['name'] }}
+                                </span>
+                                <span class="ev-pill" style="background: {{ $lc['bg'] }}; color: {{ $lc['color'] }}; border: 1px solid {{ $lc['border'] }};">
+                                    {{ $lc['label'] }}
+                                </span>
+                            </div>
                         </td>
                         <td>
                             @if($evt->hasPdfFile())
@@ -479,12 +484,6 @@
                                 <span style="font-size: 12px; color: #fcd34d;">No duration set</span>
                             @endif
                         </td>
-                        <td>
-                            @php $lc = $evt->lifecycleStatus(); @endphp
-                            <span class="ev-pill" style="background: {{ $lc['bg'] }}; color: {{ $lc['color'] }}; border: 1px solid {{ $lc['border'] }};">
-                                {{ $lc['label'] }}
-                            </span>
-                        </td>
                         <td style="text-align: right; padding-right: 24px; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 6px;">
                                 <form action="{{ route('admin.homepage-events.toggle', $evt->id) }}" method="POST" style="display: inline;">
@@ -508,7 +507,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
+                        <td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
                             No homepage events created yet. Click <strong>Create New Event</strong> to add Christmas, New Year, or Easter.
                         </td>
                     </tr>
