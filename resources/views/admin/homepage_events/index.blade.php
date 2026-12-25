@@ -265,7 +265,11 @@
             <div class="stat-icon" style="color: #22d3ee;"><i class="fa-solid fa-download"></i></div>
         </div>
         <div class="stat-value">{{ number_format($totalDownloads) }}</div>
-        <div style="font-size: 11.5px; color: var(--text-secondary);">Across all events</div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            <span style="color: #6ee7b7; font-weight: 600;">{{ number_format($totalUniqueDownloads ?? 0) }} unique</span>
+            &middot;
+            <span style="color: {{ ($totalRepeatDownloads ?? 0) > 0 ? '#fcd34d' : 'var(--text-secondary)' }}; font-weight: 600;">{{ number_format($totalRepeatDownloads ?? 0) }} repeat</span>
+        </div>
     </div>
 
     <div class="stat-card">
@@ -465,7 +469,30 @@
                             @endif
                         </td>
                         <td>
+                            @php
+                                $dlStat = $eventDownloadStats[$evt->id] ?? ['tracked_total' => 0, 'unique_visitors' => 0, 'repeat_downloads' => 0];
+                                $preTrackCount = max(0, (int) $evt->downloads_count - (int) $dlStat['tracked_total']);
+                            @endphp
                             <strong style="color: #e2e8f0; font-size: 14px;">{{ number_format($evt->downloads_count) }}</strong>
+                            @if($dlStat['tracked_total'] > 0)
+                                <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px;">
+                                    <span style="font-size: 10.5px; font-weight: 700; color: #6ee7b7; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.28); padding: 1px 6px; border-radius: 999px; white-space: nowrap;">
+                                        {{ number_format($dlStat['unique_visitors']) }} unique
+                                    </span>
+                                    <span style="font-size: 10.5px; font-weight: 700; color: {{ $dlStat['repeat_downloads'] > 0 ? '#fcd34d' : '#94a3b8' }}; background: {{ $dlStat['repeat_downloads'] > 0 ? 'rgba(245,158,11,0.14)' : 'rgba(148,163,184,0.12)' }}; border: 1px solid {{ $dlStat['repeat_downloads'] > 0 ? 'rgba(245,158,11,0.28)' : 'rgba(148,163,184,0.22)' }}; padding: 1px 6px; border-radius: 999px; white-space: nowrap;">
+                                        {{ number_format($dlStat['repeat_downloads']) }} repeat
+                                    </span>
+                                </div>
+                                @if($preTrackCount > 0)
+                                    <div style="font-size: 10px; color: var(--text-secondary); margin-top: 3px;" title="Downloads recorded before unique visitor tracking was enabled">
+                                        +{{ $preTrackCount }} prior
+                                    </div>
+                                @endif
+                            @elseif($evt->downloads_count > 0)
+                                <div style="font-size: 10.5px; color: var(--text-secondary); margin-top: 2px;" title="Downloads recorded before unique visitor tracking was enabled">
+                                    Before tracking
+                                </div>
+                            @endif
                         </td>
                         <td>
                             @if($evt->starts_at || $evt->ends_at)
@@ -506,6 +533,85 @@
                     <tr>
                         <td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
                             No homepage events created yet. Click <strong>Create New Event</strong> to add Christmas, New Year, or Easter.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Visitor Download Breakdown (Unique vs. Repeat) -->
+<div class="card-table" style="width: 100%; margin-bottom: 40px;">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 20px 24px;">
+        <div>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-users-viewfinder" style="color: #22d3ee;"></i>
+                Visitor Download Breakdown
+            </h3>
+            <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">
+                See whether downloads come from unique people or the same person downloading multiple times. (Tracked by user account for members, cookie + IP for guests.)
+            </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="ev-pill" style="background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.32);">
+                {{ number_format($totalUniqueDownloads ?? 0) }} Unique
+            </span>
+            <span class="ev-pill" style="background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.32);">
+                {{ number_format($totalRepeatDownloads ?? 0) }} Repeat
+            </span>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto; width: 100%;">
+        <table class="custom-table" style="width: 100%; min-width: 680px;">
+            <thead>
+                <tr>
+                    <th style="padding-left: 24px;">Visitor</th>
+                    <th>Event</th>
+                    <th>Download Count</th>
+                    <th>First Download</th>
+                    <th style="padding-right: 24px;">Latest Download</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($visitorBreakdown as $vb)
+                    <tr>
+                        <td style="padding-left: 24px;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <i class="fa-solid {{ $vb['is_member'] ? 'fa-user-check' : 'fa-user-secret' }}" style="color: {{ $vb['is_member'] ? '#34d399' : '#94a3b8' }}; font-size: 12px;"></i>
+                                <span style="font-weight: 600; color: #fff; font-size: 13px;">{{ $vb['visitor_label'] }}</span>
+                                <span style="font-size: 10px; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: #cbd5e1; text-transform: capitalize;">
+                                    {{ $vb['device_type'] }}
+                                </span>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">{{ $vb['visitor_sub'] }}</div>
+                        </td>
+                        <td>
+                            <span style="font-size: 12.5px; color: #e2e8f0; font-weight: 500;">{{ $vb['event_title'] }}</span>
+                        </td>
+                        <td>
+                            @if($vb['is_repeat_visitor'])
+                                <span class="ev-pill" style="background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.32);">
+                                    {{ $vb['download_count'] }}&times; Repeat
+                                </span>
+                            @else
+                                <span class="ev-pill" style="background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.32);">
+                                    1&times; Unique
+                                </span>
+                            @endif
+                        </td>
+                        <td style="font-size: 12px; color: #cbd5e1;">
+                            {{ $vb['first_downloaded_at'] ? $vb['first_downloaded_at']->format('M j, Y g:i A') : '—' }}
+                        </td>
+                        <td style="font-size: 12px; color: #cbd5e1; padding-right: 24px;">
+                            {{ $vb['last_downloaded_at'] ? $vb['last_downloaded_at']->format('M j, Y g:i A') : '—' }}
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 34px 20px; color: var(--text-secondary); font-size: 13px;">
+                            No tracked downloads yet. New downloads will appear here automatically with unique vs. repeat classification.
                         </td>
                     </tr>
                 @endforelse

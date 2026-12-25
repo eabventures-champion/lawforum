@@ -133,6 +133,11 @@ class HomepageEvent extends Model
         ],
     ];
 
+    public function downloads()
+    {
+        return $this->hasMany(HomepageEventDownload::class, 'homepage_event_id');
+    }
+
     public function setStartsAtAttribute($value): void
     {
         $this->attributes['starts_at'] = $value ? Carbon::parse($value)->format('Y-m-d') : null;

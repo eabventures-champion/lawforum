@@ -190,6 +190,7 @@
             @endif
         </div>
         <div style="font-size: 11.5px; color: var(--text-secondary);">
+            {{ number_format($totalUniqueEventDownloads ?? 0) }} unique &middot;
             @if(!empty($activeHomepageEvent))
                 {{ $activeHomepageEvent->title }}@if($activeHomepageEvent->ends_at) &middot; Ends {{ $activeHomepageEvent->ends_at->format('M j') }}@endif &middot;
             @endif

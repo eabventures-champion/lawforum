@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\HomepageEvent;
+use App\HomepageEventDownload;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
@@ -34,6 +35,7 @@ class HomepageEventsTest extends TestCase
     protected function setUpSqliteSchema(): void
     {
         foreach ([
+            'homepage_event_downloads',
             'homepage_events',
             'payment_settings',
             'maintenance_settings',
@@ -133,6 +135,9 @@ class HomepageEventsTest extends TestCase
 
         $migration = require database_path('migrations/2026_12_24_210000_create_homepage_events_table.php');
         $migration->up();
+
+        $downloadsMigration = require database_path('migrations/2026_12_25_003500_create_homepage_event_downloads_table.php');
+        $downloadsMigration->up();
     }
 
     protected function makeSuperAdmin(): User
@@ -550,5 +555,91 @@ class HomepageEventsTest extends TestCase
         Carbon::setTestNow(Carbon::create(2027, 2, 1, 0, 5, 0));
         $this->assertNull(HomepageEvent::activeForHomepage());
         $this->assertSame('expired', $newYear->fresh()->lifecycleStatus()['code']);
+    }
+
+    public function test_download_tracking_distinguishes_unique_visitors_from_repeat_downloads(): void
+    {
+        $superAdmin = $this->makeSuperAdmin();
+        $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
+
+        $this->actingAs($superAdmin)
+            ->put('/admin/homepage-events/' . $christmas->id, [
+                'quick_pdf_upload' => '1',
+                'pdf_file' => $this->makeFakePdf('christmas-pack.pdf'),
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'));
+
+        auth()->logout();
+
+        // Guest A downloads 3 times from same IP (cookie + no cookie still deduplicated by IP)
+        $r1 = $this->withServerVariables(['REMOTE_ADDR' => '102.176.1.10'])
+            ->get('/events/' . $christmas->slug . '/download');
+        $r1->assertStatus(200);
+        $guestACookie = $r1->getCookie(HomepageEventDownload::VISITOR_COOKIE);
+        $this->assertNotNull($guestACookie);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '102.176.1.10'])
+            ->withCookie(HomepageEventDownload::VISITOR_COOKIE, $guestACookie->getValue())
+            ->get('/events/' . $christmas->slug . '/download')
+            ->assertStatus(200);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '102.176.1.10'])
+            ->withCookie(HomepageEventDownload::VISITOR_COOKIE, '')
+            ->get('/events/' . $christmas->slug . '/download')
+            ->assertStatus(200);
+
+        // Guest B downloads once from a different IP with a fresh browser (no cookie)
+        $this->withServerVariables(['REMOTE_ADDR' => '154.160.5.22'])
+            ->withCookie(HomepageEventDownload::VISITOR_COOKIE, '')
+            ->get('/events/' . $christmas->slug . '/download')
+            ->assertStatus(200);
+
+        // Logged-in Member C downloads twice from 2 different IPs (still 1 unique person!)
+        $member = (new User())->forceFill([
+            'name' => 'Ama',
+            'lname' => 'Mensah',
+            'email' => 'ama@example.com',
+            'password' => bcrypt('password'),
+            'email_verified_at' => now(),
+            'is_admin' => 0,
+        ]);
+        $member->save();
+
+        $this->actingAs($member)
+            ->withServerVariables(['REMOTE_ADDR' => '41.215.10.1'])
+            ->get('/events/' . $christmas->slug . '/download')
+            ->assertStatus(200);
+
+        $this->actingAs($member)
+            ->withServerVariables(['REMOTE_ADDR' => '41.215.10.2'])
+            ->get('/events/' . $christmas->slug . '/download')
+            ->assertStatus(200);
+
+        // Totals: 6 downloads = 3 unique visitors + 3 repeat downloads
+        $this->assertSame(6, $christmas->fresh()->downloads_count);
+        $this->assertSame(6, HomepageEventDownload::count());
+        $this->assertSame(3, HomepageEventDownload::where('is_repeat', false)->count());
+        $this->assertSame(3, HomepageEventDownload::where('is_repeat', true)->count());
+
+        // Super Admin events page shows exact unique/repeat counts & visitor breakdown
+        $this->actingAs($superAdmin)
+            ->get('/admin/homepage-events')
+            ->assertStatus(200)
+            ->assertSee('Visitor Download Breakdown')
+            ->assertSee('3 unique')
+            ->assertSee('3 repeat')
+            ->assertSee('Ama Mensah')
+            ->assertSee('102.176.1.10')
+            ->assertSee('154.160.5.22')
+            ->assertSee('3&times; Repeat', false)
+            ->assertSee('2&times; Repeat', false)
+            ->assertSee('1&times; Unique', false);
+
+        // Dashboard card shows unique count too
+        $this->actingAs($superAdmin)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Event Gift Downloads')
+            ->assertSee('3 unique');
     }
 }

@@ -12,11 +12,13 @@ use App\ExecutiveAct;
 use App\AdwoaInteraction;
 use App\GuestAccessClick;
 use App\HomepageEvent;
+use App\HomepageEventDownload;
 use App\RegistrationSetting;
 use App\TawkWeeklyVisit;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
@@ -85,11 +87,19 @@ class DashboardController extends Controller
         }
 
         $totalEventDownloads = 0;
+        $totalUniqueEventDownloads = 0;
         $activeHomepageEvent = null;
         try {
             if (Auth::check() && Auth::user()->isSuperAdmin() && Schema::hasTable('homepage_events')) {
                 $totalEventDownloads = (int) HomepageEvent::sum('downloads_count');
                 $activeHomepageEvent = HomepageEvent::activeForHomepage();
+                if (Schema::hasTable('homepage_event_downloads')) {
+                    $totalUniqueEventDownloads = HomepageEventDownload::query()
+                        ->select('homepage_event_id', 'visitor_key')
+                        ->groupBy('homepage_event_id', 'visitor_key')
+                        ->get()
+                        ->count();
+                }
             }
         } catch (\Throwable $e) {
             // Keep dashboard resilient if analytics table is unavailable
@@ -112,6 +122,7 @@ class DashboardController extends Controller
             'adwoaHelpfulRate',
             'tawkAnalytics',
             'totalEventDownloads',
+            'totalUniqueEventDownloads',
             'activeHomepageEvent'
         ));
     }

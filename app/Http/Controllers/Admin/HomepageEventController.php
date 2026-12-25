@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\HomepageEvent;
+use App\HomepageEventDownload;
 use App\Http\Controllers\Controller;
+use App\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -34,13 +38,93 @@ class HomepageEventController extends Controller
         $totalEvents = $events->count();
         $totalDownloads = (int) $events->sum('downloads_count');
 
+        $hasDownloadsTable = Schema::hasTable('homepage_event_downloads');
+        $eventDownloadStats = [];
+        $totalUniqueDownloads = 0;
+        $totalRepeatDownloads = 0;
+        $visitorBreakdown = collect();
+
+        if ($hasDownloadsTable) {
+            $rawStats = HomepageEventDownload::query()
+                ->select(
+                    'homepage_event_id',
+                    DB::raw('COUNT(*) as tracked_total'),
+                    DB::raw('COUNT(DISTINCT visitor_key) as unique_visitors'),
+                    DB::raw('SUM(CASE WHEN is_repeat = 1 THEN 1 ELSE 0 END) as repeat_downloads')
+                )
+                ->groupBy('homepage_event_id')
+                ->get();
+
+            foreach ($rawStats as $row) {
+                $unique = (int) $row->unique_visitors;
+                $repeats = (int) $row->repeat_downloads;
+                $eventDownloadStats[(int) $row->homepage_event_id] = [
+                    'tracked_total' => (int) $row->tracked_total,
+                    'unique_visitors' => $unique,
+                    'repeat_downloads' => $repeats,
+                ];
+                $totalUniqueDownloads += $unique;
+                $totalRepeatDownloads += $repeats;
+            }
+
+            $groupedVisitors = HomepageEventDownload::query()
+                ->select(
+                    'homepage_event_id',
+                    'visitor_key',
+                    DB::raw('MAX(user_id) as user_id'),
+                    DB::raw('MAX(ip_address) as ip_address'),
+                    DB::raw('MAX(device_type) as device_type'),
+                    DB::raw('COUNT(*) as download_count'),
+                    DB::raw('MIN(created_at) as first_downloaded_at'),
+                    DB::raw('MAX(created_at) as last_downloaded_at')
+                )
+                ->groupBy('homepage_event_id', 'visitor_key')
+                ->orderByDesc(DB::raw('MAX(created_at)'))
+                ->limit(30)
+                ->get();
+
+            $userIds = $groupedVisitors->pluck('user_id')->filter()->unique()->values()->all();
+            $usersById = !empty($userIds)
+                ? User::whereIn('id', $userIds)->get(['id', 'name', 'lname', 'email'])->keyBy('id')
+                : collect();
+            $eventsById = $events->keyBy('id');
+
+            $visitorBreakdown = $groupedVisitors->map(function ($row) use ($usersById, $eventsById) {
+                $user = $row->user_id ? $usersById->get((int) $row->user_id) : null;
+                $evt = $eventsById->get((int) $row->homepage_event_id);
+                $count = (int) $row->download_count;
+
+                return [
+                    'visitor_key' => $row->visitor_key,
+                    'is_member' => (bool) $user,
+                    'visitor_label' => $user
+                        ? trim($user->name . ' ' . ($user->lname ?? ''))
+                        : ('Guest' . ($row->ip_address ? ' · ' . $row->ip_address : '')),
+                    'visitor_sub' => $user
+                        ? $user->email
+                        : ($row->ip_address ? 'Guest visitor (IP tracked)' : 'Guest visitor'),
+                    'device_type' => $row->device_type ?: 'desktop',
+                    'event_title' => $evt ? $evt->title : 'Event #' . $row->homepage_event_id,
+                    'download_count' => $count,
+                    'is_repeat_visitor' => $count > 1,
+                    'first_downloaded_at' => $row->first_downloaded_at ? Carbon::parse($row->first_downloaded_at) : null,
+                    'last_downloaded_at' => $row->last_downloaded_at ? Carbon::parse($row->last_downloaded_at) : null,
+                ];
+            });
+        }
+
         return view('admin.homepage_events.index', [
             'hasTable' => $hasTable,
+            'hasDownloadsTable' => $hasDownloadsTable,
             'events' => $events,
             'activeEvent' => $activeEvent,
             'upcomingScheduledEvent' => $upcomingScheduledEvent,
             'totalEvents' => $totalEvents,
             'totalDownloads' => $totalDownloads,
+            'totalUniqueDownloads' => $totalUniqueDownloads,
+            'totalRepeatDownloads' => $totalRepeatDownloads,
+            'eventDownloadStats' => $eventDownloadStats,
+            'visitorBreakdown' => $visitorBreakdown,
             'themes' => HomepageEvent::THEMES,
         ]);
     }
@@ -313,6 +397,9 @@ class HomepageEventController extends Controller
         $this->authorizeSuperAdmin();
 
         $title = $event->title;
+        if (Schema::hasTable('homepage_event_downloads')) {
+            HomepageEventDownload::where('homepage_event_id', $event->id)->delete();
+        }
         if ($event->file_path && Storage::disk('public')->exists($event->file_path)) {
             Storage::disk('public')->delete($event->file_path);
         }
