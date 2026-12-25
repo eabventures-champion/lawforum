@@ -3790,9 +3790,6 @@
                             <a href="/home" class="btn-hero-primary">
                                 Open My Workspace <i class="fa-solid fa-arrow-right"></i>
                             </a>
-                            <a href="#section-resources" class="btn-hero-secondary">
-                                Browse Legal Library
-                            </a>
                         @endguest
                         <button type="button" onclick="openFindLawyerModal()" class="btn-hero-black">
                             Find a Lawyer
