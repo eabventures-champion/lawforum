@@ -288,7 +288,7 @@ Route::view('/scan', 'scan');
 //------------------------------------------------------------------------------------PRE_1992_LEGISLATION------------------------------------------------------------------------------------
 
 Route::get('/existing-laws','Pre1992Controller@index');//display all acts
-Route::get('/pre-1992-legislation', function() { return redirect('/existing-laws'); });
+Route::get('/pre-1992-legislation', function() { return redirect('/existing-laws', 301); });
 Route::get('/pre_1992_legislation/all_pre_1992_acts/{id}', function($id) {
     if ($id && $id > 0) {
         $act = \App\Pre1992LegislationAct::find($id);
@@ -349,8 +349,8 @@ foreach (['existing-laws', 'existing-law', 'existing_laws', 'pre_1992_legislatio
 //-----------------------------------------------------------------------------CONSTITUTIONAL INSTRUMENTS-------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------NEW LAWS (POST 1992)-------------------------------------------------------------------------------------
 Route::get('/new-laws','Post1992Controller@index');//display all acts
-Route::get('/post-1992-legislation', function() { return redirect('/new-laws'); });
-Route::get('/post_1992_legislation', function() { return redirect('/new-laws'); });
+Route::get('/post-1992-legislation', function() { return redirect('/new-laws', 301); });
+Route::get('/post_1992_legislation', function() { return redirect('/new-laws', 301); });
 
 foreach (['new-laws', 'new_laws', 'new-law', 'post-1992-legislation', 'post_1992_legislation'] as $prefix) {
     // CONSTITUTIONAL INSTRUMENTS
@@ -829,6 +829,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
     Route::get('homepage-events/{event}/preview', 'Admin\HomepageEventController@preview')->name('admin.homepage-events.preview');
     Route::delete('homepage-events/{event}', 'Admin\HomepageEventController@destroy')->name('admin.homepage-events.destroy');
 
+    // SEO & Growth Center (Super Admin Only)
+    Route::get('seo-settings', 'Admin\SeoSettingController@index')->name('admin.seo-settings.index');
+    Route::post('seo-settings/update', 'Admin\SeoSettingController@update')->name('admin.seo-settings.update');
+    Route::post('seo-settings/regenerate-sitemaps', 'Admin\SeoSettingController@regenerateSitemaps')->name('admin.seo-settings.regenerate-sitemaps');
+    Route::post('seo-settings/ping-indexnow', 'Admin\SeoSettingController@pingIndexNow')->name('admin.seo-settings.ping-indexnow');
+
     // System Operating Mode (Standard Mode vs Researcher Event Mode)
     Route::post('system-mode/update', 'Admin\DashboardController@updateSystemMode')->name('admin.system-mode.update');
 
@@ -947,6 +953,38 @@ Route::post('/adwoa/event', 'AdwoaChatController@trackEvent')->middleware('throt
 
 // Public Homepage Seasonal Events PDF Download (No login/guest-gate required)
 Route::get('/events/{slug}/download', 'HomepageEventPublicController@download')->name('homepage-events.download');
+
+// ============================================
+// SEO DISCOVERY ENDPOINTS (Sitemaps, Robots, RSS, llms.txt, IndexNow)
+// ============================================
+$seoBypassMiddleware = [
+    \App\Http\Middleware\GuestAccessMiddleware::class,
+    \App\Http\Middleware\MaintenanceMode::class,
+    \App\Http\Middleware\CheckDemoExpiry::class,
+    \App\Http\Middleware\InjectPagePreloader::class,
+    \App\Http\Middleware\InjectSeoMetaMiddleware::class,
+    \App\Http\Middleware\CanonicalUrlRedirectMiddleware::class,
+];
+Route::get('/sitemap.xml', 'SeoDiscoveryController@sitemapIndex')->name('seo.sitemap.index')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/sitemap-static.xml', 'SeoDiscoveryController@sitemapStatic')->name('seo.sitemap.static')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/sitemap-constitutions.xml', 'SeoDiscoveryController@sitemapConstitutions')->name('seo.sitemap.constitutions')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/sitemap-new-laws-{page}.xml', 'SeoDiscoveryController@sitemapNewLaws')->where('page', '[1-9][0-9]*')->name('seo.sitemap.new-laws')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/sitemap-existing-laws-{page}.xml', 'SeoDiscoveryController@sitemapExistingLaws')->where('page', '[1-9][0-9]*')->name('seo.sitemap.existing-laws')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/sitemap-case-laws-{page}.xml', 'SeoDiscoveryController@sitemapCaseLaws')->where('page', '[1-9][0-9]*')->name('seo.sitemap.case-laws')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/sitemap-editorial.xml', 'SeoDiscoveryController@sitemapEditorial')->name('seo.sitemap.editorial')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/robots.txt', 'SeoDiscoveryController@robots')->name('seo.robots')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/llms.txt', 'SeoDiscoveryController@llms')->name('seo.llms')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/feed.xml', 'SeoDiscoveryController@feed')->name('seo.feed')->withoutMiddleware($seoBypassMiddleware);
+Route::get('/rss.xml', function () {
+    return redirect('/feed.xml', 301);
+})->withoutMiddleware($seoBypassMiddleware);
+Route::get('/seo-indexnow/{key}.txt', 'SeoDiscoveryController@indexNowKey')
+    ->where('key', '[A-Za-z0-9\-]{8,128}')
+    ->name('seo.indexnow.key')
+    ->withoutMiddleware($seoBypassMiddleware);
+Route::get('/{key}.txt', 'SeoDiscoveryController@indexNowKey')
+    ->where('key', '[A-Za-z0-9\-]{8,128}')
+    ->withoutMiddleware($seoBypassMiddleware);
 
 // Fallback route to serve gavel favicon assets if missing from webroot (e.g. Hostinger public_html)
 Route::get('/logo/favicon/{file}', function (string $file) {

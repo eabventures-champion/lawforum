@@ -86,18 +86,23 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // Automatically refresh search suggestions & autocomplete vocabulary whenever documents are created, updated, or deleted
+        // Automatically refresh search suggestions & sitemap caches whenever documents are created, updated, or deleted
         $documentModels = [
             \App\Post1992Act::class,
             \App\Pre1992LegislationAct::class,
             \App\GhanaAct::class,
+            \App\GhanaArticle::class,
             \App\ConstitutionalAct::class,
             \App\ExecutiveAct::class,
+            \App\RegulationTitle::class,
+            \App\AmendedTitle::class,
             \App\AmendRegulationAct::class,
             \App\GhAmendedAct::class,
             \App\GhLawJudgment::class,
             \App\ForeignLawJudgment::class,
             \App\AllConstitution::class,
+            \App\BlogPost::class,
+            \App\NewsContent::class,
         ];
 
         foreach ($documentModels as $modelClass) {
@@ -105,9 +110,11 @@ class AppServiceProvider extends ServiceProvider
                 if (class_exists($modelClass)) {
                     $modelClass::saved(function () {
                         \App\Services\SearchSuggestionService::clearCache();
+                        \App\Services\SitemapService::clearCache();
                     });
                     $modelClass::deleted(function () {
                         \App\Services\SearchSuggestionService::clearCache();
+                        \App\Services\SitemapService::clearCache();
                     });
                 }
             } catch (\Exception $e) {}

@@ -523,6 +523,7 @@
             margin-bottom: 6px;
         }
 
+        .reading-header-premium h1,
         .reading-header-premium h2 {
             font-size: 24px;
             font-weight: 800;
@@ -1646,6 +1647,7 @@
             margin-bottom: 0 !important;
         }
 
+        html body .reading-header-premium h1,
         html body .reading-header-premium h2 {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
             color: #0f172a !important;
@@ -2215,7 +2217,7 @@
                             </div>
                         </div>
 
-                        <h2>{{ $allGhanaLaw['case_title'] }}</h2>
+                        <h1>{{ $allGhanaLaw['case_title'] }}</h1>
                         @if(!empty($allGhanaLaw['date']))
                             <span class="year-badge"><i class="fa-regular fa-calendar-check mr-1"></i> {{ $allGhanaLaw['date'] }}</span>
                         @endif

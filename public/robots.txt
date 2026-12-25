@@ -1,2 +1,42 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Private, auth, and transactional endpoints
+Disallow: /admin
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /home
+Disallow: /login
+Disallow: /register
+Disallow: /password/
+Disallow: /email/
+Disallow: /get-started
+Disallow: /set-guest-access
+Disallow: /subscription
+Disallow: /process/
+Disallow: /alexpay/
+Disallow: /team/
+Disallow: /downloads
+Disallow: /bookmarks
+Disallow: /notes
+Disallow: /maintenance
+Disallow: /impersonate/
+Disallow: /adwoa/
+Disallow: /ads/
+
+# Search results and duplicate print/plain/PDF/filter variants
+Disallow: /main_home_search
+Disallow: /search-history
+Disallow: /search-autocomplete
+Disallow: /*_index_search
+Disallow: /*/filter/
+Disallow: /*/print_
+Disallow: /*/plain_
+Disallow: /*/pdf_
+Disallow: /*/print/
+Disallow: /*/plain/
+Disallow: /*/pdf/
+Disallow: /*/ajax-data
+Disallow: /*/fetch_data
+
+Sitemap: https://legalsforum.com/sitemap.xml

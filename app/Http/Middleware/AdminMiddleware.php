@@ -110,6 +110,10 @@ class AdminMiddleware
             return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage Homepage Events.');
         }
 
+        if ($request->is('admin/seo-settings*')) {
+            return $this->denyAccess($request, $user, 'Only the Main Super Admin can manage SEO & Growth settings.');
+        }
+
         $required = $this->resolveRequiredPermission($request);
         if ($required !== null && !$user->hasAdminPermission($required)) {
             $label = \App\User::ADMIN_PRIVILEGES[$required]['label'] ?? $required;

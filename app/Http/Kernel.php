@@ -36,8 +36,10 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\MaintenanceMode::class,
+            \App\Http\Middleware\CanonicalUrlRedirectMiddleware::class,
             \App\Http\Middleware\GuestAccessMiddleware::class,
             \App\Http\Middleware\CheckDemoExpiry::class,
+            \App\Http\Middleware\InjectSeoMetaMiddleware::class,
             \App\Http\Middleware\InjectPagePreloader::class,
         ],
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SeoSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +50,47 @@ class GuestAccessMiddleware
         'events',
         'events/*',
         'logo/favicon/*',
+        'sitemap.xml',
+        'sitemap-*.xml',
+        'robots.txt',
+        'llms.txt',
+        'feed.xml',
+        'rss.xml',
+        'seo-indexnow/*',
+    ];
+
+    /**
+     * Public legal corpus and read-only editorial routes that should be directly
+     * crawlable by search engines and accessible to organic visitors when
+     * open corpus indexing is enabled (reading limits / scroll gates still apply).
+     */
+    protected $corpusExemptRoutes = [
+        'constitution',
+        'constitution/*',
+        'constitution_amended',
+        'constitution_amended/*',
+        'existing-laws',
+        'existing-laws/*',
+        'existing-law/*',
+        'existing_laws/*',
+        'pre-1992-legislation',
+        'pre_1992_legislation/*',
+        'new-laws',
+        'new-laws/*',
+        'new_laws/*',
+        'new-law/*',
+        'post-1992-legislation',
+        'post-1992-legislation/*',
+        'post_1992_legislation',
+        'post_1992_legislation/*',
+        'judgement',
+        'judgement/*',
+        'News',
+        'News/*',
+        'news',
+        'news/*',
+        'caption/*',
+        'page/*',
     ];
 
     /**
@@ -76,6 +118,12 @@ class GuestAccessMiddleware
             return $next($request);
         }
 
+        // Allow direct access to configured IndexNow verification file
+        $indexNowKey = SeoSettings::indexNowKey();
+        if ($indexNowKey !== '' && $path === $indexNowKey . '.txt') {
+            return $next($request);
+        }
+
         // Allow direct access to News coming soon page without requiring get-started gate
         if (homepage_setting('slide_1_news_coming_soon', '1') == '1' && (fnmatch('News*', $path) || fnmatch('news*', $path))) {
             return $next($request);
@@ -84,6 +132,15 @@ class GuestAccessMiddleware
         foreach ($this->exemptRoutes as $exempt) {
             if ($path === $exempt || fnmatch($exempt, $path)) {
                 return $next($request);
+            }
+        }
+
+        // Allow direct crawlability & organic access to public legal corpus when enabled
+        if (SeoSettings::isOpenCorpusIndexingEnabled()) {
+            foreach ($this->corpusExemptRoutes as $corpusRoute) {
+                if ($path === $corpusRoute || fnmatch($corpusRoute, $path)) {
+                    return $next($request);
+                }
             }
         }
 
@@ -98,7 +155,7 @@ class GuestAccessMiddleware
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'guest_required' => true,
-                'redirect' => '/get-started?redirect_to=' . urlencode($targetUrl)
+                'redirect' => '/get-started?redirect_to=' . urlencode($targetUrl),
             ], 401);
         }
 

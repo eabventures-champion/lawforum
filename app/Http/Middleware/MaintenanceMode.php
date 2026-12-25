@@ -62,8 +62,8 @@ class MaintenanceMode
             return true;
         }
 
-        // Allow asset files (css, js, images, fonts)
-        if (preg_match('/\.(css|js|ico|png|jpg|jpeg|gif|svg|woff2?|ttf|eot|map)$/i', $path)) {
+        // Allow asset files (css, js, images, fonts) and robots.txt
+        if ($path === 'robots.txt' || preg_match('/\.(css|js|ico|png|jpg|jpeg|gif|svg|woff2?|ttf|eot|map)$/i', $path)) {
             return true;
         }
 

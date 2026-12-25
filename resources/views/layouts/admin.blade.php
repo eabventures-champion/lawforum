@@ -221,6 +221,17 @@
                     </span>
                 </a>
             </li>
+            <li class="menu-item {{ Request::is('admin/seo-settings*') ? 'active' : '' }}">
+                <a href="{{ route('admin.seo-settings.index') }}" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fa-solid fa-magnifying-glass-chart" style="color: #34d399;"></i>
+                        <span>SEO &amp; Growth</span>
+                    </div>
+                    <span style="background-color: rgba(16, 185, 129, 0.22); color: #34d399; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.04em;">
+                        LIVE
+                    </span>
+                </a>
+            </li>
             @endif
             @if(Auth::user()->hasAdminPermission('users'))
             <li class="menu-item {{ Request::is('admin/users*') ? 'active' : '' }}">
