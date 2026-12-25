@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\HomepageEvent;
 use App\User;
+use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
@@ -19,8 +20,15 @@ class HomepageEventsTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
+        Carbon::setTestNow(Carbon::create(2026, 12, 25, 10, 0, 0));
         $this->setUpSqliteSchema();
         Cache::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     protected function setUpSqliteSchema(): void
@@ -178,6 +186,8 @@ class HomepageEventsTest extends TestCase
         $this->assertSame('christmas', $event->theme);
         $this->assertSame('FREE GIFT', $event->badge_label);
         $this->assertTrue($event->is_active);
+        $this->assertSame('2026-12-24', $event->starts_at->format('Y-m-d'));
+        $this->assertSame('2026-12-31', $event->ends_at->format('Y-m-d'));
         $this->assertFalse($event->hasPdfFile());
     }
 
@@ -267,6 +277,8 @@ class HomepageEventsTest extends TestCase
                 'badge_label' => 'NEW YEAR',
                 'teaser_title' => 'Happy New Year!',
                 'teaser_text' => 'Grab your free 2027 legal guide!',
+                'starts_at' => '2026-12-25',
+                'ends_at' => '2027-01-07',
                 'pdf_file' => $this->makeFakePdf('new-year-kit.pdf'),
                 'is_active' => '1',
             ])
@@ -281,6 +293,14 @@ class HomepageEventsTest extends TestCase
         // Guest cannot download deactivated Christmas event
         auth()->logout();
         $this->get('/events/' . $christmas->slug . '/download')->assertStatus(404);
+
+        // Rejects missing duration dates
+        $this->actingAs($superAdmin)
+            ->post('/admin/homepage-events', [
+                'title' => 'Missing Dates Event',
+                'theme' => 'easter',
+            ])
+            ->assertSessionHasErrors(['starts_at', 'ends_at']);
 
         // Rejects non-PDF upload & invalid date range
         $this->actingAs($superAdmin)
@@ -403,5 +423,79 @@ class HomepageEventsTest extends TestCase
             'total_size' => 20,
             'chunk' => UploadedFile::fake()->createWithContent('chunk0.part', 'NOT A REAL PDF FILE!'),
         ])->assertStatus(422)->assertJson(['message' => 'The uploaded file is not a valid PDF document.']);
+    }
+
+    public function test_event_visibility_and_download_automatically_expire_after_end_date(): void
+    {
+        $superAdmin = $this->makeSuperAdmin();
+        $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
+
+        // Upload a valid PDF while active
+        $this->actingAs($superAdmin)
+            ->put('/admin/homepage-events/' . $christmas->id, [
+                'quick_pdf_upload' => '1',
+                'pdf_file' => $this->makeFakePdf('christmas-pack.pdf'),
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'));
+
+        // Test before start date (Dec 23, 2026) -> Scheduled, hidden on homepage
+        Carbon::setTestNow(Carbon::create(2026, 12, 23, 12, 0, 0));
+        $this->assertNull(HomepageEvent::activeForHomepage());
+        $this->assertSame('scheduled', $christmas->fresh()->lifecycleStatus()['code']);
+        auth()->logout();
+        $this->get('/events/' . $christmas->slug . '/download')->assertStatus(404);
+        request()->attributes->remove('_homepage_event_widget_rendered');
+        $this->assertStringNotContainsString('lfHomepageEventRoot', Blade::render('@include("partials._homepage_event_widget")'));
+
+        // Test on Dec 25, 2026 -> Live, visible with end date, downloadable
+        Carbon::setTestNow(Carbon::create(2026, 12, 25, 12, 0, 0));
+        $this->assertNotNull(HomepageEvent::activeForHomepage());
+        $this->assertSame('live', $christmas->fresh()->lifecycleStatus()['code']);
+        request()->attributes->remove('_homepage_event_widget_rendered');
+        $liveWidget = Blade::render('@include("partials._homepage_event_widget")');
+        $this->assertStringContainsString('lfHomepageEventRoot', $liveWidget);
+        $this->assertStringContainsString('Available free through Dec 31, 2026', $liveWidget);
+        $this->get('/events/' . $christmas->slug . '/download')->assertStatus(200);
+
+        // Test on final day (Dec 31, 2026) -> still Live & expires today
+        Carbon::setTestNow(Carbon::create(2026, 12, 31, 23, 59, 0));
+        $this->assertNotNull(HomepageEvent::activeForHomepage());
+        $this->assertSame('Expires today', $christmas->fresh()->durationSummary());
+        $this->get('/events/' . $christmas->slug . '/download')->assertStatus(200);
+
+        // Test after expiration (Jan 1, 2027) -> Expired, auto-removed from homepage, download 404
+        Carbon::setTestNow(Carbon::create(2027, 1, 1, 0, 1, 0));
+        $this->assertNull(HomepageEvent::activeForHomepage());
+        $this->assertTrue($christmas->fresh()->isExpired());
+        $this->assertSame('expired', $christmas->fresh()->lifecycleStatus()['code']);
+        $this->get('/events/' . $christmas->slug . '/download')->assertStatus(404);
+        request()->attributes->remove('_homepage_event_widget_rendered');
+        $this->assertStringNotContainsString('lfHomepageEventRoot', Blade::render('@include("partials._homepage_event_widget")'));
+
+        // Admin sees Expired badge & cannot re-activate expired event without extending date
+        $this->actingAs($superAdmin)
+            ->get('/admin/homepage-events')
+            ->assertStatus(200)
+            ->assertSee('Expired');
+
+        // Pause it then try to re-activate while expired
+        $christmas->update(['is_active' => false]);
+        $this->actingAs($superAdmin)
+            ->post('/admin/homepage-events/' . $christmas->id . '/toggle')
+            ->assertRedirect(route('admin.homepage-events.index'))
+            ->assertSessionHas('error');
+        $this->assertFalse($christmas->fresh()->is_active);
+
+        // Quick duration update extends window
+        $this->actingAs($superAdmin)
+            ->put('/admin/homepage-events/' . $christmas->id, [
+                'quick_duration_update' => '1',
+                'starts_at' => '2026-12-24',
+                'ends_at' => '2027-01-05',
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'))
+            ->assertSessionHas('success');
+        $this->assertSame('2027-01-05', $christmas->fresh()->ends_at->format('Y-m-d'));
+        $this->assertFalse($christmas->fresh()->isExpired());
     }
 }

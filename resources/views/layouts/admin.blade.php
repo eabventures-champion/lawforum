@@ -184,7 +184,7 @@
                     $eventNavColor = '#94a3b8';
                     try {
                         if (\Illuminate\Support\Facades\Schema::hasTable('homepage_events')) {
-                            $activeEvtNav = \App\HomepageEvent::where('is_active', true)->first();
+                            $activeEvtNav = \App\HomepageEvent::activeForHomepage();
                             if ($activeEvtNav) {
                                 if ($activeEvtNav->hasPdfFile()) {
                                     $eventNavStatus = 'LIVE';
@@ -194,6 +194,16 @@
                                     $eventNavStatus = 'NO PDF';
                                     $eventNavBg = 'rgba(245, 158, 11, 0.22)';
                                     $eventNavColor = '#fcd34d';
+                                }
+                            } else {
+                                $scheduledEvtNav = \App\HomepageEvent::where('is_active', true)
+                                    ->whereNotNull('starts_at')
+                                    ->whereDate('starts_at', '>', \Carbon\Carbon::today())
+                                    ->first();
+                                if ($scheduledEvtNav) {
+                                    $eventNavStatus = 'SCHED';
+                                    $eventNavBg = 'rgba(56, 189, 248, 0.2)';
+                                    $eventNavColor = '#7dd3fc';
                                 }
                             }
                         }

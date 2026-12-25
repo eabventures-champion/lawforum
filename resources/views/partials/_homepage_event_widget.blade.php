@@ -589,6 +589,9 @@
                 </a>
                 <div style="text-align: center; font-size: 11.5px; color: #94a3b8; margin-top: 10px;">
                     No sign-in required &middot; Instant download
+                    @if($activeHomepageEvent->ends_at)
+                        &middot; Available free through {{ $activeHomepageEvent->ends_at->format('M j, Y') }}
+                    @endif
                 </div>
             @else
                 <div style="background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 14px 16px; text-align: center; color: #fde68a; font-size: 13px;">

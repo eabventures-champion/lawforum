@@ -182,15 +182,118 @@ class HomepageEvent extends Model
 
     public function isWithinSchedule(): bool
     {
-        $today = Carbon::today();
-        if ($this->starts_at && Carbon::parse($this->starts_at)->gt($today)) {
-            return false;
-        }
-        if ($this->ends_at && Carbon::parse($this->ends_at)->lt($today)) {
+        return !$this->isScheduled() && !$this->isExpired();
+    }
+
+    public function isExpired(): bool
+    {
+        if (!$this->ends_at) {
             return false;
         }
 
-        return true;
+        return Carbon::parse($this->ends_at)->startOfDay()->lt(Carbon::today());
+    }
+
+    public function isScheduled(): bool
+    {
+        if (!$this->starts_at) {
+            return false;
+        }
+
+        return Carbon::parse($this->starts_at)->startOfDay()->gt(Carbon::today());
+    }
+
+    public function isLiveNow(): bool
+    {
+        return (bool) $this->is_active && $this->isWithinSchedule();
+    }
+
+    public function daysRemaining(): ?int
+    {
+        if (!$this->ends_at || $this->isExpired()) {
+            return null;
+        }
+
+        return (int) Carbon::today()->diffInDays(Carbon::parse($this->ends_at)->startOfDay(), false);
+    }
+
+    public function daysUntilStart(): ?int
+    {
+        if (!$this->isScheduled()) {
+            return null;
+        }
+
+        return (int) Carbon::today()->diffInDays(Carbon::parse($this->starts_at)->startOfDay(), false);
+    }
+
+    public function durationSummary(): string
+    {
+        if ($this->isExpired()) {
+            return 'Expired ' . Carbon::parse($this->ends_at)->format('M j, Y');
+        }
+
+        if ($this->isScheduled()) {
+            $days = $this->daysUntilStart();
+            if ($days === 1) {
+                return 'Starts tomorrow';
+            }
+
+            return 'Starts in ' . $days . ' days';
+        }
+
+        $remaining = $this->daysRemaining();
+        if ($remaining === null) {
+            return 'No expiration set';
+        }
+        if ($remaining === 0) {
+            return 'Expires today';
+        }
+        if ($remaining === 1) {
+            return '1 day left';
+        }
+
+        return $remaining . ' days left';
+    }
+
+    public function lifecycleStatus(): array
+    {
+        if ($this->isExpired()) {
+            return [
+                'code' => 'expired',
+                'label' => 'Expired',
+                'bg' => 'rgba(239, 68, 68, 0.16)',
+                'color' => '#fca5a5',
+                'border' => 'rgba(239, 68, 68, 0.35)',
+            ];
+        }
+
+        if (!$this->is_active) {
+            return [
+                'code' => 'paused',
+                'label' => 'Paused',
+                'bg' => 'rgba(148, 163, 184, 0.14)',
+                'color' => '#cbd5e1',
+                'border' => 'rgba(148, 163, 184, 0.25)',
+            ];
+        }
+
+        if ($this->isScheduled()) {
+            return [
+                'code' => 'scheduled',
+                'label' => 'Scheduled',
+                'bg' => 'rgba(56, 189, 248, 0.16)',
+                'color' => '#7dd3fc',
+                'border' => 'rgba(56, 189, 248, 0.35)',
+            ];
+        }
+
+        return [
+            'code' => 'live',
+            'label' => 'Live',
+            'bg' => 'rgba(16, 185, 129, 0.18)',
+            'color' => '#6ee7b7',
+            'border' => 'rgba(16, 185, 129, 0.35)',
+        ];
     }
 
     public static function activeForHomepage(): ?self

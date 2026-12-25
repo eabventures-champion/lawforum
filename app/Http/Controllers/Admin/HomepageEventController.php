@@ -25,7 +25,8 @@ class HomepageEventController extends Controller
             ? HomepageEvent::orderByDesc('is_active')->orderByDesc('updated_at')->get()
             : collect();
 
-        $activeEvent = $events->firstWhere('is_active', true);
+        $activeEvent = $events->first(fn (HomepageEvent $e) => $e->isLiveNow())
+            ?? $events->first(fn (HomepageEvent $e) => $e->is_active && !$e->isExpired());
         $totalEvents = $events->count();
         $totalDownloads = (int) $events->sum('downloads_count');
 
@@ -51,8 +52,8 @@ class HomepageEventController extends Controller
             'teaser_text' => 'nullable|string|max:180',
             'description' => 'nullable|string|max:2000',
             'cta_label' => 'nullable|string|max:80',
-            'starts_at' => 'nullable|date',
-            'ends_at' => 'nullable|date|after_or_equal:starts_at',
+            'starts_at' => 'required|date',
+            'ends_at' => 'required|date|after_or_equal:starts_at',
             'pdf_file' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
             'uploaded_pdf_token' => 'nullable|string|max:80',
         ]);
@@ -118,6 +119,25 @@ class HomepageEventController extends Controller
 
         $quickUploadOnly = $request->boolean('quick_pdf_upload');
 
+        if ($request->boolean('quick_duration_update')) {
+            $validated = $request->validate([
+                'starts_at' => 'required|date',
+                'ends_at' => 'required|date|after_or_equal:starts_at',
+            ]);
+
+            $event->update([
+                'starts_at' => $validated['starts_at'],
+                'ends_at' => $validated['ends_at'],
+                'updated_by' => Auth::id(),
+            ]);
+
+            $rangeLabel = $event->starts_at->format('M j, Y') . ' – ' . $event->ends_at->format('M j, Y');
+
+            return redirect()
+                ->route('admin.homepage-events.index')
+                ->with('success', "Visibility duration for \"{$event->title}\" updated to {$rangeLabel}.");
+        }
+
         if ($quickUploadOnly) {
             $request->validate([
                 'pdf_file' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
@@ -165,8 +185,8 @@ class HomepageEventController extends Controller
             'teaser_text' => 'nullable|string|max:180',
             'description' => 'nullable|string|max:2000',
             'cta_label' => 'nullable|string|max:80',
-            'starts_at' => 'nullable|date',
-            'ends_at' => 'nullable|date|after_or_equal:starts_at',
+            'starts_at' => 'required|date',
+            'ends_at' => 'required|date|after_or_equal:starts_at',
             'pdf_file' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
             'uploaded_pdf_token' => 'nullable|string|max:80',
         ]);
@@ -234,6 +254,11 @@ class HomepageEventController extends Controller
             $event->update(['is_active' => false, 'updated_by' => Auth::id()]);
             $message = "Event \"{$event->title}\" has been hidden from the homepage.";
         } else {
+            if ($event->isExpired()) {
+                return redirect()
+                    ->route('admin.homepage-events.index')
+                    ->with('error', "Event \"{$event->title}\" has expired (" . $event->ends_at->format('M j, Y') . '). Extend its expiration end date in Edit before activating it on the homepage.');
+            }
             HomepageEvent::where('id', '!=', $event->id)->where('is_active', true)->update(['is_active' => false]);
             $event->update(['is_active' => true, 'updated_by' => Auth::id()]);
             $message = "Event \"{$event->title}\" is now active on the homepage.";

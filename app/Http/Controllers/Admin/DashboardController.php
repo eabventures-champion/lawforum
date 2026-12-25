@@ -89,7 +89,7 @@ class DashboardController extends Controller
         try {
             if (Auth::check() && Auth::user()->isSuperAdmin() && Schema::hasTable('homepage_events')) {
                 $totalEventDownloads = (int) HomepageEvent::sum('downloads_count');
-                $activeHomepageEvent = HomepageEvent::where('is_active', true)->orderByDesc('updated_at')->first();
+                $activeHomepageEvent = HomepageEvent::activeForHomepage();
             }
         } catch (\Throwable $e) {
             // Keep dashboard resilient if analytics table is unavailable

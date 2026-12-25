@@ -298,15 +298,46 @@
             </div>
 
             <div>
+                @php $spotStatus = $activeEvent->lifecycleStatus(); @endphp
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
                     <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #fff;">{{ $activeEvent->title }}</h2>
-                    <span class="ev-pill" style="background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);">
-                        <i class="fa-solid fa-circle-dot"></i> Active on Homepage
+                    <span class="ev-pill" style="background: {{ $spotStatus['bg'] }}; color: {{ $spotStatus['color'] }}; border: 1px solid {{ $spotStatus['border'] }};">
+                        <i class="fa-solid fa-circle-dot"></i> {{ $spotStatus['label'] }}
+                    </span>
+                    <span class="ev-pill" style="background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12);">
+                        <i class="fa-regular fa-calendar"></i>
+                        {{ $activeEvent->starts_at ? $activeEvent->starts_at->format('M j, Y') : 'Any' }} &ndash; {{ $activeEvent->ends_at ? $activeEvent->ends_at->format('M j, Y') : 'No limit' }}
+                        &middot; <strong style="color: #67e8f9;">{{ $activeEvent->durationSummary() }}</strong>
                     </span>
                 </div>
-                <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; line-height: 1.55;">
+                <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 14px; line-height: 1.55;">
                     {{ $activeEvent->description }}
                 </p>
+
+                <!-- Quick Visibility Duration Form -->
+                <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 13px 16px; margin-bottom: 12px;">
+                    <div style="font-size: 12.5px; font-weight: 700; color: #fff; margin-bottom: 8px; display: flex; align-items: center; gap: 7px;">
+                        <i class="fa-regular fa-clock" style="color: #38bdf8;"></i>
+                        Homepage Visibility Duration (Auto-Expires After End Date)
+                    </div>
+                    <form action="{{ route('admin.homepage-events.update', $activeEvent->id) }}" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="quick_duration_update" value="1">
+                        <div style="flex: 1; min-width: 150px;">
+                            <label class="ev-label" style="margin-bottom: 4px;">Start Date</label>
+                            <input type="date" name="starts_at" required value="{{ $activeEvent->starts_at ? $activeEvent->starts_at->format('Y-m-d') : '' }}" class="ev-input" style="padding: 7px 10px;">
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <label class="ev-label" style="margin-bottom: 4px;">Expiration End Date</label>
+                            <input type="date" name="ends_at" required value="{{ $activeEvent->ends_at ? $activeEvent->ends_at->format('Y-m-d') : '' }}" class="ev-input" style="padding: 7px 10px;">
+                        </div>
+                        <button type="submit" class="ev-btn" style="padding: 8px 14px; border-color: rgba(56,189,248,0.4); color: #7dd3fc;">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Update Duration</span>
+                        </button>
+                    </form>
+                </div>
 
                 <!-- Quick PDF Upload Form -->
                 <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 12px; padding: 16px;">
@@ -430,21 +461,23 @@
                         </td>
                         <td>
                             @if($evt->starts_at || $evt->ends_at)
-                                <div style="font-size: 12px; color: #cbd5e1;">
+                                <div style="font-size: 12px; color: #e2e8f0; font-weight: 600;">
                                     {{ $evt->starts_at ? $evt->starts_at->format('M j, Y') : 'Any' }}
                                     &rarr;
-                                    {{ $evt->ends_at ? $evt->ends_at->format('M j, Y') : 'Any' }}
+                                    {{ $evt->ends_at ? $evt->ends_at->format('M j, Y') : 'No limit' }}
+                                </div>
+                                <div style="font-size: 11px; color: {{ $evt->isExpired() ? '#fca5a5' : ($evt->isScheduled() ? '#7dd3fc' : '#67e8f9') }}; margin-top: 2px;">
+                                    {{ $evt->durationSummary() }}
                                 </div>
                             @else
-                                <span style="font-size: 12px; color: var(--text-secondary);">Always (while active)</span>
+                                <span style="font-size: 12px; color: #fcd34d;">No duration set</span>
                             @endif
                         </td>
                         <td>
-                            @if($evt->is_active)
-                                <span class="ev-pill" style="background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);">Active</span>
-                            @else
-                                <span class="ev-pill" style="background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.25);">Paused</span>
-                            @endif
+                            @php $lc = $evt->lifecycleStatus(); @endphp
+                            <span class="ev-pill" style="background: {{ $lc['bg'] }}; color: {{ $lc['color'] }}; border: 1px solid {{ $lc['border'] }};">
+                                {{ $lc['label'] }}
+                            </span>
                         </td>
                         <td style="text-align: right; padding-right: 24px; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 6px;">
@@ -535,15 +568,18 @@
                 <textarea name="description" id="ev_description" class="ev-input" rows="3" maxlength="2000" placeholder="Describe what visitors get inside the free PDF package..."></textarea>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 6px;">
                 <div>
-                    <label class="ev-label">Start Date (Optional)</label>
-                    <input type="date" name="starts_at" id="ev_starts_at" class="ev-input">
+                    <label class="ev-label">Display Start Date *</label>
+                    <input type="date" name="starts_at" id="ev_starts_at" class="ev-input" required>
                 </div>
                 <div>
-                    <label class="ev-label">End Date (Optional)</label>
-                    <input type="date" name="ends_at" id="ev_ends_at" class="ev-input">
+                    <label class="ev-label">Expiration End Date *</label>
+                    <input type="date" name="ends_at" id="ev_ends_at" class="ev-input" required>
                 </div>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+                Event shows on the homepage during this window and automatically disappears after the expiration date.
             </div>
 
             <div style="margin-bottom: 14px;">
@@ -773,8 +809,12 @@
             titleEl.innerHTML = '<i class="fa-solid fa-gift" style="color: #f87171;"></i><span>Create Seasonal Event</span>';
             document.getElementById('ev_theme').value = 'new_year';
             applyThemeDefaults('new_year');
-            document.getElementById('ev_starts_at').value = '';
-            document.getElementById('ev_ends_at').value = '';
+            const today = new Date();
+            const end = new Date(today);
+            end.setDate(today.getDate() + 7);
+            const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            document.getElementById('ev_starts_at').value = fmtDate(today);
+            document.getElementById('ev_ends_at').value = fmtDate(end);
             document.getElementById('ev_is_active').checked = false;
             currentPdfWrap.style.display = 'none';
         }

@@ -190,7 +190,10 @@
             @endif
         </div>
         <div style="font-size: 11.5px; color: var(--text-secondary);">
-            {{ !empty($activeHomepageEvent) ? $activeHomepageEvent->title . ' · ' : '' }}Manage Events &rarr;
+            @if(!empty($activeHomepageEvent))
+                {{ $activeHomepageEvent->title }}@if($activeHomepageEvent->ends_at) &middot; Ends {{ $activeHomepageEvent->ends_at->format('M j') }}@endif &middot;
+            @endif
+            Manage Events &rarr;
         </div>
     </a>
     @endif
