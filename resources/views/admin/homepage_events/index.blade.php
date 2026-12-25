@@ -274,7 +274,13 @@
             <div class="stat-icon" style="color: #a78bfa;"><i class="fa-solid fa-calendar-check"></i></div>
         </div>
         <div class="stat-value">{{ $totalEvents }}</div>
-        <div style="font-size: 11.5px; color: var(--text-secondary);">Christmas, New Year, Easter &amp; more</div>
+        <div style="font-size: 11.5px; color: var(--text-secondary);">
+            @if(!empty($upcomingScheduledEvent) && (!$activeEvent || $upcomingScheduledEvent->id !== $activeEvent->id))
+                <span style="color: #7dd3fc;">Next auto-live: {{ $upcomingScheduledEvent->title }} ({{ $upcomingScheduledEvent->starts_at->format('M j, Y') }})</span>
+            @else
+                Christmas, New Year, Easter &amp; more
+            @endif
+        </div>
     </div>
 </div>
 
@@ -390,7 +396,7 @@
     <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 20px 24px;">
         <div>
             <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff;">All Seasonal Events</h3>
-            <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">Switch between Christmas, New Year, Easter, Independence Day, or custom events anytime. Only one event is active on the homepage at a time.</p>
+            <p style="margin: 3px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">Schedule Christmas, New Year, Easter &amp; more in advance &mdash; each event automatically activates on its Start Date and expires after its End Date.</p>
         </div>
         <button type="button" class="ev-btn ev-btn-primary" onclick="openEventModal()" style="padding: 8px 14px; font-size: 12.5px;">
             <i class="fa-solid fa-plus"></i> Add Event
@@ -483,7 +489,7 @@
                             <div style="display: inline-flex; align-items: center; gap: 6px;">
                                 <form action="{{ route('admin.homepage-events.toggle', $evt->id) }}" method="POST" style="display: inline;">
                                     @csrf
-                                    <button type="submit" class="ev-btn ev-icon-btn" title="{{ $evt->is_active ? 'Hide from homepage' : 'Activate on homepage' }}" aria-label="{{ $evt->is_active ? 'Hide from homepage' : 'Activate on homepage' }}">
+                                    <button type="submit" class="ev-btn ev-icon-btn" title="{{ $evt->is_active ? 'Pause event' : 'Enable auto-activation on schedule' }}" aria-label="{{ $evt->is_active ? 'Pause event' : 'Enable auto-activation on schedule' }}">
                                         <i class="fa-solid {{ $evt->is_active ? 'fa-eye-slash' : 'fa-play' }}"></i>
                                     </button>
                                 </form>
@@ -604,9 +610,12 @@
                 </div>
             </div>
 
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e2e8f0; margin-bottom: 18px; cursor: pointer;">
-                <input type="checkbox" name="is_active" id="ev_is_active" value="1">
-                <span>Activate this event on the homepage (automatically hides any other active event)</span>
+            <label style="display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: #e2e8f0; margin-bottom: 18px; cursor: pointer;">
+                <input type="checkbox" name="is_active" id="ev_is_active" value="1" checked style="margin-top: 2px;">
+                <span>
+                    <strong>Auto-activate on homepage during its schedule</strong>
+                    <span style="display: block; font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Non-overlapping events stay scheduled and automatically go live on their start date.</span>
+                </span>
             </label>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -815,7 +824,7 @@
             const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             document.getElementById('ev_starts_at').value = fmtDate(today);
             document.getElementById('ev_ends_at').value = fmtDate(end);
-            document.getElementById('ev_is_active').checked = false;
+            document.getElementById('ev_is_active').checked = true;
             currentPdfWrap.style.display = 'none';
         }
 

@@ -27,6 +27,10 @@ class HomepageEventController extends Controller
 
         $activeEvent = $events->first(fn (HomepageEvent $e) => $e->isLiveNow())
             ?? $events->first(fn (HomepageEvent $e) => $e->is_active && !$e->isExpired());
+        $upcomingScheduledEvent = $events
+            ->filter(fn (HomepageEvent $e) => $e->is_active && $e->isScheduled())
+            ->sortBy(fn (HomepageEvent $e) => $e->starts_at ? $e->starts_at->format('Y-m-d') : '9999-12-31')
+            ->first();
         $totalEvents = $events->count();
         $totalDownloads = (int) $events->sum('downloads_count');
 
@@ -34,6 +38,7 @@ class HomepageEventController extends Controller
             'hasTable' => $hasTable,
             'events' => $events,
             'activeEvent' => $activeEvent,
+            'upcomingScheduledEvent' => $upcomingScheduledEvent,
             'totalEvents' => $totalEvents,
             'totalDownloads' => $totalDownloads,
             'themes' => HomepageEvent::THEMES,
@@ -85,7 +90,7 @@ class HomepageEventController extends Controller
 
         $isActive = $request->boolean('is_active');
         if ($isActive) {
-            HomepageEvent::where('is_active', true)->update(['is_active' => false]);
+            $this->deactivateOverlappingEvents($validated['starts_at'], $validated['ends_at']);
         }
 
         $event = HomepageEvent::create([
@@ -108,9 +113,17 @@ class HomepageEventController extends Controller
             'updated_by' => Auth::id(),
         ]);
 
+        if ($isActive && $event->isScheduled()) {
+            $flashMessage = "Homepage event \"{$event->title}\" is scheduled and will automatically go live on " . $event->starts_at->format('M j, Y') . '.';
+        } elseif ($isActive && $event->isLiveNow()) {
+            $flashMessage = "Homepage event \"{$event->title}\" is now live on the homepage.";
+        } else {
+            $flashMessage = "Homepage event \"{$event->title}\" has been created.";
+        }
+
         return redirect()
             ->route('admin.homepage-events.index')
-            ->with('success', "Homepage event \"{$event->title}\" has been created" . ($isActive ? ' and activated on the homepage.' : '.'));
+            ->with('success', $flashMessage);
     }
 
     public function update(Request $request, HomepageEvent $event)
@@ -130,6 +143,10 @@ class HomepageEventController extends Controller
                 'ends_at' => $validated['ends_at'],
                 'updated_by' => Auth::id(),
             ]);
+
+            if ($event->is_active) {
+                $this->deactivateOverlappingEvents($validated['starts_at'], $validated['ends_at'], $event->id);
+            }
 
             $rangeLabel = $event->starts_at->format('M j, Y') . ' – ' . $event->ends_at->format('M j, Y');
 
@@ -235,7 +252,7 @@ class HomepageEventController extends Controller
 
         $isActive = $request->boolean('is_active');
         if ($isActive) {
-            HomepageEvent::where('id', '!=', $event->id)->where('is_active', true)->update(['is_active' => false]);
+            $this->deactivateOverlappingEvents($validated['starts_at'], $validated['ends_at'], $event->id);
         }
         $data['is_active'] = $isActive;
 
@@ -259,9 +276,17 @@ class HomepageEventController extends Controller
                     ->route('admin.homepage-events.index')
                     ->with('error', "Event \"{$event->title}\" has expired (" . $event->ends_at->format('M j, Y') . '). Extend its expiration end date in Edit before activating it on the homepage.');
             }
-            HomepageEvent::where('id', '!=', $event->id)->where('is_active', true)->update(['is_active' => false]);
+            if ($event->starts_at && $event->ends_at) {
+                $this->deactivateOverlappingEvents(
+                    $event->starts_at->format('Y-m-d'),
+                    $event->ends_at->format('Y-m-d'),
+                    $event->id
+                );
+            }
             $event->update(['is_active' => true, 'updated_by' => Auth::id()]);
-            $message = "Event \"{$event->title}\" is now active on the homepage.";
+            $message = $event->isScheduled()
+                ? "Event \"{$event->title}\" is scheduled and will automatically go live on " . $event->starts_at->format('M j, Y') . '.'
+                : "Event \"{$event->title}\" is now live on the homepage.";
         }
 
         return redirect()
@@ -423,6 +448,21 @@ class HomepageEventController extends Controller
             'file_name' => (string) ($payload['file_name'] ?? basename($path)),
             'file_size' => (int) ($payload['file_size'] ?? 0),
         ];
+    }
+
+    protected function deactivateOverlappingEvents(string $startsAt, string $endsAt, ?int $ignoreId = null): void
+    {
+        $query = HomepageEvent::where('is_active', true);
+
+        if ($ignoreId !== null) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        $query->where(function ($q) use ($endsAt) {
+            $q->whereNull('starts_at')->orWhereDate('starts_at', '<=', $endsAt);
+        })->where(function ($q) use ($startsAt) {
+            $q->whereNull('ends_at')->orWhereDate('ends_at', '>=', $startsAt);
+        })->update(['is_active' => false]);
     }
 
     protected function authorizeSuperAdmin(): void

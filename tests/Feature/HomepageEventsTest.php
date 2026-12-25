@@ -234,7 +234,7 @@ class HomepageEventsTest extends TestCase
             ->assertSee('lfevt-svg-christmas')
             ->assertSee('title="Edit event"', false)
             ->assertSee('title="Delete event"', false)
-            ->assertSee('title="Hide from homepage"', false);
+            ->assertSee('title="Pause event"', false);
 
         // Quick upload PDF to Christmas event
         $this->actingAs($superAdmin)
@@ -497,5 +497,58 @@ class HomepageEventsTest extends TestCase
             ->assertSessionHas('success');
         $this->assertSame('2027-01-05', $christmas->fresh()->ends_at->format('Y-m-d'));
         $this->assertFalse($christmas->fresh()->isExpired());
+    }
+
+    public function test_future_scheduled_event_auto_activates_when_due_without_hiding_current_event(): void
+    {
+        $superAdmin = $this->makeSuperAdmin();
+        $christmas = HomepageEvent::where('slug', 'christmas-gift-package')->firstOrFail();
+
+        // On Dec 25, 2026, Christmas (Dec 24 - Dec 31) is live
+        Carbon::setTestNow(Carbon::create(2026, 12, 25, 10, 0, 0));
+        $this->assertSame('christmas-gift-package', HomepageEvent::activeForHomepage()->slug);
+
+        // Schedule New Year event (Jan 1 - Jan 31, 2027) with auto-activation enabled
+        $this->actingAs($superAdmin)
+            ->post('/admin/homepage-events', [
+                'title' => 'New Year Legal Starter Kit',
+                'theme' => 'new_year',
+                'badge_label' => 'NEW YEAR',
+                'teaser_title' => 'Happy New Year!',
+                'teaser_text' => 'Claim your free New Year legal guide!',
+                'starts_at' => '2027-01-01',
+                'ends_at' => '2027-01-31',
+                'pdf_file' => $this->makeFakePdf('new-year-guide.pdf'),
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.homepage-events.index'))
+            ->assertSessionHas('success', 'Homepage event "New Year Legal Starter Kit" is scheduled and will automatically go live on Jan 1, 2027.');
+
+        $newYear = HomepageEvent::where('slug', 'new-year-legal-starter-kit')->firstOrFail();
+
+        // Christmas remains active & live; New Year stays enabled & scheduled
+        $this->assertTrue($christmas->fresh()->is_active);
+        $this->assertTrue($newYear->fresh()->is_active);
+        $this->assertSame('live', $christmas->fresh()->lifecycleStatus()['code']);
+        $this->assertSame('scheduled', $newYear->fresh()->lifecycleStatus()['code']);
+        $this->assertSame('christmas-gift-package', HomepageEvent::activeForHomepage()->slug);
+
+        // Travel to Jan 1, 2027 -> Christmas auto-expires and New Year automatically goes live!
+        Carbon::setTestNow(Carbon::create(2027, 1, 1, 0, 5, 0));
+        $this->assertSame('expired', $christmas->fresh()->lifecycleStatus()['code']);
+        $this->assertSame('live', $newYear->fresh()->lifecycleStatus()['code']);
+        $this->assertSame('new-year-legal-starter-kit', HomepageEvent::activeForHomepage()->slug);
+
+        auth()->logout();
+        request()->attributes->remove('_homepage_event_widget_rendered');
+        $widgetHtml = Blade::render('@include("partials._homepage_event_widget")');
+        $this->assertStringContainsString('Happy New Year!', $widgetHtml);
+        $this->assertStringContainsString('lfevt-svg-newyear', $widgetHtml);
+        $this->get('/events/' . $newYear->slug . '/download')->assertStatus(200);
+
+        // Travel to Feb 1, 2027 -> New Year automatically expires
+        Carbon::setTestNow(Carbon::create(2027, 2, 1, 0, 5, 0));
+        $this->assertNull(HomepageEvent::activeForHomepage());
+        $this->assertSame('expired', $newYear->fresh()->lifecycleStatus()['code']);
     }
 }
